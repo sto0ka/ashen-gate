@@ -1821,6 +1821,7 @@ func _update_puzzles(delta: float) -> void:
 
 	# --- CHAPTER III: Frozen Spouts + Ore-Cart + Rising Slag Meltdown + Great Gate ---
 	elif chapter_id == "ch3_kiln":
+		ChapterKiln.Post.step(self, delta)
 		for spout in water_spouts:
 			if not is_instance_valid(spout):
 				continue
@@ -2175,6 +2176,10 @@ func _update_prompt() -> void:
 		return
 	if chapter_id == "ch2_tower":
 		labels.prompt.text = ChapterTower.Stillhouse.interact(self)
+		if not labels.prompt.text.is_empty():
+			return
+	if chapter_id == "ch3_kiln":
+		labels.prompt.text = ChapterKiln.Post.interact(self)
 		if not labels.prompt.text.is_empty():
 			return
 	var vigil_prompt := HeskVigil.interaction(self)
@@ -3341,6 +3346,8 @@ func _use() -> void:
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
 		return
 	if chapter_id == "ch2_tower" and not ChapterTower.Stillhouse.interact(self, true).is_empty():
+		return
+	if chapter_id == "ch3_kiln" and not ChapterKiln.Post.interact(self, true).is_empty():
 		return
 	if not HeskVigil.interaction(self, true).is_empty():
 		return

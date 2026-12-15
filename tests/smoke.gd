@@ -240,6 +240,48 @@ func _tower() -> bool:
 	assert(await _cross(Vector3(0, 9.6, -42), Vector3(0, 8.1, -42), "ch3_kiln", Vector3(0, 6.1, 24.6)))
 	return true
 
+func _blind_post() -> bool:
+	const Post = Kiln.Post
+	var room: Dictionary = game.level_root.get_meta("blind_post")
+	game.player.global_position = Vector3(-7, .1, 25)
+	assert(game.player.test_move(game.player.global_transform, Vector3.BACK * 4))
+	game.player.global_position = Vector3(-26, .1, 16)
+	assert(game.player.move_and_collide(Vector3.BACK * 3.1) == null)
+	await _frames(6)
+	assert(game.story_flags.has("post_map") and not room.windows.visible)
+	game.player.global_position = Post.RECALL + Vector3.RIGHT
+	room.block.global_position = Vector3(-26, .6, 28)
+	game._use()
+	await _frames(3)
+	assert(room.block.global_position.distance_to(Post.DIE) < .15)
+	game.player.global_position = Vector3(-27.5, .1, 21.5)
+	var old_camera: Transform3D = game.camera.transform
+	game.camera.look_at(room.block.global_position)
+	game._toggle_grasp()
+	assert(game.held_body == room.block)
+	room.block.global_position = Post.LOT + Vector3.UP
+	_advance(.6)
+	assert(not game.story_flags.has(Post.DIVERTED))
+	game._toggle_grasp()
+	game.camera.transform = old_camera
+	for i in 100:
+		await physics_frame
+		game._update_puzzles(1.0 / 60)
+		if room.block.freeze:
+			break
+	assert(room.block.freeze and room.windows.visible and game.story_flags.has(Post.DIVERTED))
+	game.player.global_position = Vector3(-25, .1, 31)
+	assert(game.player.move_and_collide(Vector3.RIGHT * 18) == null)
+	assert(game.player.move_and_collide(Vector3.FORWARD * 6) == null)
+	assert(not room.signals.visible and not game.story_flags.has(Post.SIGNED))
+	game.player.global_position = Vector3(-6, .1, 31)
+	game._use()
+	assert(game.story_flags.has("post_witness"))
+	game.player.global_position = Post.DESK + Vector3.FORWARD * 1.4
+	game._use()
+	assert(game.story_flags.has(Post.SIGNED) and room.signals.visible)
+	return true
+
 func _kiln() -> bool:
 	var st: Dictionary = game._state()
 	var rack: Node3D = game.level_root.get_meta("hesk_vessels")
@@ -252,6 +294,7 @@ func _kiln() -> bool:
 	game._use()
 	assert(Vigil.result(game) == Vigil.PUBLIC)
 	assert(rack.get_meta("labels")[Vigil.INFANT].text == "HESK, PIP")
+	assert(await _blind_post())
 	game._activate_voltaic_conduit(_by_id("conduit_aqueduct"))
 	for spout: Node3D in game.water_spouts:
 		game._handle_frost_world_hit(spout, spout.global_position)
@@ -326,6 +369,8 @@ func _kiln() -> bool:
 	game._load_game(true)
 	assert(Vigil.result(game) == Vigil.PUBLIC)
 	assert(game.level_root.get_meta("hesk_raft").has_meta("memorial"))
+	var post: Dictionary = game.level_root.get_meta("blind_post")
+	assert(post.block.freeze and post.gate.collision_layer == 0 and post.signals.is_visible_in_tree())
 	assert(game.level_root.get_meta("hesk_vessels").get_meta("labels")[Vigil.INFANT].text == "HESK, PIP")
 	assert(game.chapter_id == "ch3_kiln" and game.has_ashen_key and game.has_voltaic and game.won)
 	assert(game._state().great_gate_open and game._state().gate_turns == 3 and not game.ending_panel.visible)

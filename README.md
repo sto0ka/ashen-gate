@@ -59,6 +59,8 @@ Enter the vaulted **Lower Nave**, claim the **Voltaic Tuning Fork (`4`)** in the
 
 ### Chapter III — The Kiln of Ash (`scripts/chapters/chapter_3_kiln.gd`)
 
+**Optional route — The Blind Post.** Look south from the Frozen Aqueduct. You can push the Watch die or lift and release it with **G**. The lever beside the entrance recalls it. Follow the row of model houses into Dispatch, where the order is yours to leave or sign. If you restored the Stillhouse relay, listen to the brass receiver. The exit returns you beneath the Foundry Rim.
+
 Land on the **Foundry Rim** overlooking the embedded Great Bell and glowing **Name-Vessel** racks, power the **Frozen Aqueduct** pump and freeze cascading water spouts into ice stepping stones, ram the **Deep Smeltery** slag dam with the ore cart, temper the **Ashen Key**, survive the rising-slag showdown against **The Ladle — Crucible Colossus**, and unseal the **Great Ashen Gate** onto **The Hollow Beyond**.
 
 | Foundry Rim & Archivist Seraphina | Crucible Hall — The Ladle (Crucible Colossus) |

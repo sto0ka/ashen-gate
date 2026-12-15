@@ -15,6 +15,7 @@ extends RefCounted
 ## Public entry points for main.gd: default_state(), build(), sync_visual_state(),
 ## spawn_meltdown_encounter(), pull_hoist_lever() and turn_great_gate().
 
+const Post = preload("res://scripts/chapters/blind_post.gd")
 const Vigil = preload("res://scripts/hesk_vigil.gd")
 const L = preload("res://scripts/level_builder.gd")
 const SD = preload("res://scripts/story_director.gd")
@@ -206,6 +207,7 @@ static func build(game, st: Dictionary) -> void:
 	_forecourt(game, root)
 	_great_gate(game, root, st)
 	_hollow_beyond(game, root, st)
+	Post.build(game, root, root.get_meta("hollow_beyond"))
 	_seraphina(game, root, st, sd)
 	L.add_far_landmarks(game, root, Vector3(0, 60.0, 143.6), {"keep": false, "bell": false})
 	if st.gauntlet_triggered:
@@ -644,7 +646,8 @@ static func _foundry_rim(game, root: Node3D, st: Dictionary) -> void:
 	game._light(Vector3(-4, 3.6, 21), FURNACE_LIGHT, 1.6, 9.0)
 	game._light(Vector3(5, 3.6, 21), FURNACE_LIGHT, 1.3, 9.0)
 	# South wall (full width so it also closes both stair towers).
-	L.box(root, "rim_south_wall_low", Vector3(0, 2.25, 27.0), Vector3(35.2, 7.5, 1.0), basalt)
+	L.box(root, "rim_south_wall_low", Vector3(6.3, 2.25, 27.0), Vector3(22.6, 7.5, 1.0), basalt)
+	L.box(root, "rim_south_wall_post", Vector3(-13.3, 2.25, 27), Vector3(8.6, 7.5, 1), basalt)
 	L.box(root, "rim_south_wall_w", Vector3(-6.0, 10.0, 27.0), Vector3(23.2, 8.0, 1.0), basalt)
 	L.box(root, "rim_south_wall_e", Vector3(13.4, 10.0, 27.0), Vector3(8.4, 8.0, 1.0), basalt)
 	L.box(root, "archive_door_lintel", Vector3(7.4, 11.9, 27.0), Vector3(3.6, 4.2, 1.0), basalt)
@@ -1094,7 +1097,6 @@ static func _aqueduct(game, root: Node3D, st: Dictionary) -> void:
 	L.slab(root, "aqueduct_floor", Rect2(-32, -18, 20.15, 36), 0, game.mats.stone)
 	L.box(root, "aqueduct_outer_wall", Vector3(-32, 4.0, 0), Vector3(1, 11.0, 37.0), game.mats.basalt)
 	L.box(root, "aqueduct_end_wall", Vector3(-21.75, 4.0, -18), Vector3(20.5, 11.0, 1), game.mats.basalt)
-	L.box(root, "aqueduct_end_wall_s", Vector3(-24.65, 4.0, 18), Vector3(14.7, 11.0, 1), game.mats.basalt)
 	var pool := Vector3(-22.1, 0.04, -2.2)
 	L.box(root, "aqueduct_pool", pool, Vector3(16.4, 0.08, 22.8), game.mats.water, false)
 	L.add_wet_zone(game, pool, Vector2(8.2, 11.4))

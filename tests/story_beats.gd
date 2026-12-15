@@ -29,6 +29,7 @@ func _run() -> void:
 	assert(_tempering_and_gate())
 	assert(_confession_branches())
 	assert(_private_memorial())
+	assert(_unsigned_order())
 	assert(_bark_discipline())
 	assert(game.story_director.get_diagnostics().is_empty())
 
@@ -37,7 +38,7 @@ func _run() -> void:
 	game.free()
 	game = null
 	await _frames(3)
-	print("STORY BEATS PASS: 10/10 Act I acceptance checks")
+	print("STORY BEATS PASS: 11/11 Act I acceptance checks")
 	quit()
 
 func _camera_and_input() -> bool:
@@ -269,6 +270,27 @@ func _private_memorial() -> bool:
 	_advance(45)
 	assert(not Kiln.can_speak_at_edge(game))
 	assert(lines.has("c3.ser.home") and lines.has("c3.ser.promise"), str(lines))
+	return true
+
+func _unsigned_order() -> bool:
+	_mount_kiln(false, false, false)
+	assert(not game.story_flags.has("stillhouse_relay"))
+	var room: Dictionary = game.level_root.get_meta("blind_post")
+	assert(not room.windows.visible and not room.signals.visible)
+	room.block.global_position = Kiln.Post.LOT
+	room.block.linear_velocity = Vector3.ZERO
+	Kiln.Post.step(game, .4)
+	assert(game.story_flags.has(Kiln.Post.DIVERTED))
+	game.player.global_position = Vector3(-6, .1, 31)
+	game._update_prompt()
+	assert(game.labels.prompt.text.contains("LINE SILENT"))
+	game._use()
+	assert(not game.story_flags.has("post_witness"))
+	_mount_kiln(false, false, false)
+	room = game.level_root.get_meta("blind_post")
+	assert(room.gate.collision_layer == 0 and room.windows.visible)
+	assert(room.signature.text.contains("PELL") and not room.signals.visible)
+	assert(not game.story_flags.has(Kiln.Post.SIGNED))
 	return true
 
 func _bark_discipline() -> bool:

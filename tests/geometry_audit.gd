@@ -28,7 +28,7 @@ const ROOM_SEEDS := {
 		Vector3(0, 0, 21), Vector3(-15, 6, 25), Vector3(15, 6, 25),
 		Vector3(-24, 0, 5), Vector3(-24, 3.02, -9), Vector3(0, 0, 5),
 		Vector3(21, 0, 5), Vector3(27, -0.65, 5), Vector3(0, 0, -30),
-		Vector3(0, 0, -40), Vector3(7.4, 7.8, 32),
+		Vector3(0, 0, -40), Vector3(7.4, 7.8, 32), Vector3(-25, 0, 28), Vector3(-10, 0, 30),
 	],
 }
 const WATER_SURFACES := {

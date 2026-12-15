@@ -25,7 +25,7 @@ const CHAPTERS := {
 	"ch3_kiln": {
 		"id": "ch3_kiln", "index": 2, "chapter_num": "CHAPTER III",
 		"title": "THE KILN OF ASH", "subtitle": "Where Names Become Iron",
-		"acoustics": "furnace", "music_profile": "ch3_kiln", "map_bounds": Rect2(-33, -43, 66, 70),
+		"acoustics": "furnace", "music_profile": "ch3_kiln", "map_bounds": Rect2(-33, -43, 66, 78),
 		"landmark_offset": Vector3(0, 60, 143.6),
 		"map_caption": "Frozen Aqueduct • Crucible Hall • Deep Smeltery • Great Ashen Gate",
 		"default_spawn": Vector3(0, 6.1, 24.6), "next_chapter": "", "script": Kiln,
