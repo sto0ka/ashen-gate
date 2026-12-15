@@ -1,8 +1,10 @@
 # Ashen Gate
 
-A native Linux dark-fantasy FPS built in **Godot 4.7.2 (Forward+ Vulkan)** combining classic retro-FPS movement and combat speed with modern PBR gothic architecture, volumetric fog & god-rays, SSAO/SSIL/SSR, sculpted normal-mapped 2.5D enemies, real joint/buoyancy physics set-pieces, spatial 3D audio with per-chapter synced music stems, and Half-Life-style uninterrupted first-person storytelling.
+A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forward+ Vulkan. You play Caelen, the bell-wright who helped build the city's locks. Seven years later, the bells are tolling again and people are disappearing.
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
+
+[Play](#play) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 ## Play
 
@@ -20,20 +22,15 @@ Open **Escape → Vulkan Graphics** to tune the renderer. The default uses nativ
 
 The Court opens under moonlit clouds above the flooded quays. Look for the gold bell on the gate standards and again on the woven runner in the Tower. In the Kiln, blue light picks out the ash trail above the furnace vents.
 
-## Highlights
+## Act I Campaign and Screenshot Gallery
 
-- **Uninterrupted Diegetic Storytelling (`StoryDirector`)** — Zero cutscenes and zero camera hijacks. Characters (**Archivist Seraphina**, **Brother Torin**, and **Lord Malcor**) walk, gesture, speak in spatial 3D, and react across physical architecture, speaking tubes, murals, and acoustic echoes.
-- **Physical Interconnected Chapters** — No floating level portals: cross the **Bell Causeway** through the massive bronze Keep doors into the Bell Tower, drop down the **Belfry Shaft** onto the Kiln's ash heap, or ascend the **Archive Service Stair**.
-- **Tactile Combat & Elemental Alchemy** — Four distinct weapons (**Runed Cleaver-Axe**, **Briar Arbalest**, **Cinder Thurible**, **Voltaic Tuning Fork**), timed **Parry**, **Telekinetic Repulse & Grasp** (rip tower shields off Executioners or hurl explosive casks), **Frost / Burn / Thermal Shock / Voltaic** combos, breakable boss shields, fall damage, and abyss hazards.
-- **Volumetric 2.5D Enemies & Bosses** — Sculpted normal-mapped sprites with view-dependent relief, ground-contact shadows, parry glints, 3D slash arcs, and distinct archetype behaviors (**Shrieker**, **Acolyte**, **Executioner**, sound-reactive **Stalker**, **Ash Sentinel**, **Lord Malcor — Bell Warden**, and **The Ladle — Crucible Colossus**).
+Three connected chapters follow Caelen from the flooded Court to the Great Ashen Gate. Take the main route or explore two optional areas connected by Pell’s story. Both lead back to familiar ground, and you can finish Act I without visiting either.
 
-## Act I Campaign & Screenshot Gallery
+![First-person view of the approach with the objective, compass and resource bars visible](assets/gallery/gameplay.png)
 
-Seven years after helping forge Vaelor's resonance locks, exiled Bell-Wright **Caelen** returns to the Ashen Gate as its fractured seal inverts and drains the living city outside.
+### Chapter I — The Sunken Court
 
-### Chapter I — The Sunken Court (`scripts/chapters/chapter_1_court.gd`)
-
-Descend the viaduct to meet **Brother Torin** and **Archivist Seraphina** at the Gatehouse grate, unpick your master's lock to flood the **West Cistern** and ride **buoyant timber rafts** to the **Heart of Vaelor**, brave the **East Ossuary** and the sound-reactive **Bell-Bound Stalker** (Keeper Avun), raise the hydraulic **North Portcullis**, and cross the **Bell Causeway** into the Keep.
+Meet Brother Torin and Archivist Seraphina at the Gatehouse. Raise the water in the **West Cistern** to ride the rafts, then listen for Keeper Avun in the **East Ossuary**. He hunts by sound. Hold **Ctrl** to move quietly and soften short landings.
 
 | Gatehouse Grate & Archivist Seraphina | West Cistern & Buoyant Timber Rafts |
 | :---: | :---: |
@@ -43,11 +40,9 @@ Descend the viaduct to meet **Brother Torin** and **Archivist Seraphina** at the
 | :---: | :---: |
 | ![East Ossuary](assets/ch1_east_ossuary.png) | ![Court of Seals](assets/ch1_basin_portcullis.png) |
 
-### Chapter II — The Bell Tower (`scripts/chapters/chapter_2_tower.gd`)
+### Chapter II — The Bell Tower
 
-Enter the vaulted **Lower Nave**, claim the **Voltaic Tuning Fork (`4`)** in the **Clockwork Gallery**, energize and ride the **Counterweight Lift** (shooting jammed pawls mid-ascent), swing the real **`PinJoint3D` bronze clapper pendulum** in the **Pendulum Foundry** to claim the **Cinder Thurible (`3`)**, ring the **Harmonic Chimes** in the **Choir Loft**, and shatter **Lord Malcor's Resonant Aegis** beneath the open sky of the **Belfry Sanctum**.
-
-**Optional route — The Stillhouse.** Follow the steam at the south end of the Clockwork Gallery. The valve above the stairs and the leaking inlet both control the shutter. Follow the names on the brass speaking tubes to hear what Pell did on the night of the Tithe. Once the way back to the Lower Nave opens, listen at the bench before you leave.
+The three wards lead to the Clockwork Gallery, Pendulum Foundry and Choir Loft. Look for the **Voltaic Tuning Fork** in the west gallery. It powers the lift here and the pump in the next chapter. The side stairs also reach the choir.
 
 | Lower Nave & Stained-Glass God-Rays | Pendulum Foundry (`PinJoint3D` Clapper) |
 | :---: | :---: |
@@ -57,23 +52,50 @@ Enter the vaulted **Lower Nave**, claim the **Voltaic Tuning Fork (`4`)** in the
 | :---: | :---: |
 | ![Choir Loft](assets/ch2_choir_loft.png) | ![Belfry Sanctum Boss](assets/ch2_belfry_boss.png) |
 
-### Chapter III — The Kiln of Ash (`scripts/chapters/chapter_3_kiln.gd`)
+#### The Stillhouse
 
-**Optional route — The Blind Post.** Look south from the Frozen Aqueduct. You can push the Watch die or lift and release it with **G**. The lever beside the entrance recalls it. Follow the row of model houses into Dispatch, where the order is yours to leave or sign. If you restored the Stillhouse relay, listen to the brass receiver. The exit returns you beneath the Foundry Rim.
+Follow the steam at the south end of the Clockwork Gallery. There are two ways through the pressure lock. Beyond it, trace the brass speaking tubes to hear what Pell did on the night of the Tithe. Listen at the bench before taking the shortcut back to the Lower Nave.
 
-Land on the **Foundry Rim** overlooking the embedded Great Bell and glowing **Name-Vessel** racks, power the **Frozen Aqueduct** pump and freeze cascading water spouts into ice stepping stones, ram the **Deep Smeltery** slag dam with the ore cart, temper the **Ashen Key**, survive the rising-slag showdown against **The Ladle — Crucible Colossus**, and unseal the **Great Ashen Gate** onto **The Hollow Beyond**.
+| The Stillhouse entrance | Pell’s relay |
+| :---: | :---: |
+| ![Steam escaping beneath the Stillhouse arch](assets/gallery/stillhouse.png) | ![Brass speaking tubes beneath the vaulted ceiling](assets/gallery/relay.png) |
+
+### Chapter III — The Kiln of Ash
+
+The Belfry Shaft drops you onto the Foundry Rim. Follow the ash footprints to the rail to see the Great Bell. The **Frozen Aqueduct** supplies water and the **Deep Smeltery** supplies slag. You need both to temper the Ashen Key. If you left the fork behind, the Archive Service Stair leads back to the Tower.
 
 | Foundry Rim & Archivist Seraphina | Crucible Hall — The Ladle (Crucible Colossus) |
 | :---: | :---: |
 | ![Foundry Rim](assets/ch3_foundry_rim.png) | ![Crucible Colossus](assets/ch3_crucible_colossus.png) |
 
-| The Great Ashen Gate Unsealed — The Hollow Beyond |
-| :---: |
-| ![Great Ashen Gate Unsealed](assets/ch3_great_ashen_gate.png) |
+#### The Blind Post
+
+Look south from the Frozen Aqueduct for the Watch routing table. Push the brass die or lift and release it with **G**. The lever by the entrance recalls it. Follow the model houses into Dispatch, where you can sign the order or leave it alone. If you restored the Stillhouse relay, try the receiver on the east wall. The exit returns you beneath the Foundry Rim.
+
+| The Watch routing table | Tanner’s Row |
+| :---: | :---: |
+| ![The brass die and two illuminated floor plates](assets/gallery/post.png) | ![The model houses outside Dispatch](assets/gallery/row.png) |
+
+<details>
+<summary>View the end of Act I (spoiler)</summary>
+
+![The Great Ashen Gate opens onto the Hollow Beyond](assets/ch3_great_ashen_gate.png)
+
+</details>
 
 ### The Fourth Candle
 
 There’s a loose button on a doll at the West Cistern. Look for it near the birdcage. In the Tower, stop at Malcor’s candles in the Choir Loft and listen. You can pick the thread up again at the western vessel rack under the Foundry Rim, even if you missed both clues. Walk to either end of the rack to see the choice before pressing **E**, or leave it alone. After the Gate opens, walk over to Seraphina to hear what she makes of it.
+
+## Finding your way
+
+Press **Tab** to locate the gold objective ring. The compass shows horizontal distance and tells you when the target is above or below you. The map labels the main landmarks and adds each optional route when you find its entrance. Look for **Return open** when the shortcut is ready.
+
+| Tower map with the Stillhouse return barred | Kiln map with the Blind Post return open |
+| :---: | :---: |
+| ![Bell Tower landmarks and the Stillhouse](assets/gallery/tower-map.png) | ![Kiln landmarks and the Blind Post shortcut](assets/gallery/kiln-map.png) |
+
+Press **J** to reread clues. **F5** saves your game and **F9** restores it, including progress on the Choir Loft chimes and Stillhouse relay. After a wrong chime, check the inscription beside the bells.
 
 ## Controls
 
@@ -97,11 +119,10 @@ There’s a loose button on a doll at the West Cistern. Look for it near the bir
 
 ## Verification Suites
 
-All four headless Godot 4.7.2 regression suites cover campaign progression, physics/combat, narrative beats, and 3D geometry/collision integrity:
+Run the campaign, physics, story and geometry checks from the repository root. Each suite gets its own temporary save directory so tests leave your playthrough untouched.
 
 ```bash
-.tools/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/smoke.gd
-.tools/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/physics_magic.gd
-.tools/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/story_beats.gd
-.tools/Godot_v4.7.2-stable_linux.x86_64 --headless --path . --script tests/geometry_audit.gd
+for suite in smoke physics_magic story_beats geometry_audit; do
+  XDG_DATA_HOME="$(mktemp -d)" ./run.sh --headless --script "tests/$suite.gd" || break
+done
 ```

@@ -1,5 +1,7 @@
 # ASHEN GATE — ACT I: Master Story Script & Level Redesign Blueprint
 
+> **Playable additions.** See [The Stillhouse](../README.md#the-stillhouse), [The Blind Post](../README.md#the-blind-post) and [The Fourth Candle](../README.md#the-fourth-candle) for the optional routes added after this blueprint. None gates the main story.
+
 > **Scope.** Chapters I–III of Act I: *The Sunken Court*, *The Bell Tower*, *The Kiln of Ash*. The act ends on the cliffhanger into Chapter IV, *The Hollow Beyond*.
 > **Audience.** Level, gameplay, audio, VFX and UI engineers, plus anyone writing story content.
 > **Companion doc.** [`ENGINE_STORY_SYSTEMS_PLAN.md`](ENGINE_STORY_SYSTEMS_PLAN.md) defines the `StoryDirector` and its opcodes, transition zones, fades and tableau helpers. This script uses that vocabulary. Where this script needs something new, it is marked **[NEW]**. Where it changes a decision in the plan, it is marked **[AMENDS PLAN]**. Section 6 lists both kinds.
