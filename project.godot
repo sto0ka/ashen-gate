@@ -20,3 +20,6 @@ lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/positional_shadow/atlas_size=4096
 textures/default_filters/use_nearest_mipmap_filter=true
 environment/defaults/default_clear_color=Color(0.024, 0.032, 0.042, 1)
+environment/ssil/blur_passes=2
+environment/ssil/fadeout_from=24.0
+environment/ssil/fadeout_to=48.0

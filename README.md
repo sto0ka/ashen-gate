@@ -14,6 +14,12 @@ The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime 
 
 Read the full development post on [breesquared.com](https://breesquared.com/posts/ashen-gate/).
 
+## Graphics
+
+Open **Escape → Vulkan Graphics** to tune the renderer. The default uses native resolution, 4× MSAA and indirect lighting. On integrated graphics, enable **FSR (75%)** and disable **4× MSAA**, **SSR Reflections** and **Indirect Lighting**. FSR renders the world at 75% of each screen dimension and keeps the interface at native resolution.
+
+The Court opens under moonlit clouds above the flooded quays. Look for the gold bell on the gate standards and again on the woven runner in the Tower. In the Kiln, blue light picks out the ash trail above the furnace vents.
+
 ## Highlights
 
 - **Uninterrupted Diegetic Storytelling (`StoryDirector`)** — Zero cutscenes and zero camera hijacks. Characters (**Archivist Seraphina**, **Brother Torin**, and **Lord Malcor**) walk, gesture, speak in spatial 3D, and react across physical architecture, speaking tubes, murals, and acoustic echoes.

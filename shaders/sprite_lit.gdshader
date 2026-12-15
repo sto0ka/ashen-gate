@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
-uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_disable;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D normal_tex : hint_normal, filter_linear, repeat_disable;
 uniform sampler2D volume_tex : hint_default_black, filter_linear, repeat_disable;
 uniform float alpha_scissor : hint_range(0.0, 1.0) = 0.45;
@@ -165,7 +165,10 @@ void fragment() {
 
 		vec3 rim_tint = mix(vec3(0.24, 0.39, 0.60), vec3(0.65, 0.27, 0.085),
 			smoothstep(-0.6, 0.6, slope.x));
-		emission += rim_tint * fresnel * (0.18 + 0.16 * peak);
+		// A cool grazing edge separates dark cloth and armour from masonry.
+		float grazing = smoothstep(.28, .88, length(slope));
+		emission += rim_tint * (fresnel * (.22 + .18 * peak) + .085 * grazing);
+		color *= .88 + .23 * smoothstep(-.6, .65, sculpted.y);
 
 		vec2 glint_pos = (uv - weapon_uv) / vec2(0.10, 0.067);
 		vec2 glint_axis = abs(glint_pos);

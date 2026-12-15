@@ -7,6 +7,13 @@ uniform vec3 magma_hot : source_color = vec3(1.0, 0.78, 0.28);
 uniform float scale = 4.2;
 uniform float speed = 0.35;
 
+varying vec2 surface;
+void vertex() {
+	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 axis = abs(MODEL_NORMAL_MATRIX * NORMAL);
+	surface = axis.y > .5 ? world.xz : vec2(axis.x > axis.z ? world.z : world.x, world.y);
+}
+
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
 }
@@ -31,15 +38,18 @@ float fbm(vec2 p) {
 }
 
 void fragment() {
-	vec2 uv = UV * scale;
+	vec2 uv = surface * (scale * .23);
 	float warp = fbm(uv + vec2(TIME * speed * 0.5, -TIME * speed));
 	float n = fbm(uv + vec2(warp * 1.4, TIME * speed * 0.7));
-	float vein = smoothstep(0.36, 0.68, n);
-	float hot = smoothstep(0.60, 0.84, n);
+	float crack = 1.0 - smoothstep(.005, .042, abs(n - .43));
+	float vein = max(smoothstep(.43, .61, n), crack * .82);
+	float hot = max(smoothstep(.57,.76,n), crack * .65);
+	float glass = noise(uv * 13.0);
+	vein *= .84 + .16 * glass;
 	float pulse = 0.85 + 0.15 * sin(TIME * 3.0 + n * 8.0);
 	vec3 col = mix(crust_color, magma_mid, vein);
 	col = mix(col, magma_hot, hot);
-	ALBEDO = col;
+	ALBEDO = col * (.78 + .22 * glass);
 	ROUGHNESS = mix(0.92, 0.22, vein);
 	METALLIC = 0.05;
 	EMISSION = mix(vec3(0.0), magma_mid * 2.2, vein) + magma_hot * hot * 2.8 * pulse;

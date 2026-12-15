@@ -691,6 +691,15 @@ static func _foundry_rim(game, root: Node3D, st: Dictionary) -> void:
 	for x: float in [-10.0, 10.0]:
 		game._torch(Vector3(x, RIM_Y + 2.8, 17.0))
 	L.focus_light(root, Vector3(-6.0, RIM_Y + 5.4, 16.6), Vector3(-3.2, RIM_Y + 1.2, 15.1), FURNACE_LIGHT, 3.4, 26.0)
+	# Cool skylight picks out the broken rail and the ash trail above the furnaces.
+	L.focus_light(root, Vector3(2.8, 15, 16), Vector3(-1, 6, 16.5), Color("84bdff"), 6.4, 38.0, 1.6)
+	for side: float in [-1.0, 1.0]:
+		var anchor := Vector3(side * 7.5, 7.56, 14.4)
+		L.hanging_chain(root, Vector3(side * 7.5, 16.97, 15.5), anchor, .095, iron)
+		L.cylinder(root, "rim_chain_anchor", anchor, .24, .3, brass)
+		L.box(root, "rail_cap", Vector3(side * 8.7, 7.52, 14.4), Vector3(5.4, .08, .6), brass, false)
+		L.box(root, "rail_inlay", Vector3(side * 8.7, 6.39, 14.685), Vector3(5.4, .045, .035), brass, false)
+		L.hanging_chain(root, Vector3(side * 4.1, 11.18, 9), Vector3(side * 4.1, 7.33, 9), .075, iron)
 	_drop_throat(game, root, sd)
 	_fresh_rack(game, root, sd)
 	_malcor_helm(game, root, sd)
@@ -855,6 +864,11 @@ static func _crucible_hall(game, root: Node3D, st: Dictionary) -> void:
 		for span: Vector2 in [Vector2(-21.2, -11.8), Vector2(-8.2, 2.2), Vector2(5.8, 14.2)]:
 			L.box(root, "slag_channel_wall", Vector3(wall_x, 4.5, (span.x + span.y) * 0.5),
 				Vector3(0.8, 12.0, span.y - span.x), game.mats.basalt)
+		for z: float in [-16, -3, 10]:
+			_magma_vent(game, root, Vector3(signf(x)*11.64, 7.5, z), x < 0)
+		L.furnace_plume(root, Vector3(x, 1.2, 10.5), 22, 5.2, Vector2(1.4, 2.2), 2.6,
+			Color(.75, .29, .09, .22), Color(.17, .15, .21, .14), false)
+		Visuals.spawn_ambient_particles(root, "ember", Vector3(x, 2.8, -3.4), Vector3(1.4, .4, 16.0), 135)
 		for z: float in [-14, -3, 10]:
 			game._light(Vector3(x, 1.25, z), Color("ff642a"), 2.6, 10.5)
 		for z: float in [-10, 4]:
@@ -866,6 +880,7 @@ static func _crucible_hall(game, root: Node3D, st: Dictionary) -> void:
 		L.vaulted_rib(root, Vector3(0, 6.65, z), 15.3, 5.2, game.mats.basalt, game.mats.iron)
 		_gantry(game, root, Vector3(0, 7.05, z), 15.3, 2.3)
 		for x: float in [-7.65, 7.65]:
+			L.pier_trim(root, Vector3(x,0,z), .48, 6.4, game.mats)
 			L.cylinder(root, "crucible_pier", Vector3(x, 3.2, z), 0.48, 6.4, game.mats.basalt, true, 12)
 			L.box(root, "gantry_bearing", Vector3(x, 6.75, z), Vector3(1.14, 0.76, 0.98), game.mats.iron, false)
 			game._torch(Vector3(x * 0.96, 5.5, z))
@@ -2704,15 +2719,18 @@ static func _gantry(game, root: Node3D, pos: Vector3, span: float, rise: float) 
 			L.box(truss, "gusset_plate", Vector3(x, y, 0.27), Vector3(0.67, 0.4, 0.08), game.mats.brass, false)
 
 
-static func _magma_vent(game, root: Node3D, pos: Vector3) -> void:
+static func _magma_vent(game, root: Node3D, pos: Vector3, west := false) -> void:
 	var vent := Node3D.new()
 	vent.name = "magma_wall_vent"
+	vent.rotation.y = PI if west else 0.0
 	vent.position = pos
 	root.add_child(vent)
 	L.box(vent, "vent_frame", Vector3.ZERO, Vector3(0.34, 1.48, 2.98), game.mats.iron, false)
 	L.box(vent, "glowing_magma", Vector3(-0.17, 0, 0), Vector3(0.09, 0.93, 2.5), game.mats.slag, false)
+	var bars: Array[Transform3D] = []
 	for i in 7:
-		L.box(vent, "vent_louver", Vector3(-0.25, 0, (i - 3) * 0.34), Vector3(0.12, 1.08, 0.12), game.mats.iron, false)
+		bars.append(Transform3D(Basis.IDENTITY.scaled(Vector3(.12,1.08,.12)), Vector3(-.25,0,(i-3)*.34)))
+	L.instances(vent, "vent_louvers", BoxMesh.new(), game.mats.iron, bars)
 	L.focus_light(vent, Vector3(-0.36, 0.1, 0), Vector3(-3.9, -0.9, 0), Color("ff5926"), 4.7, 38.0, 0.5)
 
 

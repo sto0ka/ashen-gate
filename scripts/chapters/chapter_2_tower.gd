@@ -88,7 +88,12 @@ static func _ward_waymark(game, root: Node3D, id: String, pos: Vector3, yaw: flo
 	plaque.add_child(label)
 
 static func _lower_nave(game, root: Node3D) -> void:
-	L.slab(root, "lower_nave", Rect2(-16, -11, 32, 38), 0, game.mats.stone)
+	L.slab(root, "lower_nave", Rect2(-16, -11, 32, 38), 0, game.mats.floor)
+	L.vestment(root, Vector3(0,.014,15.0), Vector2(4.0,24.0), Color("771e40"), 6)
+	for x: float in [-9.0, 9.0]:
+		for z: float in [22, 9.5]:
+			L.box(root, "choir_standard", Vector3(x, 12.98, z), Vector3(2.8,.14,.14), game.mats.brass, false)
+			L.vestment(root, Vector3(x, 10.0, z), Vector2(2.3,6.0), Color("53215b"))
 	L.box(root, "choir_foundation", Vector3(0, 2.475, -10.99), Vector3(32, 5.95, 0.8), game.mats.dark)
 	for x: float in [-9.65, 9.65]:
 		L.box(root, "nave_south_wall", Vector3(x, 7.85, 27), Vector3(12.7, 16.7, 1.1), game.mats.dark)
@@ -97,6 +102,7 @@ static func _lower_nave(game, root: Node3D) -> void:
 		L.box(root, "nave_side_wall_south", Vector3(x, 7.85, 19.35), Vector3(1.1, 16.7, 15.5), game.mats.dark)
 		L.box(root, "nave_side_wall_north", Vector3(x, 7.85, -10.7), Vector3(1.1, 16.7, 1), game.mats.dark)
 		for z: float in [15, 9.5, 3.5, -4.0]:
+			L.pier_trim(root, Vector3(x * .90625, 0, z), .75, 7.3, game.mats)
 			L.cylinder(root, "nave_clustered_pier", Vector3(x * 0.90625, 3.65, z), 0.75, 7.3, game.mats.stone, true, 12)
 			L.cylinder(root, "nave_capital", Vector3(x * 0.90625, 7.25, z), 0.96, 0.54, game.mats.brass, false, 12)
 			game._torch(Vector3(x * 0.91, 3.2, z))

@@ -166,6 +166,8 @@ func _build_menu() -> void:
 	_add_graphics_checkbox(graphics_grid, "ssr", "SSR Reflections")
 	_add_graphics_checkbox(graphics_grid, "ssao", "SSAO")
 	_add_graphics_checkbox(graphics_grid, "msaa", "4× MSAA")
+	_add_graphics_checkbox(graphics_grid, "ssil", "Indirect Lighting")
+	_add_graphics_checkbox(graphics_grid, "upscale", "FSR (75%)")
 
 	var reference := PanelContainer.new()
 	reference.add_theme_stylebox_override("panel", _panel_style(Color("1c171b"), Color("493629"), 14.0))

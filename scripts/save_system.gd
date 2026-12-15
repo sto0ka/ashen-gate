@@ -14,6 +14,8 @@ const DEFAULT_SETTINGS := {
 	"ssr": true,
 	"ssao": true,
 	"msaa": true,
+	"ssil": true,
+	"upscale": false,
 }
 
 const WEAPON_AND_KEY_FIELDS := ["has_arbalest", "has_thurible", "has_voltaic", "has_ashen_key"]
@@ -37,7 +39,7 @@ static func normalize_settings(settings: Dictionary) -> Dictionary:
 	var difficulty: Variant = settings.get("difficulty")
 	if difficulty is String and difficulty in DIFFICULTIES:
 		result.difficulty = difficulty
-	for key: String in ["volumetric_fog", "ssr", "ssao", "msaa"]:
+	for key: String in ["volumetric_fog", "ssr", "ssao", "msaa", "ssil", "upscale"]:
 		var enabled: Variant = settings.get(key)
 		if enabled is bool:
 			result[key] = enabled

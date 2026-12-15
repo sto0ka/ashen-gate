@@ -326,6 +326,7 @@ static func build(game, st: Dictionary) -> void:
 	var landmarks := L.add_far_landmarks(game, root, Vector3.ZERO)
 	ctx["landmarks"] = landmarks
 	_approach(game, root)
+	_drowned_quays(root, game.mats)
 	_gatehouse(game, root, st, ctx)
 	_cloister(game, root, st, ctx)
 	_cistern(game, root, st, ctx)
@@ -377,6 +378,12 @@ static func _approach(game, root: Node3D) -> void:
 		L.box(root, "approach_stair_shoulder", Vector3(side * 4.15, 0.3, 48.15), Vector3(2.0, 2.6, 0.8), m.stone)
 		_parapet(root, game, Vector3(side * 3.95, 5.0, 61.7), Vector3(0.7, 2.1, 4.0))
 		L.cone(root, "approach_finial", Vector3(side * 4.15, 7.4, 60.2), 0.34, 0.05, 1.2, m.stone, 6)
+		# A row of lamps traces the descent to the quay.
+		for z: float in [51.0, 56.5]:
+			var y := (z-stair_foot.z) * stair_top.y / stair_run + 1.38
+			game._torch(Vector3(3.55 * side, y, z))
+		var coping := L.box(root, "stair_coping", flank_center + Vector3.UP * 1.33, Vector3(.83,.14,stair_foot.distance_to(stair_top)), m.iron, false)
+		coping.rotation.x = stair_flank.rotation.x
 	L.box(root, "approach_back_wall", Vector3(0, 7.5, 63.65), Vector3(8.8, 5.0, 0.9), m.dark)
 	var arch := L.archway(root, "east_road_arch", Vector3(0, 6.0, 63.1), 5.2, 3.8, 0.7, m.stone, m.brass)
 	arch.rotation.z = 0.04
@@ -392,6 +399,8 @@ static func _gatehouse(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> v
 	L.slab(root, "outer_viaduct", Rect2(-5.8, 35, 11.6, 13), 0, m.floor)
 	for x: float in [-4.95, 4.95]:
 		L.box(root, "viaduct_gate_pier", Vector3(x, 2.4, 47.9), Vector3(1.5, 4.8, 1.1), m.dark)
+		L.vestment(root, Vector3(x, 3.06, 48.62), Vector2(1.26, 3.25), Color("802734"))
+		L.box(root, "standard_beam", Vector3(x, 4.68, 48.62), Vector3(1.9,.10,.14), m.brass, false)
 		L.cone(root, "viaduct_gate_pinnacle", Vector3(x, 5.7, 47.9), 0.8, 0.08, 1.8, m.stone, 6)
 	for x: float in [-5.6, 5.6]:
 		L.box(root, "viaduct_parapet", Vector3(x, 0.55, 41.7), Vector3(0.8, 1.7, 13.2), m.stone)
@@ -1054,6 +1063,7 @@ static func _basin(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> void:
 	_tithe_wall(game, root)
 	for x: float in [-7.2, 7.2]:
 		for z: float in [-13.1, 3, 10.8]:
+			L.pier_trim(root, Vector3(x, 0, z), .74, 5.6, m)
 			L.cylinder(root, "basin_column", Vector3(x, 2.8, z), 0.74, 5.6, m.stone, true, 12)
 			game._torch(Vector3(x * 0.88, 2.6, z))
 	var idle_rune: Material = game._material(Color("9e6941"), true)
@@ -2591,3 +2601,36 @@ static func _chalk(parent: Node3D, text: String, pos: Vector3, rot: Vector3, fon
 	label.rotation = rot
 	parent.add_child(label)
 	return label
+
+static func _drowned_quays(root: Node3D, m: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 407
+	var masonry: Array[Transform3D] = []
+	var roofs: Array[Transform3D] = []
+	var lights: Array[Transform3D] = []
+	for side: float in [-1, 1]:
+		# Foundations below the outer curtain, clear of the playable bridge.
+		masonry.append(Transform3D(Basis.IDENTITY.scaled(Vector3(24, 14, 10)), Vector3(side*19, -7.0, 26)))
+		for row in 3:
+			for i in 9:
+				var x := side * (11.0 + i * 5.8 + rng.randf_range(-.8,.8))
+				var z := 35.0 + row * 6.4 + rng.randf_range(-1.0,1.0)
+				var y := rng.randf_range(-6.5, .4) - row * 1.35
+				var w := rng.randf_range(3.0, 5.2)
+				if i % 4 == 1 and row == 0:
+					y += 5.2 if side < 0 else 8.0
+				masonry.append(Transform3D(Basis.IDENTITY.scaled(Vector3(w, y+15, w)), Vector3(x, (y-15)*.5, z)))
+				var h := 6.0 if y > 1.0 else 2.8
+				roofs.append(Transform3D(Basis(Vector3.UP,PI*.25).scaled(Vector3(w*.78,h,w*.78)), Vector3(x,y+h*.5,z)))
+				if y > -3.0:
+					for j in [-1,1]:
+						lights.append(Transform3D(Basis.IDENTITY.scaled(Vector3(.25,1.0,.08)),Vector3(x+j*.55,y-1.3,z+w*.5)))
+	var roof := CylinderMesh.new()
+	roof.radial_segments = 4
+	roof.top_radius = .015
+	roof.bottom_radius = 1.0
+	roof.height = 1.0
+	for batch in [L.instances(root, "quay_houses", BoxMesh.new(), m.dark, masonry),
+			L.instances(root, "quay_roofs", roof, m.iron, roofs),
+			L.instances(root, "quay_windows", BoxMesh.new(), m.ember, lights)]:
+		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

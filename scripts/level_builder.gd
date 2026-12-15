@@ -317,6 +317,8 @@ static func vaulted_rib(parent: Node3D, pos: Vector3, span_x: float, height: flo
 	var arc_width := 1.0 - cos(arc_angle)
 	var arc_height := sin(arc_angle)
 	var thickness := clampf(span_x * 0.038, 0.32, 0.85)
+	var blocks: Array[Transform3D] = []
+	var fillets: Array[Transform3D] = []
 	for side: float in [-1.0, 1.0]:
 		var previous := Vector3(side * half_span, 0.0, 0.0)
 		for i in range(1, 9):
@@ -324,10 +326,14 @@ static func vaulted_rib(parent: Node3D, pos: Vector3, span_x: float, height: flo
 			var x := side * half_span * (1.0 - (1.0 - cos(theta)) / arc_width)
 			var point := Vector3(x, height * sin(theta) / arc_height, 0.0)
 			var chord := point - previous
-			var segment := box(rib, "rib_stone", (previous + point) * 0.5, Vector3(chord.length() + thickness * 0.4, thickness, thickness * 1.45), mat, false)
-			segment.rotation.z = atan2(chord.y, chord.x)
-			box(segment, "rib_molding", Vector3(0.0, -side * thickness * 0.5, 0.0), Vector3(chord.length() + thickness * 0.2, thickness * 0.24, thickness), trim_mat, false)
+			var frame := Transform3D(Basis(Vector3.BACK, atan2(chord.y, chord.x)), (previous + point) * 0.5)
+			blocks.append(frame.scaled_local(Vector3(chord.length() + thickness * 0.4, thickness, thickness * 1.45)))
+			for edge: float in [-1.0, 1.0]:
+				var molding := frame.translated_local(Vector3(0, side * thickness * 0.5, edge * thickness * 0.55))
+				fillets.append(molding.scaled_local(Vector3(chord.length() + thickness * 0.2, thickness * 0.16, thickness * 0.16)))
 			previous = point
+	instances(rib, "rib_stone", BoxMesh.new(), mat, blocks)
+	instances(rib, "rib_molding", BoxMesh.new(), trim_mat, fillets)
 	var boss := box(rib, "vault_boss", Vector3(0.0, height - thickness * 0.2, 0.0), Vector3.ONE * thickness * 1.4, trim_mat, false)
 	boss.rotation.z = PI * 0.25
 	return rib
@@ -1278,12 +1284,12 @@ static func _landmark_stacks(root: Node3D, iron: Material, bottom: float) -> voi
 		glow.light_volumetric_fog_energy = 0.6
 		stack.add_child(glow)
 		lights.append(glow)
-		_landmark_plume(stack, Vector3(0, top + 1.6, 0), 40, 7.0, Vector2(2.4, 4.0), 4.5, Color(0.86, 0.46, 0.22, 0.42), Color(0.2, 0.19, 0.2, 0.38), false)
-		_landmark_plume(stack, Vector3(0, top + 1.2, 0), 28, 3.2, Vector2(4.0, 7.0), 0.35, Color(1.0, 0.62, 0.25, 1.0), Color(1.0, 0.3, 0.08, 0.6), true)
+		furnace_plume(stack, Vector3(0, top + 1.6, 0), 40, 7.0, Vector2(2.4, 4.0), 4.5, Color(0.86, 0.46, 0.22, 0.42), Color(0.2, 0.19, 0.2, 0.38), false)
+		furnace_plume(stack, Vector3(0, top + 1.2, 0), 28, 3.2, Vector2(4.0, 7.0), 0.35, Color(1.0, 0.62, 0.25, 1.0), Color(1.0, 0.3, 0.08, 0.6), true)
 	root.set_meta("stack_lights", lights)
 	root.set_meta("stack_glow_material", ember)
 
-static func _landmark_plume(parent: Node3D, pos: Vector3, amount: int, lifetime: float, speed: Vector2, quad_size: float, start: Color, end: Color, additive: bool) -> GPUParticles3D:
+static func furnace_plume(parent: Node3D, pos: Vector3, amount: int, lifetime: float, speed: Vector2, quad_size: float, start: Color, end: Color, additive: bool) -> GPUParticles3D:
 	var plume := GPUParticles3D.new()
 	plume.name = "stack_embers" if additive else "stack_smoke"
 	plume.position = pos
@@ -1908,3 +1914,57 @@ static func chalk_hands(raft: Node3D, y: float, z: float, mats: Dictionary) -> v
 			var thumb := box(hand, "thumb", Vector3(0.134, 0, 0.02 - j * 0.09),
 				Vector3(0.044, 0.003, 0.13), mats.hesk_chalk, false)
 			thumb.rotation.y = -0.9 + j * 0.3
+
+# Batch repeated trim by material, leaving physics and interactive meshes independent.
+static func instances(parent: Node3D, label: String, mesh: Mesh, mat: Material, frames: Array[Transform3D]) -> MultiMeshInstance3D:
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = frames.size()
+	for i in frames.size():
+		batch.set_instance_transform(i, frames[i])
+	var visual := MultiMeshInstance3D.new()
+	visual.name = label
+	visual.material_override = mat
+	visual.multimesh = batch
+	parent.add_child(visual)
+	return visual
+
+
+static func vestment(root: Node3D, pos: Vector3, size: Vector2, dye: Color, repeats := 1) -> void:
+	var cloth := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = size
+	quad.subdivide_width = 24
+	quad.subdivide_depth = 12
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://shaders/vestment.gdshader")
+	material.set_shader_parameter("dye", dye)
+	material.set_shader_parameter("repeats", float(repeats))
+	material.set_shader_parameter("hanging", repeats == 1)
+	cloth.mesh = quad
+	cloth.material_override = material
+	cloth.position = pos
+	cloth.name = "votive_banner" if repeats == 1 else "processional_runner"
+	if repeats > 1:
+		cloth.rotation.x = -PI * 0.5
+		cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(cloth)
+
+
+static func pier_trim(root: Node3D, foot: Vector3, radius: float, height: float, mats: Dictionary) -> void:
+	var bands: Array[Transform3D] = []
+	for spec: Vector3 in [Vector3(.12, 1.18, .24), Vector3(.38, 1.06, .08),
+			Vector3(height-.52, 1.06, .09), Vector3(height-.2, 1.18, .22)]:
+		bands.append(Transform3D(Basis.IDENTITY.scaled(Vector3(spec.y*radius, spec.z, spec.y*radius)), foot + Vector3.UP * spec.x))
+	var ring := CylinderMesh.new()
+	ring.height = 1.0
+	ring.top_radius = 1.0
+	ring.bottom_radius = 1.0
+	ring.radial_segments = 12
+	instances(root, "pier_bands", ring, mats.brass, bands)
+	var shafts: Array[Transform3D] = []
+	for i in 8:
+		var offset := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 8.0) * radius * .95
+		shafts.append(Transform3D(Basis.IDENTITY.scaled(Vector3(.09, height-.78, .09)), foot + offset + Vector3.UP * (height*.5-.055)))
+	instances(root, "pier_shafts", ring, mats.dark, shafts)

@@ -274,7 +274,7 @@ func _setup_materials() -> void:
 	mats.stone.albedo_texture = pbr_stone.albedo
 	mats.stone.normal_enabled = true
 	mats.stone.normal_texture = pbr_stone.normal
-	mats.stone.normal_scale = 1.4
+	mats.stone.normal_scale = 0.95
 	mats.stone.roughness_texture = pbr_stone.roughness
 	mats.stone.uv1_triplanar = true
 	mats.stone.uv1_scale = Vector3(0.32, 0.32, 0.32)
@@ -283,7 +283,7 @@ func _setup_materials() -> void:
 	mats.dark.albedo_texture = pbr_dark.albedo
 	mats.dark.normal_enabled = true
 	mats.dark.normal_texture = pbr_dark.normal
-	mats.dark.normal_scale = 1.45
+	mats.dark.normal_scale = 1.05
 	mats.dark.roughness_texture = pbr_dark.roughness
 	mats.dark.uv1_triplanar = true
 	mats.dark.uv1_scale = Vector3(0.32, 0.32, 0.32)
@@ -292,7 +292,7 @@ func _setup_materials() -> void:
 	mats.basalt.albedo_texture = pbr_basalt.albedo
 	mats.basalt.normal_enabled = true
 	mats.basalt.normal_texture = pbr_basalt.normal
-	mats.basalt.normal_scale = 1.55
+	mats.basalt.normal_scale = 1.15
 	mats.basalt.roughness_texture = pbr_basalt.roughness
 	mats.basalt.uv1_triplanar = true
 	mats.basalt.uv1_scale = Vector3(0.34, 0.34, 0.34)
@@ -302,7 +302,7 @@ func _setup_materials() -> void:
 	mats.floor.normal_enabled = true
 	mats.floor.normal_texture = floor_nrm
 	mats.floor.normal_scale = 1.35
-	mats.floor.roughness = 0.74
+	mats.floor.roughness = 0.57
 	mats.floor.uv1_triplanar = true
 	mats.floor.uv1_scale = Vector3(0.30, 0.30, 0.30)
 
@@ -320,7 +320,7 @@ func _setup_materials() -> void:
 	mats.iron.normal_enabled = true
 	mats.iron.normal_texture = iron_nrm
 	mats.iron.metallic = 0.84
-	mats.iron.roughness = 0.34
+	mats.iron.roughness = 0.44
 	mats.iron.uv1_triplanar = true
 	mats.iron.uv1_scale = Vector3(0.5, 0.5, 0.5)
 
@@ -329,7 +329,7 @@ func _setup_materials() -> void:
 	mats.brass.normal_enabled = true
 	mats.brass.normal_texture = brass_nrm
 	mats.brass.metallic = 0.88
-	mats.brass.roughness = 0.28
+	mats.brass.roughness = 0.38
 	mats.brass.uv1_triplanar = true
 	mats.brass.uv1_scale = Vector3(0.5, 0.5, 0.5)
 
@@ -349,6 +349,10 @@ func _setup_materials() -> void:
 	mats.clay.uv1_triplanar = true
 	mats.clay.uv1_scale = Vector3(0.42, 0.42, 0.42)
 
+	# Keep masonry courses continuous across adjacent slabs and stair treads.
+	for surface: StandardMaterial3D in [mats.stone, mats.dark, mats.floor, mats.basalt]:
+		surface.uv1_world_triplanar = true
+	mats.floor.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mats.moss = _material(Color("284236"))
 	mats.ember = _material(Color("ff9244"), true)
 	mats.mana = _material(Color("45d8ee"), true)
@@ -398,11 +402,14 @@ func _setup_world() -> void:
 	world.environment = env
 	add_child(world)
 	var moon := DirectionalLight3D.new()
+	moon.name = "Moonlight"
 	moon.rotation_degrees = Vector3(-48, -32, 0)
 	moon.light_color = Color("9ab0d4")
 	moon.light_energy = 0.78
 	moon.shadow_enabled = true
-	moon.shadow_blur = 2.0
+	moon.shadow_blur = 1.45
+	moon.directional_shadow_max_distance = 46.0
+	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(moon)
 
 # --- Chapter builder hooks ---
@@ -673,10 +680,11 @@ func _torch(pos: Vector3, group_tag: String = "") -> void:
 	var flame_mesh := MeshInstance3D.new()
 	flame_mesh.name = "torch_flame_shader"
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.56, 0.85)
+	quad.size = Vector2(0.74, 1.05)
 	flame_mesh.mesh = quad
+	flame_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flame_mesh.material_override = mats.flame
-	flame_mesh.position = pos + Vector3(0, 0.86, 0)
+	flame_mesh.position = pos + Vector3(0, 0.94, 0)
 	level_root.add_child(flame_mesh)
 	var l := _light(pos + Vector3(0, 0.92, 0), Color("ff9248"), 3.2, 11.0)
 	torches.append(l)
@@ -1635,7 +1643,12 @@ func _animate_weapon_3d(delta: float, move: Vector2, sprinting: bool) -> void:
 	var rest := _weapon_rest_transform()
 	var pos: Vector3 = rest.pos
 	var rot: Vector3 = rest.rot
-	var bob_scale := 0.65 if sprinting else 1.0
+	var bob_scale := 0.65 if sprinting else (0.42 if Input.is_key_pressed(KEY_CTRL) else 1.0)
+	# Blend breathing out during movement. Let the hands settle just after the camera.
+	var breath := sin(elapsed * 1.85) * (1.0 - move.length())
+	pos.y += breath * .0035 - landing_dip * .16
+	rot.x += breath * .007 - landing_dip * .26
+	rot.y += weapon_sway.x * .38
 	pos.x += sin(elapsed * 6.0) * 0.015 * move.length() * bob_scale + weapon_sway.x
 	pos.y += sin(elapsed * 12.0) * 0.014 * move.length() * bob_scale + weapon_sway.y - equip_offset - heal_anim_time * 0.25
 	rot.z += -move.x * 0.055
@@ -2001,6 +2014,9 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	gate_open = bool(st.get("gate_open", false))
 
 	Visuals.configure_environment(world_env, chapter_id)
+	var moon := get_node("Moonlight") as DirectionalLight3D
+	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff")}[chapter_id]
+	moon.light_energy = 0.92 if chapter_id == "ch3_kiln" else 0.74
 	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 	audio_3d.set_chapter(chapter_id, str(meta.get("acoustics", "cathedral")))
 

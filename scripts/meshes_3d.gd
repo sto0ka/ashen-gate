@@ -302,7 +302,11 @@ static func _sprite_rig(kind: String, path: String, height: float, glow_uv: Vect
 		if image.is_compressed():
 			image.decompress()
 		var maps := _sculpt_sprite(image)
-		maps["albedo"] = albedo
+		# Minify distant silhouettes and preserve the source art at close range.
+		if not image.has_mipmaps():
+			image.fix_alpha_edges()
+			image.generate_mipmaps()
+		maps["albedo"] = ImageTexture.create_from_image(image)
 		_sprite_assets[path] = maps
 	var art := _sprite_assets[path]
 	var material := ShaderMaterial.new()
@@ -847,6 +851,10 @@ static func animate_enemy_rig(rig: Node3D, t: float, speed: float, windup: float
 	var hip_y: float = rig.get_meta("hip_y")
 	var hovering: bool = rig.get_meta("hovering", false)
 	var stride := clampf(speed / 3.4, 0.0, 1.0)
+	# Offset breathing and levitation without consuming the gameplay RNG.
+	if not rig.has_meta("idle_phase"):
+		rig.set_meta("idle_phase", fposmod(float(rig.get_instance_id() % 997) * 1.7, TAU))
+	var idle_time := t + float(rig.get_meta("idle_phase"))
 	var previous_phase: float = rig.get_meta("walk_phase", 0.0)
 	var next_phase := previous_phase + delta * maxf(speed, 0.0) * 2.3
 	var phase := fposmod(next_phase, TAU)
@@ -863,10 +871,11 @@ static func animate_enemy_rig(rig: Node3D, t: float, speed: float, windup: float
 	var bob := lerpf(-0.03, 0.05, step_wave * step_wave) * stride * hip_y
 	var sway := -step_wave * stride * hip_y * 0.045
 	if hovering:
-		bob = 0.22 + sin(t * 2.8) * 0.10
+		bob = 0.22 + sin(idle_time * 2.8) * 0.10
 		sway *= 0.40
 
-	var pose_scale := Vector3(1.0 + 0.07 * charge - 0.035 * strike, 1.0 - 0.14 * charge + 0.055 * strike, 1.0)
+	var breath := sin(idle_time * 2.4) * .013 * (1.0 - stride) * (1.0 - progress)
+	var pose_scale := Vector3(1.0 + breath + 0.07 * charge - 0.035 * strike, 1.0 - 0.14 * charge + 0.055 * strike, 1.0)
 	var sway_axis := Vector3(cos(body.rotation.y), 0.0, -sin(body.rotation.y))
 	var pose := sway_axis * sway
 	pose.y = hip_y * pose_scale.y + bob
@@ -900,7 +909,7 @@ static func animate_enemy_rig(rig: Node3D, t: float, speed: float, windup: float
 	material.set_shader_parameter("walk_phase", phase)
 	material.set_shader_parameter("walk_speed", stride * (0.18 if hovering else 1.0))
 	material.set_shader_parameter("ground_lift", 0.0 if hovering else actual_lift / (height * body.scale.y))
-	material.set_shader_parameter("idle_time", t)
+	material.set_shader_parameter("idle_time", idle_time)
 	material.set_shader_parameter("facing_flip", facing)
 	material.set_shader_parameter("attack_phase", progress)
 	material.set_shader_parameter("hit_recoil", recoil)

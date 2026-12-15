@@ -120,42 +120,33 @@ static func configure_environment(env: Environment, stage: Variant) -> void:
 				chapter = 2
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
-	var sky_mat := ProceduralSkyMaterial.new()
+	var sky_mat := ShaderMaterial.new()
+	sky_mat.shader = preload("res://shaders/vespers.gdshader")
+	sky_mat.set_shader_parameter("zenith", [Color("09152d"), Color("180e39"), Color("231727")][chapter])
+	sky_mat.set_shader_parameter("horizon", [Color("7293ad"), Color("a27896"), Color("dc6a3c")][chapter])
+	sky_mat.set_shader_parameter("corona", [Color("c3edff"), Color("ffcb9b"), Color("ff9045")][chapter])
+	sky_mat.set_shader_parameter("moon_strength", [1.0, 0.85, 0.0][chapter])
 	if chapter == 0:
-		sky_mat.sky_top_color = Color("0a1120")
-		sky_mat.sky_horizon_color = Color("36465e")
-		sky_mat.ground_bottom_color = Color("080b10")
-		sky_mat.ground_horizon_color = Color("1d2633")
-		env.fog_light_color = Color("2e3c4e")
-		env.fog_density = 0.012
+		env.fog_light_color = Color("465e77")
+		env.fog_density = 0.010
 		env.volumetric_fog_albedo = Color("4f6480")
 		env.volumetric_fog_density = 0.014
 		env.ambient_light_color = Color("9eafca")
 		env.ambient_light_energy = 0.70
 	elif chapter == 1:
-		sky_mat.sky_top_color = Color("110a24")
-		sky_mat.sky_horizon_color = Color("49375f")
-		sky_mat.ground_bottom_color = Color("090612")
-		sky_mat.ground_horizon_color = Color("241738")
-		env.fog_light_color = Color("382854")
+		env.fog_light_color = Color("453863")
 		env.fog_density = 0.011
 		env.volumetric_fog_albedo = Color("664c88")
 		env.volumetric_fog_density = 0.016
 		env.ambient_light_color = Color("afa2c7")
 		env.ambient_light_energy = 0.67
 	else:
-		sky_mat.sky_top_color = Color("1a0b0a")
-		sky_mat.sky_horizon_color = Color("673a2b")
-		sky_mat.ground_bottom_color = Color("100605")
-		sky_mat.ground_horizon_color = Color("381810")
-		env.fog_light_color = Color("46251c")
-		env.fog_density = 0.012
-		env.volumetric_fog_albedo = Color("78402e")
+		env.fog_light_color = Color("67372e")
+		env.fog_density = 0.010
+		env.volumetric_fog_albedo = Color("83524a")
 		env.volumetric_fog_density = 0.016
-		env.ambient_light_color = Color("c5a291")
+		env.ambient_light_color = Color("cfbdc1")
 		env.ambient_light_energy = 0.70
-	sky_mat.sky_curve = 0.14
-	sky_mat.sun_angle_max = 18.0
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -169,7 +160,7 @@ static func configure_environment(env: Environment, stage: Variant) -> void:
 	env.volumetric_fog_detail_spread = 2.0
 	env.ssao_enabled = true
 	env.ssao_radius = 1.35
-	env.ssao_intensity = 1.25
+	env.ssao_intensity = 1.65
 	env.ssao_power = 1.12
 	env.ssil_enabled = true
 	env.ssil_radius = 5.0
@@ -179,17 +170,17 @@ static func configure_environment(env: Environment, stage: Variant) -> void:
 
 	# Filmic ACES + HDR Bloom + Contrast
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.22
+	env.tonemap_exposure = [1.25, 1.18, 1.32][chapter]
 	env.tonemap_white = 6.0
 	env.glow_enabled = true
 	env.glow_intensity = 0.72
 	env.glow_strength = 1.0
-	env.glow_bloom = 0.10
-	env.glow_hdr_threshold = 0.85
+	env.glow_bloom = 0.035
+	env.glow_hdr_threshold = 1.08
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.04
-	env.adjustment_saturation = 1.10
+	env.adjustment_saturation = 1.02
 
 # Persistent Prodeus-style blood / scorch / frost decals projected onto stone floors & walls
 static func spawn_decal(parent: Node3D, pos: Vector3, kind: String = "blood", scale_xz: float = 1.6) -> void:
@@ -250,6 +241,8 @@ static func spawn_ambient_particles(parent: Node3D, kind: String, center: Vector
 	p.amount = amount
 	p.lifetime = 5.5 if kind == "ash" else 4.2
 	p.preprocess = 3.0
+	p.visibility_aabb = AABB(-extents - Vector3.ONE * 12.0, extents * 2.0 + Vector3.ONE * 24.0)
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = extents
@@ -266,16 +259,20 @@ static func spawn_ambient_particles(parent: Node3D, kind: String, center: Vector
 		pm.initial_velocity_max = 1.35
 		pm.color = Color(1.0, 0.52, 0.18, 0.90)
 	pm.spread = 28.0
-	pm.scale_min = 0.04
-	pm.scale_max = 0.10
+	pm.scale_min = 0.10
+	pm.scale_max = 0.38
+	pm.angular_velocity_min = -90.0
+	pm.angular_velocity_max = 90.0
+	pm.color_ramp = _alpha_ramp(0.12, 0.64)
 	p.process_material = pm
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.11, 0.11)
+	quad.size = Vector2(0.065, 0.14) if kind == "ember" else Vector2(0.095, 0.07)
 	var mat := StandardMaterial3D.new()
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.vertex_color_use_as_albedo = true
+	mat.albedo_texture = _soft_dot_texture()
 	if kind == "ember":
 		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		mat.emission_enabled = true
@@ -534,6 +531,11 @@ static func apply_graphics_settings(env: Environment, viewport: Viewport, settin
 		env.ssr_enabled = bool(settings["ssr"])
 	if settings.has("ssao"):
 		env.ssao_enabled = bool(settings["ssao"])
+	if settings.has("ssil"):
+		env.ssil_enabled = bool(settings.ssil)
+	if settings.has("upscale"):
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if settings.upscale else Viewport.SCALING_3D_MODE_BILINEAR
+		viewport.scaling_3d_scale = .75 if settings.upscale else 1.0
 	if settings.has("msaa"):
 		viewport.msaa_3d = Viewport.MSAA_4X if bool(settings["msaa"]) else Viewport.MSAA_DISABLED
 
