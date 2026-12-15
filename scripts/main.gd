@@ -2173,6 +2173,10 @@ func _update_prompt() -> void:
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
 		labels.prompt.text = "[ E ] SPEAK WITH SERAPHINA AT THE THRESHOLD"
 		return
+	if chapter_id == "ch2_tower":
+		labels.prompt.text = ChapterTower.Stillhouse.interact(self)
+		if not labels.prompt.text.is_empty():
+			return
 	var vigil_prompt := HeskVigil.interaction(self)
 	if not vigil_prompt.is_empty():
 		labels.prompt.text = vigil_prompt
@@ -2598,6 +2602,9 @@ func _update_fire_patches(delta: float) -> void:
 			patch.node.get_child(0).transparency = 1.0 - fade
 
 func _handle_frost_world_hit(col: Object, hit_pos: Vector3) -> void:
+	if chapter_id == "ch2_tower" and col == level_root.get_meta("stillhouse").pipe:
+		ChapterTower.Stillhouse.release(self, true)
+		return
 	if chapter_id == "ch1_court":
 		for ch in water_channels:
 			if col == ch.node or hit_pos.distance_to(ch.pos) < 3.4:
@@ -3332,6 +3339,8 @@ func _use() -> void:
 			return
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
+		return
+	if chapter_id == "ch2_tower" and not ChapterTower.Stillhouse.interact(self, true).is_empty():
 		return
 	if not HeskVigil.interaction(self, true).is_empty():
 		return

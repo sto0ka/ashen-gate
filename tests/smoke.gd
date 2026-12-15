@@ -130,12 +130,60 @@ func _court() -> bool:
 	assert(await _cross(Vector3(0, 0.1, -42), Vector3(0, 0.1, -44.3), "ch2_tower", Vector3(0, 0.1, 33)))
 	return true
 
+func _stillhouse() -> bool:
+	const Room = preload("res://scripts/chapters/stillhouse.gd")
+	game.player.global_position = Vector3(-22, 0.1, 10)
+	assert(game.player.move_and_collide(Vector3.BACK * 3.1) == null)
+	await _frames(6)
+	assert(game.story_flags.has("stillhouse_map"))
+	game.player.global_position = Vector3(-22, 0.1, 18)
+	assert(game.player.test_move(game.player.global_transform, Vector3.BACK * 4))
+	game.player.global_position = Room.VALVE + Vector3.RIGHT
+	game._update_prompt()
+	assert(game.labels.prompt.text.contains("BLEED"))
+	game._use()
+	assert(game._state().stillhouse_vented and not game._state().stillhouse_frozen)
+	game.player.global_position = Vector3(-22, 0.1, 18)
+	assert(game.player.move_and_collide(Vector3.BACK * 4) == null)
+	game.player.global_position = Room.TAPS[1] + Vector3.RIGHT
+	game._use()
+	assert(game._state().stillhouse_step == 0)
+	game.player.global_position = Room.TAPS[0] + Vector3.FORWARD
+	game._use()
+	game._save_game()
+	game._load_game()
+	await _frames(4)
+	assert(game._state().stillhouse_step == 1)
+	var room: Dictionary = game.level_root.get_meta("stillhouse")
+	assert(room.lock.position.y == 6 and not room.jet.emitting)
+	game.player.global_position = Vector3(-18, 0.1, 23.5)
+	assert(game.player.test_move(game.player.global_transform, Vector3.RIGHT * 4))
+	for i in [1, 2]:
+		game.player.global_position = Room.TAPS[i] + (Vector3.RIGHT if i == 1 else Vector3.FORWARD)
+		game._use()
+	assert(game._state().stillhouse_step == 3 and game.story_flags.has("stillhouse_relay"))
+	game._use()
+	assert(game.story_flags.count("stillhouse_relay") == 1)
+	var heard: Array[String] = []
+	game.narrative.line_started.connect(func(id: String) -> void: heard.append(id))
+	game.player.global_position = Room.TAPS[0] + Vector3.FORWARD
+	game._use()
+	game._use()
+	assert(started.count("ch2_tower/pell_reply") == 1 and game.story_flags.has("pell_reply"))
+	_advance(14.0)
+	assert(heard.has("c2.pell.03"), str(heard))
+	game.player.global_position = Vector3(-18, 0.1, 23.5)
+	assert(game.player.move_and_collide(Vector3.RIGHT * 4) == null)
+	return true
+
 func _tower() -> bool:
 	var st: Dictionary = game._state()
 	assert(game.boss == null and game.wards.size() == 3)
 	await _enter_volume(Vector3(0, 0.1, 18))
 	_advance(48.0)
 	assert(st.malcor_balcony_done and st.story_world.nave_chandelier_fallen)
+	assert(await _stillhouse())
+	st = game._state()
 	_take("tower_voltaic")
 	assert(game.has_voltaic)
 	game._activate_voltaic_conduit(_by_id("conduit_lift_power"))

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Stillhouse = preload("res://scripts/chapters/stillhouse.gd")
 const Vigil = preload("res://scripts/hesk_vigil.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Meshes = preload("res://scripts/meshes_3d.gd")
@@ -31,6 +32,7 @@ static func default_state() -> Dictionary:
 		"vestibule_shut": false, "malcor_balcony_done": false, "nave_woken": false,
 		"choir_confronted": false, "lift_ambush_done": false, "bell_fallen": false,
 		"malcor_confessed": false,
+		"stillhouse_vented": false, "stillhouse_frozen": false, "stillhouse_step": 0,
 		"story_world": {
 			"nave_chandelier_fallen": false, "malcor_departed": false,
 			"belfry_shaft_open": false, "malcor_mark": "malcor_hidden",
@@ -62,6 +64,7 @@ static func build(game, st: Dictionary) -> void:
 	_vestibule(game, root)
 	_lower_nave(game, root)
 	_clockwork_gallery(game, root, st)
+	Stillhouse.build(game, root, st)
 	_pendulum_foundry(game, root, st)
 	_counterweight_lift(game, root, st)
 	_choir_loft(game, root, st)
@@ -100,7 +103,12 @@ static func _lower_nave(game, root: Node3D) -> void:
 		L.box(root, "nave_south_wall", Vector3(x, 7.85, 27), Vector3(12.7, 16.7, 1.1), game.mats.dark)
 	L.box(root, "nave_south_header", Vector3(0, 11.175, 27), Vector3(6.7, 10.05, 1.0), game.mats.dark)
 	for x: float in [-16, 16]:
-		L.box(root, "nave_side_wall_south", Vector3(x, 7.85, 19.35), Vector3(1.1, 16.7, 15.5), game.mats.dark)
+		if x < 0:
+			L.box(root, "nave_return_wall", Vector3(x, 7.85, 16.55), Vector3(1.1, 16.7, 9.9), game.mats.dark)
+			L.box(root, "nave_return_header", Vector3(x, 10.1, 23.5), Vector3(1.1, 12.2, 4), game.mats.dark)
+			L.box(root, "nave_return_corner", Vector3(x, 7.85, 26.3), Vector3(1.1, 16.7, 1.6), game.mats.dark)
+		else:
+			L.box(root, "nave_side_wall_south", Vector3(x, 7.85, 19.35), Vector3(1.1, 16.7, 15.5), game.mats.dark)
 		L.box(root, "nave_side_wall_north", Vector3(x, 7.85, -10.7), Vector3(1.1, 16.7, 1), game.mats.dark)
 		for z: float in [15, 9.5, 3.5, -4.0]:
 			L.pier_trim(root, Vector3(x * .90625, 0, z), .75, 7.3, game.mats)
@@ -136,8 +144,7 @@ static func _clockwork_gallery(game, root: Node3D, st: Dictionary) -> void:
 	L.box(root, "clockwork_entry_south_wall", Vector3(-16, 7.85, 8.925), Vector3(1, 16.7, 5.75), game.mats.dark)
 	L.box(root, "clockwork_entry_header", Vector3(-16, 11.075, 2.4), Vector3(0.9, 10.25, 7.6), game.mats.dark)
 	_ward_waymark(game, root, "ward_1", Vector3(-14.95, 6.65, 2.4), PI * 0.5)
-	for z: float in [-10, 12]:
-		L.box(root, "clockwork_end_wall", Vector3(-25, 4.6, z), Vector3(18, 9.2, 1.0), game.mats.dark)
+	L.box(root, "clockwork_end_wall", Vector3(-25, 4.6, -10), Vector3(18, 9.2, 1.0), game.mats.dark)
 	L.box(root, "clockwork_outer_wall", Vector3(-34, 4.6, 1), Vector3(1.1, 9.2, 22), game.mats.dark)
 	L.box(root, "clockwork_roof", Vector3(-25, 8.8, 1), Vector3(18.15, 0.8, 22), game.mats.dark)
 	L.hanging_chain_lamp(game, root, Vector3(-21.4, 4.65, 1.3), 3.35, BRONZE_LIGHT, 4.3, 11.5)
@@ -753,6 +760,7 @@ static func _register_routes(root: Node3D, st: Dictionary, director: Node) -> vo
 
 static func _register_story(game, root: Node3D, st: Dictionary, director: Node) -> void:
 	_register_routes(root, st, director)
+	director.register_tube("tube_stillhouse", root.get_meta("stillhouse").lamps[0])
 	for tube: Array in [
 		["tube_nave", Vector3(8.6, 2.2, 23.5), -PI * 0.5],
 		["tube_west", Vector3(-17, 2, -3), -PI * 0.5],
@@ -960,6 +968,11 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 		_voice("c2.ser.04", 0, "seraphina", "Pell’s workshop. He was your journeyman, wasn’t he?", 3.9),
 		_voice("c2.ser.05", 3.9, "seraphina", "He wrote to me near the end. I didn’t answer.", 3.4),
 	])
+	_seq(director, "pell_reply", [
+		_voice("c2.pell.01", 0, "seraphina", "His letter had one question. Could I hear him from the archive stair?", 4.8),
+		_voice("c2.pell.02", 5.1, "seraphina", "I thought if I answered, the Watch would hear me too.", 4.0),
+		_voice("c2.pell.03", 10.2, "seraphina", "Yes, Pell. Clear as a bell.", 3.7),
+	], func() -> bool: return st.stillhouse_step == 3)
 	_seq(director, "tube_east", [
 		_voice("c2.ser.06", 0, "seraphina", "The foundry. They cast the Great Bell here.", 3.4),
 		_voice("c2.ser.07", 3.4, "seraphina", "Don’t look at the table on the balcony. ...Please.", 3.9),

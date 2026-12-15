@@ -190,6 +190,16 @@ func _test_belfry_combat(game) -> bool:
 	assert(seal.collision_layer != 0 and game.wards.size() == 3)
 	assert(game.boss == null)
 	var st: Dictionary = game._state()
+	var room: Dictionary = game.level_root.get_meta("stillhouse")
+	await physics_frame
+	await physics_frame
+	var origin := Vector3(-21, 1.5, 15)
+	var query := PhysicsRayQueryParameters3D.create(origin, room.pipe.global_position, LevelBuilder.LAYER_WORLD)
+	var inlet_hit: Dictionary = game.player.get_world_3d().direct_space_state.intersect_ray(query)
+	assert(inlet_hit.get("collider") == room.pipe, str(inlet_hit))
+	game._handle_frost_world_hit(inlet_hit.collider, inlet_hit.position)
+	assert(st.stillhouse_frozen and room.lock.collision_layer == 0 and room.door.collision_layer != 0)
+	assert(not st.gear_frozen)
 	st.nave_woken = true
 	game._enemy(Vector3(0, 6, -26.8), true, "tower_choir_exec", false, "executioner")
 	var exec: CharacterBody3D

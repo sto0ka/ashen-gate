@@ -47,6 +47,8 @@ Descend the viaduct to meet **Brother Torin** and **Archivist Seraphina** at the
 
 Enter the vaulted **Lower Nave**, claim the **Voltaic Tuning Fork (`4`)** in the **Clockwork Gallery**, energize and ride the **Counterweight Lift** (shooting jammed pawls mid-ascent), swing the real **`PinJoint3D` bronze clapper pendulum** in the **Pendulum Foundry** to claim the **Cinder Thurible (`3`)**, ring the **Harmonic Chimes** in the **Choir Loft**, and shatter **Lord Malcor's Resonant Aegis** beneath the open sky of the **Belfry Sanctum**.
 
+**Optional route — The Stillhouse.** Follow the steam at the south end of the Clockwork Gallery. The valve above the stairs and the leaking inlet both control the shutter. Follow the names on the brass speaking tubes to hear what Pell did on the night of the Tithe. Once the way back to the Lower Nave opens, listen at the bench before you leave.
+
 | Lower Nave & Stained-Glass God-Rays | Pendulum Foundry (`PinJoint3D` Clapper) |
 | :---: | :---: |
 | ![Lower Nave](assets/ch2_lower_nave.png) | ![Pendulum Foundry](assets/ch2_pendulum_foundry.png) |

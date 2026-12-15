@@ -1099,8 +1099,11 @@ func _emit_voice(job: Dictionary, beat: Dictionary, tube: Node3D, via_tube: bool
 				if is_instance_valid(holder):
 					var last: Vector3 = holder.global_position + Vector3.UP * ACTOR_HEAD
 					line["world_origin"] = last
+					# Queued lines can outlive the actor, especially during a boss transition.
+					var actor_ref: WeakRef = weakref(holder)
 					line["origin_resolver"] = func() -> Variant:
-						return holder.global_position + Vector3.UP * ACTOR_HEAD if is_instance_valid(holder) else last
+						var actor := actor_ref.get_ref() as Node3D
+						return actor.global_position + Vector3.UP * ACTOR_HEAD if is_instance_valid(actor) else last
 			else:
 				var p: Variant = _resolve_pos(target_id)
 				if p is Vector3:

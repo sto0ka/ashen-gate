@@ -22,7 +22,7 @@ const ROOM_SEEDS := {
 	"ch2_tower": [
 		Vector3(0, 0, 16), Vector3(-24.5, 0, 1), Vector3(-31, 0, 6),
 		Vector3(23, 0, 6), Vector3(23, 3.5, -5), Vector3(0, 6, -19),
-		Vector3(0, 9.5, -35), Vector3(0, 7, -42),
+		Vector3(0, 9.5, -35), Vector3(0, 7, -42), Vector3(-23, 0, 24),
 	],
 	"ch3_kiln": [
 		Vector3(0, 0, 21), Vector3(-15, 6, 25), Vector3(15, 6, 25),
@@ -362,6 +362,7 @@ func _audit_stairs(chapter: String) -> void:
 			await _stair_round_trip("cistern_entry_steps")
 		"ch2_tower":
 			await _stair_round_trip("belfry_grand_stair")
+			await _stair_round_trip("stillhouse_stair")
 		"ch3_kiln":
 			await _stair_round_trip("west_rim_stair")
 			await _stair_round_trip("east_gantry_stair")

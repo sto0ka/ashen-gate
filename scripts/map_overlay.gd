@@ -126,6 +126,10 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 	draw_rect(area, Color("667875"), false, 2)
 
 func _draw_markers(bounds: Rect2, area: Rect2, chapter_id: String, state: Dictionary) -> void:
+	if chapter_id == "ch2_tower" and game.story_flags.has("stillhouse_map"):
+		var linked := int(state.get("stillhouse_step", 0)) == 3
+		_mark_exit(Vector3(-22, 0, 12), bounds, area, "arch", true, "Stillhouse")
+		_mark_exit(Vector3(-16, 0, 23.5), bounds, area, "arch", linked, "Nave")
 	for entry: Variant in _exits():
 		if entry is Dictionary:
 			_mark_exit(_position(entry), bounds, area, str(entry.get("kind", "arch")), _truthy(entry.get("active", true)), str(entry.get("label", "")))
