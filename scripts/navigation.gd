@@ -1,0 +1,96 @@
+extends RefCounted
+
+## The HUD and automap share a destination and its player-facing action.
+const Court = preload("res://scripts/chapters/chapter_1_court.gd")
+const Kiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
+
+static func current(game) -> Dictionary:
+	var st: Dictionary = game._state()
+	match game.chapter_id:
+		"ch1_court":
+			return _court(game, st)
+		"ch2_tower":
+			return _tower(game, st)
+		"ch3_kiln":
+			return _kiln(game, st)
+	return {"text": "", "target": null}
+
+
+static func _go(text: String, target: Vector3) -> Dictionary:
+	return {"text": text, "target": target}
+
+
+static func _court(game, st: Dictionary) -> Dictionary:
+	var needs_camp: bool = not st.story_world.completed_sequences.has("ch1_court/torin_camp") and not (st.has_lever or st.lever_inserted or st.siege_stage > 0)
+	if st.gate_open or not st.coldopen_done or needs_camp:
+		return _go(Court.objective_text(st), Court.objective_target(st))
+	if st.siege_stage > 0:
+		return _go("DEFEND TORIN AT THE GEARBOX", game.switch_node.global_position)
+	if not game.has_arbalest and not st.cage_dropped:
+		return _go("WEST CISTERN  ·  FIND THE ARBALEST", Vector3(-17.8, .95, -1.2))
+	if not st.cistern_raised:
+		return _go("WEST CISTERN  ·  RAISE THE SLUICE", game.cistern_sluice_lever.global_position)
+	if not st.has_lever:
+		return _go("EAST OSSUARY  ·  FIND THE CRANK", Court.objective_target(st))
+	if not st.lever_inserted:
+		return _go("FIT THE CRANK AT THE NORTH GEARBOX", game.switch_node.global_position)
+	if not st.cage_dropped:
+		return _go("COURT  ·  FREE THE HANGING WEIGHT", Vector3(3.8, 7.2, -9.5))
+	var empty: Array = game.pressure_plates.filter(func(plate: Dictionary) -> bool: return not plate.pressed)
+	if not empty.is_empty():
+		return _go("WEIGH DOWN THE SEAL PLATES  ·  %d/2" % (2 - empty.size()), empty[0].pos)
+	return _go("BOTH PLATES SET  ·  WATCH THE GEARBOX", game.switch_node.global_position)
+
+
+static func _tower(game, st: Dictionary) -> Dictionary:
+	if game.moving_lift.get("jammed", false):
+		return _go("LIFT JAMMED  ·  STRIKE THE BLUE PAWL", Vector3(.8, 4.65, -9.72))
+	# The fork is also needed after the drop. A return via the Archive Stair
+	# must point back to the gallery if the player left it behind.
+	if not game.has_voltaic and not st.taken.has("tower_voltaic"):
+		return _go("WEST GALLERY  ·  FIND THE VOLTAIC FORK", Vector3(-22.5, 1.17, -7.2))
+	if st.boss_dead:
+		if not st.story_world.belfry_shaft_open:
+			return _go("LISTEN TO MALCOR", Vector3(0, 9.5, -38))
+		return _go("DESCEND THE BELFRY SHAFT", Vector3(0, 7, -42))
+	if not st.wards.has("ward_1"):
+		if not st.gear_frozen:
+			return _go("WEST GALLERY  ·  STOP THE MOON-CLOCK", Vector3(-28, 2.2, .5))
+		return _go("BREAK THE WARD BEHIND THE CLOCK", Vector3(-31.1, 0, .5))
+	if not st.wards.has("ward_2") and is_instance_valid(game.tower_pendulum):
+		return _go("EAST FOUNDRY  ·  SWING THE CLAPPER", game.tower_pendulum.global_position)
+	if not st.wards.has("ward_3"):
+		var p: Vector3 = game.player.global_position
+		var on_stairs := absf(absf(p.x) - 11.05) < 2.4 and p.z < 8 and p.y > .2
+		if p.y < 4.8 and not on_stairs and not game.moving_lift.get("active", false):
+			var side := -1.0 if game.player.global_position.x < 0 else 1.0
+			return _go("CLIMB THE NAVE STAIRS TO THE CHOIR", Vector3(11.05 * side, 0, 7.8))
+		return _go("CHOIR LOFT  ·  TITHE CHIMES  %d/3" % game.bell_sequence_step, Vector3(-10.2, 8.5, -20))
+	if is_instance_valid(game.boss):
+		return _go("DEFEAT LORD MALCOR", game.boss.global_position)
+	return _go("ASCEND TO THE BELFRY", Vector3(0, 9.5, -33))
+
+
+static func _kiln(game, st: Dictionary) -> Dictionary:
+	if st.act_complete:
+		return {"text": "ACT I COMPLETE  ·  [ESC] MENU", "target": null}
+	if st.great_gate_open:
+		return _go("APPROACH THE HOLLOW BEYOND", Kiln.MARKS.S5_edge.pos)
+	if game.has_ashen_key:
+		if not st.colossus_dead:
+			return _go("DEFEAT THE CRUCIBLE COLOSSUS", game.boss.global_position if is_instance_valid(game.boss) else Kiln.COLOSSUS_SPAWN)
+		return _go("TURN THE ASHEN KEY  ·  %d/3" % st.gate_turns, Kiln.GATE_APPROACH)
+	if st.key_forged:
+		var hot: bool = game.level_root.has_meta("hot_key")
+		return _go("LET THE ASHEN KEY COOL" if hot else "TAKE THE ASHEN KEY", Kiln.KEY_PICKUP)
+	if not st.trough_flooded:
+		if not st.aqueduct_powered:
+			if not game.has_voltaic:
+				return _go("ARCHIVE STAIR  ·  RETURN FOR THE FORK", Vector3(7.4, 7.8, 31.9))
+			return _go("WEST AQUEDUCT  ·  POWER THE PUMP", Vector3(-19.05, 1.25, 7.25))
+		return _go("CLIMB THE FALLS TO THE VALVE", game.aqueduct_valve.global_position)
+	if not st.dam_broken:
+		return _go("EAST SMELTERY  ·  DRIVE THE ORE CART", game.ore_cart.global_position)
+	if game.level_root.has_meta("tempering"):
+		return _go("WATCH THE POUR", Kiln.KEY_PICKUP)
+	return _go("TEMPER THE KEY AT THE HOIST", game.hoist_lever.global_position)

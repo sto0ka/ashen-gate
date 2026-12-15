@@ -49,6 +49,7 @@ func _draw() -> void:
 		_print(caption, Vector2(26, 54), size.x - 52, 16, Color("c2beb3"))
 
 	_draw_grid(bounds, area)
+	_draw_landmarks(bounds, area, chapter_id, state)
 	_draw_markers(bounds, area, chapter_id, state)
 	_print("TAB CLOSE   •   CYAN ARROW YOU   •   GOLD RING OBJECTIVE   •   GOLD ARCH / SHAFT EXIT (DIM = LOCKED)   •   VIOLET WARD",
 		Vector2(26, size.y - 34), size.x - 52, 13, Color("c2beb3"))
@@ -125,11 +126,47 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 		z += step
 	draw_rect(area, Color("667875"), false, 2)
 
+# Label landmarks outside the grid so nearby markers and the player stay visible.
+const LANDMARKS := {
+	"ch1_court": [["West Cistern", -24, 4], ["East Ossuary", 22, -9], ["Portcullis", -1, -17], ["Gatehouse", 1, 34]],
+	"ch2_tower": [["Clockwork Gallery", -23, 1], ["Pendulum Foundry", 24, 3], ["Choir Loft", -8, -18], ["Belfry", 3, -35]],
+	"ch3_kiln": [["Frozen Aqueduct", -23, -2], ["Deep Smeltery", 23, -4], ["Foundry Rim", 3, 17], ["Great Gate", -1, -38]],
+}
+
+func _draw_landmarks(bounds: Rect2, area: Rect2, chapter_id: String, state: Dictionary) -> void:
+	for item: Array in LANDMARKS.get(chapter_id, []):
+		var point := _point(Vector3(item[1], 0, item[2]), bounds, area)
+		var left: bool = item[1] < 0
+		var edge := Vector2(area.position.x - 14 if left else area.end.x + 14, point.y)
+		draw_line(point, edge, Color("8da5a875"), 1.0, true)
+		draw_circle(point, 2.5, Color("9fb6ba"))
+		draw_string(ThemeDB.fallback_font, edge + Vector2(-190 if left else 8, 5), item[0],
+			HORIZONTAL_ALIGNMENT_RIGHT if left else HORIZONTAL_ALIGNMENT_LEFT, 182, 15, Color("c4d7d9"))
+	var flags: Variant = game.get("story_flags")
+	if not flags is Array:
+		return
+	if chapter_id == "ch2_tower" and flags.has("stillhouse_map"):
+		_draw_loop(bounds, area, [Vector2(-22, 12), Vector2(-22, 23.5), Vector2(-16, 23.5)],
+			"Stillhouse", int(state.get("stillhouse_step", 0)) == 3)
+	elif chapter_id == "ch3_kiln" and flags.has("post_map"):
+		_draw_loop(bounds, area, [Vector2(-26, 18), Vector2(-26, 31), Vector2(-7, 31), Vector2(-7, 27)],
+			"Blind Post", flags.has("post_diverted"))
+
+func _draw_loop(bounds: Rect2, area: Rect2, route: Array, title: String, opened: bool) -> void:
+	var points := PackedVector2Array()
+	for p: Vector2 in route:
+		points.append(_point(Vector3(p.x, 0, p.y), bounds, area))
+	var tint := FONT if opened else Color("b8a386")
+	draw_polyline(points, Color(tint, .6), 3, true)
+	var caption := Vector2(area.position.x - 204, points[0].y + 4)
+	draw_string(ThemeDB.fallback_font, caption, title, HORIZONTAL_ALIGNMENT_RIGHT, 182, 15, tint)
+	draw_string(ThemeDB.fallback_font, caption + Vector2(0, 18), "Return open" if opened else "Return barred",
+		HORIZONTAL_ALIGNMENT_RIGHT, 182, 12, tint)
+	draw_line(Vector2(area.position.x - 14, points[0].y), points[0], tint)
+	_mark_exit(Vector3(route[0].x, 0, route[0].y), bounds, area, "arch", true, "")
+	_mark_exit(Vector3(route[-1].x, 0, route[-1].y), bounds, area, "arch", opened, "")
+
 func _draw_markers(bounds: Rect2, area: Rect2, chapter_id: String, state: Dictionary) -> void:
-	if chapter_id == "ch2_tower" and game.story_flags.has("stillhouse_map"):
-		var linked := int(state.get("stillhouse_step", 0)) == 3
-		_mark_exit(Vector3(-22, 0, 12), bounds, area, "arch", true, "Stillhouse")
-		_mark_exit(Vector3(-16, 0, 23.5), bounds, area, "arch", linked, "Nave")
 	for entry: Variant in _exits():
 		if entry is Dictionary:
 			_mark_exit(_position(entry), bounds, area, str(entry.get("kind", "arch")), _truthy(entry.get("active", true)), str(entry.get("label", "")))
@@ -166,7 +203,7 @@ func _draw_markers(bounds: Rect2, area: Rect2, chapter_id: String, state: Dictio
 	var objective: Variant = game.get("objective_target")
 	if game.has_method("get_objective_target"):
 		objective = game.call("get_objective_target")
-	if objective == null:
+	elif objective == null:
 		objective = _legacy_objective(chapter_id, state, ward_entries, boss)
 	_mark(_position(objective), bounds, area, OBJECTIVE, "objective")
 
@@ -312,7 +349,9 @@ func _mark(world_pos: Variant, bounds: Rect2, area: Rect2, tint: Color, kind: St
 		"npc":
 			draw_circle(point, 5, tint, true, -1.0, true)
 			if not label.is_empty():
-				_print(label, point + Vector2(10, 4), 104, 13, tint)
+				var left := point.x < area.get_center().x
+				draw_string(ThemeDB.fallback_font, point + Vector2(-178 if left else 10, 4), label,
+					HORIZONTAL_ALIGNMENT_RIGHT if left else HORIZONTAL_ALIGNMENT_LEFT, 168, 13, tint)
 
 func _mark_exit(world_pos: Variant, bounds: Rect2, area: Rect2, kind: String, open: bool, label: String) -> void:
 	if not world_pos is Vector3 or not bounds.has_point(Vector2(world_pos.x, world_pos.z)):
@@ -340,7 +379,7 @@ func _mark_exit(world_pos: Variant, bounds: Rect2, area: Rect2, kind: String, op
 	if not open:
 		draw_line(point + Vector2(-6, 0), point + Vector2(6, 0), Color(EXIT_LOCKED, 0.9), 2.0, true)
 	if not label.is_empty():
-		_print(label, point + Vector2(12, 4), 150, 12, fill if open else Color(EXIT_LOCKED, 0.9))
+		_print(label, point + Vector2(12, 4), 290, 12, fill if open else EXIT_LOCKED.lightened(.4))
 
 func _diamond(point: Vector2, radius: float, tint: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([

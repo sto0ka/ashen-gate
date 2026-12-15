@@ -81,7 +81,12 @@ func _court() -> bool:
 	_advance(56.0)
 	assert(st.coldopen_done)
 
+	await _enter_volume(Vector3(5, .1, 25.6))
+	_advance(30)
+	assert(started.has("ch1_court/torin_camp"))
+	assert(game.get_objective_target().is_equal_approx(Vector3(-17.8, .95, -1.2)))
 	_take("court_arbalest")
+	assert(game.get_objective_target() == game.cistern_sluice_lever.global_position)
 	_take("relic_heart_vaelor")
 	assert(game.has_arbalest and game.max_hp == 135)
 	_read("ANNA’S DOLL")
@@ -150,9 +155,17 @@ func _stillhouse() -> bool:
 	assert(game._state().stillhouse_step == 0)
 	game.player.global_position = Room.TAPS[0] + Vector3.FORWARD
 	game._use()
+	# A quicksave must preserve both independent puzzles and restore guidance.
+	for bell: Node3D in game.shootable_targets:
+		if bell.get_meta("bell_idx", -1) == 0:
+			game._hit_shootable_target(bell, "arbalest")
+			break
+	assert(game.bell_sequence_step == 1)
 	game._save_game()
 	game._load_game()
 	await _frames(4)
+	assert(game.bell_sequence_step == 1 and game.labels.goal.text.contains("FORK"))
+	assert(game.get_objective_target().is_equal_approx(Vector3(-22.5, 1.17, -7.2)))
 	assert(game._state().stillhouse_step == 1)
 	var room: Dictionary = game.level_root.get_meta("stillhouse")
 	assert(room.lock.position.y == 6 and not room.jet.emitting)
@@ -186,12 +199,14 @@ func _tower() -> bool:
 	st = game._state()
 	_take("tower_voltaic")
 	assert(game.has_voltaic)
+	assert(game.get_objective_target() == game.tower_gear.global_position)
 	game._activate_voltaic_conduit(_by_id("conduit_lift_power"))
 	game.player.global_position = game.lift_call_lever.global_position + Vector3.UP
 	game._use()
 	assert(st.lift_powered and game.moving_lift.active)
 	_advance(4.0)
 	assert(game.moving_lift.jammed and st.lift_ambush_done)
+	assert(game.get_objective_target() == _target("lift_latch").global_position)
 	game._hit_shootable_target(_target("lift_latch"), "arbalest")
 	_advance(4.0)
 	assert(st.lift_unjammed and st.lift_completed)
@@ -210,7 +225,10 @@ func _tower() -> bool:
 	game._hit_tower_pendulum()
 	await create_timer(0.32).timeout
 	assert(st.wards.has("ward_2") and game.wards.size() == 1)
-	for index in 3:
+	game.player.global_position = Vector3(-7, 6.1, -19)
+	game._update_compass()
+	assert(game.labels.goal.text.contains("1/3"))
+	for index in [1, 2]:
 		for target: Node3D in game.shootable_targets:
 			if target.get_meta("bell_idx", -1) == index:
 				game._hit_shootable_target(target, "arbalest")
@@ -302,6 +320,7 @@ func _kiln() -> bool:
 	game.player.global_position = game.aqueduct_valve.global_position + Vector3.UP
 	game._use()
 	assert(st.aqueduct_powered and st.trough_flooded)
+	assert(game.get_objective_target() == game.ore_cart.global_position)
 	_read("THE TITHE ROLL")
 	assert(st.read_tithe_roll)
 	await _enter_volume(Vector3(-18.6, 0.1, -6.0))
@@ -340,6 +359,7 @@ func _kiln() -> bool:
 	_advance(4.5)
 	var hot_key: Node3D = game.level_root.get_meta("hot_key")
 	assert(st.key_forged and hot_key.get_meta("too_hot"))
+	assert(game.get_objective_target() == Kiln.KEY_PICKUP)
 	game.player.global_position = hot_key.global_position
 	game._update_pickups(0.0)
 	assert(not game.has_ashen_key and game.labels.message.text.contains("TOO HOT TO HANDLE"))

@@ -11,6 +11,7 @@ const CombatSystems = preload("res://scripts/combat_systems.gd")
 const EnemyAI = preload("res://scripts/enemy_ai.gd")
 const StoryDirector = preload("res://scripts/story_director.gd")
 const HeskVigil = preload("res://scripts/hesk_vigil.gd")
+const NavigationGuide = preload("res://scripts/navigation.gd")
 const ChapterCourt = preload("res://scripts/chapters/chapter_1_court.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const ChapterRegistry = preload("res://scripts/chapters/chapter_registry.gd")
@@ -1236,34 +1237,15 @@ func _start_parry() -> void:
 	_message("PARRY STANCE!", 0.45)
 
 func get_objective_target() -> Variant:
-	var st := _state()
-	match chapter_id:
-		"ch1_court":
-			return ChapterCourt.objective_target(st)
-		"ch2_tower":
-			if st.get("boss_dead", false):
-				return Vector3(0, 7.0, -42.0)
-			if not wards.is_empty() and is_instance_valid(wards[0]):
-				return wards[0].global_position
-			return Vector3(0, 9.5, -42.0)
-		"ch3_kiln":
-			if st.get("great_gate_open", false):
-				return null if st.get("act_complete", false) else ChapterKiln.MARKS.S5_edge.pos
-			if has_ashen_key:
-				return boss.global_position if is_instance_valid(boss) else Vector3(0, 0, -38.0)
-			if not st.get("aqueduct_powered", false):
-				return Vector3(-19.05, 1.25, 7.25)
-			if not st.get("trough_flooded", false):
-				return Vector3(-24.15, 3.02, -7.6)
-			if not st.get("dam_broken", false):
-				return Vector3(18.9, 0.7, 5.5)
-			return Vector3(3.55, 0, -5.0)
-	return null
+	return NavigationGuide.current(self).target
 
 func _update_compass() -> void:
 	if not labels.has("compass"):
 		return
-	var target: Variant = get_objective_target()
+	var guide := NavigationGuide.current(self)
+	if labels.goal.text != guide.text:
+		labels.goal.text = guide.text
+	var target: Variant = guide.target
 	if not target is Vector3:
 		labels.compass.text = "ACT I COMPLETE"
 		return
@@ -1276,7 +1258,8 @@ func _update_compass() -> void:
 	var dot_r := right.dot(flat_t)
 	var dot_f := fwd.dot(flat_t)
 	var arrow := "▲" if dot_f > 0.65 else "▼" if dot_f < -0.65 else ("►" if dot_r > 0 else "◄")
-	labels.compass.text = "%s OBJECTIVE (%dm)" % [arrow, dist]
+	var height := "  ABOVE" if to_t.y > 3.0 else ("  BELOW" if to_t.y < -3.0 else "")
+	labels.compass.text = "%s  %d m%s" % [arrow if dist > 1 else "◆", dist, height]
 
 func _refresh_journal() -> void:
 	if journal_entries.is_empty():
@@ -2009,10 +1992,10 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	rising_slag_node = null
 	held_body = null
 	held_was_hurled.clear()
-	bell_sequence_step = 0
 	ambush_dark_timer = 0.0
 	ambush_pending = false
 	var st := ChapterRegistry.ensure_state_defaults(chapter_id, _state())
+	bell_sequence_step = clampi(int(st.get("chime_step", 0)), 0, 2)
 	gate_open = bool(st.get("gate_open", false))
 
 	Visuals.configure_environment(world_env, chapter_id)
@@ -2089,28 +2072,7 @@ func _objective() -> void:
 	var meta := ChapterRegistry.get_chapter_meta(chapter_id)
 	var st := _state()
 	labels.area.text = "ASHEN GATE    /    %s" % str(meta.get("title", ""))
-	if chapter_id == "ch1_court":
-		labels.goal.text = "OBJECTIVE: " + ChapterCourt.objective_text(st)
-	elif chapter_id == "ch2_tower":
-		if st.get("boss_dead", false):
-			labels.goal.text = "OBJECTIVE: DESCEND TO THE KILN OF ASH" if st.story_world.belfry_shaft_open else "OBJECTIVE: LISTEN TO MALCOR"
-		elif wards.is_empty():
-			labels.goal.text = "OBJECTIVE: DEFEAT LORD MALCOR"
-		else:
-			labels.goal.text = "OBJECTIVE: BREAK THE THREE WARDS (%d LEFT)" % wards.size()
-	else:
-		if st.get("act_complete", false):
-			labels.goal.text = "ACT I COMPLETE — [ESC] MENU"
-		elif st.get("great_gate_open", false):
-			labels.goal.text = "OBJECTIVE: APPROACH THE HOLLOW BEYOND"
-		elif has_ashen_key and not st.get("colossus_dead", false):
-			labels.goal.text = "OBJECTIVE: DEFEAT " + _boss_display_name()
-		elif has_ashen_key:
-			labels.goal.text = "OBJECTIVE: UNSEAL THE GREAT ASHEN GATE"
-		elif st.get("trough_flooded", false) and st.get("dam_broken", false):
-			labels.goal.text = "OBJECTIVE: TEMPER THE ASHEN KEY"
-		else:
-			labels.goal.text = "OBJECTIVE: FLOOD TROUGH & SMASH SLAG DAM"
+	_update_compass()
 	var show_boss := _should_show_boss_hud()
 	if show_boss:
 		var bname := _boss_display_name()
@@ -2667,8 +2629,11 @@ func _hit_shootable_target(target: Node3D, bolt_kind: String) -> void:
 		var bpitch: float = target.get_meta("bell_pitch")
 		_sound_at("bell", target.global_position, bpitch)
 		PhysicsSandbox.emit_noise(noise_events, target.global_position, 24.0, 2.0)
+		if _state().wards.has("ward_3"):
+			return
 		if idx == bell_sequence_step:
 			bell_sequence_step += 1
+			_state().chime_step = bell_sequence_step % 3
 			_message("CHIME %d/3: %s RESONATES!" % [bell_sequence_step, bname], 2.0)
 			if bell_sequence_step >= 3:
 				if is_instance_valid(ward3_shutter):
@@ -2679,7 +2644,8 @@ func _hit_shootable_target(target: Node3D, bolt_kind: String) -> void:
 						_shatter_ward(w)
 		else:
 			bell_sequence_step = 0
-			_message("DISCORDANT CHIME — RESET! (CRESCENT → CROWN → SKULL)", 2.4)
+			_state().chime_step = 0
+			_message("DISCORD  •  CHECK THE INSCRIPTION BESIDE THE CHIMES", 2.4)
 		return
 	if target.get_meta("cauldron_chain", false):
 		var cauldron: Node3D = target.get_meta("cauldron")
