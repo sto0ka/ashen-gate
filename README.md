@@ -67,6 +67,10 @@ Land on the **Foundry Rim** overlooking the embedded Great Bell and glowing **Na
 | :---: |
 | ![Great Ashen Gate Unsealed](assets/ch3_great_ashen_gate.png) |
 
+### The Fourth Candle
+
+There’s a loose button on a doll at the West Cistern. Look for it near the birdcage. In the Tower, stop at Malcor’s candles in the Choir Loft and listen. You can pick the thread up again at the western vessel rack under the Foundry Rim, even if you missed both clues. Walk to either end of the rack to see the choice before pressing **E**, or leave it alone. After the Gate opens, walk over to Seraphina to hear what she makes of it.
+
 ## Controls
 
 | Input | Action |

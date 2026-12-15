@@ -28,6 +28,7 @@ func _run() -> void:
 	assert(await _routes_and_bell_drop())
 	assert(_tempering_and_gate())
 	assert(_confession_branches())
+	assert(_private_memorial())
 	assert(_bark_discipline())
 	assert(game.story_director.get_diagnostics().is_empty())
 
@@ -36,7 +37,7 @@ func _run() -> void:
 	game.free()
 	game = null
 	await _frames(3)
-	print("STORY BEATS PASS: 9/9 Act I acceptance checks")
+	print("STORY BEATS PASS: 10/10 Act I acceptance checks")
 	quit()
 
 func _camera_and_input() -> bool:
@@ -235,6 +236,39 @@ func _confession_branches() -> bool:
 		assert(lines.has("c3.ser.24a") == tithe and lines.has("c3.ser.24b") != tithe, "Tithe branch for %d" % flags)
 		assert(lines.has("c3.ser.24c") == hesk, "Hesk branch for %d" % flags)
 		assert(lines.has("c3.ser.26a") == ilse and lines.has("c3.ser.26b") != ilse, "Ilse branch for %d" % flags)
+	return true
+
+func _private_memorial() -> bool:
+	_mount_kiln(false, false, false)
+	var rack: Node3D = game.level_root.get_meta("hesk_vessels")
+	game.player.global_position = rack.to_global(Vector3(0, 0, -1))
+	game._use()
+	assert(not game.story_flags.has("hesk_listened"))
+	game.player.global_position = rack.to_global(Vector3(0, 0, 1.3))
+	game._use()
+	game.player.global_position = rack.to_global(Vector3(1.3, 0, 1.3))
+	game._update_prompt()
+	assert(game.labels.prompt.text.contains("WHISPER"))
+	game._use()
+	game.player.global_position = rack.to_global(Vector3(-1.3, 0, 1.3))
+	game._use()
+	assert(game.story_flags.has("hesk_home") and not game.story_flags.has("hesk_recorded"))
+	lines.clear()
+	game.has_ashen_key = true
+	game._state().colossus_dead = true
+	game._state().gate_turns = 2
+	game.player.global_position = Kiln.GATE_APPROACH
+	game._use()
+	_advance(24)
+	assert(lines.has("c3.cho.home") and not lines.has("c3.cho.09") and not lines.has("c3.cho.record"))
+	game.player.global_position = game.level_root.get_meta("seraphina_holder").global_position
+	game._update_prompt()
+	assert(game.labels.prompt.text.contains("THRESHOLD"))
+	game._use()
+	assert(game.story_director.is_sequence_running(Kiln.SEQ_AFTERWORD))
+	_advance(45)
+	assert(not Kiln.can_speak_at_edge(game))
+	assert(lines.has("c3.ser.home") and lines.has("c3.ser.promise"), str(lines))
 	return true
 
 func _bark_discipline() -> bool:

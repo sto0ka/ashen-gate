@@ -10,6 +10,7 @@ const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const CombatSystems = preload("res://scripts/combat_systems.gd")
 const EnemyAI = preload("res://scripts/enemy_ai.gd")
 const StoryDirector = preload("res://scripts/story_director.gd")
+const HeskVigil = preload("res://scripts/hesk_vigil.gd")
 const ChapterCourt = preload("res://scripts/chapters/chapter_1_court.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const ChapterRegistry = preload("res://scripts/chapters/chapter_registry.gd")
@@ -2169,6 +2170,13 @@ func _update_prompt() -> void:
 		if is_instance_valid(font) and player.position.distance_to(font.position + Vector3(0, 1.0, 0)) < 2.6:
 			labels.prompt.text = "[ E ] REFILL FLASKS & MANA AT ALCHEMICAL FONT"
 			return
+	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
+		labels.prompt.text = "[ E ] SPEAK WITH SERAPHINA AT THE THRESHOLD"
+		return
+	var vigil_prompt := HeskVigil.interaction(self)
+	if not vigil_prompt.is_empty():
+		labels.prompt.text = vigil_prompt
+		return
 	var st := _state()
 	if chapter_id == "ch1_court":
 		if is_instance_valid(cistern_sluice_lever) and not st.get("cistern_raised", false) and player.position.distance_to(cistern_sluice_lever.position + Vector3(0, 1.0, 0)) < 2.8:
@@ -3322,6 +3330,11 @@ func _use() -> void:
 			_refresh_hud_numbers()
 			narrative.show_style_banner("FLASKS & MANA RESTORED", Color("70d7df"))
 			return
+	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
+		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
+		return
+	if not HeskVigil.interaction(self, true).is_empty():
+		return
 	var st := _state()
 	if chapter_id == "ch1_court":
 		if is_instance_valid(cistern_sluice_lever) and not st.get("cistern_raised", false) and player.position.distance_to(cistern_sluice_lever.position + Vector3(0, 1.0, 0)) < 2.8:

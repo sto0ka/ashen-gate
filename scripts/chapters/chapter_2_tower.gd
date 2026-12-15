@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Vigil = preload("res://scripts/hesk_vigil.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Meshes = preload("res://scripts/meshes_3d.gd")
 const Visuals = preload("res://scripts/visuals.gd")
@@ -609,6 +610,7 @@ static func _foundry_tableaux(game, root: Node3D) -> void:
 
 static func _vigil_altar(game, root: Node3D) -> void:
 	var altar := L.box(root, "malcor_vigil_altar", Vector3(6.8, 6.48, -24.0), Vector3(1.55, 0.96, 0.75), game.mats.stone)
+	Vigil.build_vigil(game, root, altar)
 	L.box(altar, "vigil_altar_top", Vector3.UP * 0.5, Vector3(1.72, 0.14, 0.92), game.mats.brass, false)
 	L.hanging_chain_lamp(game, root, Vector3(7.35, 9.4, -22.7), 2.5, BRONZE_LIGHT, 2.6, 7.0)
 	var cot := L.box(root, "vigil_cot", Vector3(11, 6.42, -24.6), Vector3(1.2, 0.22, 2.9), game.mats.timber)

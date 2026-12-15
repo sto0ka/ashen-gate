@@ -982,7 +982,7 @@ A **fourth mold is filling as the player watches**. Glowing ash trickles in and 
 | 11.4 | `voice` | — | c3.vae.02 "You came back to finish your work. Good." (3.4) |
 | 15.2 | `voice` | On the last word **every name-vessel in the Kiln goes dark at once**, followed by **total silence**: audio ducks to −40 dB for 1.5 s | c3.vae.03 "Come home, Caelen. The Choir needs its key." (3.8) |
 | 20.5 | `commit` `act_complete` (plan) | Autosave. **Title lane, world live:** "END OF ACT I" (2.5 s) → `show_chapter("CHAPTER IV", "THE HOLLOW BEYOND", "To be continued")`. Then a non-modal line: `ACT I COMPLETE — [ESC] MENU`. **[AMENDS current `_win()`]**: no modal `ending_panel`, and the mouse is not released. | — |
-| +30 s idle near Seraphina | `voice`, once each | She does not turn around | c3.ser.42 "She answered me. Did you hear? She answered." (3.2) · c3.ser.43 "Go on, then. I'll be right behind you. I promise." (3.4) |
+| [E] near Seraphina or +30 s idle nearby | `voice`, once each | She does not turn around | c3.ser.42 "She answered me. Did you hear? She answered." (3.2) · c3.ser.43 "Go on, then. I'll be right behind you. I promise." (3.4) |
 
 ### 5.9 Chapter III rosters & state
 
@@ -1291,3 +1291,16 @@ Save schema: extend the plan's normalisation for the new keys, with safe default
 ---
 
 *One for the moon that saw it. One for the crown that willed it. One for the skull that paid it. Chapter IV — The Hollow Beyond.*
+
+## The Fourth Candle
+
+Anna’s doll holds the family signal. Two knocks from inside, one back for home. Caelen once installed listening plates for the Watch. At Malcor’s altar the player can use one to answer a child. A fourth candle lights. The infant appears in the Tithe Roll as unnamed because the register has no entry for the name her family gives her at home.
+
+The player can start at any chapter. The Hesk rack faces the aisle on the west side of the Crucible Hall. Listen with E. Moving along the rack previews either choice. A second press at one end commits the choice. Walking away preserves the original gate scene. The journal, rack, gate response and four lanterns survive a reload.
+
+| Choice | The Choir at the third turn | Seraphina at the threshold |
+| --- | --- | --- |
+| Gold · Record | “…skull that paid it… Pip Hesk. Present.” | “Pip Hesk. Tomorrow I’ll write it on the courthouse door. And sign my own name beneath it.” |
+| Blue · Family only | “…skull that paid it… Three names. Four aboard.” | “I reached for my pen when I heard her. Look. Ink all over my hand.” |
+
+Neither outcome changes the Gate’s requirements. In either branch Seraphina stays to watch the fourth light cross.

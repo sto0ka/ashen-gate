@@ -815,6 +815,11 @@ static func _quay_of_bundles(game, root: Node3D) -> void:
 	doll.position = Vector3(-12.6, 0.04, 0.6)
 	doll.rotation.y = 0.7
 	root.add_child(doll)
+	_plaque(game, doll.position, "ANNA’S DOLL",
+		"Two brass buttons, one loose. A note in the hem. “If the bell is too loud, knock twice on the cot. I’ll knock once for home. Love, Anna.”", true)
+	game.inscriptions.back().interact_hint = "[ E ] UNFOLD THE NOTE IN THE DOLL’S HEM"
+	L.box(doll, "brass_button", Vector3(0,.035,.04), Vector3(.04,.012,.04), m.ember, false)
+	L.box(doll, "loose_button", Vector3(.045,.032,-.03), Vector3(.04,.012,.04), m.brass, false)
 	L.box(doll, "doll_body", Vector3(0, 0, 0), Vector3(0.14, 0.06, 0.22), m.blood, false)
 	_sphere(doll, "doll_head", Vector3(0, 0.0, -0.16), 0.06, m.clay)
 	# Three pairs of shoes at the water's edge, smallest nearest the water.

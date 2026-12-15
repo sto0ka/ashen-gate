@@ -15,6 +15,7 @@ extends RefCounted
 ## Public entry points for main.gd: default_state(), build(), sync_visual_state(),
 ## spawn_meltdown_encounter(), pull_hoist_lever() and turn_great_gate().
 
+const Vigil = preload("res://scripts/hesk_vigil.gd")
 const L = preload("res://scripts/level_builder.gd")
 const SD = preload("res://scripts/story_director.gd")
 const Visuals = preload("res://scripts/visuals.gd")
@@ -163,12 +164,17 @@ const LINES := {
 	"c3.cho.08": ["hollow_choir", "…crown that willed it…", 2.4],
 	"c3.ser.40": ["seraphina", "...The King's name. In the keystone. He's in there with them.", 3.8],
 	"c3.cho.09": ["hollow_choir", "…skull that paid it…", 2.4],
+	"c3.cho.record": ["hollow_choir", "…skull that paid it… Pip Hesk. Present.", 3.9],
+	"c3.cho.home": ["hollow_choir", "…skull that paid it… Three names. Four aboard.", 3.9],
+	"c3.ser.record": ["seraphina", "Pip Hesk. Tomorrow I’ll write it on the courthouse door. And sign my own name beneath it.", 5.8],
+	"c3.ser.home": ["seraphina", "I reached for my pen when I heard her. Look. Ink all over my hand.", 5.1],
 	"c3.ils.03": ["ilse", "Sera? You came down.", 2.6],
 	"c3.ser.41": ["seraphina", "Ilse...?", 1.6],
 	"c3.vae.01": ["king", "Lock-smith.", 2.0],
 	"c3.vae.02": ["king", "You came back to finish your work. Good.", 3.4],
 	"c3.vae.03": ["king", "Come home, Caelen. The Choir needs its key.", 3.8],
 	"c3.ser.42": ["seraphina", "She answered me. Did you hear? She answered.", 3.2],
+	"c3.ser.promise": ["seraphina", "Go on. I’ll wait here till the fourth light crosses.", 3.4],
 	"c3.ser.43": ["seraphina", "Go on, then. I'll be right behind you. I promise.", 3.4],
 }
 
@@ -939,6 +945,8 @@ static func _vessel_racks(game, root: Node3D, sd: Object) -> void:
 		var rack := L.add_name_vessel_rack(root, Vector3(float(spec[1]), 0.0, float(spec[2])), float(spec[4]), RACK_ROWS, int(spec[3]),
 			game.mats.iron, _km(root, "soul"), PackedStringArray(spec[5]))
 		rack.name = str(spec[0])
+		if rack.name == "rack_w0":
+			Vigil.build_rack(game, root, rack)
 		_setup_rack(rack, str(spec[0]))
 		racks.append(rack)
 		_target(sd, str(spec[0]), rack)
@@ -1717,6 +1725,7 @@ static func _hollow_beyond(game, root: Node3D, st: Dictionary) -> void:
 	_omni(raft, Vector3(0, 1.0, 0), Color("b9a8ff"), 0.8, 6.0)
 	L.chalk_hands(raft, -0.07, 0.75, game.mats)
 	root.set_meta("hesk_raft", raft)
+	Vigil.mark_raft(game, root)
 	# Floating stepping stones: Chapter IV's first path (no collision in Act I).
 	for i in 14:
 		var p := Vector3(sin(float(i) * 0.7) * 2.6, -0.5 - 0.32 * float(i), -45.6 - 3.1 * float(i))
@@ -1754,8 +1763,9 @@ static func _show_vista(root: Node3D, on: bool) -> void:
 	if is_instance_valid(raft) and raft is Node3D:
 		var r := raft as Node3D
 		var tw := r.create_tween().set_loops()
-		tw.tween_property(r, "position:y", 20.0, 140.0)
-		tw.tween_property(r, "position:y", -16.0, 0.01)
+		var start_y := r.position.y
+		tw.tween_property(r, "position:y", 20.0, 90.0 if r.has_meta("memorial") else 140.0)
+		tw.tween_property(r, "position:y", start_y, 0.01)
 
 
 # =============================================================================
@@ -1789,6 +1799,16 @@ static func _seraphina(game, root: Node3D, st: Dictionary, sd: Object) -> void:
 	for id: String in MARKS.keys():
 		var mk: Dictionary = MARKS[id]
 		sd.call("register_mark", id, mk.pos, float(mk.yaw))
+
+
+static func can_speak_at_edge(game) -> bool:
+	if not game._state().get("act_complete", false):
+		return false
+	var root: Node3D = game.level_root
+	var holder := root.get_meta("seraphina_holder", null) as Node3D
+	return is_instance_valid(holder) and game.player.global_position.distance_to(holder.global_position) < 4.0 \
+		and not game.story_director.is_sequence_running(SEQ_AFTERWORD) \
+		and not game.story_director.is_sequence_completed(SEQ_AFTERWORD)
 
 
 static func _seraphina_at(_root: Node3D, mark_id: String, st: Dictionary) -> bool:
@@ -1922,7 +1942,7 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 		_v(1.2, "c3.cho.01", "", {"origin": "rack_w1"}), _v(4.3, "c3.cho.02", "", {"origin": "gate_tympanum"}),
 		_v(7.6, "c3.ser.05", ser), _v(13.3, "c3.ser.06", ser), _v(17.2, "c3.ser.07", ser), _v(20.7, "c3.ser.08", ser),
 		_commit("seen", 7.6, "", {"state": {"vessels_seen": true}, "journal": {"id": "kiln_the_vessels", "title": "WHERE NAMES BECOME IRON",
-			"body": "The racks hold name-vessels: every one a person from the lower ward. 3,011 of them. The Gate is made of them, and the fallen bell is still pouring new ones."}}),
+			"body": "Each vessel holds someone from the Lower Ward. 3,011 in all. The fallen bell is still pouring new ones. On the first rack below the west side of the rim I saw the name Hesk."}}),
 		_b("brief", 25.6, "chain", "", {"sequence": SEQ_BRIEF}),
 		_b("torin", 25.6, "chain", "", {"sequence": SEQ_TORIN}),
 	])
@@ -2059,6 +2079,8 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 			"body": "The voices behind the iron speak in unison: \"…key-maker… open the gate… give us back our names…\""}}),
 	]})
 
+	# The player can still visit the rack after the sequence is registered.
+	var undecided := func() -> bool: return Vigil.result(game).is_empty()
 	# --- The three turns -------------------------------------------------------
 	var gate_streams: Array = []
 	for id: String in ["rack_w0", "rack_w1", "rack_w2", "rack_w3", "rack_e0", "rack_e1", "rack_e2", "rack_e3"]:
@@ -2086,7 +2108,9 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 			_b("threshold_wind", 0.3, "wind_force", "", {"dir": Vector3(0, 0, -1), "accel": 1.5, "duration": 10.0}),
 			_b("wind_gust", 0.6, "foley", "", {"sound": "wind_gust", "pos": Vector3(0, 2, -41)}),
 			_commit("ash_reverse", 0.5, "kiln/ash_reverse"),
-			_v(0.6, "c3.cho.09", "", {"origin": "gate_tympanum"}),
+			_v(0.6, "c3.cho.09", "", {"origin": "gate_tympanum", "when": undecided}),
+			_v(0.6, "c3.cho.record", "", {"origin": "gate_tympanum", "flag": Vigil.PUBLIC}),
+			_v(0.6, "c3.cho.home", "", {"origin": "gate_tympanum", "flag": Vigil.PRIVATE}),
 			_v(5.0, "c3.ils.03", "", {"origin": "beyond_voice"}),
 			_v(7.8, "c3.ser.41", ser),
 			_b("to_edge", 7.8, "walk_to", ser, {"route": ["gate_mouth"], "mark": "S5_edge", "speed": 0.9}),
@@ -2099,7 +2123,13 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 			_commit("silence", 21.0, "kiln/silence"),
 			_commit("act_complete", 22.5, "kiln/act_complete"),
 		]})
-	sd.call("register_sequence", {"id": SEQ_AFTERWORD, "once": true, "beats": [_v(0.0, "c3.ser.42", ser), _v(3.6, "c3.ser.43", ser)]})
+	sd.call("register_sequence", {"id": SEQ_AFTERWORD, "once": true, "beats": [
+		_v(0.0, "c3.ser.42", ser),
+		_v(3.6, "c3.ser.record", ser, {"flag": Vigil.PUBLIC}),
+		_v(3.6, "c3.ser.home", ser, {"flag": Vigil.PRIVATE}),
+		_v(3.6, "c3.ser.43", ser, {"when": undecided}),
+		_v(9.6, "c3.ser.promise", ser, {"when": func() -> bool: return not undecided.call()}),
+	]})
 
 	# --- story volumes -----------------------------------------------------------
 	var s1: Vector3 = MARKS.S1_rim.pos
@@ -2417,8 +2447,13 @@ static func _act_complete(game, root: Node3D, st: Dictionary, live: bool) -> voi
 	st.act_complete = true
 	st.story_world["seraphina_mark"] = "S5_edge"
 	if game.has_method("_story_event"):
-		game._story_event("ending", "ACT I COMPLETE — THE GREAT GATE UNSEALS",
-			"Three turns of the key you were told never to pour: moon, crown, skull. The leaves opened on the Hollow Beyond, Ilse answered her sister, and a voice from the keystone called Caelen home. Chapter IV — The Hollow Beyond.", "")
+		var ending := "Ilse answered her sister. From the keystone, the King called me home."
+		match Vigil.result(game):
+			Vigil.PUBLIC:
+				ending += " Before he spoke my name, I heard the whole city say hers. Pip Hesk. For once the Crown will have to account for all four."
+			Vigil.PRIVATE:
+				ending += " Three names rang out. Four lights rose from the quay. I waited for the King to say the fourth name. He couldn’t."
+		game._story_event("ending", "ACT I COMPLETE — THE GREAT GATE UNSEALS", ending + "  Chapter IV — The Hollow Beyond.", "")
 	if not live:
 		return
 	if game.has_method("_win"):
@@ -2481,7 +2516,8 @@ static func turn_great_gate(game) -> String:
 			else:
 				game._sound_at("bell", Vector3(0, 4, -38), 0.55)
 				_ash_reverse(root)
-				_say_ids(game, ["c3.cho.09", "c3.ils.03", "c3.ser.41", "c3.vae.01", "c3.vae.02", "c3.vae.03"])
+				var response: String = {Vigil.PUBLIC: "c3.cho.record", Vigil.PRIVATE: "c3.cho.home"}.get(Vigil.result(game), "c3.cho.09")
+				_say_ids(game, [response, "c3.ils.03", "c3.ser.41", "c3.vae.01", "c3.vae.02", "c3.vae.03"])
 				var go_dark := func() -> void:
 					_vessels_dark(root)
 					_total_silence(game, root)

@@ -1727,7 +1727,6 @@ static func add_name_vessel_rack(parent: Node3D, pos: Vector3, rot_y: float, row
 	var labels := {}
 	var featured_row := mini(rows - 1, 1)
 	for i in label_names.size():
-		var c := clampi(int((float(i % cols) + 0.5) * float(cols) / float(mini(label_names.size(), cols))), 0, cols - 1)
 		var r := (featured_row + i / cols) % rows
 		var label := Label3D.new()
 		label.name = "vessel_name_" + label_names[i].to_lower()
@@ -1738,7 +1737,15 @@ static func add_name_vessel_rack(parent: Node3D, pos: Vector3, rot_y: float, row
 		label.modulate = Color("efe3ff")
 		label.outline_modulate = Color("1a1022")
 		label.shaded = false
-		label.position = _vessel_spot(r, c, width, pitch_x, pitch_y) + Vector3(0, -0.05, 0.19)
+		# Space iron nameplates evenly across the shelf, clear of the glowing glass.
+		var per_row := mini(label_names.size(), cols)
+		var slot := (width - .36) / float(per_row)
+		var center := (float(i % cols) + .5 - float(per_row) * .5) * slot
+		var plate_pos := Vector3(center, .22 + r * pitch_y, .29)
+		box(rack, "nameplate", plate_pos, Vector3(slot - .05, .19, .05), iron, false)
+		var text_width := ThemeDB.fallback_font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x
+		label.pixel_size = minf(.0034, (slot - .12) / maxf(text_width, 1.0))
+		label.position = plate_pos + Vector3.BACK * .04
 		rack.add_child(label)
 		labels[label_names[i]] = label
 	var glow := OmniLight3D.new()

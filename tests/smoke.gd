@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Vigil = preload("res://scripts/hesk_vigil.gd")
 const Court = preload("res://scripts/chapters/chapter_1_court.gd")
 const Kiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
 const SaveSystem = preload("res://scripts/save_system.gd")
@@ -83,6 +84,8 @@ func _court() -> bool:
 	_take("court_arbalest")
 	_take("relic_heart_vaelor")
 	assert(game.has_arbalest and game.max_hp == 135)
+	_read("ANNA’S DOLL")
+	assert(game.story_flags.has(Vigil.DOLL))
 	_read(Court.HESK_TITLE)
 	assert(st.read_hesk_planks)
 
@@ -168,6 +171,13 @@ func _tower() -> bool:
 	await _frames(6)
 	_advance(42.0)
 	assert(st.story_world.malcor_departed)
+	var altar: Node3D = game.level_root.get_meta("hesk_altar")
+	game.player.global_position = altar.global_position + Vector3(0, -.48, 1.2)
+	game._use()
+	game._update_prompt()
+	assert(game.labels.prompt.text.contains("KNOCK ONCE"))
+	game._use()
+	assert(game.story_flags.has(Vigil.VIGIL) and altar.get_node("fourth_flame").visible)
 	await _enter_volume(Vector3(0, 9.6, -33.2))
 	assert(is_instance_valid(game.boss))
 	game._damage_enemy(game.boss, 300)
@@ -184,6 +194,16 @@ func _tower() -> bool:
 
 func _kiln() -> bool:
 	var st: Dictionary = game._state()
+	var rack: Node3D = game.level_root.get_meta("hesk_vessels")
+	game.player.global_position = rack.to_global(Vector3(0,0,1.25))
+	game._use()
+	assert(game.story_flags.has(Vigil.LISTENED))
+	game._use()
+	assert(Vigil.result(game).is_empty())
+	game.player.global_position = rack.to_global(Vector3(-1.3,0,1.25))
+	game._use()
+	assert(Vigil.result(game) == Vigil.PUBLIC)
+	assert(rack.get_meta("labels")[Vigil.INFANT].text == "HESK, PIP")
 	game._activate_voltaic_conduit(_by_id("conduit_aqueduct"))
 	for spout: Node3D in game.water_spouts:
 		game._handle_frost_world_hit(spout, spout.global_position)
@@ -256,6 +276,9 @@ func _kiln() -> bool:
 	var saved := SaveSystem.read_save(true)
 	assert(saved.level_states.ch3_kiln.checkpoint_id == "kiln_act_complete")
 	game._load_game(true)
+	assert(Vigil.result(game) == Vigil.PUBLIC)
+	assert(game.level_root.get_meta("hesk_raft").has_meta("memorial"))
+	assert(game.level_root.get_meta("hesk_vessels").get_meta("labels")[Vigil.INFANT].text == "HESK, PIP")
 	assert(game.chapter_id == "ch3_kiln" and game.has_ashen_key and game.has_voltaic and game.won)
 	assert(game._state().great_gate_open and game._state().gate_turns == 3 and not game.ending_panel.visible)
 	return true
