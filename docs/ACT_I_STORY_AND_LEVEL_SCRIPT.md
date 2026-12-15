@@ -911,7 +911,7 @@ A **fourth mold is filling as the player watches**. Glowing ash trickles in and 
 | c3.ser.23 | ARCHIVIST SERAPHINA | "My sister was the first page. I struck her. The count had to hold, so I wrote four more." | 5.0 | — |
 | c3.ser.24a | ARCHIVIST SERAPHINA | "You read it. Then you know their name." | 2.8 | `read_tithe_roll` |
 | c3.ser.24b | ARCHIVIST SERAPHINA | "A family by the cistern. Hesk. Their name was Hesk." | 3.2 | not `read_tithe_roll` |
-| c3.ser.24c | ARCHIVIST SERAPHINA | "You saw it chalked on the raft. I asked you not to read it." | 3.4 | `read_hesk_planks` |
+| c3.ser.24c | ARCHIVIST SERAPHINA | "The little one kept moving. I drew her thumb twice." | 3.4 | `read_hesk_planks` |
 | c3.ser.25 | ARCHIVIST SERAPHINA | "Ilse went down to warn them anyway. The bell didn't call her. So they brought her here. By hand." | 5.2 | — |
 | c3.ser.26a | ARCHIVIST SERAPHINA | "That was her, in the aqueduct. Singing half a song." | 3.2 | `ilse_heard` |
 | c3.ser.26b | ARCHIVIST SERAPHINA | "She's still in there, Caelen. Half of her." | 2.8 | not `ilse_heard` |
@@ -970,7 +970,7 @@ A **fourth mold is filling as the player watches**. Glowing ash trickles in and 
 
 **Beyond the leaves: the Hollow Beyond (vista geometry, z −43 … −400, non-colliding):**
 - The threshold is a stone lip over an abyss. Ahead and *below* hangs the **Lower Ward of Vaelor, inverted**: rooftops pointing down from a ceiling of black water, lanterns burning upside-down.
-- A **raft** drifts slowly *upward* toward a sea that is the sky. Its planks read HESK.
+- A **raft** drifts slowly *upward* toward a sea that is the sky. Its planks read HESK and carry the same four chalk handprints from the cistern.
 - Somewhere below, a bell tolls **underwater** (the `bell` cue, low-passed at 400 Hz).
 - Grey-violet fog volume. A broken path of **floating paving stones** leads away into the dark: Chapter IV's first route (no collision in Act I).
 
@@ -1140,7 +1140,7 @@ Each row is one buildable unit. **Owner** suggests the module: `SD` = `story_dir
 | Breakable stained glass ×3 | I | Shard burst + sill |
 | Camp kit (bedroll, helmet, bowl, whetstone) | I | — |
 | Quay of Bundles (14 bundles, birdcage, doll, 3 shoe pairs, row-number floor paint, tally wall) | I | Decals + small meshes |
-| Hesk raft chalk planks | I | Decal on the raft deck |
+| Hesk raft chalk planks | I | Four chalk handprints on the deck. The smallest has two thumbs. |
 | Sluice padlock & chain (Key-and-Fork mark) | I | — |
 | Shrine of the Drowned Mother statue | I | Replaces the plain altar |
 | Watch Walk post: racks, stool, brazier, "3,011?" scratch decal | I | — |

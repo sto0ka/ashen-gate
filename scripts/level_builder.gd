@@ -1883,3 +1883,28 @@ static func _add_lifetime(body: Node3D, seconds: float, fade_target: Node3D) -> 
 		shrink.tween_callback(body.queue_free)
 	)
 	body.add_child(timer)
+
+
+# The same family mark appears on the upturned raft beyond the Gate.
+static func chalk_hands(raft: Node3D, y: float, z: float, mats: Dictionary) -> void:
+	if not mats.has("hesk_chalk"):
+		var chalk := StandardMaterial3D.new()
+		chalk.albedo_color = Color("eddfbd")
+		chalk.roughness = 1.0
+		mats.hesk_chalk = chalk
+	for i in 4:
+		var hand := Node3D.new()
+		raft.add_child(hand)
+		hand.position = Vector3((i - 1.5) * 0.56, y, z)
+		hand.rotation = Vector3(PI if y < 0 else 0.0, [-0.17, 0.12, -0.2, 0.19][i], 0)
+		hand.scale = Vector3.ONE * [1.0, 0.91, 0.74, 0.58][i]
+		box(hand, "palm", Vector3.ZERO, Vector3(0.19, 0.003, 0.18), mats.hesk_chalk, false)
+		for j in 4:
+			var length: float = [0.13, 0.17, 0.19, 0.16][j]
+			var finger := box(hand, "finger", Vector3((j - 1.5) * 0.056, 0, -0.09 - length * 0.5),
+				Vector3(0.032, 0.003, length), mats.hesk_chalk, false)
+			finger.rotation.y = (1.5 - j) * 0.12
+		for j in (2 if i == 3 else 1):
+			var thumb := box(hand, "thumb", Vector3(0.134, 0, 0.02 - j * 0.09),
+				Vector3(0.044, 0.003, 0.13), mats.hesk_chalk, false)
+			thumb.rotation.y = -0.9 + j * 0.3

@@ -125,6 +125,7 @@ var noise_events: Array[Dictionary] = []
 # Chapter-specific dynamic set-piece references
 var buoyant_rafts: Array[RigidBody3D] = []
 var cistern_water_node: Node3D
+var wake_age := 2.0
 var cistern_sluice_lever: Node3D
 var tower_gear: Node3D
 var tower_cracked_wall: StaticBody3D
@@ -990,7 +991,7 @@ func _build_hud() -> void:
 	labels.hitmarker = _hud_label(hud, "X", Vector2(611, 320), Vector2(60, 60), 34, Color("ffaf7b"))
 	labels.hitmarker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	labels.hitmarker.visible = false
-	_hud_label(hud, "WASD • SHIFT RUN • C DASH • 1-4 WEAPONS • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
+	_hud_label(hud, "WASD • SHIFT RUN • CTRL TREAD • C DASH • 1-4 WEAPONS • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
 
 	narrative = NarrativeSystem.new()
 	add_child(narrative)
@@ -1518,8 +1519,9 @@ func _physics_process(delta: float) -> void:
 	if Input.is_key_pressed(KEY_W): move.y -= 1
 	if Input.is_key_pressed(KEY_S): move.y += 1
 	move = move.normalized()
-	var sprinting := Input.is_key_pressed(KEY_SHIFT) and move.length() > 0.1
-	var speed := 8.5 * (1.35 if sprinting else 1.0)
+	var careful := Input.is_key_pressed(KEY_CTRL)
+	var sprinting := not careful and Input.is_key_pressed(KEY_SHIFT) and move.length() > 0.1
+	var speed := 3.4 if careful else 8.5 * (1.35 if sprinting else 1.0)
 	camera.fov = lerpf(camera.fov, 94.0 if dash_time > 0.0 else 88.0 if sprinting else 82.0, delta * 9.0)
 	var direction := player.global_transform.basis * Vector3(move.x, 0, move.y)
 	var target := Vector2(dash_dir.x, dash_dir.z) * 23.0 if dash_time > 0.0 else Vector2(direction.x, direction.z) * speed
@@ -1554,7 +1556,7 @@ func _physics_process(delta: float) -> void:
 		var impact_speed := maxf(_fall_peak_speed, absf(falling_speed))
 		_fall_peak_speed = 0.0
 		if impact_speed > 3.0:
-			_play_landing(impact_speed)
+			_play_landing(impact_speed, careful)
 			if hp <= 0:
 				return
 
@@ -1567,8 +1569,8 @@ func _physics_process(delta: float) -> void:
 
 	landing_dip = maxf(0.0, landing_dip - delta * 0.45)
 
-	var bob_amp := 0.032 if sprinting else 0.045
-	var bob := sin(elapsed * (16.0 if sprinting else 11.5)) * bob_amp if move.length() > 0.1 and player.is_on_floor() else 0.0
+	var bob_amp := 0.014 if careful else (0.032 if sprinting else 0.045)
+	var bob := sin(elapsed * (7.5 if careful else (16.0 if sprinting else 11.5))) * bob_amp if move.length() > 0.1 and player.is_on_floor() else 0.0
 	head.position.y = lerpf(head.position.y, 1.55 + bob - landing_dip, delta * 12.0)
 	head.rotation.z = lerpf(head.rotation.z, -move.x * 0.05 + sin(elapsed * 7.0) * 0.007 * move.length(), minf(1.0, delta * 9.0))
 	if player.is_on_floor() and move.length() > 0.1:
@@ -1577,7 +1579,7 @@ func _physics_process(delta: float) -> void:
 			_sound("step")
 			if sprinting:
 				PhysicsSandbox.emit_noise(noise_events, player.global_position, 16.0, 1.1)
-			footstep_time = 0.27 if sprinting else 0.40
+			footstep_time = 0.60 if careful else (0.27 if sprinting else 0.40)
 	else:
 		footstep_time = 0.0
 
@@ -1738,6 +1740,10 @@ func _update_puzzles(delta: float) -> void:
 			var target_y: float = cistern_water_node.get_meta("raised_y", 1.45) if st.get("cistern_raised", false) else cistern_water_node.get_meta("lowered_y", -0.53)
 			cistern_water_node.position.y = move_toward(cistern_water_node.position.y, target_y, delta * 0.95)
 			PhysicsSandbox.update_buoyancy(buoyant_rafts, cistern_water_node.position.y, delta)
+			if wake_age < 2.0:
+				wake_age = minf(2.0, wake_age + delta)
+				var surface := cistern_water_node.get_child(0) as MeshInstance3D
+				surface.material_override.set_shader_parameter("wake_age", wake_age)
 
 		for ch in water_channels:
 			if ch.frozen_timer > 0.0:
@@ -1969,6 +1975,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	switch_node = null
 	shortcut_door = null
 	cistern_water_node = null
+	wake_age = 2.0
 	cistern_sluice_lever = null
 	tower_gear = null
 	tower_cracked_wall = null
@@ -3089,17 +3096,47 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 			enemy.queue_free()
 			_message("FOE VANQUISHED", 1.0)
 
-func _play_landing(impact_speed: float) -> void:
-	camera_shake = maxf(camera_shake, minf(0.14, impact_speed * 0.012))
-	landing_dip = 0.11
+func _start_wake(pos: Vector3, strength: float) -> void:
+	if not is_instance_valid(cistern_water_node):
+		return
+	var surface := cistern_water_node.get_child(0) as MeshInstance3D
+	var bounds := surface.get_aabb()
+	var local := surface.to_local(pos)
+	if not bounds.has_point(Vector3(local.x, 0, local.z)):
+		return
+	var water := surface.material_override as ShaderMaterial
+	wake_age = 0.0
+	water.set_shader_parameter("wake", Vector3(pos.x, pos.z, strength))
+	water.set_shader_parameter("wake_age", wake_age)
+
+func _landing_raft() -> RigidBody3D:
+	for i in player.get_slide_collision_count():
+		var hit := player.get_slide_collision(i)
+		var body := hit.get_collider() as RigidBody3D
+		if body and hit.get_normal().y > 0.7 and buoyant_rafts.has(body):
+			return body
+	return null
+
+func _play_landing(impact_speed: float, careful := false) -> void:
+	var soft := careful and impact_speed < 10.0 and dash_time <= 0.0
+	var force := minf(impact_speed * 0.12, 1.0) * (0.4 if soft else 1.0)
+	var raft := _landing_raft()
+	if raft:
+		raft.apply_central_impulse(Vector3.DOWN * raft.mass * force)
+		_start_wake(raft.global_position, force)
+
+	camera_shake = maxf(camera_shake, minf(0.14, impact_speed * (0.005 if soft else 0.012)))
+	landing_dip = 0.11 * force
 	var pos := player.global_position
-	PhysicsSandbox.emit_noise(noise_events, pos, 14.0, 1.3)
-	var wet := _is_wet_landing(pos)
+	PhysicsSandbox.emit_noise(noise_events, pos, 6.0 if soft else 14.0, 0.5 if soft else 1.3)
+	var wet := raft == null and _is_wet_landing(pos)
 	if wet:
+		_start_wake(pos, force)
+	if wet or raft:
 		_sound("splash")
 	var ash_heap := chapter_id == "ch3_kiln" and pos.distance_to(Vector3(0, 6.0, 25.4)) < 2.8
 	if _fall_grace_time > 0.0 or impact_speed < 13.0 or ash_heap:
-		_sound("land")
+		_sound("step" if soft else "land")
 		return
 	var fall_dmg := clampi(roundi((impact_speed - 12.2) * 7.5), 10, 120)
 	if wet:

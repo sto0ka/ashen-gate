@@ -22,6 +22,7 @@ func _run() -> void:
 	# Verify Buoyant Raft rises when Cistern water rises
 	assert(game.buoyant_rafts.size() == 2)
 	var raft: RigidBody3D = game.buoyant_rafts[0]
+	await _test_raft_landing(game, raft)
 	var raft_y0 := raft.global_position.y
 	game.level_states["ch1_court"].cistern_raised = true
 	for i in 40:
@@ -261,3 +262,37 @@ func _test_belfry_combat(game) -> bool:
 
 func _fire_voltaic_at(game, target: Vector3) -> Dictionary:
 	return CombatSystems.fire_voltaic_arc(game, target + Vector3.BACK * 3.0, Vector3.FORWARD, 6.0)
+
+func _test_raft_landing(game, raft: RigidBody3D) -> void:
+	var start: Vector3 = game.player.global_position
+	var water: ShaderMaterial = game.cistern_water_node.get_child(0).material_override
+	assert(water != game.mats.water)
+	# Settle the unloaded deck, then drop the player onto it through the normal solver.
+	for i in 80:
+		await physics_frame
+	var resting_y := raft.global_position.y
+	game.player.global_position = raft.global_position + Vector3.UP * 1.3
+	game.player.velocity = Vector3.DOWN * 4.0
+	for i in 30:
+		await physics_frame
+		if game.wake_age < 2.0:
+			break
+	assert(game.wake_age < 0.1 and game._landing_raft() == raft)
+	var wake: Vector3 = water.get_shader_parameter("wake")
+	assert(wake.z > 0.5 and is_equal_approx(wake.x, raft.global_position.x))
+	var lowest := resting_y
+	for i in 130:
+		await physics_frame
+		lowest = minf(lowest, raft.global_position.y)
+	assert(lowest < resting_y - 0.025 and absf(raft.global_position.y - resting_y) < 0.05)
+	assert(game.wake_age == 2.0 and game.player.is_on_floor())
+	game.player.global_position = start
+	game.player.velocity = Vector3.ZERO
+	await physics_frame
+	game.noise_events.clear()
+	game._play_landing(6.0, true)
+	var listener := start + Vector3.RIGHT * 9.0
+	assert(PhysicsSandbox.get_nearest_noise(game.noise_events, listener).is_empty())
+	game._play_landing(11.0, true)
+	assert(not PhysicsSandbox.get_nearest_noise(game.noise_events, listener).is_empty())
+	game.noise_events.clear()

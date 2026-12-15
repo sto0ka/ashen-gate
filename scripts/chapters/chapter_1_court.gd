@@ -118,7 +118,7 @@ const TITHE_TEXT := "BY ORDER OF THE CROWN — All souls of the Lower Ward shall
 const HYDRAULIC_TEXT := "Ram & escapement by Master C., Guild of Wards. Weight both seal-plates. Hold the east current with frost while the sluice runs. Seat the crank. Do not raise while the Court is occupied."
 const CAUSEWAY_TEXT := "Raised in the reign of Vaelor the Second, that the Keep might always hear the Court."
 const HESK_TITLE := "CHALKED PLANKS"
-const HESK_TEXT := "Chalked across the raft deck in a clerk's square hand: HESK — 4 — WRITTEN."
+const HESK_TEXT := "HESK — 4 — WRITTEN. Beneath the clerk’s neat lettering, four chalk hands. The smallest has six fingers. Someone drew the thumb twice."
 
 const SEQUENCE_IDS := [
 	"coldopen_arrival", "lull_loop", "torin_hail", "gatehouse_meeting", "gatehouse_fracture",
@@ -691,7 +691,7 @@ static func _cistern(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 	L.focus_light(root, Vector3(-19.6, 5.0, 1.4), Vector3(-17.8, 0.95, -1.2), CISTERN_LIGHT, 4.2, 23.0)
 	L.add_wet_zone(game, Vector3(-20.7, -0.5, 2), Vector2(8.7, 15.5))
 	var water_y := 1.45 if bool(st.cistern_raised) else -0.53
-	var water := L.box(root, "cistern_water", Vector3(-20.7, water_y, 2), Vector3(17.4, 0.1, 31), m.water, false)
+	var water := L.box(root, "cistern_water", Vector3(-20.7, water_y, 2), Vector3(17.4, 0.1, 31), m.water.duplicate(), false)
 	water.set_meta("raised_y", 1.45)
 	water.set_meta("lowered_y", -0.53)
 	game.cistern_water_node = water
@@ -730,6 +730,7 @@ static func _cistern(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 			first = false
 			ctx["hesk_raft"] = raft
 			_chalk(raft, "HESK — 4 — WRITTEN", Vector3(0.2, 0.19, 0.4), Vector3(-PI * 0.5, 0.15, 0), 40, Color(0.92, 0.9, 0.82, 0.85))
+			L.chalk_hands(raft, 0.19, -0.38, m)
 			var plank_node := _plaque(game, raft.global_position + Vector3(0, -0.6, 0), HESK_TITLE, HESK_TEXT, true)
 			ctx["hesk_inscription"] = plank_node
 	# West Parapet vault, the King's Edict mural and the Heart of Vaelor.
