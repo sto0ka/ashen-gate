@@ -14,6 +14,8 @@ const LevelBuilder = preload("res://scripts/level_builder.gd")
 const Meshes3D = preload("res://scripts/meshes_3d.gd")
 const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const SaveSystem = preload("res://scripts/save_system.gd")
+const TorinRhyme = preload("res://scripts/torin_rhyme.gd")
+const MendersLine = preload("res://scripts/menders_line.gd")
 
 signal sequence_started(seq_id: String)
 signal beat_applied(seq_id: String, beat_id: String)
@@ -205,6 +207,10 @@ func finish_chapter_build() -> void:
 	_built = true
 	_arm_check_pending = true
 	_arrival_guard = maxf(_arrival_guard, 0.1)
+	# Optional character beats that span chapters attach after the level is complete.
+	TorinRhyme.attach(_g(), self, _chapter, _level)
+	if is_instance_valid(_level) and _g() != null and "inscriptions" in _g():
+		MendersLine.new().install(_g(), _chapter, _level)
 
 
 func cancel_chapter(reason: String = "unload") -> void:
@@ -1660,6 +1666,10 @@ func _animate_actor(actor: Dictionary, speed: float) -> void:
 	if not rig is Node3D or not is_instance_valid(rig):
 		return
 	(rig as Node3D).set_meta("walk_speed", speed)
+	# The Archivist is registered in the NPC list in both chapters. Advance
+	# her skeleton once there, on the same clock as speech and footsteps.
+	if rig is Meshes3D.Archivist:
+		return
 	var info := _method_info(Meshes3D, "animate_npc_rig")
 	if info.is_empty():
 		return

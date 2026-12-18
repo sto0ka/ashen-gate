@@ -11,8 +11,10 @@ const CombatSystems = preload("res://scripts/combat_systems.gd")
 const EnemyAI = preload("res://scripts/enemy_ai.gd")
 const StoryDirector = preload("res://scripts/story_director.gd")
 const HeskVigil = preload("res://scripts/hesk_vigil.gd")
+const Survey = preload("res://scripts/survey.gd")
 const NavigationGuide = preload("res://scripts/navigation.gd")
 const ChapterCourt = preload("res://scripts/chapters/chapter_1_court.gd")
+const Monastery = preload("res://scripts/chapters/monastery.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const ChapterRegistry = preload("res://scripts/chapters/chapter_registry.gd")
 const ChapterKiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
@@ -95,6 +97,7 @@ var dash_time := 0.0
 var dash_dir := Vector3.ZERO
 var _fall_peak_speed: float = 0.0
 var _fall_grace_time: float = 0.0
+var grasp := preload("res://scripts/grasp.gd").new()
 var held_body: RigidBody3D
 var held_was_hurled: Dictionary = {}
 
@@ -166,7 +169,8 @@ var unpick_time := 0.0
 var unpick_tumblers := 0
 var jump_buffer := 0.0
 var coyote_time := 0.0
-var footstep_time := 0.0
+var stride_phase := 0.0
+var gait_motion := Vector2.ZERO
 var landing_dip := 0.0
 var view_kick := 0.0
 var hurt_cooldown := 0.0
@@ -195,6 +199,7 @@ var mats := {}
 var labels := {}
 var veil: ColorRect
 var ending_panel: ColorRect
+var survey := Survey.new()
 var map_overlay: Control
 var journal_panel: ColorRect
 var story_flags: Array[String] = []
@@ -1174,6 +1179,13 @@ func _toggle_grasp() -> void:
 		_sound("repulse", 1.4)
 		_message("OBJECT RELEASED", 0.9)
 		return
+	if is_instance_valid(grasp.charge):
+		grasp.clear()
+		_sound("repulse", 1.4)
+		return
+	if grasp.catch_spell(self):
+		return
+	grasp.distance = 2.55
 	var target := CombatSystems.find_grasp_target(self, camera.global_position, -camera.global_transform.basis.z, 11.0)
 	if target is CharacterBody3D:
 		var yanked := CombatSystems.try_yank_shield(self, target)
@@ -1188,11 +1200,14 @@ func _toggle_grasp() -> void:
 		held_body.gravity_scale = 0.0
 		held_body.linear_velocity = Vector3.ZERO
 		_sound("repulse", 1.6)
-		_message("TELEKINETIC GRASP  •  LMB TO HURL  •  G TO DROP", 1.8)
+		_message("GRASP  •  WHEEL TO REACH  •  LMB TO HURL  •  G TO DROP", 1.8)
 		return
 	_message("AIM AT AN URN, CASK, BLOCK, OR SHIELDED EXECUTIONER", 1.2)
 
 func _hurl_held() -> void:
+	if is_instance_valid(grasp.charge):
+		grasp.fire(self)
+		return
 	if not is_instance_valid(held_body):
 		held_body = null
 		return
@@ -1245,7 +1260,8 @@ func _update_compass() -> void:
 	var guide := NavigationGuide.current(self)
 	if labels.goal.text != guide.text:
 		labels.goal.text = guide.text
-	var target: Variant = guide.target
+	var pin: Variant = Survey.pin(_state())
+	var target: Variant = pin if pin != null else guide.target
 	if not target is Vector3:
 		labels.compass.text = "ACT I COMPLETE"
 		return
@@ -1259,7 +1275,7 @@ func _update_compass() -> void:
 	var dot_f := fwd.dot(flat_t)
 	var arrow := "▲" if dot_f > 0.65 else "▼" if dot_f < -0.65 else ("►" if dot_r > 0 else "◄")
 	var height := "  ABOVE" if to_t.y > 3.0 else ("  BELOW" if to_t.y < -3.0 else "")
-	labels.compass.text = "%s  %d m%s" % [arrow if dist > 1 else "◆", dist, height]
+	labels.compass.text = "%s%s  %d m%s" % ["PIN  " if pin != null else "", arrow if dist > 1 else "◆", dist, height]
 
 func _refresh_journal() -> void:
 	if journal_entries.is_empty():
@@ -1313,6 +1329,7 @@ func _input(event: InputEvent) -> void:
 			KEY_TAB:
 				journal_panel.visible = false
 				map_overlay.visible = not map_overlay.visible
+				map_overlay.queue_redraw()
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if map_overlay.visible else Input.MOUSE_MODE_CAPTURED
 			KEY_J:
 				map_overlay.visible = false
@@ -1363,7 +1380,7 @@ func _input(event: InputEvent) -> void:
 				else:
 					_message("FIND THE VOLTAIC TUNING FORK IN THE CLOCKWORK GALLERY", 2.0)
 			KEY_Q:
-				if is_instance_valid(held_body):
+				if is_instance_valid(held_body) or is_instance_valid(grasp.charge):
 					_hurl_held()
 				else:
 					_repulse()
@@ -1392,11 +1409,21 @@ func _input(event: InputEvent) -> void:
 				elif won:
 					get_tree().reload_current_scene()
 	if event is InputEventMouseButton and event.pressed:
+		if map_overlay.visible:
+			map_overlay.handle_click(event.button_index, map_overlay.make_input_local(event).position)
+			_update_compass()
+			return
+		if journal_panel.visible:
+			return
+		if is_instance_valid(held_body) and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var step := .4 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -.4
+			grasp.distance = clampf(grasp.distance + step, 1.55, 5.75)
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			elif hp > 0 and not map_overlay.visible and not journal_panel.visible:
-				if is_instance_valid(held_body):
+				if is_instance_valid(held_body) or is_instance_valid(grasp.charge):
 					_hurl_held()
 				else:
 					_attack()
@@ -1404,6 +1431,47 @@ func _input(event: InputEvent) -> void:
 			_frost_cast()
 		elif event.button_index == MOUSE_BUTTON_MIDDLE and hp > 0 and not map_overlay.visible and not journal_panel.visible:
 			_start_parry()
+
+# Ease into cruising speed but keep a short, predictable stopping distance.
+static func _steer(current: Vector2, target: Vector2, grounded: bool, dash: bool, delta: float) -> Vector2:
+	if dash:
+		return current.move_toward(target, 120.0 * delta)
+	if not grounded:
+		# Let go in mid-jump to coast. Directional input still corrects a landing.
+		return current.move_toward(target, (3.0 if target.is_zero_approx() else 14.0) * delta)
+	var braking := target.is_zero_approx() or current.dot(target) < 0.0
+	var acceleration := 50.0 if braking else 36.0
+	var blend := 1.0 - exp(-delta * (19.0 if braking else 12.5))
+	var change := ((target - current) * blend).limit_length(acceleration * delta)
+	var result := current + change
+	return target if result.distance_squared_to(target) < .0036 else result
+
+
+func _update_gait(delta: float, careful: bool, sprinting: bool) -> void:
+	# Measure travel relative to the floor. Riding a platform or pushing into
+	# a wall should not make the player march in place.
+	var local := player.global_basis.inverse() * (player.get_real_velocity() - player.get_platform_velocity())
+	var travel := Vector2(local.x, local.z)
+	if not player.is_on_floor() or dash_time > 0.0:
+		travel = Vector2.ZERO
+	var pace := travel.length()
+	var cycle := 2.05 if careful else (2.95 if sprinting else 2.65)
+	var previous := stride_phase
+	if pace > .32:
+		stride_phase = fposmod(stride_phase + PI * pace * delta / cycle, TAU)
+		if stride_phase < previous or (previous < PI and stride_phase >= PI):
+			_sound("step")
+			if sprinting and pace > 8.5:
+				PhysicsSandbox.emit_noise(noise_events, player.global_position, 16.0, 1.1)
+	gait_motion = gait_motion.lerp((travel / 8.5).limit_length(), 1.0 - exp(-delta * 13.0))
+	var bob := -cos(stride_phase * 2.0) * .024 * gait_motion.length()
+	head.position.y = lerpf(head.position.y, 1.55 + bob - landing_dip, 1.0 - exp(-delta * 16.0))
+	var roll := -gait_motion.x * .019 + sin(stride_phase) * .003 * gait_motion.length()
+	head.rotation.z = lerpf(head.rotation.z, roll, 1.0 - exp(-delta * 11.0))
+	var rush := smoothstep(8.5, 11.475, Vector2(player.velocity.x, player.velocity.z).length()) if sprinting else 0.0
+	var fov_goal := 91.0 if dash_time > 0.0 else 82.0 + rush * 4.0
+	camera.fov = lerpf(camera.fov, fov_goal, 1.0 - exp(-delta * 7.0))
+
 
 func _physics_process(delta: float) -> void:
 	var hud_visible := not (pause_menu.visible or map_overlay.visible or journal_panel.visible)
@@ -1454,12 +1522,7 @@ func _physics_process(delta: float) -> void:
 			_refresh_hud_numbers()
 
 	# Held Telekinetic Grasp object + hurled impact detection
-	if is_instance_valid(held_body):
-		var hold_pos := camera.global_position + -camera.global_transform.basis.z * 2.55
-		held_body.linear_velocity = (hold_pos - held_body.global_position) * 14.0
-		held_body.angular_velocity *= 0.85
-	else:
-		held_body = null
+	grasp.step(self, delta)
 	for bid in held_was_hurled.keys():
 		held_was_hurled[bid] -= delta
 		if held_was_hurled[bid] <= 0.0:
@@ -1501,7 +1564,7 @@ func _physics_process(delta: float) -> void:
 	if hp <= 0 or not hud_visible:
 		return
 
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and cooldown <= 0.0 and not is_instance_valid(held_body):
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and cooldown <= 0.0 and not is_instance_valid(held_body) and not is_instance_valid(grasp.charge):
 		_attack()
 
 	# Retro-FPS locomotion + Aether Dash
@@ -1514,12 +1577,10 @@ func _physics_process(delta: float) -> void:
 	var careful := Input.is_key_pressed(KEY_CTRL)
 	var sprinting := not careful and Input.is_key_pressed(KEY_SHIFT) and move.length() > 0.1
 	var speed := 3.4 if careful else 8.5 * (1.35 if sprinting else 1.0)
-	camera.fov = lerpf(camera.fov, 94.0 if dash_time > 0.0 else 88.0 if sprinting else 82.0, delta * 9.0)
 	var direction := player.global_transform.basis * Vector3(move.x, 0, move.y)
 	var target := Vector2(dash_dir.x, dash_dir.z) * 23.0 if dash_time > 0.0 else Vector2(direction.x, direction.z) * speed
 	var current := Vector2(player.velocity.x, player.velocity.z)
-	var accel := 120.0 if dash_time > 0.0 else 48.0 if player.is_on_floor() and move.length() > 0 else 32.0 if player.is_on_floor() else 16.0
-	current = current.move_toward(target, accel * delta)
+	current = _steer(current, target, player.is_on_floor(), dash_time > 0.0, delta)
 	player.velocity.x = current.x
 	player.velocity.z = current.y
 
@@ -1561,21 +1622,8 @@ func _physics_process(delta: float) -> void:
 
 	landing_dip = maxf(0.0, landing_dip - delta * 0.45)
 
-	var bob_amp := 0.014 if careful else (0.032 if sprinting else 0.045)
-	var bob := sin(elapsed * (7.5 if careful else (16.0 if sprinting else 11.5))) * bob_amp if move.length() > 0.1 and player.is_on_floor() else 0.0
-	head.position.y = lerpf(head.position.y, 1.55 + bob - landing_dip, delta * 12.0)
-	head.rotation.z = lerpf(head.rotation.z, -move.x * 0.05 + sin(elapsed * 7.0) * 0.007 * move.length(), minf(1.0, delta * 9.0))
-	if player.is_on_floor() and move.length() > 0.1:
-		footstep_time -= delta
-		if footstep_time <= 0.0:
-			_sound("step")
-			if sprinting:
-				PhysicsSandbox.emit_noise(noise_events, player.global_position, 16.0, 1.1)
-			footstep_time = 0.60 if careful else (0.27 if sprinting else 0.40)
-	else:
-		footstep_time = 0.0
-
-	_animate_weapon_3d(delta, move, sprinting)
+	_update_gait(delta, careful, sprinting)
+	_animate_weapon_3d(delta, gait_motion, sprinting)
 	_update_enemies(delta)
 	_update_bolts(delta)
 	_update_fire_patches(delta)
@@ -1586,6 +1634,7 @@ func _physics_process(delta: float) -> void:
 	_update_puzzles(delta)
 	_update_prompt()
 	_update_reticle_hint()
+	survey.advance(self, delta)
 	_update_compass()
 
 	# Adaptive combat audio crossfade
@@ -1633,8 +1682,8 @@ func _animate_weapon_3d(delta: float, move: Vector2, sprinting: bool) -> void:
 	pos.y += breath * .0035 - landing_dip * .16
 	rot.x += breath * .007 - landing_dip * .26
 	rot.y += weapon_sway.x * .38
-	pos.x += sin(elapsed * 6.0) * 0.015 * move.length() * bob_scale + weapon_sway.x
-	pos.y += sin(elapsed * 12.0) * 0.014 * move.length() * bob_scale + weapon_sway.y - equip_offset - heal_anim_time * 0.25
+	pos.x += sin(stride_phase - .25) * .012 * move.length() * bob_scale + weapon_sway.x
+	pos.y += -cos(2.0 * stride_phase - .4) * .011 * move.length() * bob_scale + weapon_sway.y - equip_offset - heal_anim_time * 0.25
 	rot.z += -move.x * 0.055
 
 	if swing_time > 0.0:
@@ -1991,6 +2040,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	great_gate_right = null
 	rising_slag_node = null
 	held_body = null
+	grasp.clear()
 	held_was_hurled.clear()
 	ambush_dark_timer = 0.0
 	ambush_pending = false
@@ -2000,14 +2050,16 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	Visuals.configure_environment(world_env, chapter_id)
 	var moon := get_node("Moonlight") as DirectionalLight3D
-	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff")}[chapter_id]
+	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab")}[chapter_id]
 	moon.light_energy = 0.92 if chapter_id == "ch3_kiln" else 0.74
 	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
-	audio_3d.set_chapter(chapter_id, str(meta.get("acoustics", "cathedral")))
+	audio_3d.set_chapter(str(meta.get("music_profile", chapter_id)), str(meta.get("acoustics", "cathedral")))
 
 	story_director.begin_chapter(chapter_id, level_root, st)
 	ChapterRegistry.build(self, chapter_id)
 	story_director.finish_chapter_build()
+	if is_instance_valid(map_overlay):
+		map_overlay.queue_redraw()
 
 	if reset_spawn:
 		player.position = meta.get("default_spawn", Vector3(0, 0.1, 20))
@@ -2035,6 +2087,11 @@ func _reset_arrival_motion() -> void:
 	dash_dir = Vector3.ZERO
 	jump_buffer = 0.0
 	coyote_time = 0.0
+	stride_phase = 0.0
+	gait_motion = Vector2.ZERO
+	head.position.y = 1.55
+	head.rotation.z = 0.0
+	camera.fov = 82.0
 	player.reset_physics_interpolation()
 
 func _mount_chapter_arrival(dest_chapter_id: String, arrival_id: String) -> bool:
@@ -2133,10 +2190,17 @@ func _update_prompt() -> void:
 		if is_instance_valid(font) and player.position.distance_to(font.position + Vector3(0, 1.0, 0)) < 2.6:
 			labels.prompt.text = "[ E ] REFILL FLASKS & MANA AT ALCHEMICAL FONT"
 			return
+	if chapter_id == "bonaval":
+		labels.prompt.text = Monastery.interact(self)
+		if not labels.prompt.text.is_empty():
+			return
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
 		labels.prompt.text = "[ E ] SPEAK WITH SERAPHINA AT THE THRESHOLD"
 		return
 	if chapter_id == "ch2_tower":
+		labels.prompt.text = ChapterTower.Bonaval.interact(self)
+		if not labels.prompt.text.is_empty():
+			return
 		labels.prompt.text = ChapterTower.Stillhouse.interact(self)
 		if not labels.prompt.text.is_empty():
 			return
@@ -2201,6 +2265,12 @@ func _update_reticle_hint() -> void:
 		elif target is CharacterBody3D and target in enemies:
 			hint = _enemy_reticle_hint(target)
 			tint = Color("ffb18b")
+	if is_instance_valid(grasp.charge):
+		hint = "CAUGHT  •  %.1f s  •  LMB AIM & FIRE  /  G RELEASE" % grasp.remaining
+		tint = Color("61dbed")
+	elif not is_instance_valid(held_body) and not enemy_bolts.is_empty() and not grasp.incoming(self).is_empty():
+		hint = "[G] CATCH SPELL"
+		tint = Color("61dbed")
 	if not hint.is_empty() and not labels.prompt.text.is_empty():
 		var lead := hint.get_slice(" — ", 0)
 		if labels.prompt.text.contains(lead):
@@ -3127,7 +3197,7 @@ func _play_landing(impact_speed: float, careful := false) -> void:
 		raft.apply_central_impulse(Vector3.DOWN * raft.mass * force)
 		_start_wake(raft.global_position, force)
 
-	camera_shake = maxf(camera_shake, minf(0.14, impact_speed * (0.005 if soft else 0.012)))
+	camera_shake = maxf(camera_shake, smoothstep(6.0, 16.0, impact_speed) * (.022 if soft else .105))
 	landing_dip = 0.11 * force
 	var pos := player.global_position
 	PhysicsSandbox.emit_noise(noise_events, pos, 6.0 if soft else 14.0, 0.5 if soft else 1.3)
@@ -3310,6 +3380,10 @@ func _use() -> void:
 			return
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
+		return
+	if chapter_id == "bonaval" and not Monastery.interact(self, true).is_empty():
+		return
+	if chapter_id == "ch2_tower" and not ChapterTower.Bonaval.interact(self, true).is_empty():
 		return
 	if chapter_id == "ch2_tower" and not ChapterTower.Stillhouse.interact(self, true).is_empty():
 		return

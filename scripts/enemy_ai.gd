@@ -53,7 +53,8 @@ static func update_npcs(game, _delta: float) -> void:
 		Meshes3D.animate_npc_rig(rig, elapsed, speaking, speed, gesture)
 		if stepped or rig.get_meta("step_triggered", false):
 			rig.set_meta("step_triggered", false)
-			var holder: Node3D = npc.get("node", rig.get_parent())
+			# The Kiln uses a below-floor interaction proxy for Seraphina.
+			var holder: Node3D = npc.get("actor_holder", npc.get("node", rig.get_parent()))
 			if speed > 0.05 and is_instance_valid(holder):
 				game._sound_at("step", holder.global_position, 1.05)
 
@@ -267,22 +268,30 @@ static func _update_tactics(game, enemy: CharacterBody3D, player: CharacterBody3
 			if distance <= 14.0:
 				attack = "cast"
 		"stalker":
-			var noise := PhysicsSandbox.get_nearest_noise(game.noise_events, enemy.global_position, 24.0)
-			var senses_player := distance <= 5.5 and absf(offset.y) < 2.0
-			if not noise.is_empty():
-				_hear_noise(game, enemy, rig, noise)
-				facing = noise.pos - enemy.global_position
-				if _flat(facing).length() > 1.1:
-					desired = _flat(facing).normalized() * 6.2
-			elif not senses_player:
-				var pace := Vector3(sin(elapsed * 0.75), 0.0, cos(elapsed * 0.75)) * 2.5
-				facing = home + pace - enemy.global_position
-				desired = _flat(facing).normalized() * 1.35
-			if senses_player and (noise.is_empty() or distance <= 2.5):
-				facing = offset
+			var was_searching := float(enemy.get_meta("search_time", 0.0)) > 0.0
+			_listen(game, enemy, rig, delta)
+			var senses_player := distance <= 5.5 and absf(offset.y) < 2.0 and _clear_to_player(game, enemy, player, 1.05)
+			var investigating := float(enemy.get_meta("search_time", 0.0)) > 0.0
+			if was_searching and not investigating:
+				enemy.set_meta("return_route", _sound_route(enemy, home))
+			if senses_player and (not investigating or distance <= 2.5):
 				desired = toward * (4.8 if distance > 1.7 else 0.0)
-			if distance < 2.7:
-				attack = "melee"
+				if distance < 2.7:
+					attack = "melee"
+			elif investigating:
+				var route: Array = enemy.get_meta("sound_route")
+				facing = _follow_route(route, enemy.global_position, route.back())
+				var gap := _flat(facing).length()
+				if gap > 1.1 or route.size() > 1:
+					# Brake before the turn so the body clears the door jamb.
+					desired = _flat(facing).normalized() * minf(6.2, sqrt(20.0 * gap))
+				else:
+					enemy.set_meta("search_time", minf(1.0, enemy.get_meta("search_time")))
+			else:
+				var pace := Vector3(sin(elapsed * 0.75), 0.0, cos(elapsed * 0.75)) * 2.5
+				var route: Array = enemy.get_meta("return_route", [])
+				facing = _follow_route(route, enemy.global_position, home + pace)
+				desired = _flat(facing).normalized() * 1.35
 		"ash_sentinel":
 			desired = toward * (2.1 if distance > 2.55 else 0.0)
 			if distance < 3.4:
@@ -524,15 +533,87 @@ static func _try_blink(game, enemy: CharacterBody3D, side: Vector3, preferred: f
 	return false
 
 
-static func _hear_noise(game, enemy: CharacterBody3D, rig: Node3D, noise: Dictionary) -> void:
-	var heard: Dictionary = enemy.get_meta("heard_noise", {})
-	if is_same(heard, noise):
+static func _follow_route(route: Array, position: Vector3, destination: Vector3) -> Vector3:
+	if route.size() > 1 and _flat(route.front() - position).length() < 0.65:
+		route.pop_front()
+	return (route.front() if route.size() > 1 else destination) - position
+
+
+# Never turn back to an old footprint
+# when the player stops sprinting or the newest sound expires.
+static func _listen(game, enemy: CharacterBody3D, rig: Node3D, delta: float) -> void:
+	_tick_timer(enemy, "search_time", delta)
+	var focus := _tick_timer(enemy, "sound_focus", delta)
+	var events: Array = game.noise_events
+	if events.is_empty():
 		return
-	enemy.set_meta("heard_noise", noise)
+	var previous: Dictionary = enemy.get_meta("last_event", {})
+	if is_same(previous, events.back()):
+		return
+	var fresh: Array = []
+	for i in range(events.size() - 1, -1, -1):
+		var event: Dictionary = events[i]
+		if is_same(event, previous):
+			break
+		if focus <= 0.0 or event.strength >= 2.0:
+			fresh.append(event)
+	enemy.set_meta("last_event", events.back())
+	var noise := PhysicsSandbox.get_nearest_noise(fresh, enemy.global_position, 24.0)
+	if noise.is_empty():
+		return
+	# A smashed urn briefly outweighs incidental steps. Another crash can
+	# still redirect the hunt, and walking into arm's reach remains dangerous.
+	if noise.strength >= 2.0:
+		enemy.set_meta("sound_focus", 1.0)
+	var route := _sound_route(enemy, noise.pos)
+	enemy.set_meta("sound_route", route)
+	var distance := 0.0
+	var start := enemy.global_position
+	for point: Vector3 in route:
+		distance += start.distance_to(point)
+		start = point
+	enemy.set_meta("search_time", minf(6.5, 2.0 + distance / 5.0))
 	var meshes: Script = Meshes3D
 	if is_instance_valid(rig) and meshes.has_method("trigger_sonar_pulse"):
 		meshes.call("trigger_sonar_pulse", rig)
 	game._sound_at("stalker", enemy.global_position)
+
+
+# Look for a nearby opening along the first partition hit by the sound.
+# Only plan on a new cue. Ordinary steering still handles moving obstacles.
+static func _sound_route(enemy: CharacterBody3D, sound: Vector3) -> Array:
+	var start := enemy.global_position + Vector3.UP * 0.85
+	var end := Vector3(sound.x, start.y, sound.z)
+	var space := enemy.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(start, end, LAYER_WORLD))
+	if hit.is_empty():
+		return [sound]
+	var normal := _flat(hit.normal).normalized()
+	var tangent := normal.cross(Vector3.UP)
+	var point: Vector3 = hit.position
+	for step in range(1, 6):
+		for side: float in [1.0, -1.0]:
+			var opening := point + tangent * side * step * 1.25
+			var near_side := opening + normal * 1.15
+			var far_side := opening - normal * 1.85
+			if _ray_blocked(enemy, start, near_side) or _ray_blocked(enemy, far_side, end):
+				continue
+			if _ray_blocked(enemy, near_side, far_side):
+				continue
+			var margin := tangent * 0.55
+			if _ray_blocked(enemy, near_side - margin, far_side - margin) or _ray_blocked(enemy, near_side + margin, far_side + margin):
+				continue
+			if not _has_footing(space, near_side) or not _has_footing(space, opening) or not _has_footing(space, far_side):
+				continue
+			return [near_side, far_side, sound]
+	# A sealed wall muffles the trail. Listen on this side instead of
+	# repeatedly running into the obstruction.
+	return [point + normal * 0.8]
+
+
+static func _has_footing(space: PhysicsDirectSpaceState3D, point: Vector3) -> bool:
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(point, point - Vector3.UP * 1.35, LAYER_WORLD))
+	return not hit.is_empty() and hit.normal.y > 0.7
 
 
 static func _cast_volley(game, enemy: CharacterBody3D, angles: Array, spell: String) -> void:

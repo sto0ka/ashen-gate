@@ -24,6 +24,8 @@ const Visuals = preload("res://scripts/visuals.gd")
 const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const Meshes3D = preload("res://scripts/meshes_3d.gd")
 const SD = preload("res://scripts/story_director.gd")
+const CourtArchitecture = preload("res://scripts/chapters/court_architecture.gd")
+const CourtRoutes = preload("res://scripts/chapters/court_routes.gd")
 
 const SEQ := "ch1_court/"
 const AMBER := Color("ffbd70")
@@ -119,6 +121,8 @@ const HYDRAULIC_TEXT := "Ram & escapement by Master C., Guild of Wards. Weight b
 const CAUSEWAY_TEXT := "Raised in the reign of Vaelor the Second, that the Keep might always hear the Court."
 const HESK_TITLE := "CHALKED PLANKS"
 const HESK_TEXT := "HESK — 4 — WRITTEN. Beneath the clerk’s neat lettering, four chalk hands. The smallest has six fingers. Someone drew the thumb twice."
+const WARD_VAULT_LOG_TITLE := "WARD-SMITH'S BYPASS LOG"
+const WARD_VAULT_LOG_TEXT := "Hydraulic ram inspection, Year of the Second Bell. Built this wall-vault between the crypt and the Court so a Guild smith could reach the north ram without marching through the Watch. Sealed the ossuary mouth with pine boards and lime-wash. Left one iron latch on the Court slab — unpick my own tumblers if the Watch ever bars the portcullis while the quay is full. — C."
 
 const SEQUENCE_IDS := [
 	"coldopen_arrival", "lull_loop", "torin_hail", "gatehouse_meeting", "gatehouse_fracture",
@@ -144,6 +148,8 @@ static func default_state() -> Dictionary:
 		"seraphina_mark": "gatehouse_grate",
 		"sluice_unpicked": false, "sluice_lock_unpicked": false, "gearbox_unpicked": false, "ossuary_gate_unpicked": false,
 		"drain_grate_open": false, "watchwalk_open": false, "read_hesk_planks": false,
+		"ward_vault_bolt_unpicked": false, "ward_vault_open": false,
+		"culvert_gate_open": false, "culvert_ossuary_open": false,
 		"siege_stage": 0, "portcullis_height": 0.0, "keep_doors_open": false, "basin_checkpoint_done": false,
 		"story_world": {
 			"gatehouse_arch_collapsed": false, "seraphina_mark": "gatehouse_grate",
@@ -261,8 +267,12 @@ static func _normalize_state(st: Dictionary) -> void:
 		st.gearbox_unpicked = true
 	if bool(st.shortcut_open):
 		st.ossuary_gate_unpicked = true
+	if bool(st.ward_vault_open) or bool(st.ward_vault_bolt_unpicked):
+		st.ward_vault_open = true
+		st.ward_vault_bolt_unpicked = true
 	if (st.broken as Array).has("court_watchwalk_bar"):
 		st.watchwalk_open = true
+	CourtRoutes.ensure_state_defaults(st)
 	st.siege_stage = clampi(int(st.siege_stage), 0, 3)
 	st.torin_stage = clampi(int(st.torin_stage), 0, 4)
 	st.portcullis_height = clampf(float(st.portcullis_height), 0.0, 5.2)
@@ -289,8 +299,12 @@ static func _sync_derived(game, st: Dictionary) -> void:
 		st.ossuary_gate_unpicked = true
 	if bool(st.lever_inserted):
 		st.gearbox_unpicked = true
+	if bool(st.ward_vault_open) or bool(st.ward_vault_bolt_unpicked):
+		st.ward_vault_open = true
+		st.ward_vault_bolt_unpicked = true
 	if (st.broken as Array).has("court_watchwalk_bar"):
 		st.watchwalk_open = true
+	CourtRoutes.ensure_state_defaults(st)
 	var world := _world(st)
 	st.seraphina_mark = str(world.get("seraphina_mark", st.seraphina_mark))
 	var tm := str(world.get("torin_mark", ""))
@@ -333,7 +347,10 @@ static func build(game, st: Dictionary) -> void:
 	_watch_walk(game, root, st, ctx)
 	_ossuary(game, root, st, ctx)
 	_basin(game, root, st, ctx)
+	_ward_vault(game, root, st, ctx)
 	_causeway(game, root, st, ctx)
+	CourtArchitecture.build_all(game, root)
+	CourtRoutes.build_all(game, root, st, ctx)
 	_actors(game, root, st, ctx, d)
 	if d != null:
 		_register_story(game, root, st, ctx, d, landmarks)
@@ -908,6 +925,7 @@ static func _watch_walk(game, root: Node3D, st: Dictionary, _ctx: Dictionary) ->
 	L.add_rotten_barricade(game, Vector3(-11.6, 3.62, -16.05), "court_watchwalk_bar", Vector3(0.45, 2.4, 3.1), false)
 	if (st.broken as Array).has("court_watchwalk_bar"):
 		st.watchwalk_open = true
+	CourtRoutes.ensure_state_defaults(st)
 
 
 # --- Z5: East Ossuary ("Watchmen's Rest") ----------------------------------------
@@ -923,8 +941,16 @@ static func _ossuary(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 	L.box(root, "ossuary_entry_roof", Vector3(12.85, 6.1, -2), Vector3(7.5, 0.7, 9.2), m.dark)
 	L.staircase(root, "ossuary_descent", Vector3(17.5, 0, -2), Vector3(21.5, -0.7, -2), 3.7, m.stone, m.iron)
 	L.staircase(root, "ossuary_return_steps", Vector3(21.6, -0.7, 11.6), Vector3(21.6, 0, 15.82), 3.6, m.stone, m.iron)
-	L.box(root, "ossuary_west_cutoff", Vector3(15.8, 2.5, 8.85), Vector3(0.9, 7.4, 13.8), m.dark)
-	L.box(root, "ossuary_west_north", Vector3(15.8, 2.5, -12.05), Vector3(0.9, 7.4, 12.3), m.dark)
+	# West south wall split around the Tide-Lock Culvert mouth (Z: 7.4..9.6, Y: -0.7..2.0).
+	L.box(root, "ossuary_west_cutoff_n", Vector3(15.8, 2.5, 4.675), Vector3(0.9, 7.4, 5.45), m.dark)
+	L.box(root, "ossuary_west_cutoff_s", Vector3(15.8, 2.5, 12.675), Vector3(0.9, 7.4, 6.15), m.dark)
+	L.box(root, "ossuary_west_cutoff_lintel", Vector3(15.8, 4.1, 8.5), Vector3(0.9, 4.2, 2.4), m.dark)
+	L.box(root, "ossuary_west_cutoff_sill", Vector3(15.8, -0.95, 8.5), Vector3(0.9, 0.5, 2.4), m.dark)
+	# West north wall split around the concealed Ward-Smith's Inspection Vault mouth (Z: -13.6..-11.6).
+	L.box(root, "ossuary_west_north_n", Vector3(15.8, 2.5, -15.9), Vector3(0.9, 7.4, 4.6), m.dark)
+	L.box(root, "ossuary_west_north_s", Vector3(15.8, 2.5, -8.75), Vector3(0.9, 7.4, 5.7), m.dark)
+	L.box(root, "ossuary_west_north_lintel", Vector3(15.8, 4.025, -12.6), Vector3(0.9, 4.35, 2.2), m.dark)
+	L.box(root, "ossuary_west_north_sill", Vector3(15.8, -0.95, -12.6), Vector3(0.9, 0.5, 2.2), m.dark)
 	L.box(root, "ossuary_east_wall", Vector3(30, 2.5, 1), Vector3(1.1, 7.4, 38.4), m.dark)
 	L.box(root, "ossuary_end_wall", Vector3(22.9, 2.5, 19.8), Vector3(15.2, 7.4, 0.9), m.dark)
 	# North end wall with the jagged breach framing the Keep's bell through bones (SL-4).
@@ -950,7 +976,7 @@ static func _ossuary(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 			n.add_to_group("story_torch_crypt_route")
 	for z: float in [-15.5, -8.2, -1.5, 3.3, 13.5]:
 		L.ossuary_niche(root, Vector3(29.42, 1.03, z), -PI * 0.5, m.stone, bone)
-	for z: float in [-15.1, -10.1, 8.0]:
+	for z: float in [-15.1, -10.1, 12.2]:
 		L.ossuary_niche(root, Vector3(16.28, 0.98, z), PI * 0.5, m.stone, bone)
 	L.box(root, "ossuary_north_partition", Vector3(19.8, 2.05, -6), Vector3(8.4, 6.5, 0.7), m.dark)
 	L.box(root, "ossuary_south_partition", Vector3(26.1, 2.05, 5.5), Vector3(8.2, 6.5, 0.7), m.dark)
@@ -1051,8 +1077,16 @@ static func _watchmens_rest(game, root: Node3D, st: Dictionary, ctx: Dictionary)
 static func _basin(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> void:
 	var m: Dictionary = game.mats
 	L.slab(root, "basin_court_floor", Rect2(-10, -19.2, 20, 35.4), 0, m.floor)
-	L.box(root, "basin_east_wall", Vector3(9.8, 2.5, 7), Vector3(1, 7.4, 10.4), m.dark)
-	L.box(root, "basin_east_wall_north", Vector3(9.8, 2.5, -12.8), Vector3(1, 7.4, 12.8), m.dark)
+	# East south wall split around the Tide-Lock Culvert storm-gate mouth (Z: 4.3..6.5, Y: 0.0..2.55).
+	L.box(root, "basin_east_wall_n", Vector3(9.8, 2.5, 3.05), Vector3(1, 7.4, 2.5), m.dark)
+	L.box(root, "basin_east_wall_s", Vector3(9.8, 2.5, 9.95), Vector3(1, 7.4, 6.9), m.dark)
+	L.box(root, "basin_east_wall_culvert_lintel", Vector3(9.8, 4.375, 5.4), Vector3(1, 3.65, 2.4), m.dark)
+	L.box(root, "basin_east_wall_culvert_sill", Vector3(9.8, -0.6, 5.4), Vector3(1, 1.2, 2.4), m.dark)
+	# East north wall split around Master Caelen's flush inspection slab (Z: -16.6..-14.6).
+	L.box(root, "basin_east_wall_north_n", Vector3(9.8, 2.5, -17.9), Vector3(1, 7.4, 2.6), m.dark)
+	L.box(root, "basin_east_wall_north_s", Vector3(9.8, 2.5, -10.5), Vector3(1, 7.4, 8.2), m.dark)
+	L.box(root, "basin_east_wall_north_lintel", Vector3(9.8, 4.6, -15.6), Vector3(1, 3.2, 2.2), m.dark)
+	L.box(root, "basin_east_wall_north_sill", Vector3(9.8, -0.6, -15.6), Vector3(1, 1.2, 2.2), m.dark)
 	# West wall north: broken open above 2.42 where the Watch Walk ends (one-way drop).
 	L.box(root, "basin_west_north_low", Vector3(-10, 0.51, -16), Vector3(1, 3.82, 6.4), m.dark)
 	L.box(root, "basin_west_north_n", Vector3(-10, 4.25, -18.45), Vector3(1, 4, 1.7), m.dark)
@@ -1163,6 +1197,153 @@ static func _tithe_wall(game, root: Node3D) -> void:
 	_chalk(root, "THERE ARE NO RAFTS", Vector3(-7.6, 2.9, 15.41), Vector3(0, PI, 0.08), 96, Color(0.04, 0.03, 0.03, 0.95))
 	_chalk(root, "THERE ARE NO RAFTS", Vector3(7.6, 2.6, 15.41), Vector3(0, PI, -0.05), 96, Color(0.04, 0.03, 0.03, 0.95))
 	_plaque(game, Vector3(-8.0, 0, 14.6), "THE TITHE NOTICE", TITHE_TEXT, true)
+
+
+# --- Optional Secret: The Ward-Smith's Inspection Vault (Ossuary <-> Court bypass) --
+
+static func _ward_vault(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> void:
+	var m: Dictionary = game.mats
+	# Enclosed cavity between Basin East (X=9.8) and Ossuary West (X=15.8), Z: -18..-6.2.
+	L.box(root, "ward_vault_north_wall", Vector3(12.85, 2.5, -18.0), Vector3(6.8, 7.4, 0.9), m.dark)
+	L.box(root, "ward_vault_roof", Vector3(12.85, 6.1, -12.1), Vector3(6.8, 0.7, 12.4), m.dark)
+	# Non-overlapping floor slabs around the descending Ossuary entry steps.
+	L.slab(root, "ward_vault_floor_w", Rect2(9.4, -18.0, 3.2, 11.8), 0.0, m.floor)
+	L.slab(root, "ward_vault_floor_ne", Rect2(12.6, -18.0, 3.0, 4.3), 0.0, m.floor)
+	L.slab(root, "ward_vault_floor_se", Rect2(12.6, -11.5, 3.0, 5.3), 0.0, m.floor)
+	L.slab(root, "ward_vault_entry_floor", Rect2(12.4, -13.7, 3.8, 2.2), -0.7, m.stone)
+	L.staircase(root, "ward_vault_steps", Vector3(15.0, -0.7, -12.6), Vector3(12.6, -0.02, -12.6), 1.6, m.stone, m.iron)
+	for z: float in [-15.4, -9.2]:
+		L.vaulted_rib(root, Vector3(12.85, 3.1, z), 5.1, 2.7, m.stone, m.brass)
+	L.hanging_chain_lamp(game, root, Vector3(12.85, 3.75, -12.6), 1.9, AMBER, 2.2, 8.5)
+	game._light(Vector3(14.3, 1.5, -8.8), AMBER, 1.6, 5.5)
+	game._light(Vector3(11.2, 2.2, -15.1), CRYPT_LIGHT, 1.3, 5.0)
+	# Ossuary-side clues: lime-washed pine shutter, chalk surveyor mark, dropped wedge & cold lantern.
+	L.box(root, "ward_vault_mouth_head", Vector3(16.24, 1.9, -12.6), Vector3(0.14, 0.18, 2.2), m.stone, false)
+	for z: float in [-13.66, -11.54]:
+		L.box(root, "ward_vault_mouth_jamb", Vector3(16.24, 0.58, z), Vector3(0.14, 2.56, 0.16), m.stone, false)
+	_chalk(root, "C.  —  LINE III", Vector3(16.27, 1.55, -11.22), Vector3(0, PI * 0.5, 0), 26, Color(0.92, 0.86, 0.72, 0.78))
+	var wedge := L.box(root, "ward_vault_mason_wedge", Vector3(16.48, -0.66, -12.95), Vector3(0.24, 0.08, 0.11), m.brass, false)
+	wedge.rotation.y = 0.42
+	var dead_lamp := SD.add_broken_lantern(root, Transform3D(Basis(Vector3.UP, -0.6), Vector3(16.55, -0.7, -12.15)), m, "")
+	var lamp_glow: Variant = dead_lamp.get_meta("glow")
+	if lamp_glow is OmniLight3D:
+		(lamp_glow as OmniLight3D).light_energy = 0.35
+	L.focus_light(root, Vector3(17.15, 1.85, -12.6), Vector3(15.8, 0.52, -12.6), AMBER, 1.35, 22.0)
+	var before_break: int = game.breakables.size()
+	L.add_rotten_barricade(game, Vector3(15.8, 0.52, -12.6), "court_secret_bar_ward_vault", Vector3(0.45, 2.44, 2.02), true)
+	if game.breakables.size() > before_break:
+		var bar: RigidBody3D = game.breakables.back()
+		bar.set_meta("interact_hint", "MORTARED PINE SHUTTER — SMASH [1/2/3]")
+		for y: float in [-0.78, 0.0, 0.78]:
+			L.box(bar, "shutter_batten", Vector3(0.24, y, 0), Vector3(0.06, 0.14, 1.94), m.iron, false)
+	# Basin-side clues: flush masonry seam, brass trim strips, copper bypass pipe stub, chalk mark.
+	for z: float in [-16.64, -14.56]:
+		L.box(root, "ward_slab_trim_v", Vector3(9.29, 1.5, z), Vector3(0.05, 3.05, 0.08), m.brass, false)
+	L.box(root, "ward_slab_trim_h", Vector3(9.29, 3.02, -15.6), Vector3(0.05, 0.08, 2.16), m.brass, false)
+	var stub := L.cylinder(root, "basin_bypass_pipe", Vector3(9.22, 0.36, -17.35), 0.09, 2.5, m.copper, false, 10)
+	stub.rotation.x = PI * 0.5
+	_chalk(root, "C. — BYPASS", Vector3(9.28, 1.85, -14.18), Vector3(0, -PI * 0.5, 0), 26, Color(0.88, 0.84, 0.72, 0.72))
+	# Movable Court-side inspection slab (slides up into the lintel when unbolted from inside).
+	var opened := bool(st.ward_vault_open) or bool(st.ward_vault_bolt_unpicked)
+	var slab_node := L.box(root, "ward_vault_slab", Vector3(9.8, 4.6 if opened else 1.5, -15.6), Vector3(0.55, 3.0, 2.04), m.stone, true) as StaticBody3D
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-0.72, 0.72]:
+			L.box(slab_node, "slab_brass_strip", Vector3(side * 0.285, 0, z), Vector3(0.03, 2.84, 0.08), m.brass, false)
+		L.box(slab_node, "slab_cross_band", Vector3(side * 0.285, 0.0, 0), Vector3(0.03, 0.14, 1.94), m.iron, false)
+	_chalk(slab_node, "C", Vector3(-0.295, 0.45, 0), Vector3(0, -PI * 0.5, 0), 34, Color(0.92, 0.82, 0.56, 0.82))
+	slab_node.set_meta("interact_hint", "WARD-SMITH'S BYPASS — OPEN" if opened else "WARD-SMITH'S INSPECTION SLAB — BOLTED FROM THE EAST VAULT")
+	if opened:
+		slab_node.collision_layer = 0
+	ctx["ward_vault_slab"] = slab_node
+	ctx["ward_vault_opened"] = opened
+	# Inside west bypass bolt with Master Caelen's 3-tumbler Guild lock (Unpick [HOLD E]).
+	var bolt := L.lever(root, "ward_vault_bolt", Vector3(10.85, 0.0, -14.15), m.dark, m.brass,
+		"BYPASS BOLT — DRAWN (COURT OF SEALS OPEN)" if opened else "BYPASS BOLT — YOUR MASTER'S MARK — UNPICK [HOLD E]")
+	bolt.rotation.y = -PI * 0.5
+	var bolt_arm: Node3D = bolt.get_meta("lever_arm")
+	if opened:
+		bolt_arm.rotation.x = -0.75
+	# Eye-level target collider so players looking directly at the handle/lock can unpick cleanly.
+	var bolt_target := StaticBody3D.new()
+	bolt_target.name = "ward_vault_bolt_target"
+	bolt_target.position = Vector3(0, 1.32, 0.1)
+	bolt_target.collision_layer = L.LAYER_TARGET
+	bolt_target.collision_mask = 0
+	var bt_cs := CollisionShape3D.new()
+	var bt_box := BoxShape3D.new()
+	bt_box.size = Vector3(0.76, 0.85, 0.76)
+	bt_cs.shape = bt_box
+	bolt_target.add_child(bt_cs)
+	bolt.add_child(bolt_target)
+	var padlock := Node3D.new()
+	padlock.name = "ward_vault_padlock"
+	bolt.add_child(padlock)
+	L.box(padlock, "bolt_lock_plate", Vector3(0, 0.75, 0.37), Vector3(0.24, 0.22, 0.08), m.brass, false)
+	_chalk(padlock, "C", Vector3(0, 0.75, 0.42), Vector3.ZERO, 20, Color(0.2, 0.15, 0.1, 1.0))
+	padlock.visible = not opened
+	_set_hint(bolt, "BYPASS BOLT — DRAWN (COURT OF SEALS OPEN)" if opened else "BYPASS BOLT — YOUR MASTER'S MARK — UNPICK [HOLD E]", not opened, "ward_vault_bolt")
+	ctx["ward_vault_bolt"] = bolt
+	ctx["ward_vault_padlock"] = padlock
+	# Environmental storytelling: bled hydraulic bypass line along the north bay.
+	L.cylinder(root, "vault_pipe_riser", Vector3(14.3, 0.9, -17.25), 0.12, 1.8, m.copper, false, 12)
+	var pipe_run := L.cylinder(root, "vault_pipe_run", Vector3(12.3, 1.8, -17.25), 0.11, 4.0, m.copper, false, 12)
+	pipe_run.rotation.z = PI * 0.5
+	for x: float in [11.2, 12.8, 14.2]:
+		var flange := L.cylinder(root, "vault_pipe_flange", Vector3(x, 1.8, -17.25), 0.17, 0.1, m.brass, false, 12)
+		flange.rotation.z = PI * 0.5
+	var valve_wheel := L.cylinder(root, "vault_dead_valve", Vector3(12.8, 1.8, -17.05), 0.28, 0.06, m.iron, false, 12)
+	valve_wheel.rotation.x = PI * 0.5
+	_chalk(root, "RAM LINE III  —  PRESSURE BLED  —  MALCOR'S SEAL", Vector3(12.85, 2.55, -17.53), Vector3.ZERO, 24, Color(0.88, 0.84, 0.74, 0.78))
+	L.cylinder(root, "vault_stool", Vector3(14.55, 0.24, -16.2), 0.22, 0.48, m.timber, false, 8)
+	# Master Caelen's workbench, inspection log, Guild tools, and supply rewards (SE bay).
+	L.box(root, "ward_vault_bench", Vector3(14.6, 0.44, -8.8), Vector3(1.1, 0.88, 3.0), m.timber)
+	L.cylinder(root, "bench_gear", Vector3(14.5, 0.92, -8.8), 0.24, 0.08, m.brass, false, 12)
+	L.box(root, "bench_ledger", Vector3(14.45, 0.92, -8.25), Vector3(0.38, 0.07, 0.48), m.blood, false)
+	for i in 2:
+		L.cylinder(root, "bench_candle", Vector3(14.85, 0.98, -9.25 + 0.28 * i), 0.04, 0.2, m.clay, false, 6)
+		_sphere(root, "bench_candle_flame", Vector3(14.85, 1.11, -9.25 + 0.28 * i), 0.032, m.ember)
+	_chalk(root, "IF THE GATE DROPS ON THE CROWD — DRAW THE BOLT", Vector3(15.33, 1.75, -8.8), Vector3(0, -PI * 0.5, 0), 22, Color(0.9, 0.86, 0.76, 0.76))
+	_plaque(game, Vector3(13.8, 0.0, -8.8), WARD_VAULT_LOG_TITLE, WARD_VAULT_LOG_TEXT, true)
+	game.inscriptions.back().interact_hint = "[ E ] READ WARD-SMITH'S BYPASS LOG"
+	L.box(root, "ward_vault_crate", Vector3(11.15, 0.34, -7.25), Vector3(0.95, 0.68, 0.95), m.timber)
+	# Useful rewards & tactical breaching cask beside the newly unbolted Court exit.
+	game._pickup(Vector3(14.3, 1.15, -9.8), "flask", "court_ward_vault_flask")
+	game._pickup(Vector3(14.3, 1.15, -7.8), "green", "court_ward_vault_green")
+	game._pickup(Vector3(11.15, 1.0, -7.25), "mana", "court_ward_vault_mana")
+	L.add_explosive_cask(game, Vector3(11.3, 0.0, -10.8), "court_cask_ward_vault")
+	SD.add_echo_wisp(game, Transform3D(Basis(), Vector3(12.1, 0.0, -9.2)), "echo_ward_smith_vault", {
+		"speaker": "WATCHMAN WARE — ECHO", "speaker_id": "echo", "title": "THE WARD-SMITH'S BYPASS",
+		"line": "I found Master Caelen's hidden stair behind the bone wall. Captain M. had already bled the bypass valve dry. If anyone finds this room... draw the west bolt. Don't go back through the Watchmen.",
+		"color": ECHO_COLOR, "radius": 2.0,
+	})
+
+
+static func _sync_ward_vault(game, st: Dictionary, ctx: Dictionary, animate: bool) -> void:
+	var opened := bool(st.ward_vault_open) or bool(st.ward_vault_bolt_unpicked)
+	var bolt: Variant = ctx.get("ward_vault_bolt")
+	var padlock: Variant = ctx.get("ward_vault_padlock")
+	var slab_node: Variant = ctx.get("ward_vault_slab")
+	if bolt is Node3D and is_instance_valid(bolt):
+		var b := bolt as Node3D
+		_set_hint(b, "BYPASS BOLT — DRAWN (COURT OF SEALS OPEN)" if opened else "BYPASS BOLT — YOUR MASTER'S MARK — UNPICK [HOLD E]", not opened, "ward_vault_bolt")
+		var arm: Variant = b.get_meta("lever_arm", null)
+		if opened and arm is Node3D and is_instance_valid(arm):
+			(arm as Node3D).rotation.x = -0.75
+	if padlock is Node3D and is_instance_valid(padlock):
+		(padlock as Node3D).visible = not opened
+	if not opened or bool(ctx.get("ward_vault_opened", false)):
+		return
+	ctx["ward_vault_opened"] = true
+	if slab_node is StaticBody3D and is_instance_valid(slab_node):
+		var s := slab_node as StaticBody3D
+		s.collision_layer = 0
+		s.set_meta("interact_hint", "WARD-SMITH'S BYPASS — OPEN")
+		if animate and s.is_inside_tree():
+			s.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(s, "position:y", 4.6, 0.9).set_trans(Tween.TRANS_SINE)
+			game._sound_at("gear_grind", s.global_position, 0.82)
+			_msg(game, "WARD-SMITH'S BYPASS UNBOLTED — COURT OF SEALS", 2.6)
+		else:
+			s.position.y = 4.6
 
 
 # --- Z6: North Portcullis, Bell Causeway, Keep facade & vestibule --------------
@@ -2219,6 +2400,7 @@ static func _tick(game, st: Dictionary, ctx: Dictionary, delta: float) -> void:
 	_update_lock_hints(game, st, ctx)
 	_follow_hesk(ctx)
 	_tick_winch(game, st, ctx, delta)
+	CourtRoutes.step(game, st, ctx, delta)
 	_tick_npcs(game, st, ctx)
 	var d := _director(game)
 	if d == null:
@@ -2398,6 +2580,7 @@ static func _update_lock_hints(game, st: Dictionary, ctx: Dictionary) -> void:
 	if sc is Node3D and is_instance_valid(sc) and not bool(st.shortcut_open):
 		var picked_gate := bool(st.ossuary_gate_unpicked)
 		_set_hint(sc, "OSSUARY GATE — UNBAR FROM THE EAST [E]" if picked_gate else "OSSUARY GATE — YOUR MASTER'S MARK — UNPICK [HOLD E]", not picked_gate, "ossuary_gate")
+	_sync_ward_vault(game, st, ctx, true)
 
 
 static func _set_hint(node: Node, hint: String, unpick: bool, lock_id: String) -> void:

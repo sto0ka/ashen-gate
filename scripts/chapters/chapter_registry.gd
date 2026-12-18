@@ -17,7 +17,7 @@ const CHAPTERS := {
 	"ch2_tower": {
 		"id": "ch2_tower", "index": 1, "chapter_num": "CHAPTER II",
 		"title": "THE BELL TOWER", "subtitle": "The Three Tolls of Malcor",
-		"acoustics": "cathedral", "music_profile": "ch2_tower", "map_bounds": Rect2(-35, -57, 70, 93),
+		"acoustics": "cathedral", "music_profile": "ch2_tower", "map_bounds": Rect2(-35, -57, 90, 95),
 		"landmark_offset": Vector3(0, 0, 77),
 		"map_caption": "Clockwork Gallery • Pendulum Foundry • Choir Loft • Belfry Sanctum",
 		"default_spawn": Vector3(0, 0.1, 33.0), "next_chapter": "ch3_kiln", "script": Tower,
@@ -29,6 +29,15 @@ const CHAPTERS := {
 		"landmark_offset": Vector3(0, 60, 143.6),
 		"map_caption": "Frozen Aqueduct • Crucible Hall • Deep Smeltery • Great Ashen Gate",
 		"default_spawn": Vector3(0, 6.1, 24.6), "next_chapter": "", "script": Kiln,
+	},
+	"bonaval": {
+		"id": "bonaval", "index": 3, "chapter_num": "INTERLUDE",
+		"title": "SANTA MARÍA DE BONAVAL", "subtitle": "The Fourth Place at Table",
+		"acoustics": "cathedral", "music_profile": "ch2_tower", "map_bounds": Rect2(-38,-36,67,69),
+		"landmark_offset": Vector3.ZERO,
+		"map_caption": "South portal • Nave • Cloister • Chapter House",
+		"default_spawn": Vector3(0,.1,24), "next_chapter": "ch2_tower",
+		"script": preload("res://scripts/chapters/monastery.gd"),
 	},
 }
 

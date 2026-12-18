@@ -9,6 +9,11 @@ const DESK := Vector3(-11, 0, 32.7)
 const RECEIVER := Vector3(-4.55, 1.55, 31)
 const DIVERTED := "post_diverted"
 const SIGNED := "post_signed"
+const REPAIRED := "post_low_bolts"
+const CHALK := Vector3(-14.85, 0, 32.62)
+const CHAIR := Vector3(-30.25, 0, 32.36)
+const FIRST := -21.89
+const SPACING := 1.76
 const GOLD := Color("ffd486")
 const BLUE := Color("76efe8")
 
@@ -107,7 +112,9 @@ static func build(game, root: Node3D, vista: Node3D) -> void:
 		for dy in [-.3, .3]:
 			L.cylinder(signals, "cap", p + Vector3.UP * dy, .25, .08, m.brass, false)
 	root.set_meta("blind_post", {"block": block, "gate": gate, "windows": windows, "signals": signals,
-		"signature": signature, "settled": 0.0})
+		"signature": signature, "settled": 0.0, "row": _build_row(root, m)})
+	if game.story_flags.has(REPAIRED):
+		_stock_chair(game)
 	_sync(game, false)
 
 
@@ -133,6 +140,7 @@ static func _sync(game, animate: bool) -> void:
 	var done: bool = game.story_flags.has(DIVERTED)
 	var signed_order: bool = game.story_flags.has(SIGNED)
 	room.windows.visible = done
+	_sync_row(game, room.row, false)
 	if animate and done and room.gate.collision_layer != 0:
 		var sequence: Tween = room.windows.create_tween()
 		for pane: Node3D in room.windows.get_children():
@@ -178,6 +186,10 @@ static func interact(game, use := false) -> String:
 	if p.z < 18 or p.x > -4:
 		return ""
 	var room: Dictionary = game.level_root.get_meta("blind_post")
+	if game.story_flags.has(DIVERTED):
+		var hint := _row_interaction(game, room.row, p, use)
+		if not hint.is_empty():
+			return hint
 	if (p + Vector3.UP * 1.5).distance_to(RECEIVER) < 2.2:
 		if not game.story_flags.has("stillhouse_relay"):
 			return "LINE SILENT  •  SOURCE AT THE TOWER STILLHOUSE"
@@ -215,3 +227,125 @@ static func interact(game, use := false) -> String:
 			game._message("CAELEN  ·  “There. In my own hand.”", 4.0)
 		return "[ E ] SIGN IN PELL’S PLACE  •  OR LEAVE THE ORDER"
 	return ""
+
+
+# Seen from the aisle, the paired front doors run left to right (decreasing X).
+# A chair and a reset wheel occupy the two end houses. No new collision in the aisle.
+static func _build_row(root: Node3D, m: Dictionary) -> Dictionary:
+	var board := Node3D.new()
+	board.name = "low_bolts"
+	root.add_child(board)
+	var bolts: Array[Node3D] = []
+	var tags: Array[Label3D] = []
+	var studs: Array[MeshInstance3D] = []
+	for i in 5:
+		var x := FIRST - SPACING * i
+		L.box(board, "runner", Vector3(x, .82, 32.69), Vector3(.09, .95, .09), m.iron, false)
+		L.box(board, "chalk_line", Vector3(x, .51, 32.63), Vector3(SPACING, .035, .04), m.ash, false)
+		var bar := L.box(board, "bolt", Vector3(x, 0, 32.58), Vector3(1.38, .095, .08), m.brass, false)
+		L.cylinder(bar, "knob", Vector3(0, 0, -.09), .115, .16, m.copper).rotation.x = PI * .5
+		for side in [-1, 1]:
+			L.box(bar, "catch", Vector3(side * .58, 0, -.03), Vector3(.12, .18, .09), m.iron, false)
+		bolts.append(bar)
+		var stud := L.cylinder(bar, "stud", Vector3(0, 0, -.18), .042, .04, m.ember)
+		stud.rotation.x = PI * .5
+		studs.append(stud.get_child(0))
+		L.box(board, "plate", Vector3(x, 1.35, 32.63), Vector3(.88, .22, .07), m.iron, false)
+		var tag := _label(board, Vector3(x, 1.35, 32.58), PI, "", GOLD)
+		tag.pixel_size = .0038
+		tags.append(tag)
+	var sign := _label(board, Vector3(-25.41, 3.55, 32.62), PI, "", BLUE)
+	var controls := Node3D.new()
+	board.add_child(controls)
+	L.cylinder(controls, "reset_wheel", Vector3(-20.57, .94, 32.62), .22, .15, m.copper).rotation.x = PI * .5
+	_label(controls, Vector3(-20.57, 1.34, 32.56), PI, "RESET", GOLD).pixel_size = .003
+	L.box(root, "seat", CHAIR + Vector3.UP * .43, Vector3(.54, .07, .49), m.timber, false)
+	for dx in [-.21, .21]:
+		for dz in [-.18, .18]:
+			var h := .42 if dz < 0 else .92
+			L.box(root, "leg", CHAIR + Vector3(dx, h * .5, dz), Vector3(.06, h, .06), m.timber, false)
+	L.box(root, "back", CHAIR + Vector3(0, .81, .18), Vector3(.42, .13, .05), m.timber, false)
+	# A child's drawing slipped into a pigeonhole, away from the order.
+	var slip := L.box(board, "folded_drawing", CHALK + Vector3.UP * 1.54, Vector3(.52, .45, .035), m.ash, false)
+	for i in 5:
+		L.box(slip, "chalk_mark", Vector3((i - 2) * .09, 0, -.025), Vector3(.04, .14 if i % 2 == 0 else .04, .02), m.iron, false)
+	_label(board, CHALK + Vector3(0, 2.11, -.06), PI, "IN CHALK", BLUE).pixel_size = .003
+	return {"board": board, "bolts": bolts, "tags": tags, "sign": sign, "studs": studs, "controls": controls}
+
+
+# Store pulls, not bolt heights. Even old saves without a mask start solvable.
+# Each pull flips its own pair and the adjoining pairs. Two distinct solutions.
+static func _pulls(game) -> int:
+	var saved: Variant = game._state().get("post_pulls", 0)
+	return int(saved) & 31 if saved is float or saved is int else 0
+
+
+static func _high_bolts(pulls: int) -> int:
+	return (0b10101 ^ pulls ^ (pulls << 1) ^ (pulls >> 1)) & 31
+
+
+static func _sync_row(game, row: Dictionary, animate: bool) -> void:
+	row.board.visible = game.story_flags.has(DIVERTED)
+	var repaired: bool = game.story_flags.has(REPAIRED)
+	row.controls.visible = not repaired
+	var mask := 0 if repaired else _high_bolts(_pulls(game))
+	var low := 0
+	for i in 5:
+		var high := (mask & (1 << i)) != 0
+		var bar: Node3D = row.bolts[i]
+		var tag: Label3D = row.tags[i]
+		tag.text = "%d  %s" % [i + 1, "HIGH" if high else "LOW"]
+		tag.modulate = GOLD if high else BLUE
+		row.studs[i].material_override = game.mats.ember if high else game.mats.mana
+		var y := 1.12 if high else .51
+		if animate:
+			if bar.has_meta("slide"):
+				(bar.get_meta("slide") as Tween).kill()
+			var slide := bar.create_tween()
+			slide.tween_property(bar, "position:y", y, .22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			bar.set_meta("slide", slide)
+		else:
+			bar.position.y = y
+		if not high:
+			low += 1
+	row.sign.text = "WITHIN REACH" if repaired else "LOWER EVERY BOLT TO THE CHALK    •    %d / 5" % low
+
+
+static func _stock_chair(game) -> void:
+	game._pickup(CHAIR + Vector3.UP * .75, "flask", "post_chair_flask")
+
+
+static func _row_interaction(game, row: Dictionary, p: Vector3, use: bool) -> String:
+	if p.distance_to(CHALK) < 1.65 and p.z < CHALK.z and p.distance_to(DESK) >= 2.5:
+		if use:
+			game._story_event("post_drawing", "FIVE CHALK MARKS",
+				"On the back of a Watch order a child drew five pulls. One, three and five smudged with a thumb. Beneath them, in Pell’s hand, “That works too.”")
+			if game.story_flags.has(REPAIRED):
+				game._message("CAELEN  ·  “You worked it out before I did.”", 4.0)
+			else:
+				game._message("FROM RESET  •  Thumbprints on pulls 1, 3 and 5.", 4.0)
+		return "[ E ] UNFOLD THE CHILD’S DRAWING"
+	if game.story_flags.has(REPAIRED) or p.z < 30.6 or p.z > 32.78 or absf(p.y) > .85:
+		return ""
+	var index := roundi((FIRST - p.x) / SPACING)
+	if index == -1 and absf(p.x + 20.57) < .88:
+		if use:
+			game._state()["post_pulls"] = 0
+			_sync_row(game, row, true)
+			game._sound("lever")
+		return "[ E ] RESET BOLTS  •  A DRAWING IN DISPATCH"
+	if index < 0 or index >= 5:
+		return ""
+	if use:
+		var pulls := _pulls(game) ^ (1 << index)
+		game._state()["post_pulls"] = pulls
+		game._sound_at("lever", row.bolts[index].global_position, .85 + .08 * index)
+		if _high_bolts(pulls) == 0:
+			game._story_event(REPAIRED, "WITHIN REACH",
+				"Five pairs of doors. I set the bolts at the height of my elbow and called them safe. Someone wore a hollow in the seat of that chair, climbing up every night. I lowered the pattern to the chalk mark. The next set will fit the people who live there.")
+			_stock_chair(game)
+			game._sound_at("bell", CHAIR, 1.25)
+			game._message("CAELEN  ·  “You can sit on it now.”", 4.0)
+			game.narrative.show_style_banner("WITHIN REACH  •  A FLASK ON THE CHAIR", BLUE)
+		_sync_row(game, row, true)
+	return "[ E ] PULL %d  •  FLIPS THIS PAIR AND ITS NEIGHBOURS" % (index + 1)

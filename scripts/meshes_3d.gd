@@ -1,6 +1,7 @@
 class_name Meshes3D
 extends RefCounted
 
+const Archivist = preload("res://scripts/seraphina.gd")
 const LIGHTNING_SHADER := preload("res://shaders/lightning.gdshader")
 const SPRITE_SHADER := preload("res://shaders/sprite_lit.gdshader")
 
@@ -225,8 +226,8 @@ static func _enemy_rig(kind: String, mats: Dictionary) -> Node3D:
 			return _sprite_rig("shrieker", "res://art/wretch.png", 2.15, Vector2(0.55, 0.13), Color("ffb447"), 0.32, 1.4)
 
 
-static func build_npc_rig(npc_kind: String, _mats: Dictionary) -> Node3D:
-	var rig := _npc_rig(npc_kind)
+static func build_npc_rig(npc_kind: String, _mats: Dictionary, use_3d: bool = true) -> Node3D:
+	var rig: Node3D = Archivist.new() if npc_kind == "seraphina" and use_3d else _npc_rig(npc_kind)
 	rig.set_meta("npc_kind", npc_kind)
 	_tag_actor_layers(rig)
 	return rig
@@ -330,6 +331,10 @@ static func _sprite_rig(kind: String, path: String, height: float, glow_uv: Vect
 	var texel_scale := height / float(bounds.size.y)
 	var art_size := image_size * texel_scale
 	var bottom_padding := image_size.y - bounds.end.y
+	# A sampled depth field gives the painted silhouette a curved surface.
+	quad.subdivide_width = 35
+	quad.subdivide_depth = 47
+	material.set_shader_parameter("body_height", height)
 	quad.size = art_size * (Vector2.ONE + 2.0 * SPRITE_PADDING)
 	quad.center_offset.y = art_size.y * 0.5 - bottom_padding * texel_scale - hip_y - 0.02
 	var uv_min := Vector2(bounds.position) / image_size
@@ -823,7 +828,28 @@ static func _face_rig_camera(rig: Node3D, body: Node3D) -> void:
 	# Align attachments with the shader's billboard while leaving the parent's AI facing intact.
 	var to_camera := rig.to_local(camera.global_position) - body.position
 	if Vector2(to_camera.x, to_camera.z).length_squared() >= 0.0001:
-		body.rotation.y = atan2(-to_camera.x, -to_camera.z)
+		rig.set_meta("view_yaw", atan2(-to_camera.x, -to_camera.z))
+	body.rotation.y = float(rig.get_meta("view_yaw", 0.0))
+
+
+static func _stride_weight(rig: Node3D, target: float, delta: float) -> float:
+	var weight := lerpf(float(rig.get_meta("stride_weight", 0.0)), target, 1.0 - exp(-delta * 14.0))
+	rig.set_meta("stride_weight", weight)
+	return weight
+
+
+# Ease into a three-quarter pose without swapping the character's hands.
+static func _turn_surface(rig: Node3D, body: Node3D, material: ShaderMaterial, motion: Vector3, stride: float, delta: float) -> void:
+	var lateral := 0.0
+	motion.y = 0.0
+	if rig.is_inside_tree() and motion.length_squared() > .000001:
+		lateral = motion.normalized().dot(-body.global_basis.x.normalized())
+	var goal := clampf(-sin(body.rotation.y) * .26 + lateral * stride * .33, -.5, .5)
+	var yaw := lerpf(float(rig.get_meta("surface_yaw", goal)), goal, 1.0 - exp(-delta * 8.0))
+	rig.set_meta("surface_yaw", yaw)
+	material.set_shader_parameter("surface_yaw", yaw)
+	# Keep the physical shield and lights attached to the turning surface.
+	body.rotation.y = float(rig.get_meta("view_yaw", 0.0)) + yaw
 
 
 # t is elapsed seconds, speed is horizontal world speed, and windup is progress through the charge.
@@ -838,19 +864,19 @@ static func animate_enemy_rig(rig: Node3D, t: float, speed: float, windup: float
 	var delta := clampf(t - last_time, 0.0, 0.1)
 	rig.set_meta("pose_time", t)
 	rig.set_meta("step_triggered", false)
-	material.set_shader_parameter("relief_yaw", sin(body.rotation.y) * 0.47)
 	if is_frozen != bool(rig.get_meta("solid_frozen", false)):
 		rig.set_meta("solid_frozen", is_frozen)
 		var frost: float = rig.get_meta("status_frost", 0.0)
 		material.set_shader_parameter("frost_amount", 1.0 if is_frozen else frost)
 	if is_frozen:
+		body.rotation.y = float(rig.get_meta("view_yaw", 0.0)) + float(rig.get_meta("surface_yaw", 0.0))
 		material.set_shader_parameter("windup_glow", 0.0)
 		material.set_shader_parameter("parry_flash", 0.0)
 		return
 
 	var hip_y: float = rig.get_meta("hip_y")
 	var hovering: bool = rig.get_meta("hovering", false)
-	var stride := clampf(speed / 3.4, 0.0, 1.0)
+	var stride := _stride_weight(rig, clampf(speed / 3.4, 0.0, 1.0), delta)
 	# Offset breathing and levitation without consuming the gameplay RNG.
 	if not rig.has_meta("idle_phase"):
 		rig.set_meta("idle_phase", fposmod(float(rig.get_instance_id() % 997) * 1.7, TAU))
@@ -893,16 +919,7 @@ static func animate_enemy_rig(rig: Node3D, t: float, speed: float, windup: float
 	var movement := move_dir_world
 	if movement == Vector3.ZERO and rig.get_parent() is CharacterBody3D:
 		movement = (rig.get_parent() as CharacterBody3D).velocity
-	var facing: float = rig.get_meta("facing_flip", 1.0)
-	if stride > 0.10 and movement.length_squared() > 0.0001:
-		var world_right := rig.global_basis * -sway_axis if rig.is_inside_tree() else -sway_axis
-		var lateral := Vector3(movement.x, 0.0, movement.z).normalized().dot(world_right.normalized())
-		if absf(lateral) > 0.30:
-			# Most weapon art is on the painted left. Mirror for sustained rightward travel.
-			facing = -signf(lateral)
-	rig.set_meta("facing_flip", facing)
-	var glow: Node3D = rig.get_meta("eye_glow")
-	glow.position.x = float(rig.get_meta("glow_rest_x")) * facing
+	_turn_surface(rig, body, material, movement, stride, delta)
 
 	var height: float = rig.get_meta("sprite_height")
 	var actual_lift := body.position.y - hip_y * body.scale.y
@@ -910,7 +927,6 @@ static func animate_enemy_rig(rig: Node3D, t: float, speed: float, windup: float
 	material.set_shader_parameter("walk_speed", stride * (0.18 if hovering else 1.0))
 	material.set_shader_parameter("ground_lift", 0.0 if hovering else actual_lift / (height * body.scale.y))
 	material.set_shader_parameter("idle_time", idle_time)
-	material.set_shader_parameter("facing_flip", facing)
 	material.set_shader_parameter("attack_phase", progress)
 	material.set_shader_parameter("hit_recoil", recoil)
 	material.set_shader_parameter("parry_flash", clampf(parry_glint, 0.0, 1.0))
@@ -952,6 +968,9 @@ static func _animate_rig_accents(rig: Node3D, t: float, lift: float) -> void:
 # gesture is one of NPC_GESTURES or "". The rig sets "step_triggered" on footfalls and
 # "gesture_beat" on a handbell strike or a crank/winch turn so audio can sync to it.
 static func animate_npc_rig(rig: Node3D, t: float, is_speaking: bool = false, speed: float = 0.0, gesture: String = "") -> void:
+	if rig is Archivist:
+		rig.animate(t, is_speaking, speed, gesture)
+		return
 	if not rig.has_meta("sprite_mat"):
 		return
 	var body: Node3D = rig.get_meta("body_pivot")
@@ -978,6 +997,7 @@ static func animate_npc_rig(rig: Node3D, t: float, is_speaking: bool = false, sp
 	var stride := clampf(speed / 2.6, 0.0, 1.0) if moving else 0.0
 	if crawling:
 		stride *= 0.55
+	stride = _stride_weight(rig, stride, delta)
 	var previous_phase: float = rig.get_meta("walk_phase", 0.0)
 	var cadence := 3.4 if crawling else 2.3
 	if limp:
@@ -1093,21 +1113,15 @@ static func animate_npc_rig(rig: Node3D, t: float, is_speaking: bool = false, sp
 		arm_now = arm
 	rig.set_meta("gesture_arm", arm_now)
 
-	# Mirror the art for sustained sideways travel, as the enemy rigs do.
-	var facing: float = rig.get_meta("facing_flip", 1.0)
+	var travel := Vector3.ZERO
 	if rig.is_inside_tree():
 		var world := rig.global_position
 		var last_pos: Vector3 = rig.get_meta("last_world_pos", world)
 		rig.set_meta("last_world_pos", world)
-		var travel := Vector3(world.x - last_pos.x, 0.0, world.z - last_pos.z)
-		if moving and travel.length_squared() > 0.000001:
-			var world_right := (rig.global_basis * -sway_axis).normalized()
-			var lateral := travel.normalized().dot(world_right)
-			if absf(lateral) > 0.30:
-				facing = -signf(lateral)
-	rig.set_meta("facing_flip", facing)
+		travel = world - last_pos
+	_turn_surface(rig, body, material, travel, stride, delta)
 	var glow: Node3D = rig.get_meta("eye_glow")
-	glow.position.x = (float(rig.get_meta("glow_rest_x")) + glow_shift.x) * facing
+	glow.position.x = float(rig.get_meta("glow_rest_x")) + glow_shift.x
 	glow.position.y = float(rig.get_meta("glow_rest_y", glow.position.y)) + glow_shift.y
 	if rig.has_meta("lantern_light"):
 		var light := rig.get_meta("lantern_light") as OmniLight3D
@@ -1118,13 +1132,11 @@ static func animate_npc_rig(rig: Node3D, t: float, is_speaking: bool = false, sp
 			light.light_energy = float(rig.get_meta("lantern_energy", light.light_energy)) * flicker * light_boost
 
 	var actual_lift := body.position.y - hip_y * body.scale.y
-	material.set_shader_parameter("relief_yaw", sin(body.rotation.y) * 0.47)
 	material.set_shader_parameter("idle_time", t)
 	material.set_shader_parameter("speaking", 1.0 if is_speaking else 0.0)
 	material.set_shader_parameter("walk_phase", phase)
 	material.set_shader_parameter("walk_speed", stride)
 	material.set_shader_parameter("ground_lift", actual_lift / (height * maxf(body.scale.y, 0.1)))
-	material.set_shader_parameter("facing_flip", facing)
 	material.set_shader_parameter("attack_phase", clampf(arm_now, 0.0, 1.0))
 	material.set_shader_parameter("hit_recoil", clampf(tremble, 0.0, 1.0))
 	_animate_rig_accents(rig, t, actual_lift)

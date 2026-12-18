@@ -13,6 +13,7 @@ const NEIGHBORS: Array[Vector3] = [
 	Vector3(-1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(1, 0, 1),
 ]
 const ROOM_SEEDS := {
+	"bonaval": [Vector3.ZERO, Vector3(-14,0,-15), Vector3(0,0,-19), Vector3(7,0,-12)],
 	"ch1_court": [
 		Vector3(0, 0, 43), Vector3(0, 0, 32), Vector3(0, 0, 24),
 		Vector3(-21, -0.8, 5), Vector3(-25, 2.42, -12), Vector3(-21, 2.42, -16),
@@ -23,6 +24,7 @@ const ROOM_SEEDS := {
 		Vector3(0, 0, 16), Vector3(-24.5, 0, 1), Vector3(-31, 0, 6),
 		Vector3(23, 0, 6), Vector3(23, 3.5, -5), Vector3(0, 6, -19),
 		Vector3(0, 9.5, -35), Vector3(0, 7, -42), Vector3(-23, 0, 24),
+		Vector3(26, 0, 23.5), Vector3(41, 4, 16), Vector3(40, 4, 32),
 	],
 	"ch3_kiln": [
 		Vector3(0, 0, 21), Vector3(-15, 6, 25), Vector3(15, 6, 25),
@@ -32,6 +34,7 @@ const ROOM_SEEDS := {
 	],
 }
 const WATER_SURFACES := {
+	"bonaval": [],
 	"ch1_court": ["cistern_water", "rushing_water_channel"],
 	"ch2_tower": [],
 	"ch3_kiln": ["aqueduct_pool", "trough_water", "slag_river", "smeltery_magma"],
@@ -101,7 +104,7 @@ func _run() -> void:
 			await _physics_frames(3)
 			var context := "%s %s" % [chapter, "progressed" if progressed else "initial"]
 			_audit_chapter(context)
-			if chapter != "ch3_kiln":
+			if chapter in ["ch1_court","ch2_tower"]:
 				_audit_drowned_bed(context)
 		await _audit_stairs(chapter)
 	await _audit_falls()
@@ -124,6 +127,7 @@ func _progress(chapter: String, state: Dictionary) -> void:
 		"ch1_court":
 			state.merge({
 				"cistern_raised": true, "gatehouse_open": true, "coldopen_done": true,
+				"culvert_gate_open": true, "culvert_ossuary_open": true, "ward_vault_open": true,
 				"outer_arch_collapsed": true, "shortcut_open": true, "gate_open": true,
 				"keep_doors_open": true, "broken": ["court_watchwalk_bar"],
 			}, true)
@@ -131,7 +135,7 @@ func _progress(chapter: String, state: Dictionary) -> void:
 			state.merge({
 				"wards": ["ward_1", "ward_2", "ward_3"], "lift_powered": true,
 				"lift_unjammed": true, "lift_completed": true, "boss_dead": true,
-				"bell_fallen": true,
+				"bonaval_open": true, "bonaval_past": true, "porters_lowered": true, "bell_fallen": true,
 			}, true)
 			state.story_world.merge({"nave_chandelier_fallen": true, "belfry_shaft_open": true}, true)
 		"ch3_kiln":

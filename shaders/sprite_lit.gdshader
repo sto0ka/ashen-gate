@@ -20,7 +20,7 @@ uniform float walk_speed : hint_range(0.0, 1.0) = 0.0;
 uniform float attack_phase : hint_range(0.0, 1.0) = 0.0;
 uniform float hit_recoil : hint_range(0.0, 1.0) = 0.0;
 uniform float idle_time = 0.0;
-uniform float facing_flip = 1.0;
+uniform float body_height = 2.0;
 uniform float parry_flash : hint_range(0.0, 1.0) = 0.0;
 uniform float bounds_v_min = 0.0;
 uniform float bounds_v_max = 1.0;
@@ -29,37 +29,8 @@ uniform float bounds_u_max = 1.0;
 uniform vec2 uv_padding = vec2(0.0);
 uniform vec2 weapon_uv = vec2(0.25, 0.45);
 uniform float ground_lift = 0.0;
-uniform float relief_yaw = 0.0;
+uniform float surface_yaw = 0.0;
 uniform float speaking : hint_range(0.0, 1.0) = 0.0;
-
-void vertex() {
-	// The shadow pass must use the same billboard orientation as the color pass.
-	vec3 up = vec3(0.0, 1.0, 0.0);
-	vec3 front = MAIN_CAM_INV_VIEW_MATRIX[3].xyz - MODEL_MATRIX[3].xyz;
-	front.y = 0.0;
-	if (dot(front, front) < 0.0001) {
-		vec3 camera_right = MAIN_CAM_INV_VIEW_MATRIX[0].xyz;
-		front = camera_right.x * vec3(0.0, 0.0, 1.0) - camera_right.z * vec3(1.0, 0.0, 0.0);
-		if (dot(front, front) < 0.0001) {
-			front = vec3(0.0, 0.0, 1.0);
-		}
-	}
-	front = normalize(front);
-	vec3 right = cross(up, front);
-
-	// Preserve the rig's deliberate in-plane roll and squash independently of camera pitch.
-	vec3 scale = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
-	float roll_sin = MODEL_MATRIX[0].y / scale.x;
-	float roll_cos = MODEL_MATRIX[1].y / scale.y;
-	mat4 billboard = mat4(
-		vec4((right * roll_cos + up * roll_sin) * scale.x, 0.0),
-		vec4((up * roll_cos - right * roll_sin) * scale.y, 0.0),
-		vec4(front * scale.z, 0.0),
-		MODEL_MATRIX[3]
-	);
-	MODELVIEW_MATRIX = VIEW_MATRIX * billboard;
-	MODELVIEW_NORMAL_MATRIX = transpose(inverse(mat3(MODELVIEW_MATRIX)));
-}
 
 // Inverse deformation samples the painted art from the position that moved into this pixel.
 vec2 pose_uv(vec2 uv) {
@@ -95,9 +66,53 @@ vec2 pose_uv(vec2 uv) {
 	return uv + (legs_offset + trunk + attack + recoil) * span;
 }
 
+void vertex() {
+	// The shadow pass must use the same billboard orientation as the color pass.
+	vec3 up = vec3(0.0, 1.0, 0.0);
+	vec3 front = MAIN_CAM_INV_VIEW_MATRIX[3].xyz - MODEL_MATRIX[3].xyz;
+	front.y = 0.0;
+	if (dot(front, front) < 0.0001) {
+		vec3 camera_right = MAIN_CAM_INV_VIEW_MATRIX[0].xyz;
+		front = camera_right.x * vec3(0.0, 0.0, 1.0) - camera_right.z * vec3(1.0, 0.0, 0.0);
+		if (dot(front, front) < 0.0001) {
+			front = vec3(0.0, 0.0, 1.0);
+		}
+	}
+	front = normalize(front);
+	vec3 right = cross(up, front);
+	front = front * cos(surface_yaw) + right * sin(surface_yaw);
+	right = cross(up, front);
+
+	// Broad body curvature plus local depth from the actual animated silhouette.
+	// Fade out at the soles so the visible feet stay on the contact shadow.
+	vec2 sample_uv = pose_uv(UV * (1.0 + 2.0 * uv_padding) - uv_padding);
+	vec2 local = (sample_uv - vec2(bounds_u_min, bounds_v_min)) /
+		max(vec2(bounds_u_max - bounds_u_min, bounds_v_max - bounds_v_min), vec2(.001));
+	float spine = (local.x - .5) * 2.0;
+	float torso = max(0.0, 1.0 - spine * spine * 1.45);
+	float thickness = textureLod(volume_tex, sample_uv, 0.0).r;
+	float contact = 1.0 - smoothstep(.74, 1.0, local.y);
+	float breathing = sin(idle_time * 2.4) * .004 * (1.0 - walk_speed);
+	float step_depth = sin(walk_phase) * walk_speed * .043 *
+		smoothstep(.53, .86, local.y) * smoothstep(.0, .13, abs(spine)) * sign(spine);
+	VERTEX.z += body_height * ((torso * (.059 + breathing) + .042 * thickness - .025) * contact + step_depth);
+
+	// Preserve the rig's deliberate in-plane roll and squash independently of camera pitch.
+	vec3 scale = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	float roll_sin = MODEL_MATRIX[0].y / scale.x;
+	float roll_cos = MODEL_MATRIX[1].y / scale.y;
+	mat4 billboard = mat4(
+		vec4((right * roll_cos + up * roll_sin) * scale.x, 0.0),
+		vec4((up * roll_cos - right * roll_sin) * scale.y, 0.0),
+		vec4(front * scale.z, 0.0),
+		MODEL_MATRIX[3]
+	);
+	MODELVIEW_MATRIX = VIEW_MATRIX * billboard;
+	MODELVIEW_NORMAL_MATRIX = transpose(inverse(mat3(MODELVIEW_MATRIX)));
+}
+
 void fragment() {
 	vec2 frame_uv = UV * (1.0 + 2.0 * uv_padding) - uv_padding;
-	frame_uv.x = mix(frame_uv.x, 1.0 - frame_uv.x, step(facing_flip, 0.0));
 	vec2 uv = pose_uv(frame_uv);
 	if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
 		discard;
@@ -109,18 +124,10 @@ void fragment() {
 		vec3 plane_normal = normalize(NORMAL);
 		vec3 right = normalize(TANGENT);
 		vec3 up = normalize(cross(plane_normal, right));
-		float mirror = sign(facing_flip);
 		vec4 volume = texture(volume_tex, uv);
-		vec2 tangent_view = vec2((dot(VIEW, right) + relief_yaw) * mirror, -dot(VIEW, up));
-		vec2 relief_uv = uv + clamp(tangent_view, vec2(-0.75), vec2(0.75)) * volume.r * vec2(0.027, 0.019);
-		if (all(greaterThanEqual(relief_uv, vec2(0.0))) && all(lessThanEqual(relief_uv, vec2(1.0)))) {
-			vec4 relief = texture(albedo_tex, relief_uv);
-			float solid = smoothstep(alpha_scissor, min(alpha_scissor + 0.16, 1.001), relief.a);
-			uv = mix(uv, relief_uv, solid);
-			texel.rgb = mix(texel.rgb, relief.rgb, solid);
-			volume = texture(volume_tex, uv);
-		}
-		vec2 slope = (texture(normal_tex, uv).rg * 2.0 - 1.0) * vec2(mirror, 1.0);
+		vec2 slope = texture(normal_tex, uv).rg * 2.0 - 1.0;
+		float across = (uv.x - bounds_u_min) / max(.001, bounds_u_max - bounds_u_min) - .5;
+		slope.x += across * .82 * (1.0 - smoothstep(.72, 1.0, volume.a));
 		vec3 sculpted = vec3(slope, sqrt(max(1.0 - dot(slope, slope), 0.001)));
 		vec3 lit_normal = normalize(right * sculpted.x * normal_strength +
 			up * sculpted.y * normal_strength + plane_normal * sculpted.z);
@@ -168,7 +175,9 @@ void fragment() {
 		// A cool grazing edge separates dark cloth and armour from masonry.
 		float grazing = smoothstep(.28, .88, length(slope));
 		emission += rim_tint * (fresnel * (.22 + .18 * peak) + .085 * grazing);
-		color *= .88 + .23 * smoothstep(-.6, .65, sculpted.y);
+		color *= .84 + .24 * smoothstep(-.6, .65, sculpted.y);
+		AO = mix(.65, 1.0, volume.r);
+		AO_LIGHT_AFFECT = .28;
 
 		vec2 glint_pos = (uv - weapon_uv) / vec2(0.10, 0.067);
 		vec2 glint_axis = abs(glint_pos);

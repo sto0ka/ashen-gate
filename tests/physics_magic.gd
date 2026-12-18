@@ -13,6 +13,8 @@ func _run() -> void:
 	for i in 5:
 		await process_frame
 
+	assert(_test_motion(game))
+
 	# Verify 3D articulated weapon viewmodel built for all 4 modes
 	for m in 4:
 		game.mode = m
@@ -306,3 +308,38 @@ func _test_raft_landing(game, raft: RigidBody3D) -> void:
 	game._play_landing(11.0, true)
 	assert(not PhysicsSandbox.get_nearest_noise(game.noise_events, listener).is_empty())
 	game.noise_events.clear()
+
+func _test_motion(game) -> bool:
+	var forward := Vector2.UP * 8.5
+	for hz in [30, 60, 120]:
+		var dt := 1.0 / float(hz)
+		var v := Vector2.ZERO
+		for i in hz:
+			v = game._steer(v, forward, true, false, dt)
+			if i == 0:
+				assert(v.length() > 0.0 and v.length() <= 37.0 * dt)
+		assert(v.is_equal_approx(forward))
+		var reversed: Vector2 = game._steer(v, -forward, true, false, dt)
+		assert(reversed.dot(v) > 0.0)
+		var drift := 0.0
+		for i in hz:
+			v = game._steer(v, Vector2.ZERO, true, false, dt)
+			drift += v.length() * dt
+		assert(v.is_zero_approx() and drift < .9)
+	assert(game._steer(forward, Vector2.ZERO, false, false, .1).length() > 8)
+	assert(game._steer(Vector2.ZERO, Vector2.UP * 23, true, true, .1).length() == 12)
+	var rig: Node3D = game.Meshes3D.build_enemy_rig("shrieker", game.mats)
+	game.level_root.add_child(rig)
+	rig.global_position = game.player.global_position + Vector3.FORWARD * 4
+	var mesh: QuadMesh = rig.get_meta("sprite_mesh").mesh
+	assert(mesh.subdivide_width >= 24 and mesh.subdivide_depth >= 32)
+	for i in 24:
+		game.Meshes3D.animate_enemy_rig(rig, i / 60.0, 3.5, 0, false, false, Vector3.RIGHT)
+	var right: float = rig.get_meta("surface_yaw")
+	game.Meshes3D.animate_enemy_rig(rig, .4, 3.5, 0, false, false, Vector3.LEFT)
+	assert(absf(right - rig.get_meta("surface_yaw")) < .13)
+	for i in 30:
+		game.Meshes3D.animate_enemy_rig(rig, .42 + i / 60.0, 3.5, 0, false, false, Vector3.LEFT)
+	assert(right > .15 and rig.get_meta("surface_yaw") < -.15)
+	rig.free()
+	return true

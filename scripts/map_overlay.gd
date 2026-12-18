@@ -1,5 +1,7 @@
 extends Control
 
+const Survey = preload("res://scripts/survey.gd")
+const PIN := Color("edaaec")
 const Saves = preload("res://scripts/save_system.gd")
 const REGISTRY_PATH := "res://scripts/chapters/chapter_registry.gd"
 const DEFAULT_BOUNDS := Rect2(-32, -32, 64, 64)
@@ -26,9 +28,60 @@ var game: Object
 var _chapters: Dictionary
 var _checked_registry := false
 
-func _process(_delta: float) -> void:
-	if is_visible_in_tree():
-		queue_redraw()
+func handle_click(button: int, local: Vector2) -> void:
+	var id := _chapter_id()
+	var state := _chapter_state(id)
+	if button == MOUSE_BUTTON_RIGHT:
+		state.erase("survey_pin")
+	elif button == MOUSE_BUTTON_LEFT:
+		var bounds := _map_bounds(_chapter_metadata(id))
+		var area := _map_area(bounds)
+		if not area.has_point(local):
+			return
+		var map_pos := bounds.position + (local - area.position) / area.size * bounds.size
+		Survey.place_pin(state, Vector2i(map_pos.round()), game.player.global_position.y)
+	queue_redraw()
+
+func _draw_survey(bounds: Rect2, area: Rect2, state: Dictionary) -> void:
+	if not state.get("survey") is Dictionary:
+		return
+	var unit := area.size / bounds.size
+	var y: float = game.player.global_position.y
+	var current := Survey.band(y)
+	var tiles := {}
+	for id: String in state.survey:
+		var coords := id.split(",")
+		if coords.size() != 2:
+			continue
+		var cell := Vector2i(int(coords[0]), int(coords[1]))
+		if not bounds.has_point(Vector2(cell)):
+			continue
+		var floor_index := Survey.nearest(int(state.survey[id]), y)
+		if floor_index >= 0:
+			tiles[cell] = floor_index
+	for cell: Vector2i in tiles:
+		var rect := Rect2(area.position + (Vector2(cell) - bounds.position - Vector2(.5, .5)) * unit, unit)
+		var level: int = tiles[cell]
+		var tint := Color("527879") if level == current else (Color("756551") if level > current else Color("394d5c"))
+		draw_rect(rect.grow(.15), tint)
+		for direction in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if tiles.has(cell + direction):
+				continue
+			var mid := rect.get_center() + Vector2(direction) * unit * .5
+			var half := Vector2(direction).orthogonal() * unit * .5
+			draw_line(mid - half, mid + half, tint.lightened(.32), 1.0)
+
+func _draw_pin(bounds: Rect2, area: Rect2, state: Dictionary) -> void:
+	var point: Variant = Survey.pin(state)
+	if point == null:
+		return
+	var center := _point(point, bounds, area)
+	var top := center - Vector2(0, 12)
+	draw_line(center, top, Color.BLACK, 4)
+	draw_line(center, top, PIN, 2)
+	draw_circle(top, 6, Color("111619"))
+	draw_circle(top, 4, PIN)
+
 
 func _draw() -> void:
 	if not is_instance_valid(game) or size.x < 100 or size.y < 150:
@@ -44,12 +97,14 @@ func _draw() -> void:
 	_print(str(chapter.get("title", "AUTOMAP")), Vector2(26, 31), size.x - 260, 22, Color("efd2aa"))
 	var secrets := "SECRETS DISCOVERED  %d" % _secret_count(state)
 	_print(secrets, Vector2(size.x - 230, 29), 208, 15, OBJECTIVE)
-	var caption: Variant = chapter.get("map_caption", game.get("map_caption"))
+	var caption: Variant = "Survey   •   Teal here   /   Bronze above   /   Slate below      •      Click explored ground to pin   /   Right-click to clear"
 	if caption is String:
 		_print(caption, Vector2(26, 54), size.x - 52, 16, Color("c2beb3"))
 
 	_draw_grid(bounds, area)
+	_draw_survey(bounds, area, state)
 	_draw_landmarks(bounds, area, chapter_id, state)
+	_draw_pin(bounds, area, state)
 	_draw_markers(bounds, area, chapter_id, state)
 	_print("TAB CLOSE   •   CYAN ARROW YOU   •   GOLD RING OBJECTIVE   •   GOLD ARCH / SHAFT EXIT (DIM = LOCKED)   •   VIOLET WARD",
 		Vector2(26, size.y - 34), size.x - 52, 13, Color("c2beb3"))
@@ -128,9 +183,10 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 
 # Label landmarks outside the grid so nearby markers and the player stay visible.
 const LANDMARKS := {
-	"ch1_court": [["West Cistern", -24, 4], ["East Ossuary", 22, -9], ["Portcullis", -1, -17], ["Gatehouse", 1, 34]],
+	"ch1_court": [["West Cistern", -24, 4], ["East Ossuary", 22, -9], ["Portcullis", -1, -17], ["Gatehouse", 1, 34], ["Aqueduct Walk", 0, 5.7]],
+	"bonaval": [["West portal",-25,0],["Cloister",-14,-18],["Chapter House",0,-20],["Sacristy",7,-12],["South portal",0,14]],
 	"ch2_tower": [["Clockwork Gallery", -23, 1], ["Pendulum Foundry", 24, 3], ["Choir Loft", -8, -18], ["Belfry", 3, -35]],
-	"ch3_kiln": [["Frozen Aqueduct", -23, -2], ["Deep Smeltery", 23, -4], ["Foundry Rim", 3, 17], ["Great Gate", -1, -38]],
+	"ch3_kiln": [["Frozen Aqueduct", -23, -2], ["Deep Smeltery", 23, -11], ["Trip-hammer", 19, -1], ["Foundry Rim", 3, 17], ["Great Gate", -1, -38]],
 }
 
 func _draw_landmarks(bounds: Rect2, area: Rect2, chapter_id: String, state: Dictionary) -> void:
@@ -145,6 +201,25 @@ func _draw_landmarks(bounds: Rect2, area: Rect2, chapter_id: String, state: Dict
 	var flags: Variant = game.get("story_flags")
 	if not flags is Array:
 		return
+	if chapter_id == "ch1_court" and "court_secret_bar_ward_vault" in state.get("broken", []):
+		_draw_loop(bounds, area, [Vector2(16,-12.6), Vector2(13,-12.6), Vector2(13,-15.6), Vector2(9.8,-15.6)],
+			"Inspection Vault", state.get("ward_vault_open", false), true, -42)
+	if chapter_id == "ch1_court" and state.get("culvert_gate_open", false):
+		var clear: bool = state.get("culvert_ossuary_open", false)
+		_draw_loop(bounds, area, [Vector2(9.8,5.4),Vector2(14,5.4),Vector2(14,8.5),Vector2(15.8,8.5)],
+			"Tide-Lock Culvert", clear, true, 24, "Ossuary flank open" if clear else "Grate pressurized")
+	if chapter_id == "ch2_tower" and "bonaval_map" in flags:
+		var opened: bool = state.get("bonaval_open", false)
+		var hour := "First hour" if state.get("bonaval_past", false) else "After the fire"
+		_draw_loop(bounds, area, [Vector2(16,23.5), Vector2(25,23.5), Vector2(25,12)],
+			"Bonaval", opened, true, 38, "Foundry gate open" if opened else hour)
+	if chapter_id == "ch3_kiln" and state.get("aqueduct_powered", false):
+		var down := preload("res://scripts/chapters/kiln_works.gd").bridge_lowered(game.level_root)
+		_draw_loop(bounds, area, [Vector2(-21.3,-7.1),Vector2(15.4,-7.1)],
+			"Charging Bridge", down, false, -32, "Hopper drop east" if down else "Bridge raised")
+	if chapter_id == "ch2_tower" and state.get("porters_lowered", false):
+		_draw_loop(bounds, area, [Vector2(-18,-2.6), Vector2(-7,-2.6), Vector2(-7,3.5), Vector2(7,3.5), Vector2(7,-2.6), Vector2(18,-2.6)],
+			"Porters’ Crossing", true, true, -31, "Bridge down")
 	if chapter_id == "ch2_tower" and flags.has("stillhouse_map"):
 		_draw_loop(bounds, area, [Vector2(-22, 12), Vector2(-22, 23.5), Vector2(-16, 23.5)],
 			"Stillhouse", int(state.get("stillhouse_step", 0)) == 3)
@@ -152,17 +227,19 @@ func _draw_landmarks(bounds: Rect2, area: Rect2, chapter_id: String, state: Dict
 		_draw_loop(bounds, area, [Vector2(-26, 18), Vector2(-26, 31), Vector2(-7, 31), Vector2(-7, 27)],
 			"Blind Post", flags.has("post_diverted"))
 
-func _draw_loop(bounds: Rect2, area: Rect2, route: Array, title: String, opened: bool) -> void:
+func _draw_loop(bounds: Rect2, area: Rect2, route: Array, title: String, opened: bool, right := false, shift := 0.0, status := "") -> void:
 	var points := PackedVector2Array()
 	for p: Vector2 in route:
 		points.append(_point(Vector3(p.x, 0, p.y), bounds, area))
 	var tint := FONT if opened else Color("b8a386")
 	draw_polyline(points, Color(tint, .6), 3, true)
-	var caption := Vector2(area.position.x - 204, points[0].y + 4)
-	draw_string(ThemeDB.fallback_font, caption, title, HORIZONTAL_ALIGNMENT_RIGHT, 182, 15, tint)
-	draw_string(ThemeDB.fallback_font, caption + Vector2(0, 18), "Return open" if opened else "Return barred",
-		HORIZONTAL_ALIGNMENT_RIGHT, 182, 12, tint)
-	draw_line(Vector2(area.position.x - 14, points[0].y), points[0], tint)
+	var anchor := points[-1] if right else points[0]
+	var caption := Vector2(area.end.x + 22 if right else area.position.x - 204, anchor.y + 4 + shift)
+	var align := HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT
+	var detail := status if status else ("Return open" if opened else "Return barred")
+	draw_string(ThemeDB.fallback_font, caption, title, align, 182, 15, tint)
+	draw_string(ThemeDB.fallback_font, caption + Vector2(0, 18), detail, align, 182, 12, tint)
+	draw_line(Vector2(area.end.x + 14 if right else area.position.x - 14, anchor.y + shift), anchor, tint)
 	_mark_exit(Vector3(route[0].x, 0, route[0].y), bounds, area, "arch", true, "")
 	_mark_exit(Vector3(route[-1].x, 0, route[-1].y), bounds, area, "arch", opened, "")
 

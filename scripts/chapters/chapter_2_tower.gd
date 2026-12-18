@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Bonaval = preload("res://scripts/chapters/bonaval.gd")
+const Crossing = preload("res://scripts/chapters/porters_crossing.gd")
 const Stillhouse = preload("res://scripts/chapters/stillhouse.gd")
 const Vigil = preload("res://scripts/hesk_vigil.gd")
 const L = preload("res://scripts/level_builder.gd")
@@ -31,7 +33,7 @@ static func default_state() -> Dictionary:
 		"lift_completed": false, "boss_dead": false, "boss_hp": 520,
 		"vestibule_shut": false, "malcor_balcony_done": false, "nave_woken": false,
 		"choir_confronted": false, "lift_ambush_done": false, "bell_fallen": false,
-		"malcor_confessed": false,
+		"malcor_confessed": false, "porters_lowered": false,
 		"stillhouse_vented": false, "stillhouse_frozen": false, "stillhouse_step": 0,
 		"story_world": {
 			"nave_chandelier_fallen": false, "malcor_departed": false,
@@ -69,7 +71,11 @@ static func build(game, st: Dictionary) -> void:
 	_counterweight_lift(game, root, st)
 	_choir_loft(game, root, st)
 	_belfry(game, root)
-	L.add_far_landmarks(game, root, Vector3(0, 0, 77), {"keep": false, "bell": false})
+	Crossing.build(game, root, st)
+	Bonaval.build(game, root, st)
+	# Keep the eastern skyline outside Bonaval's apses and singers' walk.
+	var skyline := L.add_far_landmarks(game, root, Vector3(0, 0, 77), {"keep": false, "bell": false})
+	skyline.get_node("upper_city").position.x += 18.0
 	sync_visual_state(game, st)
 	if is_instance_valid(director):
 		_register_story(game, root, st, director)
@@ -107,10 +113,9 @@ static func _lower_nave(game, root: Node3D) -> void:
 			L.box(root, "nave_return_wall", Vector3(x, 7.85, 16.55), Vector3(1.1, 16.7, 9.9), game.mats.dark)
 			L.box(root, "nave_return_header", Vector3(x, 10.1, 23.5), Vector3(1.1, 12.2, 4), game.mats.dark)
 			L.box(root, "nave_return_corner", Vector3(x, 7.85, 26.3), Vector3(1.1, 16.7, 1.6), game.mats.dark)
-		else:
-			L.box(root, "nave_side_wall_south", Vector3(x, 7.85, 19.35), Vector3(1.1, 16.7, 15.5), game.mats.dark)
+		# The east return wall is built around the abbey portal in Bonaval.build.
 		L.box(root, "nave_side_wall_north", Vector3(x, 7.85, -10.7), Vector3(1.1, 16.7, 1), game.mats.dark)
-		for z: float in [15, 9.5, 3.5, -4.0]:
+		for z: float in [15, 9.5, 3.5, -5.65]:
 			L.pier_trim(root, Vector3(x * .90625, 0, z), .75, 7.3, game.mats)
 			L.cylinder(root, "nave_clustered_pier", Vector3(x * 0.90625, 3.65, z), 0.75, 7.3, game.mats.stone, true, 12)
 			L.cylinder(root, "nave_capital", Vector3(x * 0.90625, 7.25, z), 0.96, 0.54, game.mats.brass, false, 12)
@@ -120,7 +125,7 @@ static func _lower_nave(game, root: Node3D) -> void:
 		L.vaulted_rib(root, Vector3(0, 7.3, z), 29, 8.4, game.mats.stone, game.mats.brass)
 	for z: float in [22, -4]:
 		L.hanging_chain_lamp(game, root, Vector3(0, 6.8, z), 8.15, BRONZE_LIGHT, 5.7, 14.0)
-	for pos: Vector3 in [Vector3(-5, 9.5, 11), Vector3(5, 9, 5), Vector3(0, 11, -3)]:
+	for pos: Vector3 in [Vector3(-5, 9.5, 11), Vector3(5, 9.5, 6.25), Vector3(0, 11, -3)]:
 		game._hanging_bell(pos)
 		L.cylinder(root, "nave_bell_chain", pos + Vector3.UP * 3, 0.14, 6, game.mats.iron, false, 8)
 	for z: float in [15, 22]:
@@ -140,7 +145,7 @@ static func _lower_nave(game, root: Node3D) -> void:
 static func _clockwork_gallery(game, root: Node3D, st: Dictionary) -> void:
 	L.slab(root, "clockwork_floor", Rect2(-34, -10, 18.08, 22), 0, game.mats.stone)
 	L.archway(root, "clockwork_entry", Vector3(-16, 0, 2.4), 7.5, 6, 1.5, game.mats.stone, game.mats.brass, PI * 0.5)
-	L.box(root, "clockwork_entry_north_wall", Vector3(-16, 7.85, -5.95), Vector3(1, 16.7, 9.5), game.mats.dark)
+	Crossing.gallery_door(root, -16, -10.7, -1.2, game.mats)
 	L.box(root, "clockwork_entry_south_wall", Vector3(-16, 7.85, 8.925), Vector3(1, 16.7, 5.75), game.mats.dark)
 	L.box(root, "clockwork_entry_header", Vector3(-16, 11.075, 2.4), Vector3(0.9, 10.25, 7.6), game.mats.dark)
 	_ward_waymark(game, root, "ward_1", Vector3(-14.95, 6.65, 2.4), PI * 0.5)
@@ -208,13 +213,11 @@ static func _pendulum_foundry(game, root: Node3D, st: Dictionary) -> void:
 	L.slab(root, "pendulum_foundry_balcony", Rect2(16, -10, 18, 10), 3.5, game.mats.timber)
 	L.archway(root, "pendulum_foundry_entry", Vector3(16, 0, 5), 7.8, 6, 1.4, game.mats.stone, game.mats.brass, PI * 0.5)
 	_ward_waymark(game, root, "ward_2", Vector3(14.95, 6.65, 5), -PI * 0.5)
-	L.box(root, "foundry_west_wall", Vector3(16, 5.45, -4.8), Vector3(0.85, 11.9, 11.95), game.mats.dark)
-	L.box(root, "foundry_west_wall_crown", Vector3(16, 13.65, -4.8), Vector3(1, 5.1, 11.95), game.mats.dark)
+	Crossing.gallery_door(root, 16, -10.775, 1.175, game.mats)
 	L.box(root, "foundry_entry_south_wall", Vector3(16, 7.85, 10.325), Vector3(1, 16.7, 3.05), game.mats.dark)
 	L.box(root, "foundry_entry_header", Vector3(16, 11.075, 5), Vector3(0.95, 10.25, 7.9), game.mats.dark)
 	L.box(root, "foundry_outer_wall", Vector3(34, 5.5, 1), Vector3(1, 11.2, 22), game.mats.dark)
-	for z: float in [-10, 12]:
-		L.box(root, "foundry_end_wall", Vector3(25, 5.5, z), Vector3(18, 11.2, 1), game.mats.dark)
+	L.box(root, "foundry_end_wall", Vector3(25, 5.5, -10), Vector3(18, 11.2, 1), game.mats.dark)
 	L.box(root, "foundry_roof", Vector3(25, 11, 1), Vector3(18.15, 0.8, 22), game.mats.dark)
 	L.hanging_chain_lamp(game, root, Vector3(21.8, 5.3, 4.1), 4.9, BRONZE_LIGHT, 4.5, 11.0)
 	L.hanging_chain_lamp(game, root, Vector3(20.4, 7.25, -7.55), 2.95, BRONZE_LIGHT, 2.7, 8.0)
@@ -316,7 +319,8 @@ static func _counterweight_lift(game, root: Node3D, st: Dictionary) -> void:
 		game._light(latch.position, Color("69dae8"), 1.5, 5)
 		L.focus_light(root, Vector3(2.15, 8.9, -8.65), latch.position, CYAN_LIGHT, 5.9, 23.0, 0.72)
 	for x: float in [-11.05, 11.05]:
-		L.staircase(root, "flanking_choir_stair", Vector3(x, 0, 7.8), Vector3(x, 6, -10.0), 4.5, game.mats.stone, game.mats.iron)
+		L.staircase(root, "flanking_choir_stair", Vector3(x, 0, 7.8), Vector3(x, 3.5, -1.6), 4.5, game.mats.stone, game.mats.iron)
+		L.staircase(root, "flanking_upper_stair", Vector3(x, 3.5, -4.4), Vector3(x, 6, -9.66), 4.5, game.mats.stone, game.mats.iron)
 	game._enemy(Vector3(5.9, 0, -7.2), false, "tower_lift_aco", false, "acolyte")
 	for x: float in [-4.85, 4.85]:
 		var lamp := L.hanging_chain_lamp(game, root, Vector3(x, 4.85, -8.15), 2.7, CYAN_LIGHT, 2.2, 6.0)
@@ -601,7 +605,7 @@ static func _foundry_tableaux(game, root: Node3D) -> void:
 		var spill := L.cylinder(root, "hardened_bronze_spill", Vector3(x, 0.017, z), 0.69 - float(i) * 0.046, 0.034, game.mats.copper, false, 9)
 		spill.scale.z = 0.68
 
-	var table := L.box(root, "founders_table", Vector3(18.6, 4.39, -3.4), Vector3(1.2, 0.15, 3.24), game.mats.timber)
+	var table := L.box(root, "founders_table", Vector3(18.25, 4.39, -6.3), Vector3(1.2, 0.15, 3.24), game.mats.timber)
 	for x: float in [-0.47, 0.47]:
 		for z: float in [-1.42, 1.42]:
 			L.box(table, "oak_table_leg", Vector3(x, -0.47, z), Vector3(0.14, 0.88, 0.15), game.mats.timber, false)
@@ -612,7 +616,7 @@ static func _foundry_tableaux(game, root: Node3D) -> void:
 		L.cylinder(table, "founder_ash", Vector3(-0.13, 0.25, z), 0.19, 0.026, game.mats.dark, false, 12)
 		var tag := _label(table, Vector3(0.31, 0.093, z), memories[i], Color("e8cdac"), 0.0012)
 		tag.rotation = Vector3(-PI * 0.5, 0, -PI * 0.5)
-	game._inscription(Vector3(19.35, 3.5, -4.45), "THE FOUNDERS' OFFERING", "Before the bronze was poured, each Founder gave one memory freely, that the Bell might know its makers. — Ledger of the Casting")
+	game._inscription(Vector3(19.0, 3.5, -5.15), "THE FOUNDERS' OFFERING", "Before the bronze was poured, each Founder gave one memory freely, that the Bell might know its makers. — Ledger of the Casting")
 	game._inscription(Vector3(24, 0, 9.6), "THE GREAT BELL OF VAELOR", "Cast in the Year of the Grey Tide. Bronze of the Crown, quenched in the Founders’ ash. Let it remember for us.")
 
 static func _vigil_altar(game, root: Node3D) -> void:

@@ -9,6 +9,11 @@ extends RefCounted
 ## throat (arrival `kiln_from_tower`) and returns by the Archive Service Stair
 ## (route `kiln_to_tower`).
 ##
+## The Works (kiln_works.gd) make it a working foundry: the Charging Bridge
+## from the Aqueduct valve deck over the hall to the Smeltery ash hopper (its
+## bascule lowers when the trough floods), and the steam trip-hammer over the
+## ore rail with its frost-seizable governor and the steam main that stops it.
+##
 ## Story performance runs through StoryDirector when `game.story_director`
 ## exists. Durable world state is applied by idempotent helpers that also run
 ## without a director, so the legacy main.gd puzzle paths keep working.
@@ -20,6 +25,7 @@ const Vigil = preload("res://scripts/hesk_vigil.gd")
 const L = preload("res://scripts/level_builder.gd")
 const SD = preload("res://scripts/story_director.gd")
 const Visuals = preload("res://scripts/visuals.gd")
+const Works = preload("res://scripts/chapters/kiln_works.gd")
 
 const CHAPTER_ID := "ch3_kiln"
 const RIM_Y := 6.0
@@ -183,7 +189,7 @@ const TITHE_ROLL_TEXT := "THE TITHE ROLL OF THE LOWER WARD — compiled for the 
 
 
 static func default_state() -> Dictionary:
-	return {
+	var state := {
 		"trough_flooded": false, "aqueduct_powered": false, "dam_broken": false,
 		"key_forged": false, "gauntlet_triggered": false, "dropped_cauldrons": [],
 		"colossus_dead": false, "colossus_hp": COLOSSUS_HP, "great_gate_open": false,
@@ -191,6 +197,8 @@ static func default_state() -> Dictionary:
 		"smelt_awake": false, "key_tempered_at": 0.0, "gate_turns": 0, "act_complete": false,
 		"story_world": {"seraphina_mark": "S1_rim", "completed_sequences": {}},
 	}
+	state.merge(Works.default_state())
+	return state
 
 
 static func build(game, st: Dictionary) -> void:
@@ -204,6 +212,7 @@ static func build(game, st: Dictionary) -> void:
 	_aqueduct(game, root, st)
 	_smeltery(game, root, st)
 	_foundry_conduits(game, root, st)
+	Works.build(game, root, st)
 	_forecourt(game, root)
 	_great_gate(game, root, st)
 	_hollow_beyond(game, root, st)
@@ -871,6 +880,9 @@ static func _crucible_hall(game, root: Node3D, st: Dictionary) -> void:
 		var wall_x := signf(x) * 12.1
 		# Lap into the forecourt return, both bridge piers and the low rim wall.
 		for span: Vector2 in [Vector2(-21.2, -11.8), Vector2(-8.2, 2.2), Vector2(5.8, 14.2)]:
+			if span.x < Works.BZ and span.y > Works.BZ:
+				Works.pierced_channel_wall(root, wall_x, span, game.mats.basalt)
+				continue
 			L.box(root, "slag_channel_wall", Vector3(wall_x, 4.5, (span.x + span.y) * 0.5),
 				Vector3(0.8, 12.0, span.y - span.x), game.mats.basalt)
 		for z: float in [-16, -3, 10]:
@@ -1371,7 +1383,8 @@ static func _smeltery(game, root: Node3D, st: Dictionary) -> void:
 	_spawn_enemy(game, Vector3(21.8, 0, -3.5), true, "kiln_smelt_ash", "ash_sentinel", dormant)
 	_spawn_enemy(game, Vector3(29.9, 0.45, 8.5), true, "kiln_smelt_ash_east", "ash_sentinel", dormant)
 	_spawn_enemy(game, Vector3(21.1, 0, -13), false, "kiln_smelt_stalker", "stalker", dormant)
-	game._enemy(Vector3(18.9, 0, -2.0), false, "kiln_smelt_rail_shr", false, "shrieker")
+	# The rail shrieker keeps clear of the trip-hammer's stroke (kiln_works.gd).
+	game._enemy(Vector3(15.0, 0, -4.2), false, "kiln_smelt_rail_shr", false, "shrieker")
 	game._pot(Vector3(15.2, 0, -12.8), "kiln_pot_3", "mana")
 	game._pickup(Vector3(22.1, 0.55, 10.7), "flask", "kiln_flask_1")
 

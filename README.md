@@ -4,7 +4,9 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+
+> **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
 ## Play
 
@@ -16,6 +18,14 @@ The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime 
 
 Read the full development post on [breesquared.com](https://breesquared.com/posts/ashen-gate/).
 
+## What's new
+
+- **A flooded city to explore.** Cross the Court of Seals above the bell fountain, slip through a pressure-locked culvert or find Caelen’s old inspection vault. Rafts respond to your weight. Keeper Avun follows sounds through doorways and loses track of you behind cover.
+- **New ways through the Tower and Kiln.** Balance a freight bridge, lower the Charging Bridge or stop a trip-hammer long enough to push an ore cart through. Catch incoming magic with **G** and aim it at a new target.
+- **Two visits to Bonaval.** Change the hour inside the fictional abbey, then step through its south gateway to explore the full monastery as a separate level. The spiral stair, cloister, sacristy and chapter house are all accessible.
+- **Choices that travel with you.** Answer Torin’s rhyme, trace Pell’s order through the Stillhouse and Blind Post, or decide which rescue line to haul. The journal keeps the clues, and the survey map remembers the ground you’ve seen.
+- **Movement and characters.** Caelen eases into a run, carries momentum through jumps and can correct a landing in midair. His stride follows movement relative to the floor. Seraphina has a rigged 3D model, expressive gestures and a swinging lantern. The other painted characters use sculpted surfaces that catch the light as they turn.
+
 ## Graphics
 
 Open **Escape → Vulkan Graphics** to tune the renderer. The default uses native resolution, 4× MSAA and indirect lighting. On integrated graphics, enable **FSR (75%)** and disable **4× MSAA**, **SSR Reflections** and **Indirect Lighting**. FSR renders the world at 75% of each screen dimension and keeps the interface at native resolution.
@@ -24,13 +34,21 @@ The Court opens under moonlit clouds above the flooded quays. Look for the gold 
 
 ## Act I Campaign and Screenshot Gallery
 
-Three connected chapters follow Caelen from the flooded Court to the Great Ashen Gate. Take the main route or explore two optional areas connected by Pell’s story. Both lead back to familiar ground, and you can finish Act I without visiting either.
+Three connected chapters follow Caelen from the flooded Court to the Great Ashen Gate. The Stillhouse, the Abbey of Two Hours and the Blind Post offer shortcuts. You can also leave the Tower for the full monastery of Santa María de Bonaval. All four excursions are optional.
 
 ![First-person view of the approach with the objective, compass and resource bars visible](assets/gallery/gameplay.png)
 
 ### Chapter I — The Sunken Court
 
-Meet Brother Torin and Archivist Seraphina at the Gatehouse. Raise the water in the **West Cistern** to ride the rafts, then listen for Keeper Avun in the **East Ossuary**. He hunts by sound. Hold **Ctrl** to move quietly and soften short landings.
+Meet Brother Torin and Archivist Seraphina at the Gatehouse. Raise the water in the **West Cistern** to ride the rafts, then listen for Keeper Avun in the **East Ossuary**. He hunts by sound. Hold **Ctrl** to move quietly and soften short landings. Try breaking an urn across a partition. Avun can follow a crash through an archway, leaving you a window to slip past. Give him room even when he’s distracted.
+
+For a view over the fighting, take the east stair above the fountain and follow the **Guild Aqueduct Walk** west to the Cistern. Cut a brazier’s chain to drop fire on the enemies below. On the lower route, the Tide-Lock Culvert has two ways past each gate. Listen for running water and look for brass fittings. Inside the Ossuary, a bell cord can draw Avun away.
+
+In the northern Ossuary, look for a broken lamp and a chalk mark on the west wall. The Ward-Smith’s inspection vault rewards a closer look. Find the bolt inside and hold **E** to open a route back to the Court of Seals.
+
+![Archivist Seraphina with her lantern in the Gatehouse](assets/gallery/seraphina.png)
+
+Back at camp, listen for Torin to ask about a skipping rhyme. Approach his slate or stand beside him to see how Caelen can answer. You can also leave it alone. If you answer, listen during the siege and look for Torin’s name in the Kiln.
 
 | Gatehouse Grate & Archivist Seraphina | West Cistern & Buoyant Timber Rafts |
 | :---: | :---: |
@@ -44,7 +62,9 @@ Meet Brother Torin and Archivist Seraphina at the Gatehouse. Raise the water in 
 
 The three wards lead to the Clockwork Gallery, Pendulum Foundry and Choir Loft. Look for the **Voltaic Tuning Fork** in the west gallery. It powers the lift here and the pump in the next chapter. The side stairs also reach the choir.
 
-| Lower Nave & Stained-Glass God-Rays | Pendulum Foundry (`PinJoint3D` Clapper) |
+Above the nave, **Porters’ Crossing** links the Gallery to the Foundry. Read the shift board beside the east scale. A porter’s weight on one pan leaves you free to stand on the other. Breaking the red brake is quicker, but costs you the porters’ bonus.
+
+| Lower Nave & Porters’ Crossing | Pendulum Foundry and its swinging clapper |
 | :---: | :---: |
 | ![Lower Nave](assets/ch2_lower_nave.png) | ![Pendulum Foundry](assets/ch2_pendulum_foundry.png) |
 
@@ -60,7 +80,49 @@ Follow the steam at the south end of the Clockwork Gallery. There are two ways t
 | :---: | :---: |
 | ![Steam escaping beneath the Stillhouse arch](assets/gallery/stillhouse.png) | ![Brass speaking tubes beneath the vaulted ceiling](assets/gallery/relay.png) |
 
+<a id="bonaval"></a>
+
+### Bonaval
+
+![Santa María de Bonaval from the east, with the stair turret and bell gable beyond the south portal](assets/gallery/monastery-east.png)
+
+**Architecture by [javierb507](https://github.com/javierb507/Bonaval).** The original [Bonaval viewer](https://javierb507.github.io/Bonaval/) lets you explore the monastery across different periods. Ashen Gate uses its Three.js geometry in two places. The Abbey of Two Hours borrows individual pieces for a time puzzle. The separate monastery level uses the full reconstructed building, with changes to the doors, stair turret and chapter house for first-person exploration.
+
+The sisters’ story, the fire and Caelen’s memories are fictional. The [source credits and conversion notes](licenses/Bonaval.md) identify the original revision and explain how the game builds its Godot meshes.
+
+#### Abbey of Two Hours
+
+Turn right as you enter the Lower Nave and follow the east arch. Stand at the font and press **E**. Watch the gaps in the upper gallery as the hour changes. Take the south stair and look for the bell rope across the nave. You can always walk back through the entrance. Ringing the little bell opens a second way out beneath it, into the Pendulum Foundry. Remember the rhythm when you reach the hammermen’s anvil in Chapter III.
+
+| After the fire | Before the fire |
+| :---: | :---: |
+| ![Bonaval in ruins](assets/gallery/bonaval-ruins.png) | ![The restored abbey and high crossing](assets/gallery/bonaval-first.png) |
+
+| Portal from the Lower Nave | The singers’ walk |
+| :---: | :---: |
+| ![Four receding stone arches frame the entrance to the abbey](assets/gallery/bonaval-portal.png) | ![The upper gallery crossing beside the rose window](assets/gallery/bonaval-singers.png) |
+
+#### Santa María de Bonaval — The Fourth Place at Table
+
+Step through the Lower Nave’s east arch into the Abbey of Two Hours. Turn right before the font and walk through the blue gateway on the south wall. This loads a separate level with its own map, journal clues and checkpoint. Both hours lead there. To return at any time, walk out through the monastery’s rose-window portal and follow the lanterns south to the blue gate.
+
+![The monastery from above, looking across the cloister toward the church](assets/gallery/monastery-aerial.png)
+
+The sisters laid three places, but someone washed a fourth bowl. Look for their accounts beside the choir stalls, in the sacristy and by the cloister well. To get around the choir stalls, follow the nave west and double back along the north aisle. Follow the cloister’s east walk to the chapter house. **J** reopens the accounts. **F5** saves even a partly played sequence.
+
+The spiral stair has a separate entrance outside, just west of the south portal. The west doors also open onto the grounds.
+
+| South portal | North cloister |
+| :---: | :---: |
+| ![The rose window seen from the south road](assets/gallery/monastery-approach.png) | ![The cloister well and arcades](assets/gallery/monastery-courtyard.png) |
+
+![View down the nave between the choir stalls toward the high altar](assets/gallery/monastery-west.png)
+
 ### Chapter III — The Kiln of Ash
+
+From the aqueduct valve, watch the **Charging Bridge** lower. Climb the stokers’ stair and cross above the hall for a one-way descent into the Smeltery via the hopper. A hiss warns of the trip-hammer’s stroke. Time the ore cart between blows, freeze the governor for a few seconds, or follow the pipe to the steam main.
+
+![The Charging Bridge seen from the stokers’ stair](assets/gallery/charging-bridge.png)
 
 The Belfry Shaft drops you onto the Foundry Rim. Follow the ash footprints to the rail to see the Great Bell. The **Frozen Aqueduct** supplies water and the **Deep Smeltery** supplies slag. You need both to temper the Ashen Key. If you left the fork behind, the Archive Service Stair leads back to the Tower.
 
@@ -71,6 +133,8 @@ The Belfry Shaft drops you onto the Foundry Rim. Follow the ash footprints to th
 #### The Blind Post
 
 Look south from the Frozen Aqueduct for the Watch routing table. Push the brass die or lift and release it with **G**. The lever by the entrance recalls it. Follow the model houses into Dispatch, where you can sign the order or leave it alone. If you restored the Stillhouse relay, try the receiver on the east wall. The exit returns you beneath the Foundry Rim.
+
+Once the Watch has been diverted, look low on the houses along Tanner’s Row. Watch the neighboring bolts when you move one. A child’s drawing in Dispatch offers a clue. The bolts are optional and won’t decide what happens to the order.
 
 | The Watch routing table | Tanner’s Row |
 | :---: | :---: |
@@ -83,6 +147,10 @@ Look south from the Frozen Aqueduct for the Watch routing table. Push the brass 
 
 </details>
 
+### The Menders’ Line
+
+Look for the laundry seal on the west side of the South Cloister. In the Tower, two ropes on the south wall serve different groups of survivors. Pick a line, then look for its mate at the Foundry Rim. Hold on and walk backwards to the chalk stripe.
+
 ### The Fourth Candle
 
 There’s a loose button on a doll at the West Cistern. Look for it near the birdcage. In the Tower, stop at Malcor’s candles in the Choir Loft and listen. You can pick the thread up again at the western vessel rack under the Foundry Rim, even if you missed both clues. Walk to either end of the rack to see the choice before pressing **E**, or leave it alone. After the Gate opens, walk over to Seraphina to hear what she makes of it.
@@ -91,9 +159,11 @@ There’s a loose button on a doll at the West Cistern. Look for it near the bir
 
 Press **Tab** to locate the gold objective ring. The compass shows horizontal distance and tells you when the target is above or below you. The map labels the main landmarks and adds each optional route when you find its entrance. Look for **Return open** when the shortcut is ready.
 
-| Tower map with the Stillhouse return barred | Kiln map with the Blind Post return open |
+The survey fills in as you explore. Teal shows your floor, bronze shows higher ground and slate shows lower ground. Click explored ground to guide the compass back there. Right-click to clear the pin, or reach it to resume tracking the gold objective.
+
+| Survey of the Court and West Cistern | From the south portal to the cloister |
 | :---: | :---: |
-| ![Bell Tower landmarks and the Stillhouse](assets/gallery/tower-map.png) | ![Kiln landmarks and the Blind Post shortcut](assets/gallery/kiln-map.png) |
+| ![The Aqueduct Walk connects two explored areas of the Court](assets/gallery/court-survey.png) | ![Bonaval’s survey map marks the chapter house, sacristy and return gate](assets/gallery/monastery-survey.png) |
 
 Press **J** to reread clues. **F5** saves your game and **F9** restores it, including progress on the Choir Loft chimes and Stillhouse relay. After a wrong chime, check the inscription beside the bells.
 
@@ -110,6 +180,8 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `MMB` / `X` | Timed Parry — negates blow, stuns attacker, restores +25 Blue Mana |
 | `Q` | Telekinetic Repulse (15 Blue Mana) — wall-slams foes, reflects orbs, swings pendulum |
 | `G` | Telekinetic Grasp — levitate urns/blocks/casks or **rip tower shields off Executioners** |
+| Mouse wheel | Move a grasped object closer or farther away |
+| `G` on an incoming spell | Catch it within 8 m. Aim and press `LMB` or `Q` within four seconds to send it back. |
 | `E` | Interact (NPCs, unpicking locks, levers, valves, alchemical fonts, inscriptions) |
 | `F` | Alchemical Flask (+45 HP, refilled at Alchemical Fonts) |
 | `Tab` / `J` | Automap / Story Journal |
@@ -119,10 +191,10 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 
 ## Verification Suites
 
-Run the campaign, physics, story and geometry checks from the repository root. Each suite gets its own temporary save directory so tests leave your playthrough untouched.
+Run the campaign, physics, story and geometry checks from the repository root. Each suite gets its own temporary save directory so tests leave your playthrough untouched. Check the output for engine errors even when a suite prints PASS.
 
 ```bash
-for suite in smoke physics_magic story_beats geometry_audit; do
-  XDG_DATA_HOME="$(mktemp -d)" ./run.sh --headless --script "tests/$suite.gd" || break
+for suite in tests/*.gd; do
+  XDG_DATA_HOME="$(mktemp -d)" ./run.sh --headless --script "$suite" || break
 done
 ```
