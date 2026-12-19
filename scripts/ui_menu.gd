@@ -17,6 +17,9 @@ const MUTED := Color("a9a096")
 var _settings: Dictionary
 var _heading_font: FontFile
 var _resume: Button
+var _restart: Button
+var _confirm_restart: VBoxContainer
+var _cancel_restart: Button
 var _load_checkpoint: Button
 var _sensitivity: HSlider
 var _sensitivity_value: Label
@@ -40,13 +43,18 @@ func setup(title_font: FontFile, initial_settings: Dictionary) -> void:
 		_build_menu()
 	_sync_controls()
 
-func open_menu(current_settings: Dictionary) -> void:
+func open_menu(current_settings: Dictionary, can_restart: bool = true) -> void:
 	if _resume == null:
 		setup(null, current_settings)
 	else:
 		_settings = Saves.normalize_settings(current_settings)
 		_sync_controls()
 	_load_checkpoint.disabled = not Saves.has_checkpoint()
+	_confirm_restart.hide()
+	_restart.show()
+	_restart.disabled = not can_restart
+	_restart.text = "Restart Chapter" if can_restart else "No Entry Snapshot"
+	_restart.tooltip_text = "" if can_restart else "Older save. Load Last Checkpoint or enter another chapter to create a snapshot."
 	if is_inside_tree() and not _owns_pause:
 		_previous_pause = get_tree().paused
 		_previous_mouse_mode = Input.mouse_mode
@@ -125,7 +133,23 @@ func _build_menu() -> void:
 	columns.add_child(actions)
 	_resume = _action_button(actions, "Resume Game", _resume_game, true)
 	_load_checkpoint = _action_button(actions, "Load Last Checkpoint", func() -> void: load_checkpoint_requested.emit())
-	_action_button(actions, "Restart Chapter", func() -> void: restart_chapter_requested.emit())
+	_restart = _action_button(actions, "Restart Chapter", func() -> void:
+		_restart.hide()
+		_confirm_restart.show()
+		_cancel_restart.grab_focus()
+	)
+	_confirm_restart = VBoxContainer.new()
+	actions.add_child(_confirm_restart)
+	_confirm_restart.hide()
+	var warning := _label("Undo all progress since entering this chapter? This replaces your checkpoint.", 16, GOLD)
+	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_confirm_restart.add_child(warning)
+	_cancel_restart = _action_button(_confirm_restart, "Cancel", func() -> void:
+		_confirm_restart.hide()
+		_restart.show()
+		_restart.grab_focus()
+	)
+	_action_button(_confirm_restart, "Restore Entry", func() -> void: restart_chapter_requested.emit())
 	_action_button(actions, "Quit Game", func() -> void: quit_requested.emit())
 
 	var options := VBoxContainer.new()
@@ -158,7 +182,7 @@ func _build_menu() -> void:
 	_difficulty.item_selected.connect(_on_difficulty_selected)
 	difficulty_row.add_child(_difficulty)
 
-	var word_row := _settings_row(options, "Seal / Iron · VI / VIII")
+	var word_row := _settings_row(options, "Seal / Iron / Splice")
 	_word_key = OptionButton.new()
 	_word_key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for key in Saves.WORD_KEYS:

@@ -154,6 +154,12 @@ func _secret_count(state: Dictionary) -> int:
 	if discovered is Array or discovered is Dictionary:
 		return discovered.size()
 	var count := 0
+	# These optional discoveries persist in chapter state, including older saves.
+	for key in ["shipyard_shortcut", "echo_cache_opened", "hosp_book", "hosp_sapling",
+			"mill_shortcut", "index_secret_open", "exchange_shortcut", "pump_stash",
+			"cache", "shift_paid", "clinic_secret", "rail_stash"]:
+		if state.get(key, false) == true:
+			count += 1
 	var broken: Variant = state.get("broken")
 	if broken is Array:
 		for id: Variant in broken:
@@ -182,8 +188,11 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 	draw_rect(area, Color("667875"), false, 2)
 
 # Label landmarks outside the grid so nearby markers and the player stay visible.
+const BREACH_EXIT = preload("res://scripts/chapters/chapter_9_glass.gd").BREACH_EXIT
 const LANDMARKS := {
-	"ch8_reach": [["Watch fire",-3,40],["Wreck",-32,-4],["Pump works",33,-4],["Listening station",0,-49],["Relay",0,52]],
+	"ch9_glass": [["Breach gate",BREACH_EXIT.x,BREACH_EXIT.z],["Night lift",0,45],["Clinic",-39,-4],["Skyrail",39,-4],["House of Accounts",0,-44],["Glass Walk",0,9]],
+	"ch10_breach": [["Return lift",0,52],["Sable Gate",0,20],["Weeping Foundry",0,-6],["Last Rampart",0,-32]],
+	"ch8_reach": [["Night lift",6,45],["Watch fire",-3,40],["Wreck",-32,-4],["Pump works",33,-4],["Listening station",0,-49],["Relay",0,52]],
 	"ch7_relay": [["Mail",0,80],["Junction",0,52],["Dispatch",0,23],["Exchange",0,-21],["Last Line",52,-24],["Outfall",52,51]],
 	"ch6_register": [["Garden",0,49],["Receiving",0,0],["Indexes",54,0],["Press",0,-53]],
 	"ch5_orchard": [["Hospital", -40, 0], ["Windmill", 39, 0], ["Mother Tree", 0, -42], ["Bell Walk", 0, 4], ["Lockyard", 0, 34]],

@@ -76,8 +76,24 @@ const CHAPTERS := {
 		"title":"THE GREY REACH", "subtitle":"The wire outside the wall",
 		"acoustics":"cathedral", "music_profile":"ch8_reach", "map_bounds":Rect2(-57,-70,114,130),
 		"landmark_offset":Vector3.ZERO,"map_caption":"Mail wreck • Pumps • Listening station",
-		"default_spawn":Vector3(0,.08,47), "next_chapter":"",
+		"default_spawn":Vector3(0,.08,47), "next_chapter":"ch9_glass",
 		"script":preload("res://scripts/chapters/chapter_8_reach.gd"),
+	},
+	"ch9_glass": {
+		"id":"ch9_glass", "index":9, "chapter_num":"ACT II   •   CHAPTER IX",
+		"title":"THE GLASS PARISH", "subtitle":"One face, one fare",
+		"acoustics":"cathedral", "music_profile":"ch9_glass", "map_bounds":Rect2(-65,-63,130,116),
+		"landmark_offset":Vector3.ZERO,"map_caption":"Clinic • Skyrail • House of Accounts",
+		"default_spawn":Vector3(0,.08,42), "next_chapter":"ch10_breach",
+		"script":preload("res://scripts/chapters/chapter_9_glass.gd"),
+	},
+	"ch10_breach": {
+		"id":"ch10_breach", "index":10, "chapter_num":"ACT III   •   CHAPTER X",
+		"title":"THE BREACH", "subtitle":"The wall's last argument",
+		"acoustics":"cathedral", "music_profile":"ch10_breach", "map_bounds":Rect2(-20,-56,40,112),
+		"landmark_offset":Vector3.ZERO,"map_caption":"Sable Gate • Weeping Foundry • Last Rampart",
+		"default_spawn":Vector3(0,.1,46), "next_chapter":"",
+		"script":preload("res://scripts/chapters/chapter_10_breach.gd"),
 	},
 }
 

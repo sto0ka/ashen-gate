@@ -81,8 +81,10 @@ const MAJOR_CUES := {
 	"flood_rush": true, "thunder_far": true, "door_slam": true, "alarm": true,
 	"vo_chime_king": true, "bell": true,
 }
-## Synth profiles loop every four bars. Act II also uses rendered 32-bar stems.
+## Synth profiles loop every four bars. Later chapters also use rendered 32-bar stems.
 const CHAPTERS := {
+	"ch10_breach": {"track":"breach", "acoustics":"cathedral", "bpm":100.0, "beats":128, "trim_db":0.0},
+	"ch9_glass": {"track":"glass", "acoustics":"cathedral", "bpm":120.0, "beats":128, "trim_db":0.0},
 	"ch8_reach": {"track":"reach", "acoustics":"cathedral", "bpm":75.0, "beats":128, "trim_db":0.0},
 	"ch7_relay": {"track": "relay", "acoustics": "cathedral", "bpm": 96.0, "beats": 128, "trim_db": 0.0},
 	"ch6_register": {"track": "register", "acoustics": "furnace", "bpm": 150.0, "beats": 128, "trim_db": 1.5},

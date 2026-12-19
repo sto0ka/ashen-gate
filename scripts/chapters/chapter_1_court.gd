@@ -1382,17 +1382,18 @@ static func _causeway(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> vo
 	var shaft_source := Vector3(-5.2, 8.4, -18.1)
 	var shaft_target := Vector3(-0.65, 0.4, -13.6)
 	L.box(root, "portcullis_coping", Vector3(-5.2, 8.16, -18.95), Vector3(1.7, 0.55, 1.6), m.stone, false)
-	var mist := FogVolume.new()
-	mist.name = "portcullis_mist"
-	mist.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
-	mist.size = Vector3(5.2, 10.8, 5.2)
-	mist.position = shaft_source.lerp(shaft_target, 0.54)
-	mist.quaternion = Quaternion(Vector3.UP, shaft_target.direction_to(shaft_source))
-	var mist_material := FogMaterial.new()
-	mist_material.density = 0.048
-	mist_material.albedo = Color("8497ae")
-	mist.material = mist_material
-	root.add_child(mist)
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		var mist := FogVolume.new()
+		mist.name = "portcullis_mist"
+		mist.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
+		mist.size = Vector3(5.2, 10.8, 5.2)
+		mist.position = shaft_source.lerp(shaft_target, 0.54)
+		mist.quaternion = Quaternion(Vector3.UP, shaft_target.direction_to(shaft_source))
+		var mist_material := FogMaterial.new()
+		mist_material.density = 0.048
+		mist_material.albedo = Color("8497ae")
+		mist.material = mist_material
+		root.add_child(mist)
 	L.focus_light(root, shaft_source, shaft_target, CRYPT_LIGHT, 7.05, 28.0, 4.2)
 	L.focus_light(root, Vector3(-8.1, 4.7, -16.55), Vector3(-5.8, 0.95, -16.9), AMBER, 4.4, 27.0)
 	game.switch_node = L.lever(root, "north_gearbox", Vector3(-5.8, 0, -16.9), m.dark, m.brass,
@@ -2282,6 +2283,8 @@ static func _siege_stage(game, st: Dictionary, ctx: Dictionary, stage: int) -> v
 	st.siege_stage = clampi(maxi(int(st.siege_stage), stage), 0, 3)
 	ctx.stage_t = float(ctx.t)
 	ctx.slip_warned = false
+	if stage == 1:
+		_checkpoint(game, ["court_siege", "Hold the gearbox"])
 	for id: Variant in WAVE_IDS.get(stage, []):
 		_spawn(game, st, str(id))
 	if stage == 2:

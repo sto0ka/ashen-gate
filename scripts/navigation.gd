@@ -6,7 +6,31 @@ const Kiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
 
 static func current(game) -> Dictionary:
 	var st: Dictionary = game._state()
+	# Preserve local guidance on moving lifts and trams. Once at a junction,
+	# completed districts always lead forward, even on a long backtrack.
+	if game.level_states.get("ch10_breach", {}).get("rampart_done", false) and game.level_states.get("ch9_glass", {}).get("crown_done", false) and game.chapter_id != "bonaval":
+		return {"text": "THE BREACH IS HELD  ·  EXPLORE FREELY", "target": null}
 	match game.chapter_id:
+		"ch4_hollow":
+			if st.get("lockyard_done", false) and "orchard_knock" in game.story_flags:
+				return _go("ENTER THE ORCHARD OF VOICES", preload("res://scripts/chapters/hollow_lockyard.gd").ORCHARD_DOOR)
+		"ch5_orchard":
+			if st.get("heart_lead", false):
+				return _go("CLIMB TO THE REGISTER", preload("res://scripts/chapters/orchard_heart.gd").ROOT_STAIR)
+		"ch6_register":
+			if st.get("press_done", false) and st.travel == 0 and game.player.position.y > 10 and game.player.position.z > 30 and "register_home" in game.story_flags:
+				return _go("USE THE GARDEN MAIL BOX", preload("res://scripts/chapters/chapter_6_register.gd").MAIL)
+		"ch7_relay":
+			if st.get("relay_home", false) and game.player.position.z > 62 and not st.mail_dir and not st.relief_dir:
+				return _go("CLIMB TO THE GREY REACH", preload("res://scripts/chapters/chapter_7_relay.gd").SURFACE)
+		"ch8_reach":
+			if st.get("reach_home", false):
+				return _go("RIDE THE NIGHT LIFT", preload("res://scripts/chapters/chapter_8_reach.gd").LIFT)
+	match game.chapter_id:
+		"ch10_breach":
+			return preload("res://scripts/chapters/chapter_10_breach.gd").guide(game, st)
+		"ch9_glass":
+			return preload("res://scripts/chapters/chapter_9_glass.gd").guide(game, st)
 		"ch8_reach":
 			return preload("res://scripts/chapters/chapter_8_reach.gd").guide(game, st)
 		"ch7_relay":
@@ -56,7 +80,7 @@ static func _court(game, st: Dictionary) -> Dictionary:
 
 static func _tower(game, st: Dictionary) -> Dictionary:
 	if game.moving_lift.get("jammed", false):
-		return _go("LIFT JAMMED  ·  STRIKE THE BLUE PAWL", Vector3(.8, 4.65, -9.72))
+		return _go("LIFT JAMMED  ·  SHOOT THE BLUE PAWL", Vector3(.8, 4.65, -9.72))
 	# The fork is also needed after the drop. A return via the Archive Stair
 	# must point back to the gallery if the player left it behind.
 	if not game.has_voltaic and not st.taken.has("tower_voltaic"):
@@ -77,7 +101,10 @@ static func _tower(game, st: Dictionary) -> Dictionary:
 		if p.y < 4.8 and not on_stairs and not game.moving_lift.get("active", false):
 			var side := -1.0 if game.player.global_position.x < 0 else 1.0
 			return _go("CLIMB THE NAVE STAIRS TO THE CHOIR", Vector3(11.05 * side, 0, 7.8))
-		return _go("CHOIR LOFT  ·  TITHE CHIMES  %d/3" % game.bell_sequence_step, Vector3(-10.2, 8.5, -20))
+		for bell in game.shootable_targets:
+			if is_instance_valid(bell) and bell.get_meta("bell_idx", -1) == game.bell_sequence_step:
+				return _go("CHOIR LOFT  ·  TITHE CHIMES  %d/3" % game.bell_sequence_step, bell.global_position)
+		return _go("CHOIR LOFT  ·  FIND THE CHIMES", Vector3(-10.2, 8.5, -20))
 	if is_instance_valid(game.boss):
 		return _go("DEFEAT LORD MALCOR", game.boss.global_position)
 	return _go("ASCEND TO THE BELFRY", Vector3(0, 9.5, -33))

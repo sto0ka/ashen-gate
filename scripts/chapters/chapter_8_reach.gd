@@ -11,6 +11,7 @@ const PARTS = {
 	"station": preload("res://scripts/chapters/reach_station.gd"),
 }
 const EXIT := Vector3(0, 0, 52)
+const LIFT := Vector3(6, 0, 45)
 const FIRE := Vector3(-3, 0, 40)
 # Roof centres and open sides of shelters. A roof check decides when the
 # player is safe, even if they choose a different building.
@@ -72,6 +73,35 @@ static func build(game, st: Dictionary):
 			"direction_local": Vector3.BACK
 		}
 	)
+	var landing := Marker3D.new()
+	root.add_child(landing)
+	landing.position = LIFT + Vector3(-1.7, .08, 0)
+	landing.rotation.y = PI * .5
+	game.story_director.register_arrival("from_glass", landing)
+	var lift := L.add_transition_zone(
+		root, Transform3D(Basis(), LIFT + Vector3(.6, 1.5, 0)), Vector3(.5, 3, 2.5), "to_glass"
+	)
+	game.story_director.register_transition(
+		lift,
+		lift.get_meta("aperture"),
+		{
+			"id": "to_glass",
+			"label": "THE GLASS PARISH",
+			"destination": "ch9_glass",
+			"arrival_id": "from_reach",
+			"safe_return_id": "from_glass",
+			"direction_local": Vector3.RIGHT,
+			"is_open": func() -> bool: return st.reach_home
+		}
+	)
+	for side in [-1, 1]:
+		L.box(root, "guide_rail", LIFT + Vector3(.85, 5, side * 1.38), Vector3(.18, 10, .23), game.mats.brass)
+	L.box(root, "lift_gate", LIFT + Vector3(.94, 1.6, 0), Vector3(.24, 3.2, 2.8), game.mats.iron)
+	L.box(root, "call_plate", LIFT + Vector3(.76, 1.2, 0), Vector3(.17, .5, .28), game.mats.brass)
+	game._light(LIFT + Vector3(-.42, 2, 0), Color("ff59af"), 2.4, 5)
+	r.lift = Sign.sign(root, LIFT + Vector3.UP * 2.46, "NIGHT LIFT   •   SIGN LOG FIRST")
+	if st.reach_home:
+		r.lift.text = "NIGHT LIFT   •   GLASS PARISH"
 	var env: Environment = game.world_env
 	env.ambient_light_color = Color("c6d4cc")
 	env.fog_light_color = Color("879689")
@@ -174,10 +204,12 @@ static func checkpoint(game, st: Dictionary):
 static func interact(game, use := false) -> String:
 	var p: Vector3 = game.player.position
 	var st: Dictionary = game._state()
+	if st.reach_home and p.distance_to(LIFT) < 2.3:
+		if use:
+			game.story_director.request_transition("to_glass")
+		return "[ E ] RIDE TO THE GLASS PARISH"
 	if p.distance_to(EXIT) < 2.35:
 		if use:
-			if st.station_done and not st.reach_home:
-				finish(game, st)
 			game.story_director.request_transition("to_junction")
 		return "[ E ] DESCEND TO THE LONG RELAY"
 	if p.distance_to(FIRE) < 2.5:
@@ -225,6 +257,7 @@ static func interact(game, use := false) -> String:
 
 static func finish(game, st: Dictionary):
 	st.reach_home = true
+	game.level_root.get_meta("reach").lift.text = "NIGHT LIFT   •   GLASS PARISH"
 	var open: bool = st.get("station_choice", "") == "open"
 	var note := (
 		"A procession of lights across the flats. By dawn someone had started charging for the crossing. By noon the children had made a second path around him."
@@ -240,6 +273,8 @@ static func finish(game, st: Dictionary):
 static func guide(game, st: Dictionary) -> Dictionary:
 	var p: Vector3 = game.player.position
 	if st.reach_home:
+		if not game.level_states.get("ch9_glass", {}).get("crown_done", false):
+			return {"text": "RIDE THE NIGHT LIFT", "target": LIFT}
 		return {"text": "DESCEND TO THE RELAY", "target": EXIT}
 	if st.station_done:
 		return {"text": "RETURN TO THE WATCH FIRE", "target": FIRE}

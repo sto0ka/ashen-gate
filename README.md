@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -14,13 +14,17 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 ./run.sh
 ```
 
+The campaign currently runs through **Chapter X, The Breach**. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
+
 The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime or a one-time download of the official Linux runtime.
+
+If Vulkan cannot open a window, try `./run.sh --rendering-method gl_compatibility`. The OpenGL renderer keeps the chapter palettes and uses simpler lighting and fog.
 
 Read the full development post on [breesquared.com](https://breesquared.com/posts/ashen-gate/).
 
 ## Campaign routes
 
-**Eight chapters across two acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
+**Ten chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
 
 | Chapter | Where to go | How to get back |
 | --- | --- | --- |
@@ -33,11 +37,16 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 | VI · [The Register](#the-register) | Use the north-east root stair beyond the Mother Tree. | Ride the page back to the garden and follow the Orchard exit. |
 | VII · [The Long Relay](#the-long-relay) | Ride the garden lift after the Walking Press. Use the brass mailbox east of the path. | Take the mail car to the Register stop and use the arch behind it. |
 | VIII · [The Grey Reach](#the-grey-reach) | Finish the relief ride, take the mail car from Junction to the Register stop and climb the east ladder. | Use the south arch behind the watch fire to return to the tram. |
+| IX · [The Glass Parish](#the-glass-parish) | Sign the watch log and take the night lift east of the fire. | The south end of the market leads back to the lift at any time. |
+| X · [The Breach](#the-breach) | Settle the Crown in the House of Accounts. Head northwest to the Breach gate in the Parish’s north wall. | Use the return lift at the south end of the wall to go back to the Glass Parish. |
 
 **Other optional routes** include [the Stillhouse](#the-stillhouse) off the Clockwork Gallery, [the Abbey of Two Hours](#abbey-of-two-hours) inside the Tower and [the Blind Post](#the-blind-post) beneath the Foundry Rim. Each is part of its surrounding chapter. The full monastery has its own map and checkpoint.
 
 ## What's new
 
+- **Chapter X opens Act III on a besieged city wall at night.** In [The Breach](#the-breach), kick enemies into spikes with **Q**, drop the portcullis on the crowd and lure the Gate-Lord under a suspended capstone. Your Crown decision changes the opening. The new score, **The Last Watch**, adds percussion as the fighting starts.
+- **Chapter IX brings Caelen back inside the wall.** In [The Glass Parish](#the-glass-parish), someone has been renting his face. Trace the lease through a neon-lit night market, splice street power and break into the House of Accounts.
+- **Safer saves and clearer directions.** [Restart Chapter](#finding-your-way) restores the start of your visit after confirmation. The compass follows unfinished chapters when you backtrack. The Orchard root stair and clinic roof now work without a jump.
 - **Chapter VIII opens beyond the city wall.** Explore [The Grey Reach](#the-grey-reach), probe distortions in the marsh and repair a listening station. Your choices in the Relay determine who answers. The new chapter includes the original adaptive score **Fields of Static**.
 
 - **Chapter VII takes you underground.** Ride the mail car into [The Long Relay](#the-long-relay), work a shift in Dispatch and find out who's still answering the tubes. Includes an original adaptive score, **Between Stations**.
@@ -285,7 +294,7 @@ Fit both parts downstairs at the **listening station**. The outdoor stair on the
 
 ![Looking south from the observation deck across the road to the city](assets/gallery/reach-horizon.png)
 
-Follow the wire back to the watch fire to sign the log. The southern arch takes you down to the Long Relay. You can also leave early and return to finish the crossing.
+Follow the wire back to the watch fire to sign the log. Take the night lift east of the fire to enter the Glass Parish. The southern arch takes you down to the Long Relay. You can also leave early and return to finish the crossing.
 
 <details>
 <summary>After the transmission · screenshot</summary>
@@ -295,6 +304,68 @@ Follow the wire back to the watch fire to sign the log. The southern arch takes 
 </details>
 
 **Fields of Static** is an original 75 BPM score built from bent strings, a distant reed and a heartbeat rhythm. Two synchronized 102.4-second loops carry the music from exploration into storms and combat. The [score generator](tools/reach_score.py) rebuilds both tracks.
+
+## The Glass Parish
+
+**Act II, Chapter IX · One face, one fare.** The night lift opens onto a street where you can buy supper, a new pair of eyes or a few hours in someone else’s name. Look for the porter at the soup stall. He knows how to get past the watch. Your broadcast in the Grey Reach determines who made it to market.
+
+![The neon signs and umbrella carriers of the night market](assets/gallery/glass-market.png)
+
+The House of Accounts stands north of the **Glass Walk**. You need two seals to get in. Start at the clinic in the west or the skyrail in the east. You can change course at any time.
+
+| West · The Mending House | East · Line IV |
+| --- | --- |
+| ![The clinic front under its neon sign](assets/gallery/glass-clinic.png) | ![Looking through the carriage towards the terminus](assets/gallery/glass-skyrail.png) |
+
+At the **Seal Market**, ask Marrow Kett about an appointment. The surgeon makes rounds, the roof has a skylight and even a watchful clerk has to deal with a broken sign. Finding the owner of the identity seal gives you another way to get it.
+
+At the **skyrail**, ride the carriage north to the transit seal. If the platform is too hot, follow the conduits to the shunts or climb the signal loft. The balcony above the western entrance has a shortcut back to the street.
+
+![The House of Accounts and the Civic Saint seen from the Glass Walk](assets/gallery/glass-parish.png)
+
+- **Splice a signal.** Aim at a pink-striped post and press **5** or **RB**. The grid goes down for 16 seconds and the street guards stop moving. Target a single enemy to interrupt an attack. The tool reaches 30 metres and recharges in four seconds.
+- **Climb the Glass Walk.** Look for stairs on either side of the street where the market ends. Try the toll box when the grid goes dark.
+- **Answer the night line.** There are two boarding courts behind the stalls. Someone in Room 41 has been awake for weeks.
+
+The **House of Accounts** has its own power supply. The teller can explain the leases. Check the plinth and the alley behind it for halo feeds, then find the breaker out front. You have **42 seconds** to get past the ward. If the timer runs out inside, you return to the plaza without a mark on your record. A live sentry beam still records your face. Throw the breaker again to retry. Once the seals are in place, step away from the socket to make your choice. Quicksave first.
+
+<details>
+<summary>What changes when the street goes dark</summary>
+
+![The Civic Saint breaking up and hidden lease information on the unlit signs](assets/gallery/glass-blackout.png)
+
+</details>
+
+**One Face, One Fare** is an original 120 BPM track. A glass bell repeats over a pulsing organ and synth bass. Blackouts and combat bring in the second layer of drums and distorted bass. The [score generator](tools/glass_score.py) renders both 64-second loops.
+
+The Night Lift at the south end of the market takes you back to the watch fire at any time. For Chapter X, settle the Crown and take the north wall gate to the west of the House of Accounts.
+
+## The Breach
+
+**Act III, Chapter X · The wall’s last argument.** The Wardens have thrown open the lower gates and the Hollow’s tide is battering the city wall at night. Built in the spirit of *Dark Messiah of Might and Magic*, the level turns the wall itself into the weapon and treats **Repulse (`Q`)** as the kick.
+
+![The Sable Gate and its twin watchtowers from the southern approach](assets/gallery/breach-gate.png)
+
+Follow the wall north through three wards. Each has a checkpoint.
+
+1. **The Sable Gate.** The lower ward is lined with iron spike palisades along both side walls. Hold the gate mouth against the **tide-crowd** (swarm shriekers), kick them into the spikes, or pull the gate chain lever (**E**) to drop the portcullis onto the mob for a crush kill.
+2. **The Weeping Foundry.** Beyond the gate, fire vents and forge machinery flank the inner wall, guarded by shriekers and shielded **wall-breakers** (executioners). Pull the foundry winch (**E**) to purge the vent lane. You can use it against the guards or slip past them.
+3. **The Last Rampart.** The narrow wall-top opens onto sheer drop-offs into the Hollow on both sides. Kick enemies over the edge, then bait **The Gate-Lord** — a shielded boss — beneath the suspended capstone and pull the capstone lever (**E**) to drop it on him.
+
+- **Use `Q` as the kick.** Telekinetic Repulse launches enemies into the side-wall spike palisades for an instant kill or straight off the rampart into the Hollow. Use **E** on the portcullis, foundry and capstone levers, and **G** to rip shields off wall-breakers when fighting up close.
+- **Chain kills with mana.** Spike and drop-off kills restore **+20 Blue Mana** and trigger style banners (**IMPALED!**, **OVER THE WALL!**, **CRUSHED!** and **THE CAPSTONE FALLS!**), letting you keep the kicks rolling instead of trading blows.
+
+| Steam vents in the Weeping Foundry | A wall-breaker at the Last Rampart |
+| --- | --- |
+| ![The Foundry’s glowing vent lanes](assets/gallery/breach-foundry.png) | ![A wall-breaker guarding the approach to the suspended capstone](assets/gallery/breach-rampart.png) |
+
+![The Gate-Lord and the illuminated strike zone seen from the chain](assets/gallery/breach-chain.png)
+
+*Captured in Godot at 1600 × 900 with Forward+ and the HUD hidden.*
+
+If the stone misses, let it rise. Circle behind the Gate-Lord on the west side, then return along the east side and pull the chain as he crosses the impact zone. The return lift at the south end of the wall takes you back to the Glass Parish at any time.
+
+**The Last Watch** is a 100 BPM march for the wall. Distant horns trade calls over bowed strings. When combat starts, a second layer brings in drums and rattling iron in groups of three, three and two. The [score generator](tools/breach_score.py) renders both synchronized 76.8-second loops.
 
 ## Finding your way
 
@@ -306,6 +377,8 @@ The survey fills in as you explore. Teal shows your floor, bronze shows higher g
 | :---: | :---: |
 | ![The Aqueduct Walk connects two explored areas of the Court](assets/gallery/court-survey.png) | ![Bonaval’s survey map marks the chapter house, sacristy and return gate](assets/gallery/monastery-survey.png) |
 
+**Restart Chapter** in the pause menu restores your most recent arrival in the current chapter, including your inventory, journal and earlier decisions. Confirming replaces the automatic checkpoint and leaves the F5 save alone. A return visit starts from the progress you brought back with you. For an older save without an entry snapshot, use **Load Last Checkpoint** or cross a chapter boundary to create a new snapshot.
+
 Press **J** to reread clues. **F5** saves your game and **F9** restores it, including progress on the Choir Loft chimes and Stillhouse relay. After a wrong chime, check the inscription beside the bells.
 
 ## Controls
@@ -315,28 +388,28 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `WASD` / Mouse | Move / Look |
 | `Shift` / `C` (`Alt`) / `Space` | Sprint / Aether Dash / Jump (coyote time + ledge mantle) |
 | Hold `Ctrl` | Tread carefully for precise footing and quieter landings from short jumps. Hard falls still make noise and deal normal damage. |
-| `5` / right bumper | Fire the Last Word in Chapter VI or throw an iron button in Chapter VIII. Both use the same rebindable key. |
+| `5` / right bumper | Fire the Last Word in VI, throw an iron button in VIII or splice a signal in IX. All three share one rebindable key. |
 | `1` / `2` / `3` / `4` | Runed Cleaver-Axe / Briar Arbalest / Cinder Thurible / Voltaic Tuning Fork |
 | `LMB` | Attack / Fire / Hurl held object |
 | `RMB` | Frost Bolt (10 Blue Mana) — freezes foes, water channels, spouts, and steam pipes |
 | `MMB` / `X` | Timed Parry — negates blow, stuns attacker, restores +25 Blue Mana |
-| `Q` | Telekinetic Repulse (15 Blue Mana) — wall-slams foes, reflects orbs, swings pendulum |
+| `Q` | Telekinetic Repulse (15 Blue Mana) — wall-slams foes, reflects orbs, swings pendulum; in X, kicks foes into spike palisades and off the rampart |
 | `G` | Telekinetic Grasp — levitate urns/blocks/casks or **rip tower shields off Executioners** |
 | Mouse wheel | Move a grasped object closer or farther away |
 | `G` on an incoming spell | Catch it within 8 m. Aim and press `LMB` or `Q` within four seconds to send it back. |
-| `E` | Interact (NPCs, unpicking locks, levers, valves, alchemical fonts, inscriptions) |
+| `E` | Interact (NPCs, unpicking locks, levers — including portcullis and capstone drops in X — valves, alchemical fonts, inscriptions) |
 | `F` | Alchemical Flask (+45 HP, refilled at Alchemical Fonts) |
 | `Tab` / `J` | Automap / Story Journal |
 | `F5` / `F9` | Quicksave / Quickload (plus automatic milestone checkpoints) |
 | `R` | Reload latest checkpoint after death |
 | `Escape` | Pause & Settings Menu (sensitivity, difficulty, Vulkan graphics toggles) |
 
-## Verification Suites
+## Verification suites
 
-Run the campaign, physics, story and geometry checks from the repository root. Each suite gets its own temporary save directory so tests leave your playthrough untouched. Check the output for engine errors even when a suite prints PASS.
+The [live siege test](tests/breach_live.gd) steers Caelen from the arrival lift with movement and action inputs while enemy AI runs. The [sky test](tests/sky_lifecycle.gd) checks that changing chapters keeps the same sky resource and resets its colours. To check GPU cleanup on a display, run `./run.sh --rendering-method gl_compatibility --script tests/sky_lifecycle.gd` and inspect the shutdown log after the pass message.
+
+Run all suites from the repository root with `./run-tests.sh`. The runner isolates each suite’s saves, checks for engine errors even after a PASS message and reports stalled tests. Each suite has five minutes by default. To run selected checks with a longer timeout, use
 
 ```bash
-for suite in tests/*.gd; do
-  XDG_DATA_HOME="$(mktemp -d)" ./run.sh --headless --script "$suite" || break
-done
+TEST_TIMEOUT=600s ./run-tests.sh tests/campaign_recovery.gd tests/geometry_audit.gd
 ```

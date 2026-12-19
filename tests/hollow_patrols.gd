@@ -179,13 +179,26 @@ func _run() -> void:
 	_check(int(rt.skirmish_hits) > 0 and damaged_units > 0, "Expected autonomous skirmish hits without player input (hits=%d, damaged=%d)" % [int(rt.skirmish_hits), damaged_units])
 	_check(not free_skirmish_stagger, "Autonomous skirmish inflicted stagger (would expose bystanders to free tide lift)")
 
-	# Dedicated bridge-crossing check: put Watch stalker near west bridge heading across.
+	# Dedicated bridge-crossing check on a fresh arena so prior skirmish state
+	# (a dead or engaged stalker, stray noise) can't mask the crossing.
+	if not saw_bridge:
+		st = {"dead": []}
+		arena = _reset_arena(st)
+		rt = arena.get_meta("hollow_patrols")
+		await physics_frame
 	var stalker := _find_enemy("hollow_patrol_watch_stalker")
-	if is_instance_valid(stalker) and not saw_bridge:
+	if not saw_bridge and is_instance_valid(stalker):
+		# Park every other unit out of sight so the stalker patrols, not skirmishes.
+		for u in rt.units:
+			if u != stalker:
+				u.global_position = Vector3(13.5, 0.05, 8.5)
+				u.velocity = Vector3.ZERO
 		stalker.global_position = Vector3(-13.5, 0.05, 0.0)
 		stalker.velocity = Vector3.ZERO
 		stalker.set_meta("patrol_index", 2) # Vector3(-18.5, 0, 0) on west bridge
 		stalker.set_meta("search_time", 0.0)
+		stalker.set_meta("sound_focus", 0.0)
+		stalker.set_meta("player_aggro", 0.0)
 		for _f in 180:
 			await physics_frame
 			game.elapsed += DT

@@ -90,6 +90,8 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 	var slow := elemental.slow_multiplier() if is_instance_valid(elemental) else 1.0
 	var hit_flash := _tick_timer(enemy, "hit_flash", delta * 6.0)
 	var stagger := _tick_timer(enemy, "stagger", delta)
+	if enemy.has_meta("interrupt_recovery"):
+		_tick_timer(enemy, "interrupt_recovery", delta)
 	_tick_timer(enemy, "guard", delta)
 	_tick_timer(enemy, "aegis_exposed_timer", delta)
 	if is_instance_valid(rig):

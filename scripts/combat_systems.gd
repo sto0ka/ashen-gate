@@ -112,7 +112,7 @@ static func fire_voltaic_arc(game, origin: Vector3, dir: Vector3, range_m: float
 
 
 static func try_yank_shield(game, enemy: CharacterBody3D) -> RigidBody3D:
-	if not is_instance_valid(enemy) or not enemy.get_meta("has_shield", false):
+	if not is_instance_valid(enemy) or enemy.get_meta("env_only", false) or not enemy.get_meta("has_shield", false):
 		return null
 	var rig: Variant = enemy.get_meta("rig", {})
 	var shield_node: Node3D
@@ -188,7 +188,7 @@ static func shatter_or_rip_shield(game, enemy: CharacterBody3D, electrified: boo
 
 
 static func damage_executioner_shield(game, enemy: CharacterBody3D, amount: float, launch_impulse: Vector3 = Vector3.ZERO) -> bool:
-	if not is_instance_valid(enemy) or not enemy.get_meta("has_shield", false) or amount <= 0.0:
+	if not is_instance_valid(enemy) or enemy.get_meta("env_only", false) or not enemy.get_meta("has_shield", false) or amount <= 0.0:
 		return false
 	var remaining := maxf(0.0, float(enemy.get_meta("shield_hp", SHIELD_HP)) - amount)
 	enemy.set_meta("shield_hp", remaining)
@@ -403,7 +403,7 @@ static func _can_grasp(game, target: Node3D) -> bool:
 	if not is_instance_valid(target) or target.is_queued_for_deletion():
 		return false
 	if target is CharacterBody3D:
-		return game.enemies.has(target) and target.get_meta("has_shield", false)
+		return game.enemies.has(target) and not target.get_meta("env_only", false) and target.get_meta("has_shield", false)
 	return target is RigidBody3D and not target.freeze and not target.get_meta("ore_cart", false) and not target.get_meta("pendulum", false)
 
 
@@ -540,9 +540,12 @@ static func _shock_enemy(game, enemy: CharacterBody3D, water_bounds: Array[AABB]
 			damage_warden_aegis(game, enemy, 50.0, "VOLTAIC OVERLOAD")
 			health_multiplier *= AEGIS_BLEED_THROUGH
 		damage = maxi(1, roundi(damage * health_multiplier))
+	var can_interrupt := float(enemy.get_meta("interrupt_recovery", 0.0)) <= 0.0
 	game._damage_enemy(enemy, damage)
-	if overloaded and is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+	if overloaded and can_interrupt and is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
 		_stagger(enemy, 1.4)
+		if enemy.get_meta("boss", false):
+			enemy.set_meta("interrupt_recovery", 3.5)
 
 
 static func _detonate_cask(game, cask: RigidBody3D) -> void:

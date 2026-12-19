@@ -255,7 +255,7 @@ static func guide(st: Dictionary) -> Dictionary:
 				][i],
 				"target": CLUES[i][0]
 			}
-	return {"text": "CHAPTER HOUSE  ·  RING THE TABLE BELLS", "target": BELLS[1]}
+	return {"text": "CHAPTER HOUSE  ·  RING THE TABLE BELLS", "target": BELLS[ORDER[clampi(int(st.get("verse", 0)), 0, 2)]]}
 
 
 static func interact(game, use := false) -> String:

@@ -1754,17 +1754,18 @@ static func _hollow_beyond(game, root: Node3D, st: Dictionary) -> void:
 		var p := Vector3(sin(float(i) * 0.7) * 2.6, -0.5 - 0.32 * float(i), -45.6 - 3.1 * float(i))
 		var s := L.box(vista, "floating_paving_stone", p, Vector3(1.7, 0.4, 1.4), basalt, false)
 		s.rotation = Vector3(0.05 * float(i % 3), 0.3 * float(i), 0.04 * float(i % 2))
-	var fog := FogVolume.new()
-	fog.name = "hollow_beyond_fog"
-	fog.size = Vector3(110, 50, 150)
-	fog.position = Vector3(0, 0, -118)
-	var fog_mat := FogMaterial.new()
-	fog_mat.density = 0.035
-	fog_mat.albedo = Color("b9a8ff")
-	fog_mat.emission = Color("2a2140")
-	fog_mat.edge_fade = 0.4
-	fog.material = fog_mat
-	vista.add_child(fog)
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		var fog := FogVolume.new()
+		fog.name = "hollow_beyond_fog"
+		fog.size = Vector3(110, 50, 150)
+		fog.position = Vector3(0, 0, -118)
+		var fog_mat := FogMaterial.new()
+		fog_mat.density = 0.035
+		fog_mat.albedo = Color("b9a8ff")
+		fog_mat.emission = Color("2a2140")
+		fog_mat.edge_fade = 0.4
+		fog.material = fog_mat
+		vista.add_child(fog)
 	_omni(vista, Vector3(0, 4.0, -50.0), Color("b9a8ff"), 2.2, 30.0)
 	var bell_mark := _marker(vista, "underwater_bell", Vector3(0, -24.0, -120.0))
 	var voice_mark := _marker(vista, "beyond_voice", Vector3(0, -1.5, -62.0))

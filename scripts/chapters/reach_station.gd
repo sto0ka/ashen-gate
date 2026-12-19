@@ -349,23 +349,23 @@ static func _call_line(game, i: int) -> Array:
 	var lost := str(relay.get("line_lost", ""))
 	match i:
 		0:
-			return [who.name, "Grey Reach station, this is the Relay night shift. If that mast's lit, somebody's standing under it. Good. Don't go anywhere.", SHIFT_COL]
+			return [who.name, "Grey Reach station, this is the Relay night shift. If the mast's lit, somebody's under it. Stay put.", SHIFT_COL]
 		1:
 			if burned:
-				return [who.name, "We've no gate book any more. The archive went up the main. All we have is what comes down the tubes at night: people out in the Reach saying their own names.", SHIFT_COL]
-			return [who.name, "Sera pulled the gate book. Forty-one people signed out through the Wall this winter and nobody signed back in. Their families sit with us every night.", SHIFT_COL]
+				return [who.name, "No gate book any more — the archive went up the main. All we have is what the tubes bring in at night: names from the Reach.", SHIFT_COL]
+			return [who.name, "Sera pulled the gate book. Forty-one signed out through the Wall, none came back. Their families sit with us every night.", SHIFT_COL]
 		2:
 			if who.id == "nell":
-				return [who.name, "You pulled me out of a flooding well once. I know what it is to wait in the dark for somebody to come. They're out there knocking: once, twice, once.", SHIFT_COL]
+				return [who.name, "You pulled me out of a flooding well once. I know what it is to wait in the dark. They're out there knocking: once, twice, once.", SHIFT_COL]
 			if not lost.is_empty():
-				return [who.name, "We sealed a well under the Relay. I won't seal anyone else out, not if there's a road. They're knocking on the band: once, twice, once.", SHIFT_COL]
+				return [who.name, "We sealed a well under the Relay. I won't seal anyone else out. They're knocking on the band: once, twice, once.", SHIFT_COL]
 			return [who.name, "They knock on the band in the old family code: once, twice, once. That's how we know they're still breathing.", SHIFT_COL]
 		3:
-			return ["WENNA CROFT — OPEN BAND", "—anyone on this band? Wenna Croft, the drowned farms by the sluice. Six of us, two small. We've heard your carrier all week. If you've got a road, say it out loud. Please.", WENNA_COL]
+			return ["WENNA CROFT — OPEN BAND", "—anyone on this band? Wenna Croft, the drowned farms. Six of us, two small. We heard your carrier. Is there a road?", WENNA_COL]
 		4:
-			return [who.name, "That's the open band. Everyone out there hears it: Wenna, the drovers, and the Wall's own listening posts. Our walkers went over without papers. If the Wardens get the road, they'll ride it.", SHIFT_COL]
+			return [who.name, "That's the open band. Everyone hears it — Wenna, the drovers, the Wall's posts. If the Wardens get the road, they'll ride it.", SHIFT_COL]
 		5:
-			return [who.name, "Key it sealed and only the ones who know the knock hear the turns. Key it open and everyone gets home, riders too. Your hand's on the key. Not mine.", SHIFT_COL]
+			return [who.name, "Key it sealed, only those who know the knock hear the turns. Key it open, everyone gets home. Your hand's on the key, not mine.", SHIFT_COL]
 		_:
 			return ["", "", SHIFT_COL]
 
@@ -567,7 +567,7 @@ static func _complete(game, st: Dictionary, rt: Dictionary, choice: String) -> v
 	if heart == "ilse":
 		body += " Under the hiss, Ilse's roots carried the turns somewhere the mast couldn't reach."
 	elif heart == "caelen":
-		body += " Caelen keyed it himself. He doesn't need a voice for that."
+		body += " I keyed it myself. I don't need a voice for that."
 	var ev := "station_" + choice
 	game._story_event(ev, "THE GREY REACH", body, "")
 	if choice == "open":

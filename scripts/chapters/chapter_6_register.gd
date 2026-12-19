@@ -281,10 +281,9 @@ static func guide(game, st: Dictionary) -> Dictionary:
 		return {"text": "RIDE THE PAGE", "target": r.lift.position}
 	if p.y > 10 and p.z > 30:
 		if st.press_done:
-			if (
-				"register_home" in game.story_flags
-				and not game.level_states.get("ch7_relay", {}).get("relay_home", false)
-			):
+			if not "register_home" in game.story_flags:
+				return {"text": "RIDE THE PAGE DOWN TO THE LIFT", "target": Garden.TOP}
+			if not game.level_states.get("ch7_relay", {}).get("relay_home", false):
 				return {"text": "USE THE GARDEN MAIL BOX", "target": MAIL}
 			return {"text": "RETURN TO THE ORCHARD", "target": EXIT}
 		return {"text": "TURN THE PAGE", "target": Garden.TOP}

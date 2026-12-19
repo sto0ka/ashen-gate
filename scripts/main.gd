@@ -17,6 +17,8 @@ const ChapterCourt = preload("res://scripts/chapters/chapter_1_court.gd")
 const Monastery = preload("res://scripts/chapters/monastery.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const ChapterRegistry = preload("res://scripts/chapters/chapter_registry.gd")
+const Glass = preload("res://scripts/chapters/chapter_9_glass.gd")
+const Breach = preload("res://scripts/chapters/chapter_10_breach.gd")
 const Reach = preload("res://scripts/chapters/chapter_8_reach.gd")
 const Relay = preload("res://scripts/chapters/chapter_7_relay.gd")
 const Register = preload("res://scripts/chapters/chapter_6_register.gd")
@@ -68,6 +70,7 @@ var level_root: Node3D
 var chapter_id: String = "ch1_court"
 var stage := 0
 var level_states: Dictionary = {}
+var chapter_entry: Dictionary = {}
 var map_bounds: Rect2 = Rect2(-32, -35, 64, 83)
 var map_caption: String = ""
 
@@ -244,8 +247,10 @@ func _ready() -> void:
 		"Seven years ago you helped forge Vaelor's resonance locks. Now the Ashen Gate has inverted, draining the living city outside. Meet Archivist Seraphina at the Gatehouse grate and descend into the Sunken Court.",
 		""
 	)
+	_capture_chapter_entry()
 
 func _init_level_states() -> void:
+	chapter_entry = {}
 	level_states.clear()
 	for cid: String in ChapterRegistry.get_chapter_ids():
 		level_states[cid] = ChapterRegistry.default_state(cid)
@@ -1078,8 +1083,7 @@ func _build_hud() -> void:
 	)
 	pause_menu.restart_chapter_requested.connect(func() -> void:
 		pause_menu.close_menu()
-		level_states[chapter_id] = ChapterRegistry.default_state(chapter_id)
-		_load_chapter(chapter_id, true)
+		_restart_chapter()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	)
 	pause_menu.settings_changed.connect(func(new_settings: Dictionary) -> void:
@@ -1136,9 +1140,15 @@ func _on_trigger_entered(trigger_id: String, objective_text: String, journal_id:
 func _on_checkpoint_reached(checkpoint_id: String, zone_label: String) -> void:
 	if _state().get("checkpoint_id", "") == checkpoint_id:
 		return
+	if hp <= 0:
+		return
+	var previous: String = _state().get("checkpoint_id", "")
 	_state()["checkpoint_id"] = checkpoint_id
-	SaveSystem.write_save(self, true)
-	narrative.show_checkpoint_toast(zone_label)
+	if SaveSystem.write_save(self, true):
+		narrative.show_checkpoint_toast(zone_label)
+	else:
+		_state()["checkpoint_id"] = previous
+		_message("CHECKPOINT WRITE FAILED", 3.0)
 
 func _on_memory_echo(echo_id: String, speaker: String, title: String, line: String, col: Color) -> void:
 	if seen_echoes.has(echo_id):
@@ -1267,6 +1277,10 @@ func _update_compass() -> void:
 		return
 	if chapter_id == "ch4_hollow":
 		labels.ward_status.text = Hollow.tide_status(_state())
+	elif chapter_id == "ch9_glass":
+		labels.ward_status.text = Glass.status(self)
+	elif chapter_id == "ch10_breach":
+		labels.ward_status.text = Breach.status(self)
 	elif chapter_id == "ch8_reach":
 		labels.ward_status.text = Reach.status(self)
 	elif chapter_id == "ch7_relay":
@@ -1281,7 +1295,7 @@ func _update_compass() -> void:
 	var pin: Variant = Survey.pin(_state())
 	var target: Variant = pin if pin != null else guide.target
 	if not target is Vector3:
-		labels.compass.text = "ACT I COMPLETE"
+		labels.compass.text = "FREE EXPLORATION"
 		return
 	var target_pos: Vector3 = target
 	var to_t := target_pos - player.global_position
@@ -1327,16 +1341,18 @@ func _input(event: InputEvent) -> void:
 			pause_menu.close_menu()
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
-			pause_menu.open_menu(settings)
+			pause_menu.open_menu(settings, not chapter_entry.is_empty())
 		return
 	if pause_menu != null and pause_menu.visible:
 		return
-	if chapter_id in ["ch6_register","ch8_reach"] and hp > 0 and not map_overlay.visible and not journal_panel.visible and not story_director.is_transitioning():
+	if chapter_id in ["ch6_register","ch8_reach","ch9_glass"] and hp > 0 and not map_overlay.visible and not journal_panel.visible and not story_director.is_transitioning():
 		var key_fire: bool = event is InputEventKey and event.keycode == int(settings.get("last_word",KEY_5)) and event.pressed and not event.echo
 		var pad_fire: bool = event is InputEventJoypadButton and event.button_index == JOY_BUTTON_RIGHT_SHOULDER and event.pressed
 		if key_fire or pad_fire:
 			if chapter_id == "ch8_reach":
 				Reach.probe(self)
+			elif chapter_id == "ch9_glass":
+				Glass.splice(self)
 			else:
 				Register.fire(self)
 			return
@@ -1678,6 +1694,8 @@ func _physics_process(delta: float) -> void:
 			in_combat = not _state().line_done and (relay.alarm > 0 or (_state().get("cascade",false) and not _state().get("dumped",false)) or (_state().shift_done and player.position.z < 3 and in_combat))
 		if chapter_id == "ch8_reach":
 			in_combat = in_combat or Reach.phase(_state()) != "calm"
+		if chapter_id == "ch9_glass":
+			in_combat = in_combat or Glass.phase(_state()) == "blackout"
 		audio_3d.set_combat_intensity(in_combat)
 
 	# Smooth HUD bars
@@ -1812,11 +1830,17 @@ func _update_puzzles(delta: float) -> void:
 	if chapter_id == "ch6_register":
 		Register.step(self, st, delta)
 		return
+	if chapter_id == "ch9_glass":
+		Glass.step(self, st, delta)
+		return
 	if chapter_id == "ch8_reach":
 		Reach.step(self, st, delta)
 		return
 	if chapter_id == "ch7_relay":
 		Relay.step(self, st, delta)
+		return
+	if chapter_id == "ch10_breach":
+		Breach.step(self, st, delta)
 		return
 	# --- CHAPTER I: Ambush + Buoyant Cistern Lock + Counterweight Portcullis ---
 	if chapter_id == "ch1_court":
@@ -2099,7 +2123,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	Visuals.configure_environment(world_env, chapter_id)
 	var moon := get_node("Moonlight") as DirectionalLight3D
-	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3"), "ch7_relay": Color("a6d1e4"), "ch8_reach": Color("ffe3ba")}[chapter_id]
+	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3"), "ch7_relay": Color("a6d1e4"), "ch8_reach": Color("ffe3ba"), "ch9_glass": Color("b1beff"), "ch10_breach": Color("c88a94")}[chapter_id]
 	moon.light_energy = 0.92 if chapter_id == "ch3_kiln" else 0.74
 	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 	audio_3d.set_chapter(str(meta.get("music_profile", chapter_id)), str(meta.get("acoustics", "cathedral")))
@@ -2123,6 +2147,8 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	hurt_cooldown = 0.0
 	hitmarker_time = 0.0
 
+	if reset_spawn:
+		_capture_chapter_entry()
 	if show_title_card:
 		narrative.show_chapter(str(meta.get("chapter_num", "")), str(meta.get("title", "")), str(meta.get("subtitle", "")))
 	_objective()
@@ -2156,6 +2182,7 @@ func _mount_chapter_arrival(dest_chapter_id: String, arrival_id: String) -> bool
 	_reset_arrival_motion()
 	if not story_flags.has(visited):
 		story_flags.append(visited)
+	_capture_chapter_entry()
 	# The director writes the same checkpoint on a physical crossing and reports its result.
 	if not story_director.is_transitioning():
 		_write_arrival_checkpoint("arrival/%s/%s" % [dest_chapter_id, arrival_id])
@@ -2193,7 +2220,7 @@ func _objective() -> void:
 			var name: String = LevelBuilder.BELFRY_WARDS[ward_id].label.get_slice(" ·  ", 1)
 			status.append("[%s %s]" % ["✓" if st.wards.has(ward_id) else "●", name])
 		labels.ward_status.text = "WARDS:   " + "   ".join(status)
-	if chapter_id in ["ch4_hollow","ch5_orchard","ch6_register","ch7_relay","ch8_reach"]:
+	if chapter_id in ["ch4_hollow","ch5_orchard","ch6_register","ch7_relay","ch8_reach","ch9_glass","ch10_breach"]:
 		labels.ward_status.visible = true
 	hud_bars.boss_bg.visible = show_boss
 	_refresh_aegis_hud()
@@ -2205,6 +2232,8 @@ func _boss_display_name() -> String:
 func _should_show_boss_hud() -> bool:
 	if not is_instance_valid(boss) or not enemies.has(boss):
 		return false
+	if boss.get_meta("env_only", false):
+		return player.global_position.z < -20.0 or player.global_position.distance_to(boss.global_position) < 14.0
 	if boss.get_meta("kind") == "warden":
 		return wards.is_empty() or (is_instance_valid(player) and player.global_position.z < -27.0)
 	return true
@@ -2240,6 +2269,14 @@ func _update_prompt() -> void:
 	for font in fonts:
 		if is_instance_valid(font) and player.position.distance_to(font.position + Vector3(0, 1.0, 0)) < 2.6:
 			labels.prompt.text = "[ E ] REFILL FLASKS & MANA AT ALCHEMICAL FONT"
+			return
+	if chapter_id == "ch9_glass":
+		labels.prompt.text = Glass.interact(self)
+		if not labels.prompt.text.is_empty():
+			return
+	if chapter_id == "ch10_breach":
+		labels.prompt.text = Breach.interact(self)
+		if not labels.prompt.text.is_empty():
 			return
 	if chapter_id == "ch8_reach":
 		labels.prompt.text = Reach.interact(self)
@@ -2349,6 +2386,8 @@ func _update_reticle_hint() -> void:
 	labels.crosshair.modulate = tint
 
 func _enemy_reticle_hint(enemy: CharacterBody3D) -> String:
+	if enemy.get_meta("env_only", false):
+		return "GATE-LORD  •  LURE UNDER THE CAPSTONE"
 	match enemy.get_meta("kind"):
 		"executioner":
 			return "IRON EXECUTIONER [SHIELDED] — GRASP [G] • SHOCK [4] • PARRY [X]" if enemy.get_meta("has_shield", false) else "IRON EXECUTIONER"
@@ -2585,7 +2624,8 @@ func _resolve_bolt_hit(bolt: Dictionary, hit: Dictionary) -> void:
 	var col: Object = hit.collider
 	var hit_pos: Vector3 = hit.position
 	if bolt.kind == "cinder":
-		_cinder_aoe_burst(hit_pos)
+		# Keep the blast on the struck side of a wall, outside its collision surface.
+		_cinder_aoe_burst(hit_pos + hit.get("normal", Vector3.ZERO) * 0.04)
 		return
 	var impact_color: Color = bolt.node.get_meta("color")
 	if bolt.kind == "frost":
@@ -2606,7 +2646,9 @@ func _resolve_bolt_hit(bolt: Dictionary, hit: Dictionary) -> void:
 					if col.get_meta("kind") != "warden":
 						narrative.show_style_banner("REFLECTED STUN (3s)!", Color("61dbed"))
 			"arbalest":
-				if col.get_meta("has_shield", false):
+				if col.get_meta("env_only", false):
+					_damage_enemy(col, 0)
+				elif col.get_meta("has_shield", false):
 					CombatSystems.damage_executioner_shield(self, col, 18.0)
 					_sound_at("parry", hit_pos, 0.8)
 					_message("SHIELD BLOCKS BOLT — GRASP [G], SHOCK [4], OR PARRY [X]!", 1.8)
@@ -2667,10 +2709,21 @@ func _cinder_aoe_burst(pos: Vector3) -> void:
 			_smash_pot(pot)
 	for w in wards.duplicate():
 		if is_instance_valid(w) and w.global_position.distance_to(pos) < 4.2:
-			_shatter_ward(w)
+			var ray := PhysicsRayQueryParameters3D.create(pos, w.global_position, LAYER_WORLD)
+			ray.hit_from_inside = true
+			if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+				_shatter_ward(w)
+	# One blast should sound one note, even at the centre of the chime frame.
+	var nearest_bell: Node3D
 	for target in shootable_targets.duplicate():
 		if is_instance_valid(target) and shootable_targets.has(target) and target.global_position.distance_to(pos) < 4.2:
-			_hit_shootable_target(target, "cinder")
+			if target.get_meta("harmonic_bell", false):
+				if nearest_bell == null or target.global_position.distance_squared_to(pos) < nearest_bell.global_position.distance_squared_to(pos):
+					nearest_bell = target
+			else:
+				_hit_shootable_target(target, "cinder")
+	if is_instance_valid(nearest_bell):
+		_hit_shootable_target(nearest_bell, "cinder")
 	if is_instance_valid(tower_pendulum) and tower_pendulum.global_position.distance_to(pos) < 4.8:
 		_hit_tower_pendulum()
 
@@ -3163,6 +3216,14 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 	if not is_instance_valid(enemy) or not enemies.has(enemy):
 		return
 	var kind: String = enemy.get_meta("kind")
+	if enemy.get_meta("env_only", false) and not enemy.get_meta("env_hit", false):
+		# Elemental ticks can arrive several times per second.
+		var now := Time.get_ticks_msec()
+		if now >= int(enemy.get_meta("next_immunity_hint", 0)):
+			enemy.set_meta("next_immunity_hint", now + 3000)
+			_message("ONLY THE WALL CAN FELL THE GATE-LORD", 1.2)
+			_sound_at("hit", enemy.global_position)
+		return
 	if kind == "warden" and not wards.is_empty():
 		_message("RESONANT WARDS BLOCK ALL DAMAGE (%d REMAIN)!" % wards.size(), 1.4)
 		_sound_at("hit", enemy.global_position)
@@ -3170,7 +3231,11 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 	var health: int = int(enemy.get_meta("hp")) - damage
 	enemy.set_meta("hp", health)
 	enemy.set_meta("hit_flash", 1.0)
-	if health > 0 and knockback:
+	# Let bosses finish a telegraphed attack between ordinary hit reactions.
+	# Parry, reflected spells and environmental interrupts keep their own rules.
+	if health > 0 and knockback and float(enemy.get_meta("interrupt_recovery", 0.0)) <= 0.0:
+		if enemy.get_meta("boss", false):
+			enemy.set_meta("interrupt_recovery", 2.2)
 		var away := enemy.global_position - player.global_position
 		away.y = 0
 		if away.length() < 0.01:
@@ -3245,7 +3310,7 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 			_objective()
 			enemy.queue_free()
 		else:
-			if kind == "executioner" or kind == "ash_sentinel" or kind == "stalker":
+			if kind in ["executioner", "ash_sentinel", "stalker"] and not (chapter_id == "ch10_breach" and enemy.global_position.y < Breach.DROP_KILL_Y):
 				_pickup(enemy.global_position + Vector3(0, 0.4, 0), "flask", "drop_" + enemy_id)
 			enemy.queue_free()
 			_message("FOE VANQUISHED", 1.0)
@@ -3327,7 +3392,7 @@ func _apply_fall_damage(fall_dmg: int, death_msg: String = "YOU FELL TO YOUR DEA
 	flash = 1.0
 	flash_color = tint
 	camera_shake = maxf(camera_shake, 0.18)
-	_sound("hurt")
+	_sound("hit", 0.75)
 	_refresh_hud_numbers()
 
 func _chapter_kill_y() -> float:
@@ -3336,7 +3401,7 @@ func _chapter_kill_y() -> float:
 func _check_abyss() -> bool:
 	if player.global_position.y >= _chapter_kill_y():
 		return false
-	if chapter_id == "ch3_kiln":
+	if chapter_id in ["ch3_kiln", "ch10_breach"]:
 		_kill_player_by_fall("YOU FELL INTO THE ABYSS  •  PRESS R TO LOAD CHECKPOINT", Color(0.85, 0.25, 0.08))
 	else:
 		_kill_player_by_fall("YOU FELL INTO THE SUNKEN ABYSS  •  PRESS R TO LOAD CHECKPOINT", Color(0.15, 0.35, 0.55))
@@ -3350,8 +3415,8 @@ func _kill_player_by_fall(death_text: String, tint: Color) -> void:
 	flash = 1.0
 	flash_color = tint
 	camera_shake = maxf(camera_shake, 0.28)
-	_sound("hurt")
-	if chapter_id != "ch3_kiln" and player.global_position.y < _chapter_kill_y():
+	_sound("hit", 0.75)
+	if chapter_id not in ["ch3_kiln", "ch10_breach"] and player.global_position.y < _chapter_kill_y():
 		_sound("splash")
 	_refresh_hud_numbers()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -3452,7 +3517,32 @@ func _register_stamp(point: Vector3, normal: Vector3) -> void:
 	if chapter_id == "ch6_register":
 		Register.stamp(self, point, normal)
 
+# Checkpoint only the interaction that makes the change. Re-entering an
+# already completed room or loading an old save must not overwrite a save.
+const INTERACTION_MILESTONES := {
+	"ch4_hollow": {"customs_done": "Customs", "shipyard_done": "Bell-Slip", "lockyard_done": "Great Lock"},
+	"ch5_orchard": {"mill_done": "Voice-Mill"},
+	"ch7_relay": {"line_archive_burned": "Register diverted"},
+}
+
 func _use() -> void:
+	var milestones: Dictionary = INTERACTION_MILESTONES.get(chapter_id, {})
+	var pending: Array[String] = []
+	var st := _state()
+	for flag: String in milestones:
+		if not st.get(flag, false):
+			pending.append(flag)
+	var previous: String = st.get("checkpoint_id", "")
+	_use_target()
+	if not is_same(st, _state()) or st.get("checkpoint_id", "") != previous:
+		return
+	for flag: String in pending:
+		if st.get(flag, false):
+			_on_checkpoint_reached(flag, milestones[flag])
+			break
+
+
+func _use_target() -> void:
 	if hp <= 0 or _find_unpick_lock() != null:
 		return
 	for font in fonts:
@@ -3466,6 +3556,10 @@ func _use() -> void:
 			return
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
+		return
+	if chapter_id == "ch9_glass" and not Glass.interact(self,true).is_empty():
+		return
+	if chapter_id == "ch10_breach" and not Breach.interact(self,true).is_empty():
 		return
 	if chapter_id == "ch8_reach" and not Reach.interact(self,true).is_empty():
 		return
@@ -3593,8 +3687,33 @@ func _load_game(from_checkpoint: bool = false) -> void:
 	if data.is_empty():
 		_message("NO SAVED GAME FOUND", 2.0)
 		return
+	_restore_game(data, "CHECKPOINT LOADED" if from_checkpoint else "QUICKSAVE LOADED")
+
+
+func _capture_chapter_entry() -> void:
+	# Snapshot this visit, including completed objectives on a return journey.
+	chapter_entry = SaveSystem.serialize_game(self) if hp > 0 else {}
+
+
+func _restart_chapter() -> void:
+	if chapter_entry.is_empty() or chapter_entry.get("chapter_id") != chapter_id:
+		_message("NO ENTRY SNAPSHOT  •  LOAD A CHECKPOINT INSTEAD", 2.5)
+		return
+	var entry := chapter_entry
+	_restore_game(entry.duplicate(true), "CHAPTER ENTRY RESTORED")
+	chapter_entry = entry
+	# Leave manual saves alone. Death recovery must follow the rollback.
+	if not SaveSystem.write_save(self, true):
+		_message("RESTARTED  •  CHECKPOINT WRITE FAILED", 3.0)
+
+
+func _restore_game(data: Dictionary, notice: String) -> void:
 	_message("", 0.0)
 	_init_level_states()
+	chapter_entry = SaveSystem.valid_entry(data)
+	flash = 0.0
+	camera_shake = 0.0
+	offhand_cooldown = 0.0
 	var saved_states: Dictionary = data.get("level_states", {})
 	for cid: String in saved_states:
 		var merged := ChapterRegistry.default_state(cid)
@@ -3637,4 +3756,4 @@ func _load_game(from_checkpoint: bool = false) -> void:
 	ending_panel.visible = false
 	_objective()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	narrative.show_style_banner("CHECKPOINT LOADED" if from_checkpoint else "QUICKSAVE LOADED", Color("70d7df"))
+	narrative.show_style_banner(notice, Color("70d7df"))

@@ -32,6 +32,8 @@ const HUSH_STONE := Vector3(0, 0, -41.5)
 const HEART := Vector3(0, 0, -46.3)
 const CAELEN_ROOT := Vector3(-3.4, 0, -46.9)
 const ROOT_STAIR := Vector3(11.4, 0, -60.6)
+const ROOT_STAIR_FOOT := Vector3(-.2, 0, .15)
+const ROOT_STAIR_TOP := Vector3(3.2, 3.0, -2.4)
 const HESK_ROW := Vector3(-9.2, 0, -50.8)
 const GALLERY := Vector3(9.2, 0, -50.8)
 const POOL := Vector3(-6, 0, -33)
@@ -498,7 +500,9 @@ static func _stage_props(game, root: Node3D, room: Dictionary, m: Dictionary) ->
 		var spark := _sphere(root, "barge_reflection", POOL + Vector3(cos(i * 1.3) * .9, .1, sin(i * 1.3) * .7), .07, game.mats.flame)
 		room.reflections.append(spark)
 	# The root stair to the Register, behind a curtain of roots until the end.
-	L.staircase(root, "root_stair", ROOT_STAIR + Vector3(.8, 0, -.6), ROOT_STAIR + Vector3(3.2, 3.0, -2.4), 1.6, room.bark, m.brass)
+	# Same bearing and landing as before, with a longer run: 3 m over 4.25 m is
+	# about 35 degrees, safely under the player's 45 degree floor limit.
+	L.staircase(root, "root_stair", ROOT_STAIR + ROOT_STAIR_FOOT, ROOT_STAIR + ROOT_STAIR_TOP, 1.6, room.bark, m.brass)
 	room.curtain = L.box(root, "root_curtain", ROOT_STAIR + Vector3(1.6, 1.8, -1.6), Vector3(3.4, 3.6, .5), room.bark, true)
 	room.curtain.rotation.y = -PI * .25
 	room.stair_sign = _label(root, ROOT_STAIR + Vector3(0, 3.6, 0), -PI * .25, "ROOTS", WHISPER, 34)

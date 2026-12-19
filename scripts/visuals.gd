@@ -111,15 +111,18 @@ static func configure_environment(env: Environment, stage: Variant) -> void:
 	match stage:
 		0, "ch1_court", "ch5_orchard":
 			chapter = 0
-		1, "ch2_tower", "ch4_hollow", "ch7_relay", "ch8_reach":
+		1, "ch2_tower", "ch4_hollow", "ch7_relay", "ch8_reach", "ch9_glass":
 			chapter = 1
-		2, "ch3_kiln", "ch6_register":
+		2, "ch3_kiln", "ch6_register", "ch10_breach":
 			chapter = 2
 		_:
 			if stage is int:
 				chapter = 2
 	env.background_mode = Environment.BG_SKY
-	var sky := Sky.new()
+	# Keep one sky per world. Replacing it before the first draw leaks the
+	# pending radiance textures in Godot 4.7.2's OpenGL renderer. Give each
+	# chapter a fresh material so its sky overrides never follow the player.
+	var sky := env.sky if env.sky != null else Sky.new()
 	var sky_mat := ShaderMaterial.new()
 	sky_mat.shader = preload("res://shaders/vespers.gdshader")
 	sky_mat.set_shader_parameter("zenith", [Color("09152d"), Color("180e39"), Color("231727")][chapter])
@@ -148,24 +151,25 @@ static func configure_environment(env: Environment, stage: Variant) -> void:
 		env.ambient_light_color = Color("cfbdc1")
 		env.ambient_light_energy = 0.70
 	sky.sky_material = sky_mat
-	env.sky = sky
+	if env.sky == null:
+		env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled = true
 	env.fog_sky_affect = 0.45
 
-	# Forward+ Vulkan flagship features: Volumetric Fog + SSAO + SSIL + SSR
-	env.volumetric_fog_enabled = true
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus" or DisplayServer.get_name() == "headless"
+	env.volumetric_fog_enabled = forward_plus
 	env.volumetric_fog_anisotropy = 0.58
 	env.volumetric_fog_length = 60.0
 	env.volumetric_fog_detail_spread = 2.0
-	env.ssao_enabled = true
+	env.ssao_enabled = forward_plus
 	env.ssao_radius = 1.35
 	env.ssao_intensity = 1.65
 	env.ssao_power = 1.12
-	env.ssil_enabled = true
+	env.ssil_enabled = forward_plus
 	env.ssil_radius = 5.0
 	env.ssil_intensity = 1.1
-	env.ssr_enabled = true
+	env.ssr_enabled = forward_plus
 	env.ssr_max_steps = 28
 
 	# Filmic ACES + HDR Bloom + Contrast
@@ -525,14 +529,15 @@ static func _arc_ribbon(mesh: ImmediateMesh, points: PackedVector3Array, axis: V
 
 
 static func apply_graphics_settings(env: Environment, viewport: Viewport, settings: Dictionary) -> void:
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus" or DisplayServer.get_name() == "headless"
 	if settings.has("volumetric_fog"):
-		env.volumetric_fog_enabled = bool(settings["volumetric_fog"])
+		env.volumetric_fog_enabled = forward_plus and bool(settings["volumetric_fog"])
 	if settings.has("ssr"):
-		env.ssr_enabled = bool(settings["ssr"])
+		env.ssr_enabled = forward_plus and bool(settings["ssr"])
 	if settings.has("ssao"):
-		env.ssao_enabled = bool(settings["ssao"])
+		env.ssao_enabled = forward_plus and bool(settings["ssao"])
 	if settings.has("ssil"):
-		env.ssil_enabled = bool(settings.ssil)
+		env.ssil_enabled = forward_plus and bool(settings.ssil)
 	if settings.has("upscale"):
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if settings.upscale else Viewport.SCALING_3D_MODE_BILINEAR
 		viewport.scaling_3d_scale = .75 if settings.upscale else 1.0

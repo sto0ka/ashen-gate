@@ -5,7 +5,11 @@ const CHECKPOINT_PATH := "user://ashen_gate_checkpoint.json"
 const QUICKSAVE_PATH := "user://ashen_gate_save.json"
 const SETTINGS_PATH := "user://ashen_gate_settings.json"
 const SCHEMA_VERSION := 2
-const CHAPTER_IDS := ["ch1_court", "ch2_tower", "ch3_kiln"]
+# Stable numeric indices used by legacy saves and the automap.
+const CHAPTER_IDS := [
+	"ch1_court", "ch2_tower", "ch3_kiln", "bonaval", "ch4_hollow", "ch5_orchard",
+	"ch6_register", "ch7_relay", "ch8_reach", "ch9_glass", "ch10_breach",
+]
 const DIFFICULTIES := ["Story", "Cinder-Breaker", "Torment"]
 const WORD_KEYS := [KEY_5, KEY_V, KEY_T, KEY_B, KEY_Z]
 const DEFAULT_SETTINGS := {
@@ -113,8 +117,21 @@ static func serialize_game(game: Object) -> Dictionary:
 		data[key] = flags.duplicate(true) if flags is Dictionary else {}
 	return data
 
+# Keep entry snapshots out of serialize_game so repeated visits never nest saves.
+static func valid_entry(data: Dictionary) -> Dictionary:
+	var entry: Variant = data.get("chapter_entry")
+	if not entry is Dictionary or entry.has("chapter_entry") or not _is_valid_save(entry):
+		return {}
+	if entry.chapter_id != data.get("chapter_id") or entry.hp <= 0:
+		return {}
+	return entry
+
+
 static func write_save(game: Object, is_checkpoint: bool = false) -> bool:
 	var data := serialize_game(game)
+	var entry: Variant = game.get("chapter_entry")
+	if entry is Dictionary and entry.get("chapter_id") == data.get("chapter_id"):
+		data["chapter_entry"] = entry
 	if not _is_valid_save(data):
 		return false
 	return _write_json(CHECKPOINT_PATH if is_checkpoint else QUICKSAVE_PATH, data)

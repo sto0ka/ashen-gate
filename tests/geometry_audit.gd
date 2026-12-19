@@ -13,6 +13,7 @@ const NEIGHBORS: Array[Vector3] = [
 	Vector3(-1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(1, 0, 1),
 ]
 const ROOM_SEEDS := {
+	"ch9_glass": [Vector3(0,0,42),Vector3(-19,0,0),Vector3(19,0,0),Vector3(0,0,-29)],
 	"ch8_reach": [Vector3(0,0,47),Vector3(-25,0,0),Vector3(19,0,0),Vector3(0,0,-33)],
 	"ch7_relay": [Vector3(0,0,52),Vector3(0,0,21),Vector3(0,0,-15),Vector3(50,0,-20),Vector3(52,0,51)],
 	"ch6_register": [Vector3.ZERO,Vector3(31,0,0),Vector3(72,0,0),Vector3(0,0,-37),Vector3(0,0,-80)],
@@ -37,8 +38,14 @@ const ROOM_SEEDS := {
 		Vector3(21, 0, 5), Vector3(27, -0.65, 5), Vector3(0, 0, -30),
 		Vector3(0, 0, -40), Vector3(7.4, 7.8, 32), Vector3(-25, 0, 28), Vector3(-10, 0, 30),
 	],
+	"ch10_breach": [
+		Vector3(0, 0, 40), Vector3(0, 0, 25), Vector3(-8, 0, 20), Vector3(8, 0, 20), Vector3(0, 0, 10),
+		Vector3(0, 0, -4), Vector3(0, 0, -12), Vector3(0, 0, -18),
+		Vector3(0, 0, -28), Vector3(0, 0, -36), Vector3(0, 0, -44),
+	],
 }
 const WATER_SURFACES := {
+	"ch9_glass": [],
 	"ch8_reach": [],
 	"ch7_relay": [],
 	"ch6_register": [],
@@ -48,6 +55,7 @@ const WATER_SURFACES := {
 	"ch1_court": ["cistern_water", "rushing_water_channel"],
 	"ch2_tower": [],
 	"ch3_kiln": ["aqueduct_pool", "trough_water", "slag_river", "smeltery_magma"],
+	"ch10_breach": [],
 }
 
 var game: Game
@@ -134,6 +142,8 @@ func _run() -> void:
 
 func _progress(chapter: String, state: Dictionary) -> void:
 	match chapter:
+		"ch9_glass":
+			state.merge({"clinic_done":true,"rail_done":true,"crown_done":true},true)
 		"ch8_reach":
 			state.merge({"coil_done":true,"reed_done":true,"station_done":true,"station_choice":"open"},true)
 		"ch7_relay":
@@ -516,7 +526,7 @@ func _audit_abyss(chapter: String) -> void:
 	game.player.velocity = Vector3(2.0, -20.0, 0.0)
 	var below_plane := game.player.global_position
 	game._physics_process(TICK)
-	var death_text := "YOU FELL INTO THE ABYSS" if chapter == "ch3_kiln" else "YOU FELL INTO THE SUNKEN ABYSS"
+	var death_text := "YOU FELL INTO THE ABYSS" if chapter in ["ch3_kiln", "ch10_breach"] else "YOU FELL INTO THE SUNKEN ABYSS"
 	_check(_is_dead(death_text), "%s: abyss plane did not stop and kill player on first tick" % chapter)
 	await physics_frame
 	game._physics_process(TICK)
