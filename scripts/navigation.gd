@@ -8,8 +8,10 @@ static func current(game) -> Dictionary:
 	var st: Dictionary = game._state()
 	# Preserve local guidance on moving lifts and trams. Once at a junction,
 	# completed districts always lead forward, even on a long backtrack.
-	if game.level_states.get("ch10_breach", {}).get("rampart_done", false) and game.level_states.get("ch9_glass", {}).get("crown_done", false) and game.chapter_id != "bonaval":
-		return {"text": "THE BREACH IS HELD  ·  EXPLORE FREELY", "target": null}
+	if game.chapter_id == "ch11_cathedral":
+		return preload("res://scripts/chapters/chapter_11_cathedral.gd").guide(game,st)
+	if game.level_states.get("ch11_cathedral", {}).get("cathedral_done", false) and game.chapter_id != "bonaval":
+		return {"text": "THE CITY ANSWERED  ·  EXPLORE FREELY", "target": null}
 	match game.chapter_id:
 		"ch4_hollow":
 			if st.get("lockyard_done", false) and "orchard_knock" in game.story_flags:

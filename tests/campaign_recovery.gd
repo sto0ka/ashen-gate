@@ -80,6 +80,9 @@ func run():
 	check(g._should_show_boss_hud() and g._enemy_reticle_hint(g.boss).contains("CAPSTONE"), "boss hint")
 	g.level_states.ch9_glass.crown_done = true
 	g._state().rampart_done = true
+	g._state().lord_dead = true
+	check(Nav.current(g).target == Vector3(0,0,-50), "diving bell after the Breach")
+	g.level_states.ch11_cathedral.cathedral_done = true
 	check(Nav.current(g).target == null, "exploration after completion")
 	check(g.map_overlay._secret_count({"cache":true,"shift_paid":true,"clinic_secret":true,"rail_stash":true}) == 4, "optional discoveries")
 	g.audio_3d.stop_all()

@@ -92,8 +92,16 @@ const CHAPTERS := {
 		"title":"THE BREACH", "subtitle":"The wall's last argument",
 		"acoustics":"cathedral", "music_profile":"ch10_breach", "map_bounds":Rect2(-20,-56,40,112),
 		"landmark_offset":Vector3.ZERO,"map_caption":"Sable Gate • Weeping Foundry • Last Rampart",
-		"default_spawn":Vector3(0,.1,46), "next_chapter":"",
+		"default_spawn":Vector3(0,.1,46), "next_chapter":"ch11_cathedral",
 		"script":preload("res://scripts/chapters/chapter_10_breach.gd"),
+	},
+	"ch11_cathedral": {
+		"id":"ch11_cathedral", "index":11, "chapter_num":"ACT III   •   CHAPTER XI",
+		"title":"THE DROWNED CATHEDRAL", "subtitle":"Air between the bells",
+		"acoustics":"cathedral", "music_profile":"ch11_cathedral", "map_bounds":Rect2(-65,-68,130,124),
+		"landmark_offset":Vector3.ZERO,"map_caption":"Pressure Works • Gillwrights • Cathedral",
+		"default_spawn":Vector3(0,14.08,45), "next_chapter":"",
+		"script":preload("res://scripts/chapters/chapter_11_cathedral.gd"),
 	},
 }
 

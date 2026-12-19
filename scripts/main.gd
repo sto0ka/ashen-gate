@@ -18,6 +18,7 @@ const Monastery = preload("res://scripts/chapters/monastery.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const ChapterRegistry = preload("res://scripts/chapters/chapter_registry.gd")
 const Glass = preload("res://scripts/chapters/chapter_9_glass.gd")
+const Cathedral = preload("res://scripts/chapters/chapter_11_cathedral.gd")
 const Breach = preload("res://scripts/chapters/chapter_10_breach.gd")
 const Reach = preload("res://scripts/chapters/chapter_8_reach.gd")
 const Relay = preload("res://scripts/chapters/chapter_7_relay.gd")
@@ -1279,6 +1280,8 @@ func _update_compass() -> void:
 		labels.ward_status.text = Hollow.tide_status(_state())
 	elif chapter_id == "ch9_glass":
 		labels.ward_status.text = Glass.status(self)
+	elif chapter_id == "ch11_cathedral":
+		labels.ward_status.text = Cathedral.status(self)
 	elif chapter_id == "ch10_breach":
 		labels.ward_status.text = Breach.status(self)
 	elif chapter_id == "ch8_reach":
@@ -1842,6 +1845,9 @@ func _update_puzzles(delta: float) -> void:
 	if chapter_id == "ch10_breach":
 		Breach.step(self, st, delta)
 		return
+	if chapter_id == "ch11_cathedral":
+		Cathedral.step(self, st, delta)
+		return
 	# --- CHAPTER I: Ambush + Buoyant Cistern Lock + Counterweight Portcullis ---
 	if chapter_id == "ch1_court":
 		var was_open := gate_open
@@ -2123,7 +2129,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	Visuals.configure_environment(world_env, chapter_id)
 	var moon := get_node("Moonlight") as DirectionalLight3D
-	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3"), "ch7_relay": Color("a6d1e4"), "ch8_reach": Color("ffe3ba"), "ch9_glass": Color("b1beff"), "ch10_breach": Color("c88a94")}[chapter_id]
+	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3"), "ch7_relay": Color("a6d1e4"), "ch8_reach": Color("ffe3ba"), "ch9_glass": Color("b1beff"), "ch10_breach": Color("c88a94"), "ch11_cathedral": Color("72dfe8")}[chapter_id]
 	moon.light_energy = 0.92 if chapter_id == "ch3_kiln" else 0.74
 	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 	audio_3d.set_chapter(str(meta.get("music_profile", chapter_id)), str(meta.get("acoustics", "cathedral")))
@@ -2136,6 +2142,8 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	if reset_spawn:
 		player.position = meta.get("default_spawn", Vector3(0, 0.1, 20))
+		if chapter_id == "ch11_cathedral":
+			player.position = story_director.get_arrival("from_breach").global_position
 		player.rotation.y = 0
 		head.rotation.x = 0
 		pitch = 0
@@ -2220,7 +2228,7 @@ func _objective() -> void:
 			var name: String = LevelBuilder.BELFRY_WARDS[ward_id].label.get_slice(" ·  ", 1)
 			status.append("[%s %s]" % ["✓" if st.wards.has(ward_id) else "●", name])
 		labels.ward_status.text = "WARDS:   " + "   ".join(status)
-	if chapter_id in ["ch4_hollow","ch5_orchard","ch6_register","ch7_relay","ch8_reach","ch9_glass","ch10_breach"]:
+	if chapter_id in ["ch4_hollow","ch5_orchard","ch6_register","ch7_relay","ch8_reach","ch9_glass","ch10_breach","ch11_cathedral"]:
 		labels.ward_status.visible = true
 	hud_bars.boss_bg.visible = show_boss
 	_refresh_aegis_hud()
@@ -2272,6 +2280,10 @@ func _update_prompt() -> void:
 			return
 	if chapter_id == "ch9_glass":
 		labels.prompt.text = Glass.interact(self)
+		if not labels.prompt.text.is_empty():
+			return
+	if chapter_id == "ch11_cathedral":
+		labels.prompt.text = Cathedral.interact(self)
 		if not labels.prompt.text.is_empty():
 			return
 	if chapter_id == "ch10_breach":
@@ -3558,6 +3570,8 @@ func _use_target() -> void:
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
 		return
 	if chapter_id == "ch9_glass" and not Glass.interact(self,true).is_empty():
+		return
+	if chapter_id == "ch11_cathedral" and not Cathedral.interact(self,true).is_empty():
 		return
 	if chapter_id == "ch10_breach" and not Breach.interact(self,true).is_empty():
 		return

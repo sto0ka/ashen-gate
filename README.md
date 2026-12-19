@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -14,7 +14,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 ./run.sh
 ```
 
-The campaign currently runs through **Chapter X, The Breach**. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
+The campaign runs through **Chapter XI, [The Drowned Cathedral](#the-drowned-cathedral)**. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
 
 The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime or a one-time download of the official Linux runtime.
 
@@ -24,7 +24,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## Campaign routes
 
-**Ten chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
+**Eleven chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
 
 | Chapter | Where to go | How to get back |
 | --- | --- | --- |
@@ -39,11 +39,13 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 | VIII · [The Grey Reach](#the-grey-reach) | Finish the relief ride, take the mail car from Junction to the Register stop and climb the east ladder. | Use the south arch behind the watch fire to return to the tram. |
 | IX · [The Glass Parish](#the-glass-parish) | Sign the watch log and take the night lift east of the fire. | The south end of the market leads back to the lift at any time. |
 | X · [The Breach](#the-breach) | Settle the Crown in the House of Accounts. Head northwest to the Breach gate in the Parish’s north wall. | Use the return lift at the south end of the wall to go back to the Glass Parish. |
+| XI · [The Drowned Cathedral](#the-drowned-cathedral) | Defeat the Gate-Lord and board the diving bell on the north rampart with **E**. | Follow the glass passage south to the bell and press **E** to return to the Breach. |
 
 **Other optional routes** include [the Stillhouse](#the-stillhouse) off the Clockwork Gallery, [the Abbey of Two Hours](#abbey-of-two-hours) inside the Tower and [the Blind Post](#the-blind-post) beneath the Foundry Rim. Each is part of its surrounding chapter. The full monastery has its own map and checkpoint.
 
 ## What's new
 
+- **Chapter XI takes Caelen beneath the sea.** Descend through Merrow, restore pressure in the west, rescue a family in the east and decide what the cathedral will sing. Two decisions give the chapter four endings. The new [gallery and music](#the-drowned-cathedral) cover the descent and both sides of the crossing.
 - **Chapter X opens Act III on a besieged city wall at night.** In [The Breach](#the-breach), kick enemies into spikes with **Q**, drop the portcullis on the crowd and lure the Gate-Lord under a suspended capstone. Your Crown decision changes the opening. The new score, **The Last Watch**, adds percussion as the fighting starts.
 - **Chapter IX brings Caelen back inside the wall.** In [The Glass Parish](#the-glass-parish), someone has been renting his face. Trace the lease through a neon-lit night market, splice street power and break into the House of Accounts.
 - **Safer saves and clearer directions.** [Restart Chapter](#finding-your-way) restores the start of your visit after confirmation. The compass follows unfinished chapters when you backtrack. The Orchard root stair and clinic roof now work without a jump.
@@ -367,6 +369,33 @@ If the stone misses, let it rise. Circle behind the Gate-Lord on the west side, 
 
 **The Last Watch** is a 100 BPM march for the wall. Distant horns trade calls over bowed strings. When combat starts, a second layer brings in drums and rattling iron in groups of three, three and two. The [score generator](tools/breach_score.py) renders both synchronized 76.8-second loops.
 
+## The Drowned Cathedral
+
+**Act III, Chapter XI · Merrow.** A city lies beneath the wall, its street lamps still burning. Through the glass of the diving bell you can see the cathedral and, if you look up, something enormous passing between its towers. You can look around throughout the descent or press **E** to dock immediately.
+
+![The submerged spires of Merrow seen through the diving bell](assets/gallery/cathedral-arrival.png)
+
+Follow the dry passage to the crossing. Watch the diver outside the glass. The three sounding pipes inside can answer a knock.
+
+| The glass passage | The crossing |
+| :---: | :---: |
+| ![Fish and kelp outside the glass tunnel](assets/gallery/cathedral-walk.png) | ![The pressure gate between the two districts](assets/gallery/cathedral-hub.png) |
+
+Take the districts in either order.
+
+- **West · Pressure Works.** Flood the basin to drive the turbine and raise the raft. For a dry crossing, explore beyond the bulkhead with Voltaic and look for a counterweight pan. The gangplank follows the raft.
+- **East · Gillwrights’ Quarter.** A family is trapped behind a pressure door. Read the tide rhyme beside the bell or search the rooftops for another way in. Ask Fenn how he wants his father remembered.
+
+| The Pressure Works | The Gillwrights’ Quarter |
+| :---: | :---: |
+| ![The drained basin and West Seal beyond the raft](assets/gallery/cathedral-lock.png) | ![Lamplit houses beneath the sea glass](assets/gallery/cathedral-street.png) |
+
+**North · The nave.** Follow the old rhyme across the galleries. The raised aisles are safe when the tide runs down the middle. Listen to Merrow before deciding what goes in the last pin of the drum. A separate **F5** save before the offering lets you revisit both decisions.
+
+![The channel between the cathedral galleries, facing the Undertoll](assets/gallery/cathedral-nave.png)
+
+**Air Between the Bells** is an original score in 6/8. Organ, bell tones and a distant whale call carry the descent. As fighting starts, the pumps divide the same six beats into groups of two and three. The [score generator](tools/cathedral_score.py) renders two synchronized 96-second loops.
+
 ## Finding your way
 
 Press **Tab** to locate the gold objective ring. The compass shows horizontal distance and tells you when the target is above or below you. The map labels the main landmarks and adds each optional route when you find its entrance. Look for **Return open** when the shortcut is ready.
@@ -405,6 +434,8 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `Escape` | Pause & Settings Menu (sensitivity, difficulty, Vulkan graphics toggles) |
 
 ## Verification suites
+
+The [Cathedral route test](tests/cathedral_route.gd) checks the wet and dry crossings, the organ stops and all four ending checkpoints. The [live descent test](tests/cathedral_dive.gd) checks the moving bell and hatch.
 
 The [live siege test](tests/breach_live.gd) steers Caelen from the arrival lift with movement and action inputs while enemy AI runs. The [sky test](tests/sky_lifecycle.gd) checks that changing chapters keeps the same sky resource and resets its colours. To check GPU cleanup on a display, run `./run.sh --rendering-method gl_compatibility --script tests/sky_lifecycle.gd` and inspect the shutdown log after the pass message.
 

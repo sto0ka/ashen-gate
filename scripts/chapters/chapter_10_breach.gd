@@ -8,6 +8,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 
 const ARRIVAL := Vector3(0.0, 0.1, 46.0)
+const Cathedral = preload("res://scripts/chapters/chapter_11_cathedral.gd")
 const RETURN_EXIT := Vector3(0.0, 0.0, 52.0)
 
 # --- Sable Gate (lower ward, south) ---
@@ -103,6 +104,7 @@ static func build(game, st: Dictionary) -> void:
 		}
 	)
 
+	_bell_landing(game, root, st)
 	var env: Environment = game.world_env
 	env.ambient_light_color = Color("6d708a")
 	env.fog_light_color = Color("5a2430")
@@ -142,6 +144,36 @@ static func build(game, st: Dictionary) -> void:
 			6.0,
 			Color("ffcb93")
 		)
+
+
+static func _bell_landing(game, root: Node3D, st: Dictionary):
+	var arrival := Marker3D.new()
+	root.add_child(arrival)
+	arrival.position = Vector3(0,.08,-45)
+	arrival.rotation.y = PI
+	game.story_director.register_arrival("from_cathedral",arrival)
+	# Board deliberately with Use. The trigger sits beyond the parapet, so
+	# dodging backwards during the fight never commits Caelen to a trip.
+	var zone := L.add_transition_zone(root,Transform3D(Basis(),Vector3(0,1.5,-54)),Vector3(4,3,.5),"to_cathedral")
+	game.story_director.register_transition(zone,zone.get_meta("aperture"),{
+		"id":"to_cathedral","destination":"ch11_cathedral","label":"THE DROWNED CATHEDRAL",
+		"arrival_id":"from_breach","safe_return_id":"from_cathedral",
+		"direction_local":Vector3.FORWARD,"is_open":func():return bool(st.get("rampart_done",false))})
+	var m: Dictionary = game.mats
+	var lamp: Material = game._material(Color("52dfcb"),true)
+	for side in [-1,1]:
+		L.cylinder(root,"davit",Vector3(side*3,2.75,-53),.26,6,m.brass)
+		L.hanging_chain(root,Vector3(side*1.75,5.5,-54.8),Vector3(side*1.75,3.6,-54.8),.15,m.iron)
+		L.box(root,"jib",Vector3(side*3,5.7,-54),Vector3(.45,.43,2.4),m.iron,false)
+	L.box(root,"windlass",Vector3(0,5.7,-54.8),Vector3(6.55,.48,.5),m.brass,false)
+	L.cylinder(root,"bell_skirt",Vector3(0,.15,-55),2.56,1.9,m.copper,false,24)
+	L.cylinder(root,"bell_glass",Vector3(0,1.95,-55),2.38,1.7,lamp,false,24)
+	L.cone(root,"bell_crown",Vector3(0,3.42,-55),2.62,.86,1.26,m.brass,24)
+	for i in 12:
+		var a := i*TAU/12
+		L.cylinder(root,"bell_frame",Vector3(sin(a)*2.41,1.92,-55+cos(a)*2.41),.14,2,m.iron)
+	var plate := Cathedral.Crossing.sign_at(root,Vector3(0,3.38,-52.44),"DIVING BELL" if st.rampart_done else "BELL  •  LOCKED",0,.006)
+	root.set_meta("bell_plate",plate)
 
 
 static func _crown_opening(game) -> Dictionary:
@@ -544,6 +576,7 @@ static func _complete(game, st: Dictionary, banner: String, kill_kind: String = 
 	)
 	_sync_lever_feedback(game.level_root, st)
 	_sync_capstone_visuals(game.level_root, st)
+	game.level_root.get_meta("bell_plate").text = "DIVING BELL"
 	game._on_checkpoint_reached("breach_rampart_done", "The Breach is held")
 	game._objective()
 
@@ -844,8 +877,8 @@ static func _sync_lever_feedback(root: Node3D, st: Dictionary) -> void:
 
 
 static func guide(game, st: Dictionary) -> Dictionary:
-	if st.lord_dead:
-		return {"text": "THE BREACH IS HELD   •   RETURN TO THE PARISH", "target": RETURN_EXIT}
+	if st.rampart_done:
+		return {"text": "WALL HELD  •  BOARD THE DIVING BELL", "target": Cathedral.BOARD}
 	if not st.gate_flooded:
 		return {"text": "SABLE GATE  •  DROP THE PORTCULLIS", "target": GATE_LEVER}
 	if not st.foundry_done:
@@ -859,6 +892,12 @@ static func guide(game, st: Dictionary) -> Dictionary:
 static func interact(game, use: bool = false) -> String:
 	var st: Dictionary = game._state()
 	var p: Vector3 = game.player.position
+	if p.distance_to(Cathedral.BOARD) < 2.6:
+		if not st.rampart_done:
+			return "DIVING BELL  •  HOLD THE RAMPART FIRST"
+		if use:
+			game.story_director.request_transition("to_cathedral")
+		return "[ E ] DESCEND TO THE DROWNED CATHEDRAL"
 	if p.distance_to(RETURN_EXIT) < 2.8:
 		if use:
 			game.story_director.request_transition("to_parish")

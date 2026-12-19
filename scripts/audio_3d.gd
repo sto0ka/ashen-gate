@@ -83,6 +83,7 @@ const MAJOR_CUES := {
 }
 ## Synth profiles loop every four bars. Later chapters also use rendered 32-bar stems.
 const CHAPTERS := {
+	"ch11_cathedral": {"track":"cathedral", "acoustics":"cathedral", "bpm":60.0, "beats":96, "trim_db":0.0},
 	"ch10_breach": {"track":"breach", "acoustics":"cathedral", "bpm":100.0, "beats":128, "trim_db":0.0},
 	"ch9_glass": {"track":"glass", "acoustics":"cathedral", "bpm":120.0, "beats":128, "trim_db":0.0},
 	"ch8_reach": {"track":"reach", "acoustics":"cathedral", "bpm":75.0, "beats":128, "trim_db":0.0},
