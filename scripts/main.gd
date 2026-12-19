@@ -17,6 +17,7 @@ const ChapterCourt = preload("res://scripts/chapters/chapter_1_court.gd")
 const Monastery = preload("res://scripts/chapters/monastery.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const ChapterRegistry = preload("res://scripts/chapters/chapter_registry.gd")
+const Hollow = preload("res://scripts/chapters/chapter_4_hollow.gd")
 const ChapterKiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
 const PauseMenu = preload("res://scripts/ui_menu.gd")
 const SaveSystem = preload("res://scripts/save_system.gd")
@@ -1028,7 +1029,7 @@ func _build_hud() -> void:
 	ending_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ending_panel.visible = false
 	hud.add_child(ending_panel)
-	var ending := _hud_label(ending_panel, "ACT I COMPLETE — THE GREAT GATE UNSEALS\n\nAsh blows inward from a blinding pale-violet horizon.\nThe Crucible Colossus has fallen, and the Hollow Choir stirs beyond.\n\nTO BE CONTINUED IN CHAPTER IV: THE HOLLOW BEYOND\nPRESS R TO REPLAY ACT I   •   ESC FOR MENU", Vector2(140, 155), Vector2(1000, 410), 27, Color("e6cfad"))
+	var ending := _hud_label(ending_panel, "ACT I COMPLETE — THE GREAT GATE UNSEALS\n\nAsh blows inward from a blinding pale-violet horizon.\nThe Crucible Colossus has fallen, and the Hollow Choir stirs beyond.\n\nCHAPTER IV: THE HOLLOW BEYOND\nCROSS THE THRESHOLD   •   ESC FOR MENU", Vector2(140, 155), Vector2(1000, 410), 27, Color("e6cfad"))
 	ending.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ending.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
@@ -1257,6 +1258,8 @@ func get_objective_target() -> Variant:
 func _update_compass() -> void:
 	if not labels.has("compass"):
 		return
+	if chapter_id == "ch4_hollow":
+		labels.ward_status.text = Hollow.tide_status(_state())
 	var guide := NavigationGuide.current(self)
 	if labels.goal.text != guide.text:
 		labels.goal.text = guide.text
@@ -1406,8 +1409,7 @@ func _input(event: InputEvent) -> void:
 						_load_game(true)
 					else:
 						get_tree().reload_current_scene()
-				elif won:
-					get_tree().reload_current_scene()
+
 	if event is InputEventMouseButton and event.pressed:
 		if map_overlay.visible:
 			map_overlay.handle_click(event.button_index, map_overlay.make_input_local(event).position)
@@ -1587,7 +1589,7 @@ func _physics_process(delta: float) -> void:
 	jump_buffer = maxf(0.0, jump_buffer - delta)
 	coyote_time = 0.10 if player.is_on_floor() else maxf(0.0, coyote_time - delta)
 	if jump_buffer > 0.0 and coyote_time > 0.0:
-		player.velocity.y = 6.3
+		player.velocity.y = Hollow.jump_speed(_state()) if chapter_id == "ch4_hollow" else 6.3
 		jump_buffer = 0.0
 		coyote_time = 0.0
 		_sound("jump")
@@ -1769,6 +1771,9 @@ func _try_ledge_mantle() -> void:
 func _update_puzzles(delta: float) -> void:
 	var st := _state()
 
+	if chapter_id == "ch4_hollow":
+		Hollow.step(self, st, delta)
+		return
 	# --- CHAPTER I: Ambush + Buoyant Cistern Lock + Counterweight Portcullis ---
 	if chapter_id == "ch1_court":
 		var was_open := gate_open
@@ -2050,7 +2055,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	Visuals.configure_environment(world_env, chapter_id)
 	var moon := get_node("Moonlight") as DirectionalLight3D
-	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab")}[chapter_id]
+	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff")}[chapter_id]
 	moon.light_energy = 0.92 if chapter_id == "ch3_kiln" else 0.74
 	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 	audio_3d.set_chapter(str(meta.get("music_profile", chapter_id)), str(meta.get("acoustics", "cathedral")))
@@ -2144,6 +2149,8 @@ func _objective() -> void:
 			var name: String = LevelBuilder.BELFRY_WARDS[ward_id].label.get_slice(" ·  ", 1)
 			status.append("[%s %s]" % ["✓" if st.wards.has(ward_id) else "●", name])
 		labels.ward_status.text = "WARDS:   " + "   ".join(status)
+	if chapter_id == "ch4_hollow":
+		labels.ward_status.visible = true
 	hud_bars.boss_bg.visible = show_boss
 	_refresh_aegis_hud()
 
@@ -2190,6 +2197,13 @@ func _update_prompt() -> void:
 		if is_instance_valid(font) and player.position.distance_to(font.position + Vector3(0, 1.0, 0)) < 2.6:
 			labels.prompt.text = "[ E ] REFILL FLASKS & MANA AT ALCHEMICAL FONT"
 			return
+	if chapter_id == "ch4_hollow":
+		labels.prompt.text = Hollow.interact(self)
+		if not labels.prompt.text.is_empty():
+			return
+	if chapter_id == "ch3_kiln" and Hollow.at_lip(self):
+		labels.prompt.text = "[ E ] STEP INTO THE HOLLOW"
+		return
 	if chapter_id == "bonaval":
 		labels.prompt.text = Monastery.interact(self)
 		if not labels.prompt.text.is_empty():
@@ -2459,6 +2473,8 @@ func _update_enemy_bolts(delta: float) -> void:
 			var desired := (camera.global_position - node.global_position).normalized()
 			bolt.direction = bolt.direction.lerp(desired, minf(1.0, delta * 1.4)).normalized()
 		var from: Vector3 = node.global_position
+		if chapter_id == "ch4_hollow" and Hollow.phase(_state()) == "rise":
+			bolt.direction = (bolt.direction + Vector3.UP * delta * .55).normalized()
 		var to: Vector3 = from + bolt.direction * bolt.speed * delta
 		var query := PhysicsRayQueryParameters3D.create(from, to, LAYER_WORLD | LAYER_PUSHABLE | LAYER_PLAYER)
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
@@ -2487,6 +2503,8 @@ func _update_bolts(delta: float) -> void:
 		var grav: float = bolt.get("gravity", 0.0)
 		var vel: Vector3 = bolt.get("velocity", bolt.direction * (32.0 if bolt.kind == "reflected" else 26.0))
 		vel.y -= grav * delta
+		if chapter_id == "ch4_hollow" and Hollow.phase(_state()) == "rise":
+			vel.y += 8.0 * delta
 		bolt.velocity = vel
 		var to: Vector3 = from + vel * delta
 		var query := PhysicsRayQueryParameters3D.create(from, to, LAYER_WORLD | LAYER_ENEMY | LAYER_PUSHABLE | LAYER_TARGET)
@@ -2639,6 +2657,8 @@ func _update_fire_patches(delta: float) -> void:
 			patch.node.get_child(0).transparency = 1.0 - fade
 
 func _handle_frost_world_hit(col: Object, hit_pos: Vector3) -> void:
+	if chapter_id == "ch4_hollow" and Hollow.freeze(self, col):
+		return
 	if chapter_id == "ch2_tower" and col == level_root.get_meta("stillhouse").pipe:
 		ChapterTower.Stillhouse.release(self, true)
 		return
@@ -2953,6 +2973,8 @@ func _repulse() -> void:
 			push_dir.y = 0
 			push_dir = push_dir.normalized() if push_dir.length() > 0.01 else flat_fwd
 			body.velocity += push_dir * (7.5 if body.get_meta("boss") else 16.5) + Vector3.UP * 3.0
+			if level_root.has_meta("hollow_patrols"):
+				body.set_meta("tide_repulse_window", 1.25)
 			CombatSystems.damage_executioner_shield(self, body, 40.0)
 			_damage_enemy(body, int(16.0 * damage_mult))
 			parry_window = 1.6
@@ -3041,6 +3063,8 @@ func _axe_contact() -> void:
 			shield_chip = CombatSystems.SHIELD_HP
 			hit_color = Color("ffd875")
 			narrative.show_style_banner("COUNTER-CLEAVE!", hit_color)
+		if chapter_id == "ch4_hollow" and _state().carrying:
+			base_damage *= 1.35
 		var shield_broken := CombatSystems.damage_executioner_shield(self, enemy, shield_chip)
 		var contact := enemy.global_position + Vector3.UP * (1.7 if enemy.get_meta("boss", false) else 1.15) - forward * 0.35
 		var across := camera.global_basis.x * (-1.0 if axe_combo_step == 0 else 1.0)
@@ -3380,6 +3404,11 @@ func _use() -> void:
 			return
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
+		return
+	if chapter_id == "ch4_hollow" and not Hollow.interact(self, true).is_empty():
+		return
+	if chapter_id == "ch3_kiln" and Hollow.at_lip(self):
+		story_director.request_transition("kiln_to_quay")
 		return
 	if chapter_id == "bonaval" and not Monastery.interact(self, true).is_empty():
 		return

@@ -160,7 +160,7 @@ func setup(hud: Control, title_font: FontFile) -> void:
 	_act_labels.append(_make_label(_act_panel, "END OF ACT I", Vector2(240, 150), Vector2(800, 34), 18, Color("c9a26b"), title_font))
 	_act_labels.append(_make_label(_act_panel, "CHAPTER IV", Vector2(240, 196), Vector2(800, 30), 16, Color("9eb2bd"), title_font))
 	_act_labels.append(_make_label(_act_panel, "THE HOLLOW BEYOND", Vector2(200, 228), Vector2(880, 56), 40, Color("e4d8ff"), title_font))
-	_act_labels.append(_make_label(_act_panel, "To be continued", Vector2(240, 290), Vector2(800, 30), 16, Color("c8a7fe"), title_font))
+	_act_labels.append(_make_label(_act_panel, "Cross the threshold to continue", Vector2(240, 290), Vector2(800, 30), 16, Color("c8a7fe"), title_font))
 
 	_body_font = sub_text_lbl.get_theme_font("font")
 	if _body_font == null:

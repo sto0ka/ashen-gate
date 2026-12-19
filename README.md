@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -19,6 +19,8 @@ The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime 
 Read the full development post on [breesquared.com](https://breesquared.com/posts/ashen-gate/).
 
 ## What's new
+
+- **Chapter IV opens Act II.** Step through the Great Ashen Gate into [the Inverted Quay](#the-inverted-quay). Existing Act I completion saves work. Follow the Hesk raft, find out why the evacuation records disagree and return to the workshop where Caelen first cut the lock.
 
 - **A flooded city to explore.** Cross the Court of Seals above the bell fountain, slip through a pressure-locked culvert or find Caelen’s old inspection vault. Rafts respond to your weight. Keeper Avun follows sounds through doorways and loses track of you behind cover.
 - **New ways through the Tower and Kiln.** Balance a freight bridge, lower the Charging Bridge or stop a trip-hammer long enough to push an ore cart through. Catch incoming magic with **G** and aim it at a new target.
@@ -154,6 +156,24 @@ Look for the laundry seal on the west side of the South Cloister. In the Tower, 
 ### The Fourth Candle
 
 There’s a loose button on a doll at the West Cistern. Look for it near the birdcage. In the Tower, stop at Malcor’s candles in the Choir Loft and listen. You can pick the thread up again at the western vessel rack under the Foundry Rim, even if you missed both clues. Walk to either end of the rack to see the choice before pressing **E**, or leave it alone. After the Gate opens, walk over to Seraphina to hear what she makes of it.
+
+## The Inverted Quay
+
+**Act II, Chapter IV — The Hollow Beyond.** Load your Act I completion checkpoint and walk north through the open Great Gate. If you saved at the very edge, press **E** when prompted. The arch behind you leads back to the Kiln.
+
+![The Wind Stair approaches the Inverted Quay beneath the sky sea](assets/gallery/hollow-quay.png)
+
+The bell gives three seconds’ warning. The Hesk raft, loose cargo and staggered enemies rise with the tide. **RMB** holds the deck in place for nine seconds. **E** on deck lets you take the name-iron for a heavier axe blow or put it down to jump higher. Watch for a way to light the east wharf. Look up after you do.
+
+| Customs House | Bell-Slip IV |
+| :---: | :---: |
+| ![The lamplit departures counter at Customs](assets/gallery/hollow-customs.png) | ![The suspended barge from the north gantry](assets/gallery/hollow-barge.png) |
+
+Visit either district first. In **Customs**, speak through the bars and compare the paperwork with what you remember of the Court. The quartermaster’s stair gives you a two-way shortcut to the high wharf. At the **Bell-Slip**, look for the paired scales and the red shackles. The lever by the entrance recalls lost ballast. The north arcade has a shortcut you can open from the vault.
+
+Both seals open the **Lockyard** under the bell. The blue lights mark shelter when the sea pulls. Look for Caelen’s old bench in the west workshop. The final decision is permanent within that save. Knock at the Orchard door to hear the answer and make a checkpoint. This is the end of Chapter IV. You can still explore or retrace your route to the Kiln.
+
+![The blue shelter lights leading to the Great Lock](assets/gallery/hollow-lockyard.png)
 
 ## Finding your way
 

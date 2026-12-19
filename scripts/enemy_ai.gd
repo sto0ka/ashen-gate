@@ -97,6 +97,18 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 		var burn := 1.0 if is_instance_valid(elemental) and elemental.is_burning() else 0.0
 		Meshes3D.set_rig_status(rig, hit_flash, frost, burn)
 
+	if enemy.get_meta("tide_lifted", false):
+		if is_instance_valid(warning):
+			warning.visible = false
+		enemy.set_meta("rush_timer", 0.0)
+		enemy.set_meta("windup", 0.0)
+		enemy.set_meta("pending", "")
+		if is_instance_valid(rig):
+			_animate(game, enemy, player, rig, elapsed, 0.0, frozen, true, 0.0)
+		return
+	if enemy.get_meta("hollow_autonomous", false) and not frozen and stagger <= 0.0:
+		return
+
 	if not enemy.has_meta("home_pos"):
 		enemy.set_meta("home_pos", enemy.global_position)
 		enemy.set_meta("strafe_sign", 1.0 if enemy.get_instance_id() % 2 == 0 else -1.0)

@@ -183,6 +183,7 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 
 # Label landmarks outside the grid so nearby markers and the player stay visible.
 const LANDMARKS := {
+	"ch4_hollow": [["Customs", -40, 0], ["Hesk raft", 0, 0], ["Bell-Slip", 40, 10], ["Lockyard", 0, -40], ["Wind stair", -5, 24]],
 	"ch1_court": [["West Cistern", -24, 4], ["East Ossuary", 22, -9], ["Portcullis", -1, -17], ["Gatehouse", 1, 34], ["Aqueduct Walk", 0, 5.7]],
 	"bonaval": [["West portal",-25,0],["Cloister",-14,-18],["Chapter House",0,-20],["Sacristy",7,-12],["South portal",0,14]],
 	"ch2_tower": [["Clockwork Gallery", -23, 1], ["Pendulum Foundry", 24, 3], ["Choir Loft", -8, -18], ["Belfry", 3, -35]],

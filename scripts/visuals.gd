@@ -111,7 +111,7 @@ static func configure_environment(env: Environment, stage: Variant) -> void:
 	match stage:
 		0, "ch1_court":
 			chapter = 0
-		1, "ch2_tower":
+		1, "ch2_tower", "ch4_hollow":
 			chapter = 1
 		2, "ch3_kiln":
 			chapter = 2

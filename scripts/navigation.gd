@@ -7,6 +7,8 @@ const Kiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
 static func current(game) -> Dictionary:
 	var st: Dictionary = game._state()
 	match game.chapter_id:
+		"ch4_hollow":
+			return preload("res://scripts/chapters/chapter_4_hollow.gd").guide(game, st)
 		"bonaval":
 			return preload("res://scripts/chapters/monastery.gd").guide(st)
 		"ch1_court":
@@ -75,7 +77,7 @@ static func _tower(game, st: Dictionary) -> Dictionary:
 
 static func _kiln(game, st: Dictionary) -> Dictionary:
 	if st.act_complete:
-		return {"text": "ACT I COMPLETE  ·  [ESC] MENU", "target": null}
+		return _go("CROSS THE GREAT GATE  ·  THE HOLLOW BEYOND", Vector3(0, 0, -41.55))
 	if st.great_gate_open:
 		return _go("APPROACH THE HOLLOW BEYOND", Kiln.MARKS.S5_edge.pos)
 	if game.has_ashen_key:

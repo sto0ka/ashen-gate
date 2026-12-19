@@ -1575,6 +1575,14 @@ static func _great_gate(game, root: Node3D, st: Dictionary) -> void:
 		right.collision_layer = 0
 	var backstop := L.box(root, "ashen_threshold_backstop", Vector3(0, 4.7, -42.65), Vector3(14.0, 9.4, 0.55), game.mats.portal)
 	_hide_mesh(backstop)
+	if sd != null:
+		sd.call("register_arrival", "kiln_from_quay", _marker(root, "kiln_from_quay", Vector3(0, .08, -39.7), PI))
+		var passage := L.add_transition_zone(root, Transform3D(Basis.IDENTITY, Vector3(0, 1.5, -41.55)), Vector3(11, 3, 1.4), "kiln_to_quay")
+		sd.call("register_transition", passage, passage.get_meta("aperture"), {
+			"id":"kiln_to_quay", "destination":"ch4_hollow", "arrival_id":"quay_from_kiln",
+			"safe_return_id":"kiln_from_quay", "direction_local":Vector3.FORWARD,
+			"label":"THE HOLLOW BEYOND", "is_open":func() -> bool: return bool(st.act_complete)
+		})
 	game._light(Vector3(0, 3.65, -40.1), Color("ddc0ff"), 4.6, 12)
 	_tympanum(game, root, sd)
 
@@ -2479,9 +2487,9 @@ static func _act_complete(game, root: Node3D, st: Dictionary, live: bool) -> voi
 		if (narrative as Object).has_method("show_act_complete_banner"):
 			(narrative as Object).call("show_act_complete_banner")
 		else:
-			(narrative as Object).call("show_chapter", "CHAPTER IV", "THE HOLLOW BEYOND", "To be continued")
+			(narrative as Object).call("show_chapter", "CHAPTER IV", "THE HOLLOW BEYOND", "Cross the Great Gate")
 	if game.get("labels") is Dictionary and game.labels.has("goal"):
-		game.labels.goal.text = "ACT I COMPLETE — [ESC] MENU"
+		game.labels.goal.text = "CROSS THE GREAT GATE  ·  THE HOLLOW BEYOND"
 	_checkpoint(game, "kiln_act_complete", "Act I Complete")
 
 

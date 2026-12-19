@@ -13,6 +13,7 @@ const NEIGHBORS: Array[Vector3] = [
 	Vector3(-1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(1, 0, 1),
 ]
 const ROOM_SEEDS := {
+	"ch4_hollow": [Vector3(-12, 0, 0), Vector3(12, 0, 0), Vector3(0, 0, -12)],
 	"bonaval": [Vector3.ZERO, Vector3(-14,0,-15), Vector3(0,0,-19), Vector3(7,0,-12)],
 	"ch1_court": [
 		Vector3(0, 0, 43), Vector3(0, 0, 32), Vector3(0, 0, 24),
@@ -34,6 +35,7 @@ const ROOM_SEEDS := {
 	],
 }
 const WATER_SURFACES := {
+	"ch4_hollow": [],
 	"bonaval": [],
 	"ch1_court": ["cistern_water", "rushing_water_channel"],
 	"ch2_tower": [],
@@ -124,6 +126,8 @@ func _run() -> void:
 
 func _progress(chapter: String, state: Dictionary) -> void:
 	match chapter:
+		"ch4_hollow":
+			state.merge({"shipyard_done": true, "customs_done": true, "lockyard_done": true, "barge_dark": true}, true)
 		"ch1_court":
 			state.merge({
 				"cistern_raised": true, "gatehouse_open": true, "coldopen_done": true,
