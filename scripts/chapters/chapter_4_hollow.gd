@@ -68,6 +68,17 @@ static func build(game, st: Dictionary) -> void:
 			"direction_local": Vector3.BACK
 		}
 	)
+	var landing := Marker3D.new()
+	root.add_child(landing)
+	landing.position = Lockyard.ORCHARD_DOOR + Vector3(0,.08,1.4)
+	landing.rotation.y = PI
+	game.story_director.register_arrival("quay_from_orchard", landing)
+	var door := L.add_transition_zone(root, Transform3D(Basis(), Lockyard.ORCHARD_DOOR + Vector3(0,1.5,-1.2)), Vector3(2.5,3,.6), "enter_orchard")
+	game.story_director.register_transition(door, door.get_meta("aperture"), {
+		"id":"enter_orchard", "label":"ORCHARD OF VOICES", "destination":"ch5_orchard",
+		"arrival_id":"orchard_from_quay", "safe_return_id":"quay_from_orchard",
+		"direction_local":Vector3.FORWARD, "is_open":func() -> bool: return "orchard_knock" in game.story_flags
+	})
 	L.slab(root, "threshold", Rect2(-5, 31, 10, 8), 0, m.basalt)
 	L.archway(root, "far_side", Vector3(0, 0, 37), 7, 8, 1.3, m.basalt, m.brass)
 	L.box(root, "gate_light", Vector3(0, 4, 38), Vector3(7, 8, .4), m.portal)
@@ -405,6 +416,10 @@ static func interact(game, use := false) -> String:
 			game._on_checkpoint_reached("orchard_knock", "The far side")
 			game._objective()
 		return "[ E ] KNOCK ON THE ORCHARD DOOR"
+	if "orchard_knock" in game.story_flags and p.distance_to(Lockyard.ORCHARD_DOOR) < 2.3:
+		if use:
+			game.story_director.request_transition("enter_orchard")
+		return "[ E ] ENTER THE ORCHARD OF VOICES"
 	for part in DISTRICTS:
 		var prompt: String = part.interact(game, use)
 		if not prompt.is_empty():
@@ -434,7 +449,9 @@ static func _take_stair(game, landing: Vector3, label: String) -> void:
 static func guide(game, st: Dictionary) -> Dictionary:
 	var p: Vector3 = game.player.position
 	if "orchard_knock" in game.story_flags:
-		return {"text": "CHAPTER IV COMPLETE   •   RETURN TO THE KILN", "target": Vector3(0, 0, 37)}
+		if game.level_states.get("ch5_orchard", {}).get("heart_lead", false):
+			return {"text":"RETURN TO THE KILN","target":Vector3(0,0,37)}
+		return {"text":"ENTER THE ORCHARD OF VOICES","target":Lockyard.ORCHARD_DOOR}
 	if st.lockyard_done:
 		return {"text": "KNOCK AT THE ORCHARD DOOR", "target": Lockyard.ORCHARD_DOOR}
 	if p.z > 17:

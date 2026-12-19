@@ -109,7 +109,7 @@ static func _make_splat_texture(base: Color, seed_val: int) -> ImageTexture:
 static func configure_environment(env: Environment, stage: Variant) -> void:
 	var chapter: int = 0
 	match stage:
-		0, "ch1_court":
+		0, "ch1_court", "ch5_orchard":
 			chapter = 0
 		1, "ch2_tower", "ch4_hollow":
 			chapter = 1

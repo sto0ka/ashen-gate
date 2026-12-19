@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -19,6 +19,8 @@ The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime 
 Read the full development post on [breesquared.com](https://breesquared.com/posts/ashen-gate/).
 
 ## What's new
+
+- **Chapter V is playable from the Orchard door.** The [Orchard of Voices](#the-orchard-of-voices) remembers sounds you make. Use the trees to lead hunters away, or climb the bell walk to pick up Ilse’s signal.
 
 - **Chapter IV opens Act II.** Step through the Great Ashen Gate into [the Inverted Quay](#the-inverted-quay). Existing Act I completion saves work. Follow the Hesk raft, find out why the evacuation records disagree and return to the workshop where Caelen first cut the lock.
 
@@ -171,9 +173,27 @@ The bell gives three seconds’ warning. The Hesk raft, loose cargo and staggere
 
 Visit either district first. In **Customs**, speak through the bars and compare the paperwork with what you remember of the Court. The quartermaster’s stair gives you a two-way shortcut to the high wharf. At the **Bell-Slip**, look for the paired scales and the red shackles. The lever by the entrance recalls lost ballast. The north arcade has a shortcut you can open from the vault.
 
-Both seals open the **Lockyard** under the bell. The blue lights mark shelter when the sea pulls. Look for Caelen’s old bench in the west workshop. The final decision is permanent within that save. Knock at the Orchard door to hear the answer and make a checkpoint. This is the end of Chapter IV. You can still explore or retrace your route to the Kiln.
+Both seals open the **Lockyard** under the bell. The blue lights mark shelter when the sea pulls. Look for Caelen’s old bench in the west workshop. The final decision is permanent within that save. Knock at the Orchard door to hear the answer and make a checkpoint. Press **E** again to pass through into Chapter V. You can still explore or retrace your route to the Kiln.
 
 ![The blue shelter lights leading to the Great Lock](assets/gallery/hollow-lockyard.png)
+
+## The Orchard of Voices
+
+**Act II, Chapter V.** If you already knocked at the end of Chapter IV, load that checkpoint and use the door in the north-west corner of the Lockyard. Walk back through the arch at the southern end of the Orchard to return.
+
+![The lantern path beneath the voice fruit](assets/gallery/orchard.png)
+
+Watch the lamps on the approach. They repeat a pattern you can play on the high walk. Both stairs reach it. If you miss the signal, check **J**. Below the walk, the trees remember sound and light. Press **E** near a bough to prime a decoy. At the chorus the hunters follow the echoes. Look in the north-east corner for the Listener’s Cache.
+
+Visit the **Grafting Hospital** to the west and the **Voice-Mill** to the east in either order. At the mill you can move the ballast, climb the galleries to the governor pins, or use the **Voltaic Tuning Fork** on the coils above the windbreaks. The bell walk gives a clue to the timing. Follow the lit branches above the north gate to the **Mother Tree** once both districts are clear.
+
+| The bell walk above the listening trees | The Voice-Mill and its two coils |
+| --- | --- |
+| ![Hunters below the high walk](assets/gallery/orchard-walk.png) | ![The wind race seen from the west entrance](assets/gallery/voice-mill.png) |
+
+![The Mother Tree and the galleries of organ pipes](assets/gallery/mother-tree.png)
+
+In the drowned amphitheatre, watch which root lights up when the choir sings. The hospital decision changes the encounter. Keep a separate save before the Mother Tree’s final offer if you want to see both outcomes. After the bloom, listen at the root stair in the north-east to hear Seraphina and save your progress. This is the current end of the playable campaign. Chapter VI, *The Register*, is still to come.
 
 ## Finding your way
 

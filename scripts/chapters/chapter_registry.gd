@@ -44,8 +44,16 @@ const CHAPTERS := {
 		"title": "THE HOLLOW BEYOND", "subtitle": "The Inverted Quay",
 		"acoustics": "cathedral", "music_profile": "ch1_court", "map_bounds": Rect2(-63, -67, 126, 108),
 		"landmark_offset": Vector3.ZERO, "map_caption": "Customs • Hesk Raft • Bell-Slip • Lockyard",
-		"default_spawn": Vector3(0, .08, 34), "next_chapter": "",
+		"default_spawn": Vector3(0, .08, 34), "next_chapter": "ch5_orchard",
 		"script": preload("res://scripts/chapters/chapter_4_hollow.gd"),
+	},
+	"ch5_orchard": {
+		"id": "ch5_orchard", "index": 5, "chapter_num": "ACT II   •   CHAPTER V",
+		"title": "THE ORCHARD OF VOICES", "subtitle": "The fruit remembers",
+		"acoustics": "cathedral", "music_profile": "ch2_tower", "map_bounds": Rect2(-65,-67,130,108),
+		"landmark_offset": Vector3.ZERO, "map_caption": "Hospital • Windmill • Mother Tree",
+		"default_spawn": Vector3(0,.08,34), "next_chapter": "",
+		"script": preload("res://scripts/chapters/chapter_5_orchard.gd"),
 	},
 }
 
