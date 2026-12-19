@@ -17,6 +17,7 @@ const ChapterCourt = preload("res://scripts/chapters/chapter_1_court.gd")
 const Monastery = preload("res://scripts/chapters/monastery.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const ChapterRegistry = preload("res://scripts/chapters/chapter_registry.gd")
+const Register = preload("res://scripts/chapters/chapter_6_register.gd")
 const Orchard = preload("res://scripts/chapters/chapter_5_orchard.gd")
 const Hollow = preload("res://scripts/chapters/chapter_4_hollow.gd")
 const ChapterKiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
@@ -1264,6 +1265,8 @@ func _update_compass() -> void:
 		return
 	if chapter_id == "ch4_hollow":
 		labels.ward_status.text = Hollow.tide_status(_state())
+	elif chapter_id == "ch6_register":
+		labels.ward_status.text = Register.status(self,_state())
 	elif chapter_id == "ch5_orchard":
 		labels.ward_status.text = Orchard.status(_state())
 	var guide := NavigationGuide.current(self)
@@ -1322,6 +1325,12 @@ func _input(event: InputEvent) -> void:
 		return
 	if pause_menu != null and pause_menu.visible:
 		return
+	if chapter_id == "ch6_register" and hp > 0 and not map_overlay.visible and not journal_panel.visible and not story_director.is_transitioning():
+		var key_fire: bool = event is InputEventKey and event.keycode == int(settings.get("last_word",KEY_5)) and event.pressed and not event.echo
+		var pad_fire: bool = event is InputEventJoypadButton and event.button_index == JOY_BUTTON_RIGHT_SHOULDER and event.pressed
+		if key_fire or pad_fire:
+			Register.fire(self)
+			return
 	if event is InputEventKey and event.keycode == KEY_SPACE and not event.pressed and player.velocity.y > 0:
 		player.velocity.y *= 0.55
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not map_overlay.visible and not journal_panel.visible and hp > 0:
@@ -1652,6 +1661,9 @@ func _physics_process(delta: float) -> void:
 			if is_instance_valid(e) and e.global_position.distance_to(player.global_position) < 20.0:
 				in_combat = true
 				break
+		if chapter_id == "ch6_register":
+			var room: Dictionary = level_root.get_meta("register")
+			in_combat = not _state().press_done and player.position.z < 31 and (in_combat or room.combat > 0 or player.position.z < -32)
 		audio_3d.set_combat_intensity(in_combat)
 
 	# Smooth HUD bars
@@ -1782,6 +1794,9 @@ func _update_puzzles(delta: float) -> void:
 		return
 	if chapter_id == "ch5_orchard":
 		Orchard.step(self, st, delta)
+		return
+	if chapter_id == "ch6_register":
+		Register.step(self, st, delta)
 		return
 	# --- CHAPTER I: Ambush + Buoyant Cistern Lock + Counterweight Portcullis ---
 	if chapter_id == "ch1_court":
@@ -2064,7 +2079,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	Visuals.configure_environment(world_env, chapter_id)
 	var moon := get_node("Moonlight") as DirectionalLight3D
-	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1")}[chapter_id]
+	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3")}[chapter_id]
 	moon.light_energy = 0.92 if chapter_id == "ch3_kiln" else 0.74
 	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 	audio_3d.set_chapter(str(meta.get("music_profile", chapter_id)), str(meta.get("acoustics", "cathedral")))
@@ -2158,7 +2173,7 @@ func _objective() -> void:
 			var name: String = LevelBuilder.BELFRY_WARDS[ward_id].label.get_slice(" ·  ", 1)
 			status.append("[%s %s]" % ["✓" if st.wards.has(ward_id) else "●", name])
 		labels.ward_status.text = "WARDS:   " + "   ".join(status)
-	if chapter_id in ["ch4_hollow","ch5_orchard"]:
+	if chapter_id in ["ch4_hollow","ch5_orchard","ch6_register"]:
 		labels.ward_status.visible = true
 	hud_bars.boss_bg.visible = show_boss
 	_refresh_aegis_hud()
@@ -2205,6 +2220,10 @@ func _update_prompt() -> void:
 	for font in fonts:
 		if is_instance_valid(font) and player.position.distance_to(font.position + Vector3(0, 1.0, 0)) < 2.6:
 			labels.prompt.text = "[ E ] REFILL FLASKS & MANA AT ALCHEMICAL FONT"
+			return
+	if chapter_id == "ch6_register":
+		labels.prompt.text = Register.interact(self)
+		if not labels.prompt.text.is_empty():
 			return
 	if chapter_id in ["ch4_hollow","ch5_orchard"]:
 		labels.prompt.text = Hollow.interact(self) if chapter_id == "ch4_hollow" else Orchard.interact(self)
@@ -3399,6 +3418,10 @@ func _step_unpick(delta: float) -> void:
 		ChapterCourt.sync_visual_state(self, st)
 		_message("LOCK UNPICKED  [ • • • ]", 0.9)
 
+func _register_stamp(point: Vector3, normal: Vector3) -> void:
+	if chapter_id == "ch6_register":
+		Register.stamp(self, point, normal)
+
 func _use() -> void:
 	if hp <= 0 or _find_unpick_lock() != null:
 		return
@@ -3413,6 +3436,8 @@ func _use() -> void:
 			return
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
+		return
+	if chapter_id == "ch6_register" and not Register.interact(self,true).is_empty():
 		return
 	if chapter_id == "ch5_orchard" and not Orchard.interact(self,true).is_empty():
 		return

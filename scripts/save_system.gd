@@ -7,7 +7,9 @@ const SETTINGS_PATH := "user://ashen_gate_settings.json"
 const SCHEMA_VERSION := 2
 const CHAPTER_IDS := ["ch1_court", "ch2_tower", "ch3_kiln"]
 const DIFFICULTIES := ["Story", "Cinder-Breaker", "Torment"]
+const WORD_KEYS := [KEY_5, KEY_V, KEY_T, KEY_B, KEY_Z]
 const DEFAULT_SETTINGS := {
+	"last_word": KEY_5,
 	"mouse_sens": 1.0,
 	"difficulty": "Cinder-Breaker",
 	"volumetric_fog": true,
@@ -16,6 +18,8 @@ const DEFAULT_SETTINGS := {
 	"msaa": true,
 	"ssil": true,
 	"upscale": false,
+	"reduced_motion": false,
+	"reduced_effects": false,
 }
 
 const WEAPON_AND_KEY_FIELDS := ["has_arbalest", "has_thurible", "has_voltaic", "has_ashen_key"]
@@ -36,10 +40,13 @@ static func normalize_settings(settings: Dictionary) -> Dictionary:
 	var sensitivity: Variant = settings.get("mouse_sens")
 	if _is_number(sensitivity):
 		result.mouse_sens = clampf(float(sensitivity), 0.4, 2.4)
+	var word_key: Variant = settings.get("last_word")
+	if _is_number(word_key) and int(word_key) in WORD_KEYS:
+		result.last_word = int(word_key)
 	var difficulty: Variant = settings.get("difficulty")
 	if difficulty is String and difficulty in DIFFICULTIES:
 		result.difficulty = difficulty
-	for key: String in ["volumetric_fog", "ssr", "ssao", "msaa", "ssil", "upscale"]:
+	for key: String in ["volumetric_fog", "ssr", "ssao", "msaa", "ssil", "upscale", "reduced_motion", "reduced_effects"]:
 		var enabled: Variant = settings.get(key)
 		if enabled is bool:
 			result[key] = enabled

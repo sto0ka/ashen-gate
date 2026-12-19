@@ -1,0 +1,181 @@
+extends RefCounted
+
+const L = preload("res://scripts/level_builder.gd")
+const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Leaves = preload("res://scripts/chapters/orchard_blossoms.gd")
+const TOP := Vector3(0, 12, 35)
+const BOTTOM := Vector3(0, 0, 35)
+
+
+static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
+	var m: Dictionary = game.mats
+	L.slab(root, "garden", Rect2(-10, 39, 20, 21), 12, m.stone)
+	L.slab(root, "runout", Rect2(-4, 22, 8, 9), 0, m.iron)
+	# The platform can be one storey away when a player returns on foot.
+	r.shutter = L.box(root, "safety_gate", Vector3(0, 2.1, 30.85), Vector3(8, 4.2, .26), m.iron)
+	L.slab(root, "lift_pit", Rect2(-4, 31, 8, 8), -.56, m.basalt)
+	L.box(root, "pit_back", Vector3(0, 4.9, 39.16), Vector3(8, 11, .3), m.basalt)
+	for side in [-1, 1]:
+		L.box(root, "runner", Vector3(side * 4.18, 5, 35), Vector3(.34, 11.2, 8), m.iron)
+		L.box(root, "portal_jamb", Vector3(side * 3.94, 2.2, 22.6), Vector3(.36, 4.4, 1.6), m.brass)
+	L.box(root, "garden_back", Vector3(0, 15, 59.8), Vector3(20, 6, .4), m.basalt)
+	L.archway(root, "root_stair", Vector3(0, 12, 57), 6, 5, 1, m.timber, m.brass)
+	Sign.sign(root, Vector3(0, 15.8, 56.3), "THE ORCHARD   •   RETURN")
+	var leaves := StandardMaterial3D.new()
+	leaves.albedo_color = Color("9ebcdc")
+	leaves.cull_mode = BaseMaterial3D.CULL_DISABLED
+	leaves.vertex_color_use_as_albedo = true
+	var paper := StandardMaterial3D.new()
+	paper.albedo_color = Color("f1d5a4")
+	var ink := StandardMaterial3D.new()
+	ink.albedo_color = Color("38111c")
+	for side in [-1, 1]:
+		L.box(root, "garden_wall", Vector3(9.8 * side, 13.4, 49.5), Vector3(.4, 2.8, 21), m.stone)
+		L.box(root, "parapet", Vector3(side * 7, 12.65, 39.2), Vector3(6, 1.3, .4), m.stone)
+		L.box(root, "garden_margin", Vector3(side * 2.4, 12.01, 49.5), Vector3(.07, .03, 21), m.brass, false)
+		L.box(root, "guard", Vector3(side * 3.95, .55, 26.5), Vector3(.1, 1.1, 9), m.brass)
+		for i in 4:
+			var base := Vector3(side * 6, 12, 42 + i * 4.4)
+			L.cylinder(root, "planter", base + Vector3.UP * .35, 1.45, .7, m.basalt, true)
+			L.cone(root, "pear_tree", base + Vector3.UP * 2.5, .52, .21, 4.8, m.timber, 10)
+			for j in 5:
+				var angle := j * TAU / 5 + i
+				var offset := Vector3(cos(angle), 0, sin(angle))
+				var bough := L.cylinder(
+					root, "bough", base + offset * .84 + Vector3.UP * 3.3, .13, 2.7, m.timber
+				)
+				bough.rotation = Vector3(0, -angle, -.76)
+				var spray := Leaves.spray(root, 2.2, 1.56, angle)
+				spray.position = base + offset * 1.55 + Vector3.UP * (4.35 + .32 * (j % 3))
+				spray.material_override = leaves
+				L.cylinder(root, "pear", base + offset * 1.65 + Vector3.UP * 3, .13, .36, m.portal)
+			if i % 2 == 0:
+				game._light(base + Vector3.UP * 3, Color("72bcff"), 3, 8)
+		# Guide rods and the printing plates that fold out of the rider's way.
+		for z in [31, 39]:
+			L.cylinder(root, "screw", Vector3(side * 4.29, 8, z), .23, 20, m.brass, true)
+		for i in 5:
+			var y := 1.6 + i * 2.2
+			L.box(root, "type_case", Vector3(side * 4.55, y, 35), Vector3(.8, 1.8, 8), m.basalt)
+			for j in 9:
+				L.box(
+					root,
+					"type",
+					Vector3(side * 4.13, y, 31.5 + j * .86),
+					Vector3(.14, 1.34, .69),
+					m.brass,
+					false
+				)
+			Sign.sign(root, Vector3(side * 4, y, 35), "DEPARTED   •   %04d" % (3011 - i * 613))
+		var fold := Node3D.new()
+		root.add_child(fold)
+		fold.position = Vector3(side * 4.1, 12, 31)
+		L.box(fold, "folio", Vector3(-side * 2.05, .01, -3), Vector3(4.1, .13, 6), paper, false)
+		for j in 15:
+			L.box(
+				fold, "rule", Vector3(-side * 2.05, .09, -.4 - j * .36), Vector3(3.5, .02, .055), ink, false
+			)
+		r.folds.append(fold)
+	# The clerk's desk, an open ledger and the pen that never rests.
+	L.box(root, "desk", Vector3(-2.8, 12.53, 43), Vector3(2.1, 1.06, 1.25), m.timber)
+	L.box(root, "ledger", Vector3(-2.8, 13.1, 43), Vector3(1.4, .09, .94), paper, false)
+	r.pen = L.cylinder(root, "pen", Vector3(-2.8, 13.45, 43), .034, .84, m.brass)
+	r.pen.rotation.z = .5
+	Sign.sign(root, Vector3(-2.8, 13.98, 43), "3,011   •   ANSWERED")
+	game._light(Vector3(-2, 14.3, 43), Color("ffd084"), 2, 5)
+	var lift := AnimatableBody3D.new()
+	lift.name = "turning_page"
+	lift.sync_to_physics = false
+	lift.collision_layer = L.LAYER_WORLD
+	lift.collision_mask = 0
+	root.add_child(lift)
+	r.lift = lift
+	_panel(lift, Vector3(0, -.25, 0), Vector3(8, .5, 8), paper)
+	for side in [-1, 1]:
+		_panel(lift, Vector3(side * 3.91, .6, 0), Vector3(.16, 1.2, 8), m.brass)
+		L.box(lift, "margin", Vector3(side * 3.5, .01, 0), Vector3(.05, .02, 8), ink, false)
+	for i in 17:
+		L.box(
+			lift, "entry", Vector3(0, .01, -3.5 + i * .42), Vector3(5.6 + (i % 4) * .27, .02, .05), ink, false
+		)
+	r.front = L.box(root, "front", Vector3(0, 13.1, 31.13), Vector3(8, 2.2, .2), m.timber)
+	r.back = L.box(root, "back", Vector3(0, .99, 38.86), Vector3(8, 2, .2), m.iron)
+	r.sign = Sign.sign(lift, Vector3(0, 1.8, -2.8), "PULL THE PAGE")
+	r.light = game._light(Vector3(0, 4, 35), Color("ff521c"), 5, 12)
+	_sync(r, st)
+
+
+static func _panel(lift: Node3D, pos: Vector3, size: Vector3, mat: Material):
+	L.box(lift, "panel", pos, size, mat, false)
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	col.shape = shape
+	col.position = pos
+	lift.add_child(col)
+
+
+static func _sync(r: Dictionary, st: Dictionary):
+	var progress := smoothstep(0., 1., float(st.page))
+	r.lift.position = TOP.lerp(BOTTOM, progress)
+	r.shutter.visible = st.page < 1
+	r.shutter.collision_layer = 1 if r.shutter.visible else 0
+	for i in 2:
+		r.folds[i].rotation.z = (1 if i else -1) * smoothstep(0., .32, float(st.page)) * 1.54
+	r.front.position.y = r.lift.position.y + 1.1
+	r.back.position.y = r.lift.position.y + 1.0
+	for wall in [r.front, r.back]:
+		var closed: bool = st.page < 1 if wall == r.front else st.page > 0
+		wall.visible = closed
+		wall.collision_layer = 1 if closed else 0
+	r.sign.text = "" if st.travel != 0 else ("GARDEN   ↑" if st.page == 1 else "PULL THE PAGE")
+
+
+static func step(game, st: Dictionary, r: Dictionary, delta: float):
+	if not st.press_done:
+		r.pen.position.x = -2.8 + sin(Time.get_ticks_msec() * .005) * .44
+	if st.travel == 0:
+		return
+	var old_y: float = r.lift.position.y
+	st.page = clampf(float(st.page) + delta * float(st.travel) / 4.8, 0, 1)
+	var arrived: bool = st.page == 0 or st.page == 1
+	if arrived:
+		st.travel = 0
+	_sync(r, st)
+	var p: Vector3 = game.player.position
+	if absf(p.x) < 4 and absf(p.z - 35) < 4 and absf(p.y - old_y) < .25:
+		game.player.position.y = r.lift.position.y + .025
+		game.player.velocity.y = 0
+	if arrived:
+		game._sound_at("iron_release", r.lift.position)
+		if st.page == 1 and not st.get("descended", false):
+			st.descended = true
+			game._on_checkpoint_reached("receiving", "Receiving Floor")
+
+
+static func interact(game, st: Dictionary, r: Dictionary, use: bool) -> String:
+	if st.travel != 0:
+		return ""
+	var p: Vector3 = game.player.position
+	if absf(p.x) > 3.55 or absf(p.z - 35) > 3.4 or absf(p.y - r.lift.position.y) > 1:
+		return ""
+	var down: bool = st.page == 0
+	if use:
+		st.travel = 1 if down else -1
+		game._sound_at("chain_strain", p, .7)
+		if down and not st.get("descended", false):
+			(
+				game
+				. _story_event(
+					"page_turn",
+					"THE REGISTER",
+					"The paths were ruled lines. The pear trees were pins holding the page down. Under it I saw the press, and on every sheet the same lie. DEPARTED."
+				)
+			)
+			game.narrative.say(
+				"SERAPHINA",
+				"I've answered for them every night. Tonight it recognised my hand.",
+				5,
+				Color("ffcd96")
+			)
+	return "[ E ] PULL THE PAGE" if down else "[ E ] RIDE BACK TO THE GARDEN"

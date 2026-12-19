@@ -52,8 +52,16 @@ const CHAPTERS := {
 		"title": "THE ORCHARD OF VOICES", "subtitle": "The fruit remembers",
 		"acoustics": "cathedral", "music_profile": "ch2_tower", "map_bounds": Rect2(-65,-67,130,108),
 		"landmark_offset": Vector3.ZERO, "map_caption": "Hospital • Windmill • Mother Tree",
-		"default_spawn": Vector3(0,.08,34), "next_chapter": "",
+		"default_spawn": Vector3(0,.08,34), "next_chapter": "ch6_register",
 		"script": preload("res://scripts/chapters/chapter_5_orchard.gd"),
+	},
+	"ch6_register": {
+		"id": "ch6_register", "index": 6, "chapter_num": "ACT II   •   CHAPTER VI",
+		"title": "THE REGISTER", "subtitle": "Hell in Triplicate",
+		"acoustics": "furnace", "music_profile": "ch6_register", "map_bounds": Rect2(-28,-90,114,154),
+		"landmark_offset": Vector3.ZERO, "map_caption": "Receiving Floor • Red Indexes • Walking Press",
+		"default_spawn": Vector3(0,12.08,54), "next_chapter": "",
+		"script": preload("res://scripts/chapters/chapter_6_register.gd"),
 	},
 }
 

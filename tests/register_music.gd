@@ -1,0 +1,31 @@
+extends SceneTree
+const Sound = preload("res://scripts/audio_3d.gd")
+
+func _initialize():
+	call_deferred("_run")
+
+func _run():
+	var audio = Sound.new()
+	root.add_child(audio)
+	audio.set_chapter("ch6_register")
+	assert(audio.is_chapter_ready("ch6_register"))
+	assert(audio.get_music_deck_count() == 1)
+	for layer in ["combat", "ambient"]:
+		var stream = audio._streams["music_ch6_register_" + layer]
+		assert(stream.loop)
+		assert(absf(stream.get_length() - Sound.loop_seconds("ch6_register")) < .001)
+		print(layer, " ", stream.get_length())
+	audio.set_combat_intensity(true)
+	audio.tick(2.0)
+	assert(audio._combat_mix > .9)
+	audio.set_combat_intensity(false)
+	audio.tick(6.0)
+	assert(audio._combat_mix < .1)
+	await create_timer(.12).timeout
+	audio.stop_all()
+	audio.free()
+	await create_timer(.15).timeout
+	await process_frame
+	await process_frame
+	print("REGISTER MUSIC PASS")
+	quit()

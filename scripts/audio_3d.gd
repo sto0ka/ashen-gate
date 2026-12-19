@@ -81,8 +81,9 @@ const MAJOR_CUES := {
 	"flood_rush": true, "thunder_far": true, "door_slam": true, "alarm": true,
 	"vo_chime_king": true, "bell": true,
 }
-## Chapter music profiles: 4 bars of 4/4, loop length = 16 beats.
+## Synth profiles loop every four bars. The Register uses two rendered 32-bar stems.
 const CHAPTERS := {
+	"ch6_register": {"acoustics": "furnace", "bpm": 150.0, "beats": 128, "trim_db": 1.5},
 	"ch1_court": {"acoustics": "crypt", "bpm": 75.0, "trim_db": 0.0},
 	"ch2_tower": {"acoustics": "cathedral", "bpm": 96.0, "trim_db": -0.5},
 	"ch3_kiln": {"acoustics": "furnace", "bpm": 100.0, "trim_db": -0.5},
@@ -208,6 +209,14 @@ func set_chapter(chapter_id: String, acoustics: String = "", crossfade_seconds: 
 		set_room_acoustics(str(CHAPTERS[id].get("acoustics", _room)))
 	if not changed or not CHAPTERS.has(id):
 		return
+	if id == "ch6_register" and not is_chapter_ready(id):
+		# Load raw Ogg files on first entry, including in unimported Linux packages.
+		for layer in ["ambient", "combat"]:
+			var track := AudioStreamOggVorbis.load_from_file("res://audio/register_%s.ogg" % layer)
+			if track == null:
+				return
+			track.loop = true
+			_streams[_stem_key(id, layer)] = track
 	_chapter_id = id
 	_legacy_pending = false
 	_crossfade = maxf(crossfade_seconds, 0.0)
@@ -238,6 +247,8 @@ func duck_music(duration: float = 1.2, depth_db: float = DUCK_DB) -> void:
 ## blocking = true waits for all of them (tests / loading screens).
 func warm_up(blocking: bool = false) -> void:
 	for id: String in CHAPTERS:
+		if id == "ch6_register":
+			continue
 		_queue_job(_stem_key(id, "ambient"))
 		_queue_job(_stem_key(id, "combat"))
 	for sname: String in STORY_LENGTHS:
@@ -607,7 +618,8 @@ static func _stem_key(chapter_id: String, stem: String) -> String:
 
 
 static func loop_seconds(chapter_id: String) -> float:
-	return 16.0 * 60.0 / float(CHAPTERS.get(chapter_id, {}).get("bpm", 96.0))
+	var profile: Dictionary = CHAPTERS.get(chapter_id, {})
+	return float(profile.get("beats", 16)) * 60.0 / float(profile.get("bpm", 96.0))
 
 
 # --------------------------------------------------------------------------------------------

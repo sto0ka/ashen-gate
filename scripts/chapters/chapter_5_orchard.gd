@@ -64,6 +64,30 @@ static func build(game, st: Dictionary) -> void:
 			"direction_local": Vector3.BACK
 		}
 	)
+	var stair := Marker3D.new()
+	root.add_child(stair)
+	stair.position = Heart.ROOT_STAIR + Vector3(0, .08, 1.3)
+	stair.rotation.y = PI
+	game.story_director.register_arrival("from_register", stair)
+	var upper := L.add_transition_zone(
+		root,
+		Transform3D(Basis(), Heart.ROOT_STAIR + Vector3(2.6, 3, -1.8)),
+		Vector3(1.8, 3, 1.5),
+		"to_register"
+	)
+	game.story_director.register_transition(
+		upper,
+		upper.get_meta("aperture"),
+		{
+			"id": "to_register",
+			"label": "THE REGISTER",
+			"destination": "ch6_register",
+			"arrival_id": "from_roots",
+			"safe_return_id": "from_register",
+			"direction_local": Vector3.FORWARD,
+			"is_open": func() -> bool: return st.get("heart_lead", false)
+		}
+	)
 	_garden(game, root, o)
 	_gift(game, st)
 	for module in PARTS:
@@ -327,6 +351,10 @@ static func step(game, st: Dictionary, delta: float) -> void:
 static func interact(game, use := false) -> String:
 	var o: Dictionary = game.level_root.get_meta("orchard")
 	var st: Dictionary = game._state()
+	if st.get("heart_lead", false) and game.player.position.distance_to(Heart.ROOT_STAIR) < 2.5:
+		if use:
+			game.story_director.request_transition("to_register")
+		return "[ E ] CLIMB TO THE REGISTER"
 	if st.chimes < 3:
 		for i in 2:
 			if game.player.position.distance_to(o.notes[i].global_position - Vector3.UP) < 1.95:
@@ -344,6 +372,8 @@ static func guide(game, st: Dictionary) -> Dictionary:
 	var p: Vector3 = game.player.position
 	var o: Dictionary = game.level_root.get_meta("orchard", {})
 	if st.get("heart_lead", false):
+		if not game.level_states.get("ch6_register", {}).get("press_done", false):
+			return {"text": "CLIMB TO THE REGISTER", "target": Heart.ROOT_STAIR}
 		return {"text": "RETURN TO THE LOCKYARD", "target": RETURN}
 	if p.z > 15:
 		return {"text": "FOLLOW ILSE INTO THE ORCHARD", "target": Vector3(0, 0, 9)}

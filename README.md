@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -19,6 +19,8 @@ The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime 
 Read the full development post on [breesquared.com](https://breesquared.com/posts/ashen-gate/).
 
 ## What's new
+
+- **Chapter VI opens above the Orchard.** [The Register](#the-register) brings a moving cathedral press, a chapter-only weapon and an original industrial-metal score. Existing Root Stair checkpoints work.
 
 - **Chapter V is playable from the Orchard door.** The [Orchard of Voices](#the-orchard-of-voices) remembers sounds you make. Use the trees to lead hunters away, or climb the bell walk to pick up Ilse’s signal.
 
@@ -193,7 +195,27 @@ Visit the **Grafting Hospital** to the west and the **Voice-Mill** to the east i
 
 ![The Mother Tree and the galleries of organ pipes](assets/gallery/mother-tree.png)
 
-In the drowned amphitheatre, watch which root lights up when the choir sings. The hospital decision changes the encounter. Keep a separate save before the Mother Tree’s final offer if you want to see both outcomes. After the bloom, listen at the root stair in the north-east to hear Seraphina and save your progress. This is the current end of the playable campaign. Chapter VI, *The Register*, is still to come.
+In the drowned amphitheatre, watch which root lights up when the choir sings. The hospital decision changes the encounter. Keep a separate save before the Mother Tree’s final offer if you want to see both outcomes. After the bloom, listen at the root stair in the north-east to hear Seraphina and save your progress. Use the stair again to enter Chapter VI.
+
+## The Register
+
+**Act II, Chapter VI · Hell in Triplicate.** From an existing Orchard completion save, return to the north-east root stair and press **E**. Follow the ruled path past Seraphina’s desk, step onto the page and pull it. Ride the same page back up to revisit the Orchard.
+
+![The garden above the Register](assets/gallery/register-pear.png)
+
+Take **The Last Word** on the Receiving Floor. Aim at the wall behind a crowd and press **5** to pull the collectors into a single impression. Mark the floor to launch them instead. Look for glowing brass type to refill the three sockets. The seal only works in the Register. Change its key in the pause menu, where you can also soften its flash and shake.
+
+| Receiving Floor | Furnace conveyor |
+| --- | --- |
+| ![The opening rush down the nave](assets/gallery/register-rush.png) | ![A press above the moving type in the Red Indexes](assets/gallery/register-index.png) |
+
+Cross east to the **Red Indexes**. Take the balcony above the patrol or ride the furnace conveyor. Look for a backwards name before reversing the governor. The downhill crossover leads back to the Receiving Floor. Follow the supply train west and turn north.
+
+![The Walking Press and its escort](assets/gallery/register-warrant.png)
+
+Watch the red lanes in the **Walking Press**. Its punches can break its own chains. Ordinary weapons work on the chain guides, so an empty seal needn’t stop you. Dock the head after the press kneels, then take the garden lift at the far end. The choice you made at the Mother Tree determines who answers the roll.
+
+**The Ink Runs Red** is an original 150 BPM score. The Orchard knock carries into the bells under the metal riff. Two synchronized 32-bar loops let the percussion and distorted strings enter during combat. The [offline score generator](tools/register_score.py) uses NumPy, SciPy and FFmpeg. The game ships with both rendered tracks.
 
 ## Finding your way
 
@@ -214,6 +236,7 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `WASD` / Mouse | Move / Look |
 | `Shift` / `C` (`Alt`) / `Space` | Sprint / Aether Dash / Jump (coyote time + ledge mantle) |
 | Hold `Ctrl` | Tread carefully for precise footing and quieter landings from short jumps. Hard falls still make noise and deal normal damage. |
+| `5` / right bumper | Fire the Last Word in Chapter VI |
 | `1` / `2` / `3` / `4` | Runed Cleaver-Axe / Briar Arbalest / Cinder Thurible / Voltaic Tuning Fork |
 | `LMB` | Attack / Fire / Hurl held object |
 | `RMB` | Frost Bolt (10 Blue Mana) — freezes foes, water channels, spouts, and steam pipes |

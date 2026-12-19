@@ -1,7 +1,7 @@
 # Chapter VI · The Register
 ## Working title · Hell in Triplicate
 
-Design proposal, not playable yet. Target a 25–35 minute first visit with three bursts of combat, two short stretches of exploration and a quiet ending. Prototype the first arena before committing to the rest.
+Original design proposal. Chapter VI is now playable. See the [campaign guide](../README.md#the-register) for the implemented route and controls. Target a 25–35 minute first visit with three bursts of combat, two short stretches of exploration and a quiet ending. Prototype the first arena before committing to the rest.
 
 ### The first minute
 

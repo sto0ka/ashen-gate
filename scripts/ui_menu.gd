@@ -20,6 +20,7 @@ var _resume: Button
 var _load_checkpoint: Button
 var _sensitivity: HSlider
 var _sensitivity_value: Label
+var _word_key: OptionButton
 var _difficulty: OptionButton
 var _graphics: Dictionary[String, CheckBox] = {}
 var _owns_pause := false
@@ -157,11 +158,24 @@ func _build_menu() -> void:
 	_difficulty.item_selected.connect(_on_difficulty_selected)
 	difficulty_row.add_child(_difficulty)
 
+	var word_row := _settings_row(options, "Last Word · VI")
+	_word_key = OptionButton.new()
+	_word_key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for key in Saves.WORD_KEYS:
+		_word_key.add_item(OS.get_keycode_string(key) + "   /   RB")
+	_word_key.item_selected.connect(func(index:int):
+		_settings.last_word = Saves.WORD_KEYS[index]
+		settings_changed.emit(_settings.duplicate())
+	)
+	word_row.add_child(_word_key)
+
 	options.add_child(_label("Vulkan Graphics", 19, GOLD, _heading_font))
 	var graphics_grid := GridContainer.new()
 	graphics_grid.columns = 2
 	graphics_grid.add_theme_constant_override("h_separation", 18)
 	options.add_child(graphics_grid)
+	_add_graphics_checkbox(graphics_grid, "reduced_motion", "Less seal shake")
+	_add_graphics_checkbox(graphics_grid, "reduced_effects", "Dim seal flash")
 	_add_graphics_checkbox(graphics_grid, "volumetric_fog", "Volumetric Fog")
 	_add_graphics_checkbox(graphics_grid, "ssr", "SSR Reflections")
 	_add_graphics_checkbox(graphics_grid, "ssao", "SSAO")
@@ -238,6 +252,7 @@ func _panel_style(fill: Color, border: Color, padding: float) -> StyleBoxFlat:
 func _sync_controls() -> void:
 	_sensitivity.set_value_no_signal(_settings.mouse_sens)
 	_sensitivity_value.text = "%.2f×" % _sensitivity.value
+	_word_key.select(Saves.WORD_KEYS.find(_settings.last_word))
 	_difficulty.select(Saves.DIFFICULTIES.find(_settings.difficulty))
 	for key: String in _graphics:
 		_graphics[key].set_pressed_no_signal(_settings[key])
