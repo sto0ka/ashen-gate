@@ -7,6 +7,8 @@ const Kiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
 static func current(game) -> Dictionary:
 	var st: Dictionary = game._state()
 	match game.chapter_id:
+		"ch7_relay":
+			return preload("res://scripts/chapters/chapter_7_relay.gd").guide(game, st)
 		"ch6_register":
 			return preload("res://scripts/chapters/chapter_6_register.gd").guide(game, st)
 		"ch5_orchard":

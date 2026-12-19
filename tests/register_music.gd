@@ -1,8 +1,10 @@
 extends SceneTree
 const Sound = preload("res://scripts/audio_3d.gd")
 
+
 func _initialize():
 	call_deferred("_run")
+
 
 func _run():
 	var audio = Sound.new()
@@ -15,6 +17,13 @@ func _run():
 		assert(stream.loop)
 		assert(absf(stream.get_length() - Sound.loop_seconds("ch6_register")) < .001)
 		print(layer, " ", stream.get_length())
+	audio.set_chapter("ch7_relay")
+	assert(audio.is_chapter_ready("ch7_relay"))
+	assert(audio.get_music_deck_count() == 2)
+	for layer in ["combat", "ambient"]:
+		var stream = audio._streams["music_ch7_relay_" + layer]
+		assert(stream.loop and absf(stream.get_length() - 80.0) < .001)
+		assert(absf(stream.get_length() - Sound.loop_seconds("ch7_relay")) < .001)
 	audio.set_combat_intensity(true)
 	audio.tick(2.0)
 	assert(audio._combat_mix > .9)
@@ -27,5 +36,5 @@ func _run():
 	await create_timer(.15).timeout
 	await process_frame
 	await process_frame
-	print("REGISTER MUSIC PASS")
+	print("REGISTER AND RELAY MUSIC PASS")
 	quit()

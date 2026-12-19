@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -19,6 +19,8 @@ The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime 
 Read the full development post on [breesquared.com](https://breesquared.com/posts/ashen-gate/).
 
 ## What's new
+
+- **Chapter VII takes you underground.** Ride the mail car into [The Long Relay](#the-long-relay), work a shift in Dispatch and find out who's still answering the tubes. Includes an original adaptive score, **Between Stations**.
 
 - **Chapter VI opens above the Orchard.** [The Register](#the-register) brings a moving cathedral press, a chapter-only weapon and an original industrial-metal score. Existing Root Stair checkpoints work.
 
@@ -216,6 +218,30 @@ Cross east to the **Red Indexes**. Take the balcony above the patrol or ride the
 Watch the red lanes in the **Walking Press**. Its punches can break its own chains. Ordinary weapons work on the chain guides, so an empty seal needn’t stop you. Dock the head after the press kneels, then take the garden lift at the far end. The choice you made at the Mother Tree determines who answers the roll.
 
 **The Ink Runs Red** is an original 150 BPM score. The Orchard knock carries into the bells under the metal riff. Two synchronized 32-bar loops let the percussion and distorted strings enter during combat. The [offline score generator](tools/register_score.py) uses NumPy, SciPy and FFmpeg. The game ships with both rendered tracks.
+
+## The Long Relay
+
+**Act II, Chapter VII.** Load the garden checkpoint after the Walking Press. Use **E** at the brass mailbox east of the garden path, step aboard the mail car and press **E** again. You can move, look around and save while the car runs.
+
+![The mail car at the Register stop](assets/gallery/relay-tram.png)
+
+At **Junction**, look for an undelivered drawing before you clock in. Listen to the staff in Dispatch as you sort the carriers. The shift starts quietly enough to learn where the tools are kept.
+
+![Dispatch before the alarm](assets/gallery/relay-dispatch.png)
+
+In the **Pneumatic Exchange**, look for a way to steady the machinery. The west pan responds to weight and the condenser reacts to Frost. If you fall into the sump, look for the service stairs.
+
+![Steam crossing the Exchange intake](assets/gallery/relay-exchange.png)
+
+Follow the east line to the **Lung**. The pipes on the table mirror the ones underfoot. Listen to the wells before you commit the pressure. Who you helped earlier can change what’s possible here.
+
+![The glass pressure tank and routing table](assets/gallery/relay-lung.png)
+
+![The upper works from Outfall](assets/gallery/relay-shaft.png)
+
+The relief car runs from **Outfall** back to Junction. Take the mail car home and visit Seraphina’s desk in the garden for the Night Roll.
+
+**Between Stations** builds its rhythm from wheel clicks and pneumatic hisses. The two 80-second loops share a 96 BPM pulse so the alarm can bring in the heavier beat without restarting the music. The [score generator](tools/relay_score.py) uses NumPy, SciPy and FFmpeg. Both tracks ship with the game.
 
 ## Finding your way
 

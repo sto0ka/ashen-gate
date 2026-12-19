@@ -78,10 +78,21 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 		r.folds.append(fold)
 	# The clerk's desk, an open ledger and the pen that never rests.
 	L.box(root, "desk", Vector3(-2.8, 12.53, 43), Vector3(2.1, 1.06, 1.25), m.timber)
-	L.box(root, "ledger", Vector3(-2.8, 13.1, 43), Vector3(1.4, .09, .94), paper, false)
+	var line: Dictionary = game.level_states.get("ch7_relay", {})
+	var burned: bool = line.get("line_archive_burned", false)
+	L.box(
+		root, "ledger", Vector3(-2.8, 13.1, 43), Vector3(1.4, .09, .94), m.basalt if burned else paper, false
+	)
 	r.pen = L.cylinder(root, "pen", Vector3(-2.8, 13.45, 43), .034, .84, m.brass)
 	r.pen.rotation.z = .5
-	Sign.sign(root, Vector3(-2.8, 13.98, 43), "3,011   •   ANSWERED")
+	var legend := "3,011   •   ANSWERED"
+	if line.get("relay_home", false):
+		legend = "A NEW ROLL" if burned else "NIGHT SHIFT   •   MUSTER"
+		for i in 3:
+			L.box(root, "muster_sheet", Vector3(-2.8 + i * .13, 13.17 + i * .01, 43), Vector3(.48, .014, .68), paper, false).rotation.y = (
+				.14 * i
+			)
+	Sign.sign(root, Vector3(-2.8, 13.98, 43), legend)
 	game._light(Vector3(-2, 14.3, 43), Color("ffd084"), 2, 5)
 	var lift := AnimatableBody3D.new()
 	lift.name = "turning_page"

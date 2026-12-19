@@ -183,6 +183,7 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 
 # Label landmarks outside the grid so nearby markers and the player stay visible.
 const LANDMARKS := {
+	"ch7_relay": [["Mail",0,80],["Junction",0,52],["Dispatch",0,23],["Exchange",0,-21],["Last Line",52,-24],["Outfall",52,51]],
 	"ch6_register": [["Garden",0,49],["Receiving",0,0],["Indexes",54,0],["Press",0,-53]],
 	"ch5_orchard": [["Hospital", -40, 0], ["Windmill", 39, 0], ["Mother Tree", 0, -42], ["Bell Walk", 0, 4], ["Lockyard", 0, 34]],
 	"ch4_hollow": [["Customs", -40, 0], ["Hesk raft", 0, 0], ["Bell-Slip", 40, 10], ["Lockyard", 0, -40], ["Wind stair", -5, 24]],

@@ -10,6 +10,7 @@ const PARTS = {
 	"word": preload("res://scripts/chapters/register_word.gd"),
 }
 const WEAPON := Vector3(0, 0, 15)
+const MAIL := Vector3(3.55, 12, 49)
 const EXIT := Vector3(0, 12, 57)
 const LIFT := Vector3(0, 0, -80)
 const GATE := Vector3(0, 0, -27)
@@ -60,6 +61,33 @@ static func build(game, st: Dictionary):
 			"direction_local": Vector3.BACK
 		}
 	)
+	var garden := Marker3D.new()
+	root.add_child(garden)
+	garden.position = MAIL + Vector3(-1.45, .08, 0)
+	garden.rotation.y = PI * .5
+	game.story_director.register_arrival("from_relay", garden)
+	var ticket := L.add_transition_zone(
+		root, Transform3D(Basis(), MAIL + Vector3(.55, 1.4, 0)), Vector3(.5, 2.8, 1.3), "to_relay"
+	)
+	game.story_director.register_transition(
+		ticket,
+		ticket.get_meta("aperture"),
+		{
+			"id": "to_relay",
+			"label": "THE LONG RELAY",
+			"destination": "ch7_relay",
+			"arrival_id": "from_garden",
+			"safe_return_id": "from_relay",
+			"direction_local": Vector3.RIGHT,
+			"is_open": func() -> bool: return st.press_done and "register_home" in game.story_flags
+		}
+	)
+	L.cylinder(root, "mail_pillar", MAIL + Vector3.UP * 1.55, .24, 3.1, game.mats.brass, true)
+	L.box(root, "mail_box", MAIL + Vector3.UP * 1.35, Vector3(.96, 1.18, 1.2), game.mats.iron)
+	L.box(root, "slot", MAIL + Vector3(-.51, 1.5, 0), Vector3(.06, .16, .83), game.mats.portal, false)
+	r.mail_sign = Sign.sign(root, MAIL + Vector3.UP * 2.52, "MAIL   •   OFF DUTY")
+	if "register_home" in game.story_flags:
+		r.mail_sign.text = "MAIL   •   THE LONG RELAY"
 	Garden.build(game, root, st, r)
 	var m: Dictionary = game.mats
 	L.slab(root, "index_crossing", Rect2(22, -4, 4, 8), 0, m.iron)
@@ -115,6 +143,27 @@ static func interact(game, use := false) -> String:
 	var p: Vector3 = game.player.position
 	var r: Dictionary = game.level_root.get_meta("register")
 	var st: Dictionary = game._state()
+	var line: Dictionary = game.level_states.get("ch7_relay", {})
+	if line.get("relay_home", false) and p.distance_to(Vector3(-2.8, 12, 43)) < 2.3:
+		if use and not "night_roll" in game.story_flags:
+			var note := "Nell has ruled a fourth column in Sera's book. Beside each name she writes who will be waiting when they come off shift."
+			if line.get("line_archive_burned", false):
+				note = "The archive is fine grey ash. Sera is taking names again, this time from the people standing in front of her. The first hand on the page is not hers."
+			elif not str(line.get("line_lost", "")).is_empty():
+				note = "Sera has left a space in the muster. No line through it. No word like DEPARTED to make a closed valve sound like a journey."
+			if line.get("returned_card", false):
+				note += " I slid the picture of the boots between the pages."
+			elif line.get("sent", false):
+				note += " Marrit's little girl has drawn two more boots beside her own."
+			game._story_event("night_roll", "THE NIGHT ROLL", note, "THE NIGHT ROLL   •   JOURNAL")
+			game.narrative.say(
+				"SERAPHINA", "Read the last column. I used to think a name was enough.", 4.2, Color("ffdcac")
+			)
+		return "NIGHT ROLL   •   JOURNAL" if "night_roll" in game.story_flags else "[ E ] READ THE NIGHT ROLL"
+	if st.press_done and "register_home" in game.story_flags and p.distance_to(MAIL) < 2.35:
+		if use:
+			game.story_director.request_transition("to_relay")
+		return "[ E ] TAKE THE MAIL STAIRS TO THE LONG RELAY"
 	if p.distance_to(EXIT) < 2.25:
 		if use:
 			game.story_director.request_transition("back_to_roots")
@@ -164,6 +213,7 @@ static func interact(game, use := false) -> String:
 				5,
 				Color("ffe2ac")
 			)
+			r.mail_sign.text = "MAIL   •   THE LONG RELAY"
 			game._on_checkpoint_reached("register_home", "The Garden")
 		return "[ E ] RIDE THE GARDEN LIFT"
 	# A player can explore the Indexes without picking up the head.
@@ -231,6 +281,11 @@ static func guide(game, st: Dictionary) -> Dictionary:
 		return {"text": "RIDE THE PAGE", "target": r.lift.position}
 	if p.y > 10 and p.z > 30:
 		if st.press_done:
+			if (
+				"register_home" in game.story_flags
+				and not game.level_states.get("ch7_relay", {}).get("relay_home", false)
+			):
+				return {"text": "USE THE GARDEN MAIL BOX", "target": MAIL}
 			return {"text": "RETURN TO THE ORCHARD", "target": EXIT}
 		return {"text": "TURN THE PAGE", "target": Garden.TOP}
 	if st.press_done:

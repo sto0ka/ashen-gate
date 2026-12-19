@@ -13,6 +13,7 @@ const NEIGHBORS: Array[Vector3] = [
 	Vector3(-1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(1, 0, 1),
 ]
 const ROOM_SEEDS := {
+	"ch7_relay": [Vector3(0,0,52),Vector3(0,0,21),Vector3(0,0,-15),Vector3(50,0,-20),Vector3(52,0,51)],
 	"ch6_register": [Vector3.ZERO,Vector3(31,0,0),Vector3(72,0,0),Vector3(0,0,-37),Vector3(0,0,-80)],
 	"ch5_orchard": [Vector3(0,0,10),Vector3(0,3,4),Vector3(0,0,32)],
 	"ch4_hollow": [Vector3(-12, 0, 0), Vector3(12, 0, 0), Vector3(0, 0, -12)],
@@ -37,6 +38,7 @@ const ROOM_SEEDS := {
 	],
 }
 const WATER_SURFACES := {
+	"ch7_relay": [],
 	"ch6_register": [],
 	"ch5_orchard": [],
 	"ch4_hollow": [],
@@ -130,6 +132,8 @@ func _run() -> void:
 
 func _progress(chapter: String, state: Dictionary) -> void:
 	match chapter:
+		"ch7_relay":
+			state.merge({"shift_done":true,"exchange_done":true,"line_done":true,"mail":1.0,"relief":1.0},true)
 		"ch6_register":
 			state.merge({"word_taken":true,"index_done":true,"page":1.0,"press_done":true,"press_fallen":true},true)
 		"ch5_orchard":

@@ -60,8 +60,16 @@ const CHAPTERS := {
 		"title": "THE REGISTER", "subtitle": "Hell in Triplicate",
 		"acoustics": "furnace", "music_profile": "ch6_register", "map_bounds": Rect2(-28,-90,114,154),
 		"landmark_offset": Vector3.ZERO, "map_caption": "Receiving Floor • Red Indexes • Walking Press",
-		"default_spawn": Vector3(0,12.08,54), "next_chapter": "",
+		"default_spawn": Vector3(0,12.08,54), "next_chapter": "ch7_relay",
 		"script": preload("res://scripts/chapters/chapter_6_register.gd"),
+	},
+	"ch7_relay": {
+		"id": "ch7_relay", "index": 7, "chapter_num": "ACT II   •   CHAPTER VII",
+		"title": "THE LONG RELAY", "subtitle": "Someone is still answering",
+		"acoustics": "cathedral", "music_profile": "ch7_relay", "map_bounds": Rect2(-30,-50,108,138),
+		"landmark_offset": Vector3.ZERO, "map_caption": "Dispatch • Exchange • Outfall",
+		"default_spawn": Vector3(0,.08,80), "next_chapter": "",
+		"script": preload("res://scripts/chapters/chapter_7_relay.gd"),
 	},
 }
 

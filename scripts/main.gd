@@ -17,6 +17,7 @@ const ChapterCourt = preload("res://scripts/chapters/chapter_1_court.gd")
 const Monastery = preload("res://scripts/chapters/monastery.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const ChapterRegistry = preload("res://scripts/chapters/chapter_registry.gd")
+const Relay = preload("res://scripts/chapters/chapter_7_relay.gd")
 const Register = preload("res://scripts/chapters/chapter_6_register.gd")
 const Orchard = preload("res://scripts/chapters/chapter_5_orchard.gd")
 const Hollow = preload("res://scripts/chapters/chapter_4_hollow.gd")
@@ -1265,6 +1266,8 @@ func _update_compass() -> void:
 		return
 	if chapter_id == "ch4_hollow":
 		labels.ward_status.text = Hollow.tide_status(_state())
+	elif chapter_id == "ch7_relay":
+		labels.ward_status.text = Relay.status(_state())
 	elif chapter_id == "ch6_register":
 		labels.ward_status.text = Register.status(self,_state())
 	elif chapter_id == "ch5_orchard":
@@ -1664,6 +1667,9 @@ func _physics_process(delta: float) -> void:
 		if chapter_id == "ch6_register":
 			var room: Dictionary = level_root.get_meta("register")
 			in_combat = not _state().press_done and player.position.z < 31 and (in_combat or room.combat > 0 or player.position.z < -32)
+		if chapter_id == "ch7_relay":
+			var relay: Dictionary = level_root.get_meta("relay")
+			in_combat = not _state().line_done and (relay.alarm > 0 or (_state().get("cascade",false) and not _state().get("dumped",false)) or (_state().shift_done and player.position.z < 3 and in_combat))
 		audio_3d.set_combat_intensity(in_combat)
 
 	# Smooth HUD bars
@@ -1797,6 +1803,9 @@ func _update_puzzles(delta: float) -> void:
 		return
 	if chapter_id == "ch6_register":
 		Register.step(self, st, delta)
+		return
+	if chapter_id == "ch7_relay":
+		Relay.step(self, st, delta)
 		return
 	# --- CHAPTER I: Ambush + Buoyant Cistern Lock + Counterweight Portcullis ---
 	if chapter_id == "ch1_court":
@@ -2079,7 +2088,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	Visuals.configure_environment(world_env, chapter_id)
 	var moon := get_node("Moonlight") as DirectionalLight3D
-	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3")}[chapter_id]
+	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3"), "ch7_relay": Color("a6d1e4")}[chapter_id]
 	moon.light_energy = 0.92 if chapter_id == "ch3_kiln" else 0.74
 	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 	audio_3d.set_chapter(str(meta.get("music_profile", chapter_id)), str(meta.get("acoustics", "cathedral")))
@@ -2173,7 +2182,7 @@ func _objective() -> void:
 			var name: String = LevelBuilder.BELFRY_WARDS[ward_id].label.get_slice(" ·  ", 1)
 			status.append("[%s %s]" % ["✓" if st.wards.has(ward_id) else "●", name])
 		labels.ward_status.text = "WARDS:   " + "   ".join(status)
-	if chapter_id in ["ch4_hollow","ch5_orchard","ch6_register"]:
+	if chapter_id in ["ch4_hollow","ch5_orchard","ch6_register","ch7_relay"]:
 		labels.ward_status.visible = true
 	hud_bars.boss_bg.visible = show_boss
 	_refresh_aegis_hud()
@@ -2220,6 +2229,10 @@ func _update_prompt() -> void:
 	for font in fonts:
 		if is_instance_valid(font) and player.position.distance_to(font.position + Vector3(0, 1.0, 0)) < 2.6:
 			labels.prompt.text = "[ E ] REFILL FLASKS & MANA AT ALCHEMICAL FONT"
+			return
+	if chapter_id == "ch7_relay":
+		labels.prompt.text = Relay.interact(self)
+		if not labels.prompt.text.is_empty():
 			return
 	if chapter_id == "ch6_register":
 		labels.prompt.text = Register.interact(self)
@@ -2685,6 +2698,8 @@ func _update_fire_patches(delta: float) -> void:
 			patch.node.get_child(0).transparency = 1.0 - fade
 
 func _handle_frost_world_hit(col: Object, hit_pos: Vector3) -> void:
+	if chapter_id == "ch7_relay" and _state().shift_done and Relay.PARTS.exchange.freeze_at(self, hit_pos):
+		return
 	if chapter_id == "ch4_hollow" and Hollow.freeze(self, col):
 		return
 	if chapter_id == "ch2_tower" and col == level_root.get_meta("stillhouse").pipe:
@@ -3436,6 +3451,8 @@ func _use() -> void:
 			return
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
+		return
+	if chapter_id == "ch7_relay" and not Relay.interact(self,true).is_empty():
 		return
 	if chapter_id == "ch6_register" and not Register.interact(self,true).is_empty():
 		return
