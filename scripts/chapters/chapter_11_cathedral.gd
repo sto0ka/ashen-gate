@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Estate = preload("res://scripts/chapters/house_court.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Crossing = preload("res://scripts/chapters/cathedral_crossing.gd")
 const Diver = preload("res://scripts/chapters/cathedral_diver.gd")
@@ -58,6 +59,17 @@ static func build(game, st: Dictionary):
 		"id":"to_wall","destination":"ch10_breach","label":"THE BREACH",
 		"arrival_id":"from_cathedral","safe_return_id":"from_breach",
 		"direction_local":Vector3.BACK,"is_open":func():return st.descent >= 1.0})
+	rt.mirror = Estate.mirror(game,Estate.MIRROR,"THE HOUSE OF YESTERDAY",0)
+	var back := Marker3D.new()
+	root.add_child(back)
+	back.position = Vector3(4.8,.1,-9.5)
+	back.rotation.y = PI
+	game.story_director.register_arrival("from_house",back)
+	var door := L.add_transition_zone(root,Transform3D(Basis(),Estate.MIRROR+Vector3(0,1.6,.35)),Vector3(2.75,3.2,.42),"to_house")
+	game.story_director.register_transition(door,door.get_meta("aperture"),{
+		"id":"to_house","destination":"ch12_house","label":"THE HOUSE OF YESTERDAY",
+		"arrival_id":"from_cathedral","safe_return_id":"from_house",
+		"direction_local":Vector3.FORWARD,"is_open":func():return st.cathedral_done})
 	for part in PARTS.values():
 		part.build(game,root,st)
 	for flag in LABELS:
@@ -67,6 +79,7 @@ static func build(game, st: Dictionary):
 
 
 static func _sync_gate(st: Dictionary, rt: Dictionary):
+	rt.mirror.visible = st.cathedral_done
 	rt.open = _ready_gate(st)
 	rt.gate.position.y = 7.65 if rt.open else 2.45
 	rt.board.text = "CATHEDRAL  •  OPEN" if rt.open else ("AWAIT CONSENT" if st.works_done else ("NO PRESSURE" if st.quarter_done else "PRESSURE + CONSENT"))
@@ -152,6 +165,10 @@ static func interact(game,use := false) -> String:
 		if use:
 			_descend(game,st,rt,1.)
 		return "[ E ] SKIP THE DESCENT"
+	if st.cathedral_done and p.distance_to(Estate.MIRROR)<2.45:
+		if use:
+			game.story_director.request_transition("to_house")
+		return "[ E ] STEP THROUGH TO YESTERDAY"
 	if p.distance_to(BELL) < 2.6:
 		if use:
 			game.story_director.request_transition("to_wall")
@@ -188,6 +205,10 @@ static func guide(game,st: Dictionary) -> Dictionary:
 	if (p.x < -17 and st.works_done) or (p.x > 17 and st.quarter_done):
 		return {"text":"RETURN TO THE CROSSING","target":Vector3(signf(p.x)*16,0,0)}
 	if st.cathedral_done:
+		if not game.level_states.get("ch12_house",{}).get("house_done",false):
+			if p.z < -17:
+				return {"text":"RETURN TO THE CROSSING","target":GATE}
+			return {"text":"HOUSE OF YESTERDAY  •  EAST MIRROR","target":Estate.MIRROR}
 		return {"text":"DIVING BELL  •  RETURN TO THE WALL","target":BELL}
 	if _ready_gate(st):
 		if p.z < -16:

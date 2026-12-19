@@ -83,6 +83,8 @@ func run():
 	g._state().lord_dead = true
 	check(Nav.current(g).target == Vector3(0,0,-50), "diving bell after the Breach")
 	g.level_states.ch11_cathedral.cathedral_done = true
+	check(Nav.current(g).target != null,"house still ahead")
+	g.level_states.ch12_house.house_done = true
 	check(Nav.current(g).target == null, "exploration after completion")
 	check(g.map_overlay._secret_count({"cache":true,"shift_paid":true,"clinic_secret":true,"rail_stash":true}) == 4, "optional discoveries")
 	g.audio_3d.stop_all()

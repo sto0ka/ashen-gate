@@ -100,8 +100,16 @@ const CHAPTERS := {
 		"title":"THE DROWNED CATHEDRAL", "subtitle":"Air between the bells",
 		"acoustics":"cathedral", "music_profile":"ch11_cathedral", "map_bounds":Rect2(-65,-68,130,124),
 		"landmark_offset":Vector3.ZERO,"map_caption":"Pressure Works • Gillwrights • Cathedral",
-		"default_spawn":Vector3(0,14.08,45), "next_chapter":"",
+		"default_spawn":Vector3(0,14.08,45), "next_chapter":"ch12_house",
 		"script":preload("res://scripts/chapters/chapter_11_cathedral.gd"),
+	},
+	"ch12_house": {
+		"id":"ch12_house", "index":12, "chapter_num":"ACT III   •   CHAPTER XII",
+		"title":"THE HOUSE OF YESTERDAY", "subtitle":"A waltz for an empty stair",
+		"acoustics":"cathedral", "music_profile":"ch12_house", "map_bounds":Rect2(-58,-52,116,100),
+		"landmark_offset":Vector3.ZERO,"map_caption":"Workshop • Clock Court • Conservatory",
+		"default_spawn":Vector3(0,.08,38), "next_chapter":"",
+		"script":preload("res://scripts/chapters/chapter_12_house.gd"),
 	},
 }
 

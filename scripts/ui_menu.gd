@@ -182,7 +182,7 @@ func _build_menu() -> void:
 	_difficulty.item_selected.connect(_on_difficulty_selected)
 	difficulty_row.add_child(_difficulty)
 
-	var word_row := _settings_row(options, "Seal / Iron / Splice")
+	var word_row := _settings_row(options, "Seal / Iron / Splice / Hour")
 	_word_key = OptionButton.new()
 	_word_key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for key in Saves.WORD_KEYS:

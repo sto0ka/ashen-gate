@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -14,7 +14,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 ./run.sh
 ```
 
-The campaign runs through **Chapter XI, [The Drowned Cathedral](#the-drowned-cathedral)**. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
+The campaign runs through **Chapter XII, [The House of Yesterday](#the-house-of-yesterday)**. Finished the Drowned Cathedral? Take the east mirror in the crossing, just beside the north gate. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
 
 The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime or a one-time download of the official Linux runtime.
 
@@ -24,7 +24,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## Campaign routes
 
-**Eleven chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
+**Twelve chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
 
 | Chapter | Where to go | How to get back |
 | --- | --- | --- |
@@ -40,11 +40,13 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 | IX · [The Glass Parish](#the-glass-parish) | Sign the watch log and take the night lift east of the fire. | The south end of the market leads back to the lift at any time. |
 | X · [The Breach](#the-breach) | Settle the Crown in the House of Accounts. Head northwest to the Breach gate in the Parish’s north wall. | Use the return lift at the south end of the wall to go back to the Glass Parish. |
 | XI · [The Drowned Cathedral](#the-drowned-cathedral) | Defeat the Gate-Lord and board the diving bell on the north rampart with **E**. | Follow the glass passage south to the bell and press **E** to return to the Breach. |
+| XII · [The House of Yesterday](#the-house-of-yesterday) | Settle the tide in Merrow, return to the crossing and use the mirror to the right of the cathedral gate. | Take the mirror at the south end of the drive. If the grille is down, turn the hour with **T**. |
 
 **Other optional routes** include [the Stillhouse](#the-stillhouse) off the Clockwork Gallery, [the Abbey of Two Hours](#abbey-of-two-hours) inside the Tower and [the Blind Post](#the-blind-post) beneath the Foundry Rim. Each is part of its surrounding chapter. The full monastery has its own map and checkpoint.
 
 ## What's new
 
+- **Chapter XII lets you move between two hours of the same estate.** Grow a path across a fire, repair a clock and find out why Caelen’s master kept his name in the house. [See both hours](#the-house-of-yesterday).
 - **Chapter XI takes Caelen beneath the sea.** Descend through Merrow, restore pressure in the west, rescue a family in the east and decide what the cathedral will sing. Two decisions give the chapter four endings. The new [gallery and music](#the-drowned-cathedral) cover the descent and both sides of the crossing.
 - **Chapter X opens Act III on a besieged city wall at night.** In [The Breach](#the-breach), kick enemies into spikes with **Q**, drop the portcullis on the crowd and lure the Gate-Lord under a suspended capstone. Your Crown decision changes the opening. The new score, **The Last Watch**, adds percussion as the fighting starts.
 - **Chapter IX brings Caelen back inside the wall.** In [The Glass Parish](#the-glass-parish), someone has been renting his face. Trace the lease through a neon-lit night market, splice street power and break into the House of Accounts.
@@ -396,6 +398,30 @@ Take the districts in either order.
 
 **Air Between the Bells** is an original score in 6/8. Organ, bell tones and a distant whale call carry the descent. As fighting starts, the pumps divide the same six beats into groups of two and three. The [score generator](tools/cathedral_score.py) renders two synchronized 96-second loops.
 
+## The House of Yesterday
+
+**Act III, Chapter XII · The Guild estate.** In Merrow, a mirror opens on the east side of the crossing after you settle the tide. Through it lies the house where Caelen learned to cut keys. A fire has destroyed the roof. Turn the hour and the lamps are just being lit.
+
+| Today | Yesterday |
+| :---: | :---: |
+| ![Moonlight over the burned gatehouse](assets/gallery/house-today.png) | ![The same clock and gate before the fire](assets/gallery/house-yesterday.png) |
+
+Press **T**, your bound chapter tool key or the **right bumper** to change the house around you. You keep your position and direction. Set down anything you’re carrying first. If the other hour would put a wall in your path or remove the bridge under your feet, step clear and try again.
+
+- **West · The horologist’s workshop.** Read the ledger and turn the regulator pins in the intact workshop. Or visit after the fire and move the fallen beam. Either route earns the brass escapement.
+- **East · The conservatory.** Plant a cutting in the light of the setting sun. Come back in the moonlight to see what survived. The stone landings on either side of the upper bridge are safe places to change the hour.
+- **North · The master’s rooms.** Bring the escapement and living key. Look at the same wall twice. Both decisions at the clock require confirmation. Press **F5** before deciding if you want to try the other ending.
+
+| The glasshouse at sunset | The same view after the fire |
+| :---: | :---: |
+| ![Intact glasshouse, rose beds and fountain](assets/gallery/house-glass.png) | ![Moonlight on the ironwood and the broken gallery](assets/gallery/house-grove.png) |
+
+![The brass regulator and suspended gear train in the west workshop](assets/gallery/house-regulator.png)
+
+**A Waltz for an Empty Stair** runs for forty bars in 3/4. In the ruins you hear a ticking mechanism, low bowed notes and the teeth of a music box. Turning the hour brings the other players back in on the same beat. Both [original parts](tools/house_score.py) loop together every 80 seconds.
+
+There’s an extra secret for anyone who takes a detour on the drive. The map counts it once you’ve found it.
+
 ## Finding your way
 
 Press **Tab** to locate the gold objective ring. The compass shows horizontal distance and tells you when the target is above or below you. The map labels the main landmarks and adds each optional route when you find its entrance. Look for **Return open** when the shortcut is ready.
@@ -417,7 +443,8 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `WASD` / Mouse | Move / Look |
 | `Shift` / `C` (`Alt`) / `Space` | Sprint / Aether Dash / Jump (coyote time + ledge mantle) |
 | Hold `Ctrl` | Tread carefully for precise footing and quieter landings from short jumps. Hard falls still make noise and deal normal damage. |
-| `5` / right bumper | Fire the Last Word in VI, throw an iron button in VIII or splice a signal in IX. All three share one rebindable key. |
+| `5` / right bumper | Fire the Last Word in VI, throw an iron button in VIII, splice a signal in IX or turn the hour in XII. The chapter tool key is rebindable. |
+| `T` | Turn the hour in XII. |
 | `1` / `2` / `3` / `4` | Runed Cleaver-Axe / Briar Arbalest / Cinder Thurible / Voltaic Tuning Fork |
 | `LMB` | Attack / Fire / Hurl held object |
 | `RMB` | Frost Bolt (10 Blue Mana) — freezes foes, water channels, spouts, and steam pipes |
@@ -434,6 +461,8 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `Escape` | Pause & Settings Menu (sensitivity, difficulty, Vulkan graphics toggles) |
 
 ## Verification suites
+
+The [estate crossing](tests/house.gd), [conservatory](tests/house_crossing.gd), [workshop](tests/house_keys.gd) and [finale](tests/house_finale.gd) tests exercise both hours, protected crossings, checkpoint restores and the way back to Merrow.
 
 The [Cathedral route test](tests/cathedral_route.gd) checks the wet and dry crossings, the organ stops and all four ending checkpoints. The [live descent test](tests/cathedral_dive.gd) checks the moving bell and hatch.
 

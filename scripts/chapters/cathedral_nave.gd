@@ -55,7 +55,7 @@ extends RefCounted
 ##   Sets st.cathedral_done = true and
 ##   st.cathedral_choice = "<offer>_<tide>": name_keep | name_rise |
 ##   roll_keep | roll_rise. Also st.cathedral_offer and st.cathedral_tide.
-##   The epilogue points toward the House of Yesterday without building it.
+##   The crossing mirror leads to the House of Yesterday.
 ##
 ## Respects ch5_orchard.heart_choice (a mute Caelen: Ilse speaks for him), the
 ## Hesk record (named only if public), ch4_hollow.lk_choice and
@@ -807,11 +807,11 @@ static func _complete(game, st: Dictionary, rt: Dictionary, tide: String) -> voi
 			"He's nodding, and crying, and nodding. Yes. It's still blue. Sometimes.")
 	_yesterday(game, st, offer)
 	_banner(game, "MERROW KEEPS" if tide == "keep" else "MERROW RISES", SEA if tide == "keep" else DAWN)
-	game._message("THE CATHEDRAL IS SETTLED  •  THE DIVING BELL WAITS", 5.0)
+	game._message("THE EAST MIRROR HAS OPENED AT THE CROSSING", 5.0)
 	_sync(st, rt)
 
 
-## The thread toward the House of Yesterday. Story only: no transition.
+## The mirror opens in the crossing when this choice settles.
 static func _yesterday(game, st: Dictionary, offer: String) -> void:
 	var body := ""
 	if offer == "name":

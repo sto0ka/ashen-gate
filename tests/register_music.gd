@@ -7,6 +7,8 @@ func _initialize():
 
 
 func _run():
+	var whistle := Sound._render_story("iron_whistle",4.2,22050)
+	assert(whistle.size()==92610 and whistle[11025]!=0. and absf(whistle[-1])<.01)
 	var audio = Sound.new()
 	root.add_child(audio)
 	audio.set_chapter("ch6_register")
@@ -48,6 +50,12 @@ func _run():
 		var stream = audio._streams["music_ch11_cathedral_" + layer]
 		assert(stream.loop and absf(stream.get_length() - 96.) < .001)
 		assert(absf(stream.get_length() - Sound.loop_seconds("ch11_cathedral")) < .001)
+	audio.set_chapter("ch12_house")
+	assert(audio.is_chapter_ready("ch12_house"))
+	for layer in ["combat", "ambient"]:
+		var stream = audio._streams["music_ch12_house_" + layer]
+		assert(stream.loop and absf(stream.get_length() - 80.) < .001)
+		assert(absf(stream.get_length() - Sound.loop_seconds("ch12_house")) < .001)
 	audio.set_combat_intensity(true)
 	audio.tick(2.0)
 	assert(audio._combat_mix > .9)
@@ -60,5 +68,5 @@ func _run():
 	await create_timer(.15).timeout
 	await process_frame
 	await process_frame
-	print("REGISTER, RELAY, REACH, GLASS, BREACH AND CATHEDRAL MUSIC PASS")
+	print("REGISTER, RELAY, REACH, GLASS, BREACH, CATHEDRAL AND HOUSE MUSIC PASS")
 	quit()
