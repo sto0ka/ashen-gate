@@ -24,6 +24,12 @@ func _run():
 		var stream = audio._streams["music_ch7_relay_" + layer]
 		assert(stream.loop and absf(stream.get_length() - 80.0) < .001)
 		assert(absf(stream.get_length() - Sound.loop_seconds("ch7_relay")) < .001)
+	audio.set_chapter("ch8_reach")
+	assert(audio.is_chapter_ready("ch8_reach"))
+	for layer in ["combat", "ambient"]:
+		var stream = audio._streams["music_ch8_reach_" + layer]
+		assert(stream.loop and absf(stream.get_length() - 102.4) < .001)
+		assert(absf(stream.get_length() - Sound.loop_seconds("ch8_reach")) < .001)
 	audio.set_combat_intensity(true)
 	audio.tick(2.0)
 	assert(audio._combat_mix > .9)
@@ -36,5 +42,5 @@ func _run():
 	await create_timer(.15).timeout
 	await process_frame
 	await process_frame
-	print("REGISTER AND RELAY MUSIC PASS")
+	print("REGISTER, RELAY AND REACH MUSIC PASS")
 	quit()

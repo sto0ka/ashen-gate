@@ -1,0 +1,284 @@
+extends RefCounted
+
+const L = preload("res://scripts/level_builder.gd")
+const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Procession = preload("res://scripts/chapters/reach_procession.gd")
+const Field = preload("res://scripts/chapters/reach_field.gd")
+const Terrain = preload("res://scripts/chapters/reach_terrain.gd")
+const PARTS = {
+	"pump": preload("res://scripts/chapters/reach_pump.gd"),
+	"vista": preload("res://scripts/chapters/reach_vista.gd"),
+	"station": preload("res://scripts/chapters/reach_station.gd"),
+}
+const EXIT := Vector3(0, 0, 52)
+const FIRE := Vector3(-3, 0, 40)
+# Roof centres and open sides of shelters. A roof check decides when the
+# player is safe, even if they choose a different building.
+const SHELTERS: Array[Vector3] = [
+	Vector3(-2, 0, 41),
+	Vector3(5, 0, 4),
+	Vector3(-29, 0, 24),
+	Vector3(31, 0, 29),
+	Vector3(-32, 0, -28),
+	Vector3(21.5, 0, 5.6),
+	Vector3(41.6, 0, 2),
+	Vector3(41.6, 0, -9),
+	Vector3(0, 0, -44),
+	Vector3(6, 0, -53),
+	Vector3(-7, 0, -52),
+]
+const CYCLE := 86.0
+const WARNING := 62.0
+const STORM := 76.0
+
+
+static func default_state() -> Dictionary:
+	return {
+		"weather": 0.0,
+		"coil_done": false,
+		"reed_done": false,
+		"station_done": false,
+		"reach_home": false,
+		"quiet": []
+	}
+
+
+static func build(game, st: Dictionary):
+	var root: Node3D = game.level_root
+	var r: Dictionary = {
+		"phase": phase(st),
+		"cover": true,
+		"tick": 0.0,
+		"hit": 0.0,
+		"clock": 0.0,
+	}
+	root.set_meta("reach", r)
+	var marker := Marker3D.new()
+	root.add_child(marker)
+	marker.position = Vector3(0, .08, 47)
+	game.story_director.register_arrival("from_relay", marker)
+	var door := L.add_transition_zone(
+		root, Transform3D(Basis(), EXIT + Vector3.UP * 1.5), Vector3(5, 3, 1), "to_junction"
+	)
+	game.story_director.register_transition(
+		door,
+		door.get_meta("aperture"),
+		{
+			"id": "to_junction",
+			"destination": "ch7_relay",
+			"label": "THE LONG RELAY",
+			"arrival_id": "from_reach",
+			"safe_return_id": "from_relay",
+			"direction_local": Vector3.BACK
+		}
+	)
+	var env: Environment = game.world_env
+	env.ambient_light_color = Color("c6d4cc")
+	env.fog_light_color = Color("879689")
+	env.fog_density = .009
+	env.volumetric_fog_density = .009
+	env.volumetric_fog_albedo = Color("98acac")
+	var sky: ShaderMaterial = env.sky.sky_material
+	sky.set_shader_parameter("zenith", Color("263d49"))
+	sky.set_shader_parameter("horizon", Color("daa875"))
+	Terrain.build(game, root, r)
+	Field.build(game, root, st, r)
+	for part in PARTS.values():
+		part.build(game, root, st)
+	if not "reach_arrival" in game.story_flags:
+		(
+			game
+			. _story_event(
+				"reach_arrival",
+				"THE GREY REACH",
+				"The city put its sick bells out here to die. A wire runs from the last working aerial to the night line. This morning it tapped out a list of addresses. The first was my old shop.",
+				"FIND THE WATCH FIRE"
+			)
+		)
+		(
+			game
+			. narrative
+			. say(
+				"SERA",
+				"Stay near a roof when the sky starts ticking. And listen. The wires out here were cut seven years ago.",
+				6,
+				Color("f1cd96")
+			)
+		)
+
+
+static func phase(st: Dictionary) -> String:
+	if st.station_done:
+		return "calm"
+	if st.weather >= STORM:
+		return "storm"
+	if st.weather >= WARNING:
+		return "warning"
+	return "calm"
+
+
+static func covered(game) -> bool:
+	var p: Vector3 = game.player.global_position + Vector3.UP * 1.45
+	var query := PhysicsRayQueryParameters3D.create(p, p + Vector3.UP * 26, L.LAYER_WORLD)
+	return not game.player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+static func step(game, st: Dictionary, delta: float):
+	var r: Dictionary = game.level_root.get_meta("reach")
+	r.clock += delta
+	var before := [st.coil_done, st.reed_done, st.station_done]
+	if not st.station_done:
+		st.weather = fposmod(float(st.weather) + delta, CYCLE)
+	var sky := phase(st)
+	if sky != r.phase:
+		r.phase = sky
+		if sky == "warning":
+			game._sound("bell", .69)
+			game._message("WIRE STORM   •   TAKE COVER UNDER A ROOF", 4)
+		elif sky == "storm":
+			game._sound("bell_crack", .7)
+		else:
+			game._sound("iron_release", .74)
+	r.tick -= delta
+	if r.tick <= 0:
+		r.tick = .14
+		r.cover = covered(game)
+	r.hit = maxf(0, r.hit - delta)
+	if sky == "storm" and not r.cover and r.hit <= 0:
+		r.hit = 1.25
+		if game.hp > 8:
+			game._hurt(mini(8, game.hp - 8), game.player.position + Vector3.UP, Color("a9cff7"))
+	var env: Environment = game.world_env
+	env.fog_density = move_toward(
+		env.fog_density, .026 if sky == "storm" else .013 if sky == "warning" else .009, delta * .014
+	)
+	Field.step(game, st, r, delta, sky)
+	for part in PARTS.values():
+		part.step(game, st, delta, sky)
+	var after := [st.coil_done, st.reed_done, st.station_done]
+	if before != after:
+		checkpoint(game, st)
+	Procession.step(game, st, r, delta)
+
+
+static func checkpoint(game, st: Dictionary):
+	var id := (
+		"transmit"
+		if st.station_done
+		else "both" if st.coil_done and st.reed_done else "coil" if st.coil_done else "reed"
+	)
+	game._on_checkpoint_reached("reach_" + id, "Listening Station" if st.station_done else "Signal parts")
+	game._objective()
+
+
+static func interact(game, use := false) -> String:
+	var p: Vector3 = game.player.position
+	var st: Dictionary = game._state()
+	if p.distance_to(EXIT) < 2.35:
+		if use:
+			if st.station_done and not st.reach_home:
+				finish(game, st)
+			game.story_director.request_transition("to_junction")
+		return "[ E ] DESCEND TO THE LONG RELAY"
+	if p.distance_to(FIRE) < 2.5:
+		if st.station_done:
+			if st.reach_home:
+				return "THE WATCH FIRE   •   LOG FILED"
+			if use:
+				finish(game, st)
+			return "[ E ] SIGN THE WATCH LOG"
+		if use:
+			st.briefed = true
+			(
+				game
+				. _story_event(
+					"reach_note",
+					"THE WATCH FIRE",
+					"Mara left me her iron buttons. Throw one through the shimmer to quiet a fold. It draws the blind ones, too. The west mail wreck has a copper coil. The east pumps have a reed. Take both north to the listening station. There is no right order.",
+					"COIL WEST   •   REED EAST"
+				)
+			)
+			(
+				game
+				. narrative
+				. say(
+					"MARA • FIELD NOTE",
+					"I used to count the men back in. Now I count the coats. Take a handful of buttons. See what the air does to them.",
+					5,
+					Color("ebbd84")
+				)
+			)
+			game._objective()
+		return "[ E ] READ MARA’S FIELD NOTE"
+	var result := Field.interact(game, st, use)
+	if result != "":
+		return result
+	for key in ["pump", "station"]:
+		var was := [st.reed_done, st.station_done]
+		result = PARTS[key].interact(game, use)
+		if use and was != [st.reed_done, st.station_done]:
+			checkpoint(game, st)
+		if result != "":
+			return result
+	return ""
+
+
+static func finish(game, st: Dictionary):
+	st.reach_home = true
+	var open: bool = st.get("station_choice", "") == "open"
+	var note := (
+		"A procession of lights across the flats. By dawn someone had started charging for the crossing. By noon the children had made a second path around him."
+		if open
+		else "Only the lamps we asked for came back. At the fire a stranger offered me his wedding ring for the frequency. I made him tea. I never told him."
+	)
+	if st.get("badge", false):
+		note += " I put Mara’s badge on the peg. The coat beneath it was warm."
+	game._story_event("reach_home", "THE WATCH LOG", note, "CHAPTER VIII COMPLETE   •   THE GREY REACH")
+	game._on_checkpoint_reached("reach_home", "Grey Reach")
+
+
+static func guide(game, st: Dictionary) -> Dictionary:
+	var p: Vector3 = game.player.position
+	if st.reach_home:
+		return {"text": "DESCEND TO THE RELAY", "target": EXIT}
+	if st.station_done:
+		return {"text": "RETURN TO THE WATCH FIRE", "target": FIRE}
+	if phase(st) != "calm" and not game.level_root.get_meta("reach").cover:
+		var nearest := SHELTERS[0]
+		for roof in SHELTERS:
+			if p.distance_squared_to(roof) < p.distance_squared_to(nearest):
+				nearest = roof
+		return {"text": "WIRE STORM   •   GET UNDER A ROOF", "target": nearest}
+	if st.coil_done and st.reed_done:
+		return PARTS.station.guide(st)
+	if not st.get("briefed", false) and p.z > 33 and not st.coil_done and not st.reed_done:
+		return {"text": "READ THE NOTE AT THE WATCH FIRE", "target": FIRE}
+	if not st.reed_done and (st.coil_done or p.x > 6):
+		return PARTS.pump.guide(st)
+	return {"text": "WEST WRECK   •   FIND THE COIL", "target": Field.COIL}
+
+
+static func status(game) -> String:
+	var st: Dictionary = game._state()
+	var r: Dictionary = game.level_root.get_meta("reach")
+	if st.station_done:
+		return "THE WIRE IS STILL"
+	if r.phase != "calm":
+		return (
+			"WIRE STORM   •   %s   •   %ds"
+			% [
+				"SHELTERED" if r.cover else "TAKE COVER",
+				ceili((CYCLE if r.phase == "storm" else STORM) - st.weather)
+			]
+		)
+	return (
+		"[ %s / RB ] THROW IRON   •   %s"
+		% [
+			OS.get_keycode_string(game.settings.get("last_word", KEY_5)),
+			"FIELD NEAR" if r.get("near", false) else "CLEAR"
+		]
+	)
+
+
+static func probe(game):
+	Field.probe(game, game._state(), game.level_root.get_meta("reach"))

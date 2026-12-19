@@ -10,6 +10,7 @@ const PARTS = {
 	"exchange": preload("res://scripts/chapters/relay_exchange.gd"),
 	"line": preload("res://scripts/chapters/relay_line.gd")
 }
+const SURFACE := Vector3(4.65, 0, 80)
 const RETURN := Vector3(0, 0, 82.5)
 const FIRST := Vector3(0, 0, 4)
 const SECOND := Vector3(27, 0, -22)
@@ -57,6 +58,41 @@ static func build(game, st: Dictionary):
 			"safe_return_id": "from_garden",
 			"direction_local": Vector3.BACK
 		}
+	)
+	var landing := Marker3D.new()
+	root.add_child(landing)
+	landing.position = SURFACE + Vector3(-1.5, .08, 0)
+	landing.rotation.y = PI * .5
+	game.story_director.register_arrival("from_reach", landing)
+	var hatch := L.add_transition_zone(
+		root, Transform3D(Basis(), SURFACE + Vector3(.65, 1.5, 0)), Vector3(.5, 3, 2.5), "to_reach"
+	)
+	game.story_director.register_transition(
+		hatch,
+		hatch.get_meta("aperture"),
+		{
+			"id": "to_reach",
+			"label": "THE GREY REACH",
+			"destination": "ch8_reach",
+			"arrival_id": "from_relay",
+			"safe_return_id": "from_reach",
+			"direction_local": Vector3.RIGHT,
+			"is_open": func() -> bool: return st.relay_home
+		}
+	)
+	for side in [-1, 1]:
+		L.cylinder(root, "ladder", SURFACE + Vector3(.64, 3, side * .73), .074, 6, game.mats.brass)
+	for i in 15:
+		L.box(
+			root,
+			"rung",
+			SURFACE + Vector3(.64, i * .4 + .15, 0),
+			Vector3(.13, .11, 1.46),
+			game.mats.iron,
+			false
+		)
+	r.surface = Sign.sign(
+		root, SURFACE + Vector3.UP * 2.62, "↑  GREY REACH" if st.relay_home else "↑  SURFACE CLOSED"
 	)
 	var env: Environment = game.world_env
 	env.ambient_light_color = Color("a8cbd4")
@@ -130,6 +166,8 @@ static func step(game, st: Dictionary, delta: float):
 		game._reset_arrival_motion()
 		game._message("CAUGHT IN THE MAIL NET", 1.6)
 	Tram.step(game, st, r, delta)
+	if st.relay_home:
+		r.surface.text = "↑  GREY REACH"
 	Station.step(game, r, delta)
 	for key in PARTS:
 		if key == "line" and not st.exchange_done:
@@ -161,6 +199,10 @@ static func interact(game, use := false) -> String:
 	var p: Vector3 = game.player.position
 	var r: Dictionary = game.level_root.get_meta("relay")
 	var st: Dictionary = game._state()
+	if st.relay_home and p.distance_to(SURFACE) < 2.3:
+		if use:
+			game.story_director.request_transition("to_reach")
+		return "[ E ] CLIMB TO THE GREY REACH"
 	if p.distance_to(RETURN) < 2.15:
 		if use:
 			game.story_director.request_transition("to_garden")
@@ -221,6 +263,8 @@ static func guide(game, st: Dictionary) -> Dictionary:
 		return _ride(r, st, 1, 0)
 	if st.relay_home:
 		if p.z > 62:
+			if not game.level_states.get("ch8_reach", {}).get("reach_home", false):
+				return {"text": "CLIMB TO THE GREY REACH", "target": SURFACE}
 			return {"text": "RETURN TO THE REGISTER", "target": RETURN}
 		if p.x > 40 and p.z > 2:
 			return _ride(r, st, 1, 0)

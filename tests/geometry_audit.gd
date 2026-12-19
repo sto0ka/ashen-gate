@@ -13,6 +13,7 @@ const NEIGHBORS: Array[Vector3] = [
 	Vector3(-1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, -1), Vector3(1, 0, 1),
 ]
 const ROOM_SEEDS := {
+	"ch8_reach": [Vector3(0,0,47),Vector3(-25,0,0),Vector3(19,0,0),Vector3(0,0,-33)],
 	"ch7_relay": [Vector3(0,0,52),Vector3(0,0,21),Vector3(0,0,-15),Vector3(50,0,-20),Vector3(52,0,51)],
 	"ch6_register": [Vector3.ZERO,Vector3(31,0,0),Vector3(72,0,0),Vector3(0,0,-37),Vector3(0,0,-80)],
 	"ch5_orchard": [Vector3(0,0,10),Vector3(0,3,4),Vector3(0,0,32)],
@@ -38,6 +39,7 @@ const ROOM_SEEDS := {
 	],
 }
 const WATER_SURFACES := {
+	"ch8_reach": [],
 	"ch7_relay": [],
 	"ch6_register": [],
 	"ch5_orchard": [],
@@ -132,6 +134,8 @@ func _run() -> void:
 
 func _progress(chapter: String, state: Dictionary) -> void:
 	match chapter:
+		"ch8_reach":
+			state.merge({"coil_done":true,"reed_done":true,"station_done":true,"station_choice":"open"},true)
 		"ch7_relay":
 			state.merge({"shift_done":true,"exchange_done":true,"line_done":true,"mail":1.0,"relief":1.0},true)
 		"ch6_register":
@@ -356,7 +360,13 @@ func _audit_sky_rays(cell: Vector3, ceiling: float, leaks: Findings) -> void:
 				var next := cell + direction * distance
 				if _ceiling_height(next) < INF:
 					continue
-				if _support(next, MAX_STEP, next.y - 3.5).is_empty() and not _arrow_slit(origin, direction, distance):
+				# In the Reach a roof can end above an open elevated catwalk.
+				# Check the actual marsh floor beneath the overlook, including
+				# drops higher than the normal 3.5 m indoor passage sample.
+				var bottom := next.y - 3.5
+				if game.chapter_id == "ch8_reach" and next.y <= 6.0:
+					bottom = minf(bottom, -0.05)
+				if _support(next, MAX_STEP, bottom).is_empty() and not _arrow_slit(origin, direction, distance):
 					leaks.record("%s -> %s at height %.1f" % [cell, next, height])
 				break
 

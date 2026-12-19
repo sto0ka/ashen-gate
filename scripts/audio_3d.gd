@@ -83,6 +83,7 @@ const MAJOR_CUES := {
 }
 ## Synth profiles loop every four bars. Act II also uses rendered 32-bar stems.
 const CHAPTERS := {
+	"ch8_reach": {"track":"reach", "acoustics":"cathedral", "bpm":75.0, "beats":128, "trim_db":0.0},
 	"ch7_relay": {"track": "relay", "acoustics": "cathedral", "bpm": 96.0, "beats": 128, "trim_db": 0.0},
 	"ch6_register": {"track": "register", "acoustics": "furnace", "bpm": 150.0, "beats": 128, "trim_db": 1.5},
 	"ch1_court": {"acoustics": "crypt", "bpm": 75.0, "trim_db": 0.0},

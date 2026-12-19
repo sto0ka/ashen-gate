@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -18,7 +18,27 @@ The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime 
 
 Read the full development post on [breesquared.com](https://breesquared.com/posts/ashen-gate/).
 
+## Campaign routes
+
+**Eight chapters across two acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
+
+| Chapter | Where to go | How to get back |
+| --- | --- | --- |
+| I · [The Sunken Court](#chapter-i--the-sunken-court) | Start a new game. Explore the Cistern and Ossuary, then cross the Bell Causeway. | The aqueduct, culvert and inspection vault loop back to the Court. |
+| II · [The Bell Tower](#chapter-ii--the-bell-tower) | Enter the Bell Keep through the raised portcullis. | The south arch leads back to the Court. |
+| Interlude · [Santa María de Bonaval](#santa-maría-de-bonaval--the-fourth-place-at-table) | Enter the Abbey of Two Hours from the Lower Nave. Take the blue gateway before the font. | Leave by the rose-window portal and follow the lanterns south to the blue gate. |
+| III · [The Kiln of Ash](#chapter-iii--the-kiln-of-ash) | Descend the Belfry Shaft after the fight in the sanctum. | Take the Archive Service Stair to the Tower. |
+| IV · [The Hollow Beyond — The Inverted Quay](#the-inverted-quay) | From the Act I checkpoint, go north through the Great Ashen Gate. | Take the arch at the foot of the Wind Stair. |
+| V · [The Orchard of Voices](#the-orchard-of-voices) | Knock at the north-west Lockyard door, then use it again. | The southern arch returns to the Lockyard. |
+| VI · [The Register](#the-register) | Use the north-east root stair beyond the Mother Tree. | Ride the page back to the garden and follow the Orchard exit. |
+| VII · [The Long Relay](#the-long-relay) | Ride the garden lift after the Walking Press. Use the brass mailbox east of the path. | Take the mail car to the Register stop and use the arch behind it. |
+| VIII · [The Grey Reach](#the-grey-reach) | Finish the relief ride, take the mail car from Junction to the Register stop and climb the east ladder. | Use the south arch behind the watch fire to return to the tram. |
+
+**Other optional routes** include [the Stillhouse](#the-stillhouse) off the Clockwork Gallery, [the Abbey of Two Hours](#abbey-of-two-hours) inside the Tower and [the Blind Post](#the-blind-post) beneath the Foundry Rim. Each is part of its surrounding chapter. The full monastery has its own map and checkpoint.
+
 ## What's new
+
+- **Chapter VIII opens beyond the city wall.** Explore [The Grey Reach](#the-grey-reach), probe distortions in the marsh and repair a listening station. Your choices in the Relay determine who answers. The new chapter includes the original adaptive score **Fields of Static**.
 
 - **Chapter VII takes you underground.** Ride the mail car into [The Long Relay](#the-long-relay), work a shift in Dispatch and find out who's still answering the tubes. Includes an original adaptive score, **Between Stations**.
 
@@ -239,9 +259,42 @@ Follow the east line to the **Lung**. The pipes on the table mirror the ones und
 
 ![The upper works from Outfall](assets/gallery/relay-shaft.png)
 
-The relief car runs from **Outfall** back to Junction. Take the mail car home and visit Seraphina’s desk in the garden for the Night Roll.
+The relief car runs from **Outfall** back to Junction. Take the mail car to the Register stop. Use the arch to visit Seraphina’s desk in the garden for the Night Roll, or climb the east ladder to Chapter VIII.
 
 **Between Stations** builds its rhythm from wheel clicks and pneumatic hisses. The two 80-second loops share a 96 BPM pulse so the alarm can bring in the heavier beat without restarting the music. The [score generator](tools/relay_score.py) uses NumPy, SciPy and FFmpeg. Both tracks ship with the game.
+
+## The Grey Reach
+
+**Act II, Chapter VIII · The wire outside the wall.** At the end of the Long Relay, ride the relief car to Junction. Board the mail car for the Register. At the stop, look east for the ladder marked **Grey Reach** and press **E**. The arch beside it still goes to the garden.
+
+![The Grey Crown above the listening horns and the station’s rooftop receiver room](assets/gallery/reach-masthead.png)
+
+Read Mara’s field note beside the **watch fire**. Beyond the shelter, the road splits. Recover a copper coil from the western mail wreck and a tuning reed from the eastern pump works in either order. You can visit the northern listening station early to hear the signal before repairing the transmitter.
+
+| West · Mail wreck | East · Old Sluice-Pump Works |
+| --- | --- |
+| ![The wreck’s copper coil behind pockets of distorted air](assets/gallery/reach-coil.png) | ![The jammed water wheel above the flooded pump house](assets/gallery/reach-millrace.png) |
+
+- **Listen for clicks.** Aim and press **5** or **RB** to throw an iron button. It quiets a fold for ten seconds. At the pump works it triggers the vortex instead. Wait for the discharge before crossing. Hunters hear the impact too.
+- **Watch the wires.** You get 14 seconds of warning before a wire storm. Follow the compass to cover and check for **Sheltered** on the HUD. The ten-second surge passes, and the compass resumes your objective.
+- **Explore above the wheel.** Try the west counterweight pan or investigate the roof brake. The high pipe bridge leads toward the sluice-keeper’s cache. Look for a postwoman’s bag back along the rail line.
+
+![A hunter crossing the wet flats as a wire storm closes in](assets/gallery/reach-storm.png)
+
+Fit both parts downstairs at the **listening station**. The outdoor stair on the east side leads to the glass observation room. The voices you hear depend on whom you brought home from the Relay. Listen through the call before choosing who should hear your reply. The choice is permanent within that save.
+
+![Looking south from the observation deck across the road to the city](assets/gallery/reach-horizon.png)
+
+Follow the wire back to the watch fire to sign the log. The southern arch takes you down to the Long Relay. You can also leave early and return to finish the crossing.
+
+<details>
+<summary>After the transmission · screenshot</summary>
+
+![Walkers carrying lamps down the road after a broadcast](assets/gallery/reach-home.png)
+
+</details>
+
+**Fields of Static** is an original 75 BPM score built from bent strings, a distant reed and a heartbeat rhythm. Two synchronized 102.4-second loops carry the music from exploration into storms and combat. The [score generator](tools/reach_score.py) rebuilds both tracks.
 
 ## Finding your way
 
@@ -262,7 +315,7 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `WASD` / Mouse | Move / Look |
 | `Shift` / `C` (`Alt`) / `Space` | Sprint / Aether Dash / Jump (coyote time + ledge mantle) |
 | Hold `Ctrl` | Tread carefully for precise footing and quieter landings from short jumps. Hard falls still make noise and deal normal damage. |
-| `5` / right bumper | Fire the Last Word in Chapter VI |
+| `5` / right bumper | Fire the Last Word in Chapter VI or throw an iron button in Chapter VIII. Both use the same rebindable key. |
 | `1` / `2` / `3` / `4` | Runed Cleaver-Axe / Briar Arbalest / Cinder Thurible / Voltaic Tuning Fork |
 | `LMB` | Attack / Fire / Hurl held object |
 | `RMB` | Frost Bolt (10 Blue Mana) — freezes foes, water channels, spouts, and steam pipes |
