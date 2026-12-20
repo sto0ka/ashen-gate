@@ -8,7 +8,7 @@ const SCHEMA_VERSION := 2
 # Stable numeric indices used by legacy saves and the automap.
 const CHAPTER_IDS := [
 	"ch1_court", "ch2_tower", "ch3_kiln", "bonaval", "ch4_hollow", "ch5_orchard",
-	"ch6_register", "ch7_relay", "ch8_reach", "ch9_glass", "ch10_breach", "ch11_cathedral", "ch12_house", "ch13_iron", "ch14_flesh", "ch15_watch",
+	"ch6_register", "ch7_relay", "ch8_reach", "ch9_glass", "ch10_breach", "ch11_cathedral", "ch12_house", "ch13_iron", "ch14_flesh", "ch15_watch", "ch16_expedition",
 ]
 const DIFFICULTIES := ["Story", "Cinder-Breaker", "Torment"]
 const WORD_KEYS := [KEY_5, KEY_V, KEY_T, KEY_B, KEY_Z]

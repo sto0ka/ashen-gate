@@ -132,8 +132,16 @@ const CHAPTERS := {
 		"title":"THE CITY THAT WATCHES", "subtitle":"Nine windows",
 		"acoustics":"cathedral", "music_profile":"ch15_watch", "map_bounds":Rect2(-58,-58,116,100),
 		"landmark_offset":Vector3.ZERO, "map_caption":"Ward • Curfew Arsenal • Tribunal",
-		"default_spawn":Vector3(0,.08,32), "next_chapter":"",
+		"default_spawn":Vector3(0,.08,32), "next_chapter":"ch16_expedition",
 		"script":preload("res://scripts/chapters/chapter_15_watch.gd"),
+	},
+	"ch16_expedition": {
+		"id":"ch16_expedition", "index":16, "chapter_num":"ACT III   •   CHAPTER XVI",
+		"title":"THE BLACK EXPEDITION", "subtitle":"The fourth interval",
+		"acoustics":"cathedral", "music_profile":"ch16_expedition", "map_bounds":Rect2(-34,-68,68,114),
+		"landmark_offset":Vector3.ZERO, "map_caption":"Glass Basin • Listening Wall • First Column",
+		"default_spawn":Vector3(0,.08,35), "next_chapter":"",
+		"script":preload("res://scripts/chapters/chapter_16_expedition.gd"),
 	},
 }
 

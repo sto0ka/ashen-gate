@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Chapter XIII](#the-iron-pilgrimage) · [Chapter XIV](#the-fleshworks) · [Chapter XV](#the-city-that-watches) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Chapter XIII](#the-iron-pilgrimage) · [Chapter XIV](#the-fleshworks) · [Chapter XV](#the-city-that-watches) · [Chapter XVI](#the-black-expedition) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -14,7 +14,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 ./run.sh
 ```
 
-The campaign runs through **Chapter XV, [The City That Watches](#the-city-that-watches)**. Finished the First Engine? Take the optic lift at its north end to climb into the city. To reach the Fleshworks, load a stopped train save and look to the right of the firebox for the feed pipe. If you’ve finished the House of Yesterday, head back down the drive. The Iron Line mirror is east of the way back to Merrow. Finished the Drowned Cathedral? Take the east mirror in the crossing, just beside the north gate. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
+The campaign runs through **Chapter XVI, [The Black Expedition](#the-black-expedition)**. After the Tribunal verdict, take the north road just east of the Tribunal entrance in the square. Finished the First Engine? Take the optic lift at its north end to climb into the city. To reach the Fleshworks, load a stopped train save and look to the right of the firebox for the feed pipe. If you’ve finished the House of Yesterday, head back down the drive. The Iron Line mirror is east of the way back to Merrow. Finished the Drowned Cathedral? Take the east mirror in the crossing, just beside the north gate. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
 
 The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime or a one-time download of the official Linux runtime.
 
@@ -24,7 +24,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## Campaign routes
 
-**Fifteen chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
+**Sixteen chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
 
 | Chapter | Where to go | How to get back |
 | --- | --- | --- |
@@ -44,11 +44,13 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 | XIII · [The Iron Pilgrimage](#the-iron-pilgrimage) | Settle the master’s fate. At the south end of the drive, use the **Iron Line** mirror beside the Merrow mirror. | The mirror at the rear of the sleeper leads back to the estate throughout the journey. |
 | XIV · [The Fleshworks](#the-fleshworks) | Wait for the train to stop at Hoarfrost Halt. Use the feed pipe in the engine chapel. If the pump is cold, prime it with **E** first. | The south pipe in the breathing hall brings you back beside the firebox. |
 | XV · [The City That Watches](#the-city-that-watches) | Settle the Mother Valve, then take the optic lift at the north end of the First Engine. | The south optic lift returns you to the First Engine at any time. |
+| XVI · [The Black Expedition](#the-black-expedition) | Deliver the Tribunal verdict and take the north road on the east side of the entrance. | Walk south through the camp arch to return to Toll Street. |
 
 **Other optional routes** include [the Stillhouse](#the-stillhouse) off the Clockwork Gallery, [the Abbey of Two Hours](#abbey-of-two-hours) inside the Tower and [the Blind Post](#the-blind-post) beneath the Foundry Rim. Each is part of its surrounding chapter. The full monastery has its own map and checkpoint.
 
 ## What's new
 
+- **Chapter XVI follows the missing expedition.** Read the first column’s signals, lure hunters with the horns and decide how to bring the survivors home. [Explore the Glass Basin](#the-black-expedition).
 - **Chapter XV enters a city under martial law.** A 24-second watch and its six-second sweep govern the streets. Get past the toll, gather the witness list and steal the command seal, and face the Tribunal. [Enter the city](#the-city-that-watches).
 - **Chapter XIV descends below the Hollow.** The machine that grows the train’s hearts also rents out eyes. Follow its breath through [The Fleshworks](#the-fleshworks) and decide who gets to see through them.
 - **Chapter XIII takes the Iron Line north.** Cross a moving cathedral train, bring its boiler back to life and hear the passengers’ accounts before you decide what to do with the master’s ticket. [Board the train](#the-iron-pilgrimage).
@@ -512,6 +514,26 @@ The south optic lift at the edge of the Square descends back to the First Engine
 
 **Nine Windows** is an original 6/8 score — a toll on a shutter, an answer from the next street and a missed reply. Four 24-second patrols follow the watch cycle, and a second layer of marching boots and brushed drums enters with the sweep. The [score generator](tools/watch_score.py) renders two synchronized 96-second loops.
 
+## The Black Expedition
+
+**Act III, Chapter XVI · The fourth interval.** At the snow line the column’s tracks stop. Beyond the last tents, the ground is warm enough to sleep on. Someone in the buried city is answering the horns.
+
+![The second column’s camp in the glass forest](assets/gallery/expedition-camp.png)
+
+Read the field book by the tents. Its clue gives the order of the three horns. For help, climb the west stair and focus the survey lens. The answering horn will light up and the compass will point to it.
+
+Every twelve seconds, an amber ring travels across the basin. **Stand still when it reaches you** or the glass repeats your footsteps for the hunters. The lookout is high enough to escape the wave. Ring a solved horn again to draw hunters away from your next stop.
+
+| From the lookout | The Listening Wall |
+| :---: | :---: |
+| ![A view across the basin from the west platform](assets/gallery/expedition-lens.png) | ![The horn below the Listening Wall](assets/gallery/expedition-wall.png) |
+
+Beyond the wall, find Eda and hear what happened to the first column. The two northern signal posts offer different ways home. Use the same post twice within four seconds to confirm. The south road back to the city stays open throughout.
+
+![The suspended seed above the first column’s refuge](assets/gallery/expedition-city.png)
+
+**The Fourth Interval** pairs ringing glass and a low reed with a field drum that joins during the wave and in combat. The [score generator](tools/expedition_score.py) renders both 96-second loops.
+
 ## Finding your way
 
 Press **Tab** to locate the gold objective ring. The compass shows horizontal distance and tells you when the target is above or below you. The map labels the main landmarks and adds each optional route when you find its entrance. Look for **Return open** when the shortcut is ready.
@@ -551,6 +573,8 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `Escape` | Pause & Settings Menu (sensitivity, difficulty, Vulkan graphics toggles) |
 
 ## Verification suites
+
+The [Black Expedition route](tests/expedition.gd) checks both verdicts, travel from older saves, the survey stairs, sound detection, decoys, the two signals and a hidden discovery.
 
 The [City That Watches route](tests/watch.gd) checks both Mother Valve endings, the optic lift, all four ways past the toll and the south return. The [Lamplighters’ Ward](tests/watch_ward.gd), [Curfew Arsenal](tests/watch_arsenal.gd) and [Tribunal verdict](tests/watch_verdict.gd) suites cover each district’s objective and the finale checkpoint.
 The [Fleshworks route](tests/flesh.gd) checks both tickets, older saves, the return pipe and the finale checkpoint. Separate suites cover [riding the pistons](tests/flesh_pistons.gd), the [lungs](tests/flesh_lung.gd), [nerve loom](tests/flesh_loom.gd) and [First Engine](tests/flesh_core.gd).

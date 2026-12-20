@@ -200,7 +200,7 @@ func _run():
 		game._state().watch_phase = .82
 		game._update_puzzles(.1)
 		check(game.level_root.get_meta("watch_square").sweep.visible==(outcome=="witness"),"curfew reflects verdict after reload")
-		check(Nav.current(game).target==City.Lift.UPPER,"route back after judgement")
+		check(Nav.current(game).target==City.Road.CITY,"north road after judgement")
 	game.audio_3d.stop_all()
 	game.queue_free()
 	await process_frame

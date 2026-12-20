@@ -1,4 +1,5 @@
 extends RefCounted
+const Road = preload("res://scripts/chapters/expedition_road.gd")
 const Lift = preload("res://scripts/chapters/watch_lift.gd")
 const Square = preload("res://scripts/chapters/watch_square.gd")
 const PARTS := {
@@ -33,6 +34,7 @@ static func build(game,st: Dictionary):
 	sky.set_shader_parameter("zenith",Color("0c152a"))
 	sky.set_shader_parameter("horizon",Color("a8725b"))
 	Lift.build(game,st,true)
+	Road.build(game,false)
 	for part in PARTS.values():
 		part.build(game,root,st)
 	var checked := {}
@@ -74,6 +76,9 @@ static func _district(p: Vector3) -> String:
 
 
 static func interact(game,use := false) -> String:
+	var road := Road.interact(game,use,false)
+	if road!="":
+		return road
 	var lift := Lift.interact(game,use,true)
 	if not lift.is_empty():
 		return lift
@@ -93,6 +98,8 @@ static func guide(game,st: Dictionary) -> Dictionary:
 	if key in ["ward","arsenal"] and st[key+"_done"]:
 		return {"text":"RETURN TO THE SQUARE","target":Vector3(signf(p.x)*11,0,0)}
 	if st.verdict_done:
+		if not game.level_states.get("ch16_expedition",{}).get("expedition_done",false):
+			return {"text":"NORTH ROAD  •  BLACK EXPEDITION","target":Road.CITY}
 		return {"text":"EXPLORE  •  SOUTH LIFT TO FLESHWORKS","target":Lift.UPPER}
 	if key!="square":
 		return PARTS[key].guide(st)
