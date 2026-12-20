@@ -8,11 +8,13 @@ static func current(game) -> Dictionary:
 	var st: Dictionary = game._state()
 	# Preserve local guidance on moving lifts and trams. Once at a junction,
 	# completed districts always lead forward, even on a long backtrack.
+	if game.chapter_id == "ch13_iron":
+		return preload("res://scripts/chapters/chapter_13_iron.gd").guide(game,st)
 	if game.chapter_id == "ch12_house":
 		return preload("res://scripts/chapters/chapter_12_house.gd").guide(game,st)
 	if game.chapter_id == "ch11_cathedral":
 		return preload("res://scripts/chapters/chapter_11_cathedral.gd").guide(game,st)
-	if game.level_states.get("ch12_house", {}).get("house_done", false) and game.chapter_id != "bonaval":
+	if game.level_states.get("ch13_iron", {}).get("engine_done", false) and game.chapter_id != "bonaval":
 		return {"text": "THE CITY ANSWERED  ·  EXPLORE FREELY", "target": null}
 	match game.chapter_id:
 		"ch4_hollow":

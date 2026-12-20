@@ -38,6 +38,7 @@ const ROOM_SEEDS := {
 		Vector3(21, 0, 5), Vector3(27, -0.65, 5), Vector3(0, 0, -30),
 		Vector3(0, 0, -40), Vector3(7.4, 7.8, 32), Vector3(-25, 0, 28), Vector3(-10, 0, 30),
 	],
+	"ch13_iron": [Vector3(0,0,29),Vector3(0,0,-6),Vector3(0,0,-35)],
 	"ch12_house": [Vector3(0,0,38),Vector3.ZERO,Vector3(-18,0,0),Vector3(18,0,0),Vector3(0,0,-19)],
 	"ch11_cathedral": [Vector3(0,14,45),Vector3(0,0,45),Vector3(0,0,20),Vector3.ZERO,
 		Vector3(-18,0,0),Vector3(18,0,0),Vector3(0,0,-18)],
@@ -59,6 +60,7 @@ const WATER_SURFACES := {
 	"ch2_tower": [],
 	"ch3_kiln": ["aqueduct_pool", "trough_water", "slag_river", "smeltery_magma"],
 	"ch10_breach": [],
+	"ch13_iron": [],
 	"ch12_house": [],
 	"ch11_cathedral": [],
 }
@@ -147,6 +149,8 @@ func _run() -> void:
 
 func _progress(chapter: String, state: Dictionary) -> void:
 	match chapter:
+		"ch13_iron":
+			state.merge({"freight_done":true,"iron_heat":true},true)
 		"ch12_house":
 			state.merge({"yesterday":true,"workshop_done":true,"garden_done":true},true)
 		"ch11_cathedral":

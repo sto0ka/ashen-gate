@@ -11,6 +11,7 @@ const PARTS := {
 }
 const LABELS := {"workshop_done":"The brass escapement","garden_done":"The living key","house_done":"The House of Yesterday"}
 const ARRIVAL := Vector3(0,.08,38)
+const TRAIN := Vector3(7,0,42)
 const NORTH := Vector3(0,0,-15.5)
 
 
@@ -24,6 +25,16 @@ static func build(game, st: Dictionary):
 	var rt := {"cooldown":0.0,"elapsed":0.0}
 	root.set_meta("house",rt)
 	Court.build(game,rt)
+	rt.train = Court.mirror(game,TRAIN+Vector3.BACK*.58,"IRON LINE",PI)
+	var platform := Marker3D.new()
+	root.add_child(platform)
+	platform.position = Vector3(7,.08,38)
+	game.story_director.register_arrival("from_iron",platform)
+	var train := L.add_transition_zone(root,Transform3D(Basis(),TRAIN+Vector3.UP*1.6),Vector3(2.8,3.2,.45),"to_iron")
+	game.story_director.register_transition(train,train.get_meta("aperture"),{
+		"id":"to_iron","destination":"ch13_iron","label":"THE IRON PILGRIMAGE",
+		"arrival_id":"from_house","safe_return_id":"from_iron","direction_local":Vector3.BACK,
+		"is_open":func():return st.house_done})
 	Keepsake.build(game,rt,st)
 	var marker := Marker3D.new()
 	root.add_child(marker)
@@ -46,6 +57,7 @@ static func _ready_gate(st: Dictionary) -> bool:
 
 
 static func _sync(game,st: Dictionary,rt: Dictionary):
+	rt.train.visible = st.house_done
 	var unlocked := _ready_gate(st)
 	rt.inner.position.y = 10 if unlocked else 3
 	rt.inner.collision_layer = 0 if unlocked else L.LAYER_WORLD
@@ -146,6 +158,10 @@ static func _wing(p: Vector3) -> String:
 static func interact(game, use := false) -> String:
 	var p: Vector3 = game.player.position
 	var st: Dictionary = game._state()
+	if st.house_done and p.distance_to(TRAIN)<2.35:
+		if use:
+			game.story_director.request_transition("to_iron")
+		return "[ E ] BOARD THE IRON LINE"
 	if p.distance_to(Court.RETURN)<2.35:
 		if use:
 			game.story_director.request_transition("to_merrow")
@@ -178,6 +194,8 @@ static func guide(game,st: Dictionary) -> Dictionary:
 			return {"text":"RETURN THROUGH THE COURT","target":NORTH}
 		if p.z<23 and not st.yesterday:
 			return {"text":"[ T ] OPEN THE DRIVE IN YESTERDAY","target":Court.GATE}
+		if not game.level_states.get("ch13_iron",{}).get("engine_done",false):
+			return {"text":"BOARD THE IRON LINE  •  SOUTH DRIVE","target":TRAIN}
 		return {"text":"RETURN TO MERROW  •  SOUTH MIRROR","target":Court.RETURN}
 	if p.z>23:
 		return {"text":"CROSS THE DRIVE" if st.yesterday else "[ T ] ENTER YESTERDAY","target":Court.GATE}

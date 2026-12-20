@@ -23,5 +23,6 @@ Use the references as inspiration for original Ashen Gate settings, characters, 
 Starting with XII, give each game-inspired chapter an optional, recognisable object or interaction that fits the world. A player who explores out of curiosity should be able to find it without a quest marker. Keep its location out of the screenshot gallery. Use original models, sounds and names. Save discoveries and check both a first visit and a reload.
 
 - **XII · The House of Yesterday** includes a small nod to the time-shifting mansion in *Dishonored 2*. The clue is a piece of undelivered mail.
+- **XIII · The Iron Pilgrimage** takes a cue from *Metro Exodus*. A hand-wound receiver, round-lensed respirator and four guitar chords reward a close look through the sleeper.
 - **Earlier chapter pass, starting with VII · The Long Relay**. Hide a retired orange-and-charcoal pressure suit with a brass chest gauge and a red handwheel in a maintenance recess. It should reward looking past the tram or freight route. This is the planned *Half-Life* nod.
 - **Following chapters**. Choose a tribute when the inspiration and chapter mechanic are settled. Check each location from the normal route so that a player can miss it without missing any story objective.

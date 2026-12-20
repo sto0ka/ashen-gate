@@ -108,8 +108,16 @@ const CHAPTERS := {
 		"title":"THE HOUSE OF YESTERDAY", "subtitle":"A waltz for an empty stair",
 		"acoustics":"cathedral", "music_profile":"ch12_house", "map_bounds":Rect2(-58,-52,116,100),
 		"landmark_offset":Vector3.ZERO,"map_caption":"Workshop • Clock Court • Conservatory",
-		"default_spawn":Vector3(0,.08,38), "next_chapter":"",
+		"default_spawn":Vector3(0,.08,38), "next_chapter":"ch13_iron",
 		"script":preload("res://scripts/chapters/chapter_12_house.gd"),
+	},
+	"ch13_iron": {
+		"id":"ch13_iron", "index":13, "chapter_num":"ACT III   •   CHAPTER XIII",
+		"title":"THE IRON PILGRIMAGE", "subtitle":"Night mail for the uncounted",
+		"acoustics":"cathedral", "music_profile":"ch13_iron", "map_bounds":Rect2(-32,-68,64,106),
+		"landmark_offset":Vector3.ZERO, "map_caption":"Sleeper • Freight • Engine chapel",
+		"default_spawn":Vector3(0,.08,29), "next_chapter":"",
+		"script":preload("res://scripts/chapters/chapter_13_iron.gd"),
 	},
 }
 

@@ -7,6 +7,8 @@ func _initialize():
 
 
 func _run():
+	var radio := Sound._render_story("field_radio",6.,22050)
+	assert(radio.size()==132300 and absf(radio[22050])>.00001)
 	var whistle := Sound._render_story("iron_whistle",4.2,22050)
 	assert(whistle.size()==92610 and whistle[11025]!=0. and absf(whistle[-1])<.01)
 	var audio = Sound.new()
@@ -50,6 +52,11 @@ func _run():
 		var stream = audio._streams["music_ch11_cathedral_" + layer]
 		assert(stream.loop and absf(stream.get_length() - 96.) < .001)
 		assert(absf(stream.get_length() - Sound.loop_seconds("ch11_cathedral")) < .001)
+	audio.set_chapter("ch13_iron")
+	assert(audio.is_chapter_ready("ch13_iron"))
+	for layer in ["combat","ambient"]:
+		var stream = audio._streams["music_ch13_iron_" + layer]
+		assert(stream.loop and absf(stream.get_length() - Sound.loop_seconds("ch13_iron")) < .001)
 	audio.set_chapter("ch12_house")
 	assert(audio.is_chapter_ready("ch12_house"))
 	for layer in ["combat", "ambient"]:
@@ -68,5 +75,5 @@ func _run():
 	await create_timer(.15).timeout
 	await process_frame
 	await process_frame
-	print("REGISTER, RELAY, REACH, GLASS, BREACH, CATHEDRAL AND HOUSE MUSIC PASS")
+	print("REGISTER, RELAY, REACH, GLASS, BREACH, CATHEDRAL, HOUSE AND IRON MUSIC PASS")
 	quit()

@@ -157,7 +157,7 @@ func _secret_count(state: Dictionary) -> int:
 	# These optional discoveries persist in chapter state, including older saves.
 	for key in ["shipyard_shortcut", "echo_cache_opened", "hosp_book", "hosp_sapling",
 			"mill_shortcut", "index_secret_open", "exchange_shortcut", "pump_stash",
-			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "house_keepsake", "garden_secret"]:
+			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "house_keepsake", "garden_secret"]:
 		if state.get(key, false) == true:
 			count += 1
 	var broken: Variant = state.get("broken")
@@ -191,7 +191,8 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 const BREACH_EXIT = preload("res://scripts/chapters/chapter_9_glass.gd").BREACH_EXIT
 const LANDMARKS := {
 	"ch9_glass": [["Breach gate",BREACH_EXIT.x,BREACH_EXIT.z],["Night lift",0,45],["Clinic",-39,-4],["Skyrail",39,-4],["House of Accounts",0,-44],["Glass Walk",0,9]],
-	"ch12_house": [["Mirror",0,41],["Clock Court",0,4],["Workshop",-34,0],["Conservatory",34,0],["Master’s rooms",0,-34]],
+	"ch13_iron": [["Rear mirror",0,32],["Sleeper",0,16],["Freight",0,-15],["Chapel",0,-49]],
+	"ch12_house": [["Iron Line",7,42],["Merrow",0,42],["Clock Court",0,4],["Workshop",-34,0],["Conservatory",34,0],["Master’s rooms",0,-34]],
 	"ch11_cathedral": [["Hour glass",8,-13],["Diving bell",0,45],["Crossing",0,0],["Pressure Works",-40,0],["Gillwrights",40,0],["Cathedral",0,-43]],
 	"ch10_breach": [["Diving bell",0,-50],["Return lift",0,52],["Sable Gate",0,20],["Weeping Foundry",0,-6],["Last Rampart",0,-32]],
 	"ch8_reach": [["Night lift",6,45],["Watch fire",-3,40],["Wreck",-32,-4],["Pump works",33,-4],["Listening station",0,-49],["Relay",0,52]],
@@ -208,7 +209,10 @@ const LANDMARKS := {
 func _draw_landmarks(bounds: Rect2, area: Rect2, chapter_id: String, state: Dictionary) -> void:
 	for item: Array in LANDMARKS.get(chapter_id, []):
 		var point := _point(Vector3(item[1], 0, item[2]), bounds, area)
-		var left: bool = item[1] < 0
+		# The two estate mirrors share a wall. Put their captions on opposite sides.
+		if chapter_id == "ch12_house" and item[0] == "Iron Line" and not state.get("house_done",false):
+			continue
+		var left: bool = item[1] < 0 or (chapter_id == "ch12_house" and item[0] == "Merrow")
 		var edge := Vector2(area.position.x - 14 if left else area.end.x + 14, point.y)
 		draw_line(point, edge, Color("8da5a875"), 1.0, true)
 		draw_circle(point, 2.5, Color("9fb6ba"))
