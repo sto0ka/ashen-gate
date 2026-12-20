@@ -1,5 +1,6 @@
 extends RefCounted
 ## Both wings share the same eight-second breath, including across saves.
+const Lift = preload("res://scripts/chapters/watch_lift.gd")
 const Pipe = preload("res://scripts/chapters/flesh_pipe.gd")
 const Hall = preload("res://scripts/chapters/flesh_hall.gd")
 const Core = preload("res://scripts/chapters/flesh_core.gd")
@@ -38,6 +39,7 @@ static func build(game,st: Dictionary):
 	sky.set_shader_parameter("horizon",Color("452539"))
 	sky.set_shader_parameter("moon_strength",.0)
 	Pipe.below(game)
+	Lift.build(game,st,false)
 	Hall.build(game,root,st)
 	for part in PARTS.values():
 		part.build(game,root,st)
@@ -50,6 +52,8 @@ static func _sync(game,st: Dictionary):
 	for key in CHECKS:
 		if st[key] and not rt[key]:
 			rt[key] = true
+			if key=="core_done":
+				game.level_root.get_meta("optic_lamp").visible = true
 			Hall.step(game,st,0.)
 			if st.lung_done and st.loom_done and key!="core_done":
 				game._sound_at("iron_release",Hall.NORTH,1.)
@@ -84,6 +88,9 @@ static func _part(p: Vector3) -> String:
 static func interact(game,use := false) -> String:
 	var st: Dictionary = game._state()
 	var p: Vector3 = game.player.position
+	var lift := Lift.interact(game,use,false)
+	if not lift.is_empty():
+		return lift
 	if p.distance_to(Pipe.RETURN)<2.2:
 		if use:
 			game.story_director.request_transition("to_train")
@@ -103,6 +110,8 @@ static func guide(game,st: Dictionary) -> Dictionary:
 	if wing in ["lung","loom"] and st[wing+"_done"]:
 		return {"text":"RETURN TO THE BREATHING HALL","target":Vector3(signf(p.x)*11,0,0)}
 	if st.core_done:
+		if not game.level_states.get("ch15_watch",{}).get("verdict_done",false):
+			return {"text":"NORTH OPTIC LIFT  •  THE CITY","target":Lift.LOWER}
 		return {"text":"ASCEND THROUGH THE SOUTH PIPE","target":Pipe.RETURN}
 	if PARTS.has(wing):
 		return PARTS[wing].guide(st)

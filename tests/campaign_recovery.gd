@@ -89,6 +89,8 @@ func run():
 	g.level_states.ch13_iron.engine_done = true
 	check(Nav.current(g).target != null,"Fleshworks still ahead")
 	g.level_states.ch14_flesh.core_done = true
+	check(Nav.current(g).target != null,"City still ahead")
+	g.level_states.ch15_watch.verdict_done = true
 	check(Nav.current(g).target == null, "exploration after completion")
 	check(g.map_overlay._secret_count({"cache":true,"shift_paid":true,"clinic_secret":true,"rail_stash":true}) == 4, "optional discoveries")
 	g.audio_3d.stop_all()

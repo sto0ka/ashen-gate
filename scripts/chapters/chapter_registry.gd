@@ -124,8 +124,16 @@ const CHAPTERS := {
 		"title":"THE FLESHWORKS", "subtitle":"The second sound",
 		"acoustics":"cathedral", "music_profile":"ch14_flesh", "map_bounds":Rect2(-56,-58,112,100),
 		"landmark_offset":Vector3.ZERO, "map_caption":"Lungs • Nerve Loom • First Engine",
-		"default_spawn":Vector3(0,.08,32), "next_chapter":"",
+		"default_spawn":Vector3(0,.08,32), "next_chapter":"ch15_watch",
 		"script":preload("res://scripts/chapters/chapter_14_flesh.gd"),
+	},
+	"ch15_watch": {
+		"id":"ch15_watch", "index":15, "chapter_num":"ACT III   •   CHAPTER XV",
+		"title":"THE CITY THAT WATCHES", "subtitle":"Nine windows",
+		"acoustics":"cathedral", "music_profile":"ch15_watch", "map_bounds":Rect2(-58,-58,116,100),
+		"landmark_offset":Vector3.ZERO, "map_caption":"Ward • Curfew Arsenal • Tribunal",
+		"default_spawn":Vector3(0,.08,32), "next_chapter":"",
+		"script":preload("res://scripts/chapters/chapter_15_watch.gd"),
 	},
 }
 

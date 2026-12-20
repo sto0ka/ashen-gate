@@ -121,7 +121,7 @@ func _run():
 			check(Save.read_save(true).level_states.ch14_flesh.core_choice=="blind","ending saved")
 			game._load_game(true)
 			await physics_frame
-			check(Nav.current(game).target==F.Pipe.RETURN,"return after reload")
+			check(Nav.current(game).target==F.Lift.LOWER,"city ahead after reload")
 			await _walk(Vector3(-11.8,0,-33))
 			await _walk(Vector3(0,0,-26))
 			await _walk(Vector3.ZERO)

@@ -38,6 +38,7 @@ const ROOM_SEEDS := {
 		Vector3(21, 0, 5), Vector3(27, -0.65, 5), Vector3(0, 0, -30),
 		Vector3(0, 0, -40), Vector3(7.4, 7.8, 32), Vector3(-25, 0, 28), Vector3(-10, 0, 30),
 	],
+	"ch15_watch": [Vector3(0,0,32),Vector3.ZERO,Vector3(-14,0,0),Vector3(14,0,0),Vector3(0,0,-18),Vector3(-10,-3.2,16),Vector3(9,4,16)],
 	"ch14_flesh": [Vector3(0,0,32),Vector3.ZERO,Vector3(-14,0,0),Vector3(14,0,0),Vector3(0,0,-18)],
 	"ch13_iron": [Vector3(0,0,29),Vector3(0,0,-6),Vector3(0,0,-35)],
 	"ch12_house": [Vector3(0,0,38),Vector3.ZERO,Vector3(-18,0,0),Vector3(18,0,0),Vector3(0,0,-19)],
@@ -61,6 +62,7 @@ const WATER_SURFACES := {
 	"ch2_tower": [],
 	"ch3_kiln": ["aqueduct_pool", "trough_water", "slag_river", "smeltery_magma"],
 	"ch10_breach": [],
+	"ch15_watch": [],
 	"ch14_flesh": [],
 	"ch13_iron": [],
 	"ch12_house": [],
@@ -151,6 +153,8 @@ func _run() -> void:
 
 func _progress(chapter: String, state: Dictionary) -> void:
 	match chapter:
+		"ch15_watch":
+			state.merge({"crossed":true,"ward_done":true,"arsenal_done":true,"watch_phase":.85},true)
 		"ch14_flesh":
 			state.merge({"lung_done":true,"loom_done":true,"pulse":.65},true)
 		"ch13_iron":

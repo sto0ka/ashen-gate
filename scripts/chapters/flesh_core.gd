@@ -572,7 +572,7 @@ static func _complete(game, st: Dictionary, rt: Dictionary, choice: String) -> v
 	game._story_event("core_" + choice, "THE FLESHWORKS", body, "")
 	_city(game, choice, hesk)
 	_banner(game, "THE CITY GOES BLIND" if choice == "blind" else "THE VALVE BEARS YOUR MARK", IRIS if choice == "blind" else BRASS)
-	game._message("RETURN UP THE FEED PIPE", 5.0)
+	game._message("NORTH OPTIC LIFT  •  THE CITY THAT WATCHES", 5.0)
 	_sync(st, rt)
 
 

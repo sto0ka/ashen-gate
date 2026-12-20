@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Chapter XIII](#the-iron-pilgrimage) · [Chapter XIV](#the-fleshworks) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Chapter XIII](#the-iron-pilgrimage) · [Chapter XIV](#the-fleshworks) · [Chapter XV](#the-city-that-watches) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -14,7 +14,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 ./run.sh
 ```
 
-The campaign runs through **Chapter XIV, [The Fleshworks](#the-fleshworks)**. Load a stopped train save and look to the right of the firebox for the feed pipe. If you’ve finished the House of Yesterday, head back down the drive. The Iron Line mirror is east of the way back to Merrow. Finished the Drowned Cathedral? Take the east mirror in the crossing, just beside the north gate. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
+The campaign runs through **Chapter XV, [The City That Watches](#the-city-that-watches)**. Finished the First Engine? Take the optic lift at its north end to climb into the city. To reach the Fleshworks, load a stopped train save and look to the right of the firebox for the feed pipe. If you’ve finished the House of Yesterday, head back down the drive. The Iron Line mirror is east of the way back to Merrow. Finished the Drowned Cathedral? Take the east mirror in the crossing, just beside the north gate. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
 
 The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime or a one-time download of the official Linux runtime.
 
@@ -24,7 +24,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## Campaign routes
 
-**Twelve chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
+**Fifteen chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
 
 | Chapter | Where to go | How to get back |
 | --- | --- | --- |
@@ -43,11 +43,13 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 | XII · [The House of Yesterday](#the-house-of-yesterday) | Settle the tide in Merrow, return to the crossing and use the mirror to the right of the cathedral gate. | Take the central mirror at the south end of the drive. If the grille is down, turn the hour with **T**. |
 | XIII · [The Iron Pilgrimage](#the-iron-pilgrimage) | Settle the master’s fate. At the south end of the drive, use the **Iron Line** mirror beside the Merrow mirror. | The mirror at the rear of the sleeper leads back to the estate throughout the journey. |
 | XIV · [The Fleshworks](#the-fleshworks) | Wait for the train to stop at Hoarfrost Halt. Use the feed pipe in the engine chapel. If the pump is cold, prime it with **E** first. | The south pipe in the breathing hall brings you back beside the firebox. |
+| XV · [The City That Watches](#the-city-that-watches) | Settle the Mother Valve, then take the optic lift at the north end of the First Engine. | The south optic lift returns you to the First Engine at any time. |
 
 **Other optional routes** include [the Stillhouse](#the-stillhouse) off the Clockwork Gallery, [the Abbey of Two Hours](#abbey-of-two-hours) inside the Tower and [the Blind Post](#the-blind-post) beneath the Foundry Rim. Each is part of its surrounding chapter. The full monastery has its own map and checkpoint.
 
 ## What's new
 
+- **Chapter XV enters a city under martial law.** A 24-second watch and its six-second sweep govern the streets. Get past the toll, gather the witness list and steal the command seal, and face the Tribunal. [Enter the city](#the-city-that-watches).
 - **Chapter XIV descends below the Hollow.** The machine that grows the train’s hearts also rents out eyes. Follow its breath through [The Fleshworks](#the-fleshworks) and decide who gets to see through them.
 - **Chapter XIII takes the Iron Line north.** Cross a moving cathedral train, bring its boiler back to life and hear the passengers’ accounts before you decide what to do with the master’s ticket. [Board the train](#the-iron-pilgrimage).
 - **Chapter XII lets you move between two hours of the same estate.** Grow a path across a fire, repair a clock and find out why Caelen’s master kept his name in the house. [See both hours](#the-house-of-yesterday).
@@ -474,6 +476,42 @@ The ribs open and close every eight seconds. The dial in the crossing and the **
 
 **The Second Sound** pairs low reeds and glass tones with a double heartbeat. The [original score](tools/flesh_score.py) runs for twelve breaths per loop, with a second layer that builds as you approach the heart.
 
+## The City That Watches
+
+**Act III, Chapter XV · Under martial law.** The optic lift at the north end of the First Engine carries you up through the roof of the Hollow into a city that never blinks. The watch sweeps the streets for the last **six seconds** of each **24-second cycle**. The HUD counts down the curfew, then flips to a **SWEEP** warning, and a bell rings just before the watch turns. Hold **Ctrl** to tread carefully when it does.
+
+![The toll square under the watch towers](assets/gallery/watch-square.png)
+
+The lift sets you down at the south edge of the **Square**, outside the cordon. A wounded guard keeps the toll on **Toll Street**, and the street runs north toward the Tribunal. There are four ways past him.
+
+- **Bargain.** Ask about his knee. If you can spare a healing flask, press **E** a second time to offer it.
+- **Tavern — The Last Round.** Borrow the delivery badge from under the till, then show it to the guard. He waves deliveries through.
+- **Rooftop.** Take the south stair to the roof walk and descend the stairs on the far side of the cordon.
+- **Drain.** Look for the cellar stairs behind the bar and follow the drain beneath the checkpoint.
+
+| The roof walk | The watch towers |
+| :---: | :---: |
+| ![The rooftop route over the toll gate](assets/gallery/watch-roof.png) | ![Looking up through the city haze](assets/gallery/watch-sky.png) |
+
+Once through, the city opens west and east. Visit either district first.
+
+- **West · Lamplighters’ Ward.** Collect the witness list at the cellar. Put out the lamps and turn the watch-globe aside, or lower the awnings from the rooftops to get the neighbours across.
+- **East · Curfew Arsenal.** Vent the boiler to disable the armoured guard, or climb the gantry and slip in through the skylight. Steal the Watch’s command seal.
+
+| The Lamplighters’ Ward | The Curfew Arsenal |
+| :---: | :---: |
+| ![The lamplit ward and its ledger](assets/gallery/watch-ward.png) | ![The arsenal behind its curfew gate](assets/gallery/watch-arsenal.png) |
+
+With both items in hand, enter the **Tribunal** through the north gate. The accused will only speak between sweeps. Hear their story and the magistrate’s before deciding what to do. The verdict takes a second press to confirm.
+
+On the way, look for the bookbinder’s shop across from the night ferry. Its last passengers need a few seconds of darkness.
+
+![The Tribunal at the north end of the city](assets/gallery/watch-tribunal.png)
+
+The south optic lift at the edge of the Square descends back to the First Engine at any time, so you can return to the Fleshworks and climb back without losing progress. Both endings of the Fleshworks lead here, and what Caelen did at the Mother Valve follows him into the city.
+
+**Nine Windows** is an original 6/8 score — a toll on a shutter, an answer from the next street and a missed reply. Four 24-second patrols follow the watch cycle, and a second layer of marching boots and brushed drums enters with the sweep. The [score generator](tools/watch_score.py) renders two synchronized 96-second loops.
+
 ## Finding your way
 
 Press **Tab** to locate the gold objective ring. The compass shows horizontal distance and tells you when the target is above or below you. The map labels the main landmarks and adds each optional route when you find its entrance. Look for **Return open** when the shortcut is ready.
@@ -514,6 +552,7 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 
 ## Verification suites
 
+The [City That Watches route](tests/watch.gd) checks both Mother Valve endings, the optic lift, all four ways past the toll and the south return. The [Lamplighters’ Ward](tests/watch_ward.gd), [Curfew Arsenal](tests/watch_arsenal.gd) and [Tribunal verdict](tests/watch_verdict.gd) suites cover each district’s objective and the finale checkpoint.
 The [Fleshworks route](tests/flesh.gd) checks both tickets, older saves, the return pipe and the finale checkpoint. Separate suites cover [riding the pistons](tests/flesh_pistons.gd), the [lungs](tests/flesh_lung.gd), [nerve loom](tests/flesh_loom.gd) and [First Engine](tests/flesh_core.gd).
 The [Iron Line route](tests/iron.gd) covers a pre-train save, both freight stairs, the chapel, a reload while braking and the return mirror. The [boiler](tests/iron_freight.gd) and [conductor](tests/iron_engine.gd) tests check both puzzle routes and both endings.
 

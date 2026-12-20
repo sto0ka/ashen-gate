@@ -25,5 +25,6 @@ Starting with XII, give each game-inspired chapter an optional, recognisable obj
 - **XII · The House of Yesterday** includes a small nod to the time-shifting mansion in *Dishonored 2*. The clue is a piece of undelivered mail.
 - **XIII · The Iron Pilgrimage** takes a cue from *Metro Exodus*. A hand-wound receiver, round-lensed respirator and four guitar chords reward a close look through the sleeper.
 - **XIV · The Fleshworks** nods to *Scorn* with an operator’s chair that takes a brass hand. The release follows the rhythm of the room.
+- **XV · The City That Watches** nods to *Thief* with a moss arrow, a coil of rope and a jewel that goes black in the shade, and to *Deus Ex* with an optician’s smoked lenses behind a four-digit lock. Both reward a detour and neither is needed for any objective.
 - **Earlier chapter pass, starting with VII · The Long Relay**. Hide a retired orange-and-charcoal pressure suit with a brass chest gauge and a red handwheel in a maintenance recess. It should reward looking past the tram or freight route. This is the planned *Half-Life* nod.
 - **Following chapters**. Choose a tribute when the inspiration and chapter mechanic are settled. Check each location from the normal route so that a player can miss it without missing any story objective.

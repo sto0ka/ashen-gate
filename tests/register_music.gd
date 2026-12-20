@@ -52,6 +52,12 @@ func _run():
 		var stream = audio._streams["music_ch11_cathedral_" + layer]
 		assert(stream.loop and absf(stream.get_length() - 96.) < .001)
 		assert(absf(stream.get_length() - Sound.loop_seconds("ch11_cathedral")) < .001)
+	audio.set_chapter("ch15_watch")
+	assert(audio.is_chapter_ready("ch15_watch"))
+	for layer in ["combat","ambient"]:
+		var stream = audio._streams["music_ch15_watch_" + layer]
+		assert(stream.loop and absf(stream.get_length()-96.)<.001)
+		assert(absf(stream.get_length() - Sound.loop_seconds("ch15_watch")) < .001)
 	audio.set_chapter("ch14_flesh")
 	assert(audio.is_chapter_ready("ch14_flesh"))
 	for cue in ["valve_breath", "choir_whisper", "vo_chime_echo"]:
@@ -83,5 +89,5 @@ func _run():
 	await create_timer(.15).timeout
 	await process_frame
 	await process_frame
-	print("REGISTER, RELAY, REACH, GLASS, BREACH, CATHEDRAL, HOUSE, IRON AND FLESHWORKS MUSIC PASS")
+	print("REGISTER, RELAY, REACH, GLASS, BREACH, CATHEDRAL, HOUSE, IRON, FLESHWORKS AND WATCH MUSIC PASS")
 	quit()
