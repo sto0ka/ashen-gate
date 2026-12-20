@@ -157,7 +157,7 @@ func _secret_count(state: Dictionary) -> int:
 	# These optional discoveries persist in chapter state, including older saves.
 	for key in ["shipyard_shortcut", "echo_cache_opened", "hosp_book", "hosp_sapling",
 			"mill_shortcut", "index_secret_open", "exchange_shortcut", "pump_stash",
-			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "house_keepsake", "garden_secret"]:
+			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "hand_found", "lung_secret", "loom_secret", "house_keepsake", "garden_secret"]:
 		if state.get(key, false) == true:
 			count += 1
 	var broken: Variant = state.get("broken")
@@ -191,7 +191,8 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 const BREACH_EXIT = preload("res://scripts/chapters/chapter_9_glass.gd").BREACH_EXIT
 const LANDMARKS := {
 	"ch9_glass": [["Breach gate",BREACH_EXIT.x,BREACH_EXIT.z],["Night lift",0,45],["Clinic",-39,-4],["Skyrail",39,-4],["House of Accounts",0,-44],["Glass Walk",0,9]],
-	"ch13_iron": [["Rear mirror",0,32],["Sleeper",0,16],["Freight",0,-15],["Chapel",0,-49]],
+	"ch14_flesh": [["Feed pipe",0,36],["Lungs",-31,0],["Nerve Loom",31,0],["First Engine",0,-36]],
+	"ch13_iron": [["Feed pipe",4,-61.65],["Rear mirror",0,32],["Sleeper",0,16],["Freight",0,-15],["Chapel",0,-49]],
 	"ch12_house": [["Iron Line",7,42],["Merrow",0,42],["Clock Court",0,4],["Workshop",-34,0],["Conservatory",34,0],["Master’s rooms",0,-34]],
 	"ch11_cathedral": [["Hour glass",8,-13],["Diving bell",0,45],["Crossing",0,0],["Pressure Works",-40,0],["Gillwrights",40,0],["Cathedral",0,-43]],
 	"ch10_breach": [["Diving bell",0,-50],["Return lift",0,52],["Sable Gate",0,20],["Weeping Foundry",0,-6],["Last Rampart",0,-32]],

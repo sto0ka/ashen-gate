@@ -3,6 +3,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const House = preload("res://scripts/chapters/house_court.gd")
 const Signs = preload("res://scripts/chapters/cathedral_crossing.gd")
+const Pipe = preload("res://scripts/chapters/flesh_pipe.gd")
 const Freight = preload("res://scripts/chapters/iron_freight.gd")
 const Chapel = preload("res://scripts/chapters/iron_engine.gd")
 const Vista = preload("res://scripts/chapters/iron_vista.gd")
@@ -13,7 +14,7 @@ const CHECKS := {"freight_done":"Steam restored","engine_done":"The last ticket"
 
 
 static func default_state() -> Dictionary:
-	var st := {"iron_speed":1.0,"iron_seen":false,"iron_radio":false}
+	var st := {"pipe_primed":false,"iron_speed":1.0,"iron_seen":false,"iron_radio":false}
 	st.merge(Freight.default_state())
 	st.merge(Chapel.default_state())
 	return st
@@ -37,6 +38,7 @@ static func build(game,st: Dictionary):
 	Sleeper.build(game,root,st)
 	Freight.build(game,root,st)
 	Chapel.build(game,root,st)
+	Pipe.train(game,st,rt)
 	var shield := StandardMaterial3D.new()
 	shield.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	shield.albedo_color = Color(.52,.71,.91,.06)
@@ -66,6 +68,7 @@ static func build(game,st: Dictionary):
 
 
 static func _sync(game,st: Dictionary,rt: Dictionary):
+	rt.pipe.visible = st.engine_stopped
 	rt.door.visible = not st.freight_done
 	rt.door.collision_layer = 0 if st.freight_done else L.LAYER_WORLD
 	rt.sign.visible = not st.freight_done
@@ -95,6 +98,9 @@ static func interact(game,use := false) -> String:
 		if use:
 			game.story_director.request_transition("to_estate")
 		return "[ E ] RETURN TO THE ESTATE"
+	var pipe_hint := Pipe.use_train(game,game._state(),use)
+	if not pipe_hint.is_empty():
+		return pipe_hint
 	if p.z>=0:
 		return Sleeper.interact(game,use)
 	var hint := Chapel.interact(game,use) if p.z < -30 else Freight.interact(game,use)
@@ -105,6 +111,9 @@ static func interact(game,use := false) -> String:
 
 static func guide(game,st: Dictionary) -> Dictionary:
 	if st.engine_stopped:
+		if not game.level_states.get("ch14_flesh",{}).get("core_done",false):
+			var cold: bool = st.engine_choice!="ride" and not st.pipe_primed
+			return {"text":"PRIME THE COLD FEED PIPE" if cold else "DESCEND THROUGH THE FEED PIPE","target":Pipe.HATCH}
 		return {"text":"RETURN THROUGH THE REAR MIRROR","target":RETURN}
 	if st.freight_done:
 		return Chapel.guide(st)

@@ -88,7 +88,7 @@ func _run():
 	var distance: float = rt.travel
 	game._update_puzzles(.1)
 	check(game._state().engine_stopped and rt.travel==distance,"halt after reload")
-	check(game._state().iron_radio and Nav.current(game).target==Line.RETURN,"return guide and discovery")
+	check(game._state().iron_radio and Nav.current(game).target==Line.Pipe.HATCH,"feed pipe guide and discovery")
 	game.player.position = Vector3(0,0,-33)
 	await _walk(Vector3(0,0,-21))
 	await _walk(Vector3(3,0,-19))

@@ -116,8 +116,16 @@ const CHAPTERS := {
 		"title":"THE IRON PILGRIMAGE", "subtitle":"Night mail for the uncounted",
 		"acoustics":"cathedral", "music_profile":"ch13_iron", "map_bounds":Rect2(-32,-68,64,106),
 		"landmark_offset":Vector3.ZERO, "map_caption":"Sleeper • Freight • Engine chapel",
-		"default_spawn":Vector3(0,.08,29), "next_chapter":"",
+		"default_spawn":Vector3(0,.08,29), "next_chapter":"ch14_flesh",
 		"script":preload("res://scripts/chapters/chapter_13_iron.gd"),
+	},
+	"ch14_flesh": {
+		"id":"ch14_flesh", "index":14, "chapter_num":"ACT III   •   CHAPTER XIV",
+		"title":"THE FLESHWORKS", "subtitle":"The second sound",
+		"acoustics":"cathedral", "music_profile":"ch14_flesh", "map_bounds":Rect2(-56,-58,112,100),
+		"landmark_offset":Vector3.ZERO, "map_caption":"Lungs • Nerve Loom • First Engine",
+		"default_spawn":Vector3(0,.08,32), "next_chapter":"",
+		"script":preload("res://scripts/chapters/chapter_14_flesh.gd"),
 	},
 }
 

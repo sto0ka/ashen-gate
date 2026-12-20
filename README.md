@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Chapter XIII](#the-iron-pilgrimage) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Chapter XIII](#the-iron-pilgrimage) · [Chapter XIV](#the-fleshworks) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -14,7 +14,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 ./run.sh
 ```
 
-The campaign runs through **Chapter XIII, [The Iron Pilgrimage](#the-iron-pilgrimage)**. If you’ve finished the House of Yesterday, head back down the drive. The Iron Line mirror is east of the way back to Merrow. Finished the Drowned Cathedral? Take the east mirror in the crossing, just beside the north gate. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
+The campaign runs through **Chapter XIV, [The Fleshworks](#the-fleshworks)**. Load a stopped train save and look to the right of the firebox for the feed pipe. If you’ve finished the House of Yesterday, head back down the drive. The Iron Line mirror is east of the way back to Merrow. Finished the Drowned Cathedral? Take the east mirror in the crossing, just beside the north gate. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
 
 The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime or a one-time download of the official Linux runtime.
 
@@ -42,11 +42,13 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 | XI · [The Drowned Cathedral](#the-drowned-cathedral) | Defeat the Gate-Lord and board the diving bell on the north rampart with **E**. | Follow the glass passage south to the bell and press **E** to return to the Breach. |
 | XII · [The House of Yesterday](#the-house-of-yesterday) | Settle the tide in Merrow, return to the crossing and use the mirror to the right of the cathedral gate. | Take the central mirror at the south end of the drive. If the grille is down, turn the hour with **T**. |
 | XIII · [The Iron Pilgrimage](#the-iron-pilgrimage) | Settle the master’s fate. At the south end of the drive, use the **Iron Line** mirror beside the Merrow mirror. | The mirror at the rear of the sleeper leads back to the estate throughout the journey. |
+| XIV · [The Fleshworks](#the-fleshworks) | Wait for the train to stop at Hoarfrost Halt. Use the feed pipe in the engine chapel. If the pump is cold, prime it with **E** first. | The south pipe in the breathing hall brings you back beside the firebox. |
 
 **Other optional routes** include [the Stillhouse](#the-stillhouse) off the Clockwork Gallery, [the Abbey of Two Hours](#abbey-of-two-hours) inside the Tower and [the Blind Post](#the-blind-post) beneath the Foundry Rim. Each is part of its surrounding chapter. The full monastery has its own map and checkpoint.
 
 ## What's new
 
+- **Chapter XIV descends below the Hollow.** The machine that grows the train’s hearts also rents out eyes. Follow its breath through [The Fleshworks](#the-fleshworks) and decide who gets to see through them.
 - **Chapter XIII takes the Iron Line north.** Cross a moving cathedral train, bring its boiler back to life and hear the passengers’ accounts before you decide what to do with the master’s ticket. [Board the train](#the-iron-pilgrimage).
 - **Chapter XII lets you move between two hours of the same estate.** Grow a path across a fire, repair a clock and find out why Caelen’s master kept his name in the house. [See both hours](#the-house-of-yesterday).
 - **Chapter XI takes Caelen beneath the sea.** Descend through Merrow, restore pressure in the west, rescue a family in the east and decide what the cathedral will sing. Two decisions give the chapter four endings. The new [gallery and music](#the-drowned-cathedral) cover the descent and both sides of the crossing.
@@ -448,6 +450,30 @@ Walk forward from the rear mirror. The snow and telegraph poles rush by on both 
 
 **Night Mail for the Uncounted** pairs a concertina melody with the rhythm of wheels crossing rail joints. The percussion fades as the train brakes at Hoarfrost Halt. The two [original parts](tools/iron_score.py) share a 32-bar loop at 96 BPM.
 
+## The Fleshworks
+
+**Act III, Chapter XIV · Below Hoarfrost Halt.** On the Iron Line you heard the engine beat. Down here, something answers.
+
+The ribs open and close every eight seconds. The dial in the crossing and the **INHALE / EXHALE** indicator show the same cycle. You can tackle the wings in either order.
+
+- **West lungs.** Jump between the three pistons and ride the outbreath to the balcony, or find the windway valve and take the stairs.
+- **East nerve loom.** Ivory screens break the moving beams’ line of sight. Read the sight ledger or climb above the loom to find another way through.
+- **First Engine.** When both wings answer, the north jaws part. Find the Tender and examine the Mother Valve on the beat. The final choice takes a second press to confirm.
+
+| The south approach | The Breathing Hall |
+| :---: | :---: |
+| ![Ivory ribs and hanging cardiac bells arching above the south approach and its glowing floor vein](assets/gallery/flesh-pipe.png) | ![The crossing floor dial lit for both wings as the north jaws part to reveal the First Engine](assets/gallery/flesh-hall.png) |
+
+| West lungs | East nerve loom |
+| :---: | :---: |
+| ![Rising piston platforms beneath the vaulted ivory arches of the west lung](assets/gallery/flesh-lungs.png) | ![Vertical cyan nerve threads, ganglia pedestals and ivory screens in the east nerve loom](assets/gallery/flesh-loom.png) |
+
+| The First Engine | The Mother Valve |
+| :---: | :---: |
+| ![The caged heart of the First Engine flanked by the eye-bank and the Mother Valve](assets/gallery/flesh-heart.png) | ![The beating heart and apprentice cradle facing the open Mother Valve on the outbreath](assets/gallery/flesh-finale.png) |
+
+**The Second Sound** pairs low reeds and glass tones with a double heartbeat. The [original score](tools/flesh_score.py) runs for twelve breaths per loop, with a second layer that builds as you approach the heart.
+
 ## Finding your way
 
 Press **Tab** to locate the gold objective ring. The compass shows horizontal distance and tells you when the target is above or below you. The map labels the main landmarks and adds each optional route when you find its entrance. Look for **Return open** when the shortcut is ready.
@@ -488,6 +514,7 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 
 ## Verification suites
 
+The [Fleshworks route](tests/flesh.gd) checks both tickets, older saves, the return pipe and the finale checkpoint. Separate suites cover [riding the pistons](tests/flesh_pistons.gd), the [lungs](tests/flesh_lung.gd), [nerve loom](tests/flesh_loom.gd) and [First Engine](tests/flesh_core.gd).
 The [Iron Line route](tests/iron.gd) covers a pre-train save, both freight stairs, the chapel, a reload while braking and the return mirror. The [boiler](tests/iron_freight.gd) and [conductor](tests/iron_engine.gd) tests check both puzzle routes and both endings.
 
 The [estate crossing](tests/house.gd), [conservatory](tests/house_crossing.gd), [workshop](tests/house_keys.gd) and [finale](tests/house_finale.gd) tests exercise both hours, protected crossings, checkpoint restores and the way back to Merrow.

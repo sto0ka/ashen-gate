@@ -512,7 +512,7 @@ static func _complete(game, st: Dictionary, rt: Dictionary, choice: String) -> v
 	_sync(st, rt)
 
 
-## The thread toward Chapter XIV. Story only: no transition.
+## The thread toward Chapter XIV. The train chapter handles the descent.
 static func _fleshworks(game, choice: String) -> void:
 	var body := "Under the deck, where the stoker says nobody goes, the engine's feed pipe runs down through the floor of the cab and keeps going. It isn't iron. It's warm, and it has a pulse, and it goes down into the ice toward the root of the Hollow. That's where the heart was grown. That's where the parts come from: the Fleshworks, the living machinery under the Hollow."
 	if choice == "ride":
@@ -527,7 +527,7 @@ static func _stopped(game, st: Dictionary, rt: Dictionary) -> void:
 	st.engine_stopped = true
 	_shake(game, 0.08)
 	game._sound_at("chime", FIREBOX + Vector3.UP * 2.0, 0.6)
-	game._message("THE TRAIN HAS STOPPED  •  RETURN THROUGH THE MIRROR AT THE REAR", 5.0)
+	game._message("HOARFROST HALT  •  FEED PIPE BESIDE THE FIREBOX", 5.0)
 	_sync(st, rt)
 
 
