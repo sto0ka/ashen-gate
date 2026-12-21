@@ -157,7 +157,7 @@ func _secret_count(state: Dictionary) -> int:
 	# These optional discoveries persist in chapter state, including older saves.
 	for key in ["shipyard_shortcut", "echo_cache_opened", "hosp_book", "hosp_sapling",
 			"mill_shortcut", "index_secret_open", "exchange_shortcut", "pump_stash",
-			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "ward_secret", "arsenal_secret", "keep_secret", "barrow_secret", "briar_ember", "briar_message", "campfire", "watch_specs", "watch_gem", "hand_found", "lung_secret", "loom_secret", "house_keepsake", "garden_secret"]:
+			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "ward_secret", "arsenal_secret", "keep_secret", "barrow_secret", "briar_ember", "briar_message", "isle_fox", "isle_strings", "village_secret", "forge_secret", "campfire", "watch_specs", "watch_gem", "hand_found", "lung_secret", "loom_secret", "house_keepsake", "garden_secret"]:
 		if state.get(key, false) == true:
 			count += 1
 	var broken: Variant = state.get("broken")
@@ -191,7 +191,8 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 const BREACH_EXIT = preload("res://scripts/chapters/chapter_9_glass.gd").BREACH_EXIT
 const LANDMARKS := {
 	"ch9_glass": [["Breach gate",BREACH_EXIT.x,BREACH_EXIT.z],["Night lift",0,45],["Clinic",-39,-4],["Skyrail",39,-4],["House of Accounts",0,-44],["Glass Walk",0,9]],
-	"ch17_briars": [["Mile road",0,41],["Cairn",5,15],["Hill keep",-22,0],["Barrows",22,0],["Thorn gate",0,-17],["Crown",0,-54]],
+	"ch17_briars": [["Mile road",0,41],["Cairn",5,15],["Hill keep",-22,0],["Barrows",22,0],["Thorn gate",0,-17],["Crown",0,-54],["Ferry",0,-63]],
+	"ch18_isle": [["Ferry",0,59],["Reed Village",-25,30],["Cliff Forge",25,-8],["Pass",0,-31],["Last Witness",0,-55]],
 	"ch16_expedition": [["Camp",0,31],["Survey lens",-22,16],["Rain",20,1],["Root",-16,1],["Sun",0,-16],["First Column",0,-35],["Last mile",0,-60]],
 	"ch15_watch": [["North road",8,-14],["Optic lift",0,36],["Last Round",-7,25],["Cordon",0,15],["Ward",-34,0],["Arsenal",34,0],["Tribunal",0,-35]],
 	"ch14_flesh": [["Optic lift",0,-51.5],["Feed pipe",0,36],["Lungs",-31,0],["Nerve Loom",31,0],["First Engine",0,-36]],

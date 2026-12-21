@@ -7,6 +7,8 @@ func _initialize():
 
 
 func _run():
+	var pluck := Sound._render_story("isle_pluck",1.4,22050)
+	assert(pluck.size()==30870 and absf(pluck[1000])>.001 and absf(pluck[-1])<.001)
 	var radio := Sound._render_story("field_radio",6.,22050)
 	assert(radio.size()==132300 and absf(radio[22050])>.00001)
 	var whistle := Sound._render_story("iron_whistle",4.2,22050)
@@ -52,6 +54,12 @@ func _run():
 		var stream = audio._streams["music_ch11_cathedral_" + layer]
 		assert(stream.loop and absf(stream.get_length() - 96.) < .001)
 		assert(absf(stream.get_length() - Sound.loop_seconds("ch11_cathedral")) < .001)
+	audio.set_chapter("ch18_isle")
+	assert(audio.is_chapter_ready("ch18_isle"))
+	for layer in ["combat","ambient"]:
+		var stream = audio._streams["music_ch18_isle_" + layer]
+		assert(stream.loop and absf(stream.get_length()-96.)<.001)
+		assert(absf(stream.get_length() - Sound.loop_seconds("ch18_isle")) < .001)
 	audio.set_chapter("ch17_briars")
 	assert(audio.is_chapter_ready("ch17_briars"))
 	for layer in ["combat","ambient"]:
@@ -101,5 +109,5 @@ func _run():
 	await create_timer(.15).timeout
 	await process_frame
 	await process_frame
-	print("REGISTER, RELAY, REACH, GLASS, BREACH, CATHEDRAL, HOUSE, IRON, FLESHWORKS, WATCH, EXPEDITION AND BRIARS MUSIC PASS")
+	print("REGISTER, RELAY, REACH, GLASS, BREACH, CATHEDRAL, HOUSE, IRON, FLESHWORKS, WATCH, EXPEDITION, BRIARS AND ISLE MUSIC PASS")
 	quit()

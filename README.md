@@ -4,7 +4,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 
 ![Ashen Gate — The Sunken Court Arrival](assets/preview.png)
 
-[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Chapter XIII](#the-iron-pilgrimage) · [Chapter XIV](#the-fleshworks) · [Chapter XV](#the-city-that-watches) · [Chapter XVI](#the-black-expedition) · [Chapter XVII](#the-crown-of-briars) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
+[Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Chapter XIII](#the-iron-pilgrimage) · [Chapter XIV](#the-fleshworks) · [Chapter XV](#the-city-that-watches) · [Chapter XVI](#the-black-expedition) · [Chapter XVII](#the-crown-of-briars) · [Chapter XVIII](#the-isle-of-two-blades) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
 
@@ -14,7 +14,7 @@ A first-person dark fantasy adventure for Linux, built with Godot 4.7.2 and Forw
 ./run.sh
 ```
 
-The campaign runs through **Chapter XVII, [The Crown of Briars](#the-crown-of-briars)**. Once the expedition has its orders, walk north past the two signal posts to the last mile marker. After the Tribunal verdict, take the north road just east of the Tribunal entrance in the square. Finished the First Engine? Take the optic lift at its north end to climb into the city. To reach the Fleshworks, load a stopped train save and look to the right of the firebox for the feed pipe. If you’ve finished the House of Yesterday, head back down the drive. The Iron Line mirror is east of the way back to Merrow. Finished the Drowned Cathedral? Take the east mirror in the crossing, just beside the north gate. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
+The campaign runs through **Chapter XVIII, [The Isle of Two Blades](#the-isle-of-two-blades)**. After planting or wearing the crown, take the ferry beyond the knight’s field. Once the expedition has its orders, walk north past the two signal posts to the last mile marker. After the Tribunal verdict, take the north road just east of the Tribunal entrance in the square. Finished the First Engine? Take the optic lift at its north end to climb into the city. To reach the Fleshworks, load a stopped train save and look to the right of the firebox for the feed pipe. If you’ve finished the House of Yesterday, head back down the drive. The Iron Line mirror is east of the way back to Merrow. Finished the Drowned Cathedral? Take the east mirror in the crossing, just beside the north gate. If you have already held the wall, load your Breach checkpoint and board the diving bell at the north end of the rampart. Coming back from Chapter VIII? Take the night lift at the watch fire to the Glass Parish. If you already settled the Crown, look for the gate in the north wall, northwest of the House of Accounts.
 
 The launcher uses Godot 4.7.2 if installed, otherwise the bundled Linux runtime or a one-time download of the official Linux runtime.
 
@@ -24,7 +24,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## Campaign routes
 
-**Seventeen chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
+**Eighteen chapters across three acts, plus the optional Bonaval interlude.** If you have a completion checkpoint from a previous build, load it and follow the next route below. Earlier decisions carry forward. A separate quicksave before a choice lets you try another outcome.
 
 | Chapter | Where to go | How to get back |
 | --- | --- | --- |
@@ -46,11 +46,13 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 | XV · [The City That Watches](#the-city-that-watches) | Settle the Mother Valve, then take the optic lift at the north end of the First Engine. | The south optic lift returns you to the First Engine at any time. |
 | XVI · [The Black Expedition](#the-black-expedition) | Deliver the Tribunal verdict and take the north road on the east side of the entrance. | Walk south through the camp arch to return to Toll Street. |
 | XVII · [The Crown of Briars](#the-crown-of-briars) | Settle the signal in the Glass Basin and cross the last mile to the north. | Take the south arch back to the first column. |
+| XVIII · [The Isle of Two Blades](#the-isle-of-two-blades) | Settle the crown and board the north ferry beyond the cliff stone. | The south landing takes you back to the knight’s field. |
 
 **Other optional routes** include [the Stillhouse](#the-stillhouse) off the Clockwork Gallery, [the Abbey of Two Hours](#abbey-of-two-hours) inside the Tower and [the Blind Post](#the-blind-post) beneath the Foundry Rim. Each is part of its surrounding chapter. The full monastery has its own map and checkpoint.
 
 ## What's new
 
+- **Chapter XVIII follows the west wind.** The knight’s sword was made for two hands. Sail to [the island where it broke](#the-isle-of-two-blades), recover both halves and learn who stayed behind.
 - **Chapter XVII opens the hedge gate.** Recover two missing thorns in either order, face the Rust-Crowned Knight and decide what becomes of his oath. [Walk the last mile](#the-crown-of-briars).
 - **Chapter XVI follows the missing expedition.** Read the first column’s signals, lure hunters with the horns and decide how to bring the survivors home. [Explore the Glass Basin](#the-black-expedition).
 - **Chapter XV enters a city under martial law.** A 24-second watch and its six-second sweep govern the streets. Get past the toll, gather the witness list and steal the command seal, and face the Tribunal. [Enter the city](#the-city-that-watches).
@@ -556,6 +558,25 @@ In the keep, climb the southern rampart and open the postern for a shorter way b
 
 [The Weight of Iron](tools/briars_score.py) runs in three beats to the bar. Low strings, bells and a wordless choir follow the road. The drums join them in combat and on the knight’s field. Both parts loop together every 90 seconds.
 
+## The Isle of Two Blades
+
+**Act III, Chapter XVIII · A Reed in Two Hands.** The coastline cut into the crown is real. At the landing a ferry-keeper sits tying knots for a missing crew. Four knots, four people. The first time you come back, look at the pole again.
+
+![The island road from the ferry](assets/gallery/isle-shore.png)
+
+You can visit the two houses in either order. The reeds bend towards your objective. Watch the countdown on the HUD for the gale that comes every twelve seconds.
+
+- **House of Reed, west.** Free the ferry crew to open Reed House. The tall reeds conceal you during a gale. Cut the alarm rope if you want to keep reinforcements away.
+- **House of Ash, east.** Take the maple terraces up to the rope bridge. Open both louvers and let the gale feed the forge, or climb into the rafters and release the hammer. Unbar the shortcut from above for a quicker descent.
+
+| Reed Village | Cliff Forge |
+| --- | --- |
+| ![The village courtyard beyond the reeds](assets/gallery/isle-village.png) | ![The cliff forge above the gorge](assets/gallery/isle-forge.png) |
+
+Carry both halves north to meet the Last Witness. Time three parries with **X**, or step close and offer the halves with **E**. At the cliff stone, stand on the side you want and press **E** twice to confirm. The ferry stays open throughout. Two optional discoveries on the shore road reward a slower walk back.
+
+[A Reed in Two Hands](tools/isle_score.py) gives the flute a five-note phrase that the strings pick up as the wind rises. The drums follow the same 96-second loop, so the melody keeps its place when a fight starts.
+
 ## Finding your way
 
 Press **Tab** to locate the gold objective ring. The compass shows horizontal distance and tells you when the target is above or below you. The map labels the main landmarks and adds each optional route when you find its entrance. Look for **Return open** when the shortcut is ready.
@@ -595,6 +616,8 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `Escape` | Pause & Settings Menu (sensitivity, difficulty, Vulkan graphics toggles) |
 
 ## Verification suites
+
+The [island crossing](tests/isle.gd) covers old saves, both ferry trips, wind timing, discoveries and the north gate. The [village](tests/isle_village.gd), [forge](tests/isle_forge.gd) and [Witness](tests/isle_witness.gd) suites exercise the alternate routes. The [cliff story](tests/isle_story.gd) checks both endings and the earlier choices that shape them.
 
 The [last mile](tests/briars.gd) checks migration from older saves, travel both ways, rests and two optional discoveries. The [keep](tests/briar_keep.gd) and [barrows](tests/briar_barrow.gd) cover the two thorns and their shortcuts. The [duel](tests/briar_duel.gd) checks parries, dodges, retreat and the second phase. The [oath](tests/briar_oath.gd) covers the road-mender and the final choice.
 

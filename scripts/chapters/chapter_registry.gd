@@ -148,8 +148,16 @@ const CHAPTERS := {
 		"title":"THE CROWN OF BRIARS", "subtitle":"The weight of iron",
 		"acoustics":"cathedral", "music_profile":"ch17_briars", "map_bounds":Rect2(-62,-70,124,116),
 		"landmark_offset":Vector3.ZERO, "map_caption":"Hill Keep • Wind Barrows • Thorn Gate",
-		"default_spawn":Vector3(0,.08,37), "next_chapter":"",
+		"default_spawn":Vector3(0,.08,37), "next_chapter":"ch18_isle",
 		"script":preload("res://scripts/chapters/chapter_17_briars.gd"),
+	},
+	"ch18_isle": {
+		"id":"ch18_isle", "index":18, "chapter_num":"ACT III   •   CHAPTER XVIII",
+		"title":"THE ISLE OF TWO BLADES", "subtitle":"A Reed in Two Hands",
+		"acoustics":"cathedral", "music_profile":"ch18_isle", "map_bounds":Rect2(-58,-78,116,142),
+		"landmark_offset":Vector3.ZERO, "map_caption":"Reed Village • Cliff Forge • The Last Witness",
+		"default_spawn":Vector3(0,.08,55), "next_chapter":"",
+		"script":preload("res://scripts/chapters/chapter_18_isle.gd"),
 	},
 }
 

@@ -98,7 +98,7 @@ func _run():
 	game._load_game(true)
 	await physics_frame
 	check(game._state().briars_choice=="plant" and "briars_end" in game.story_flags,"ending saved after journal")
-	check(Nav.current(game).target==B.Road.CAMP,"return guide")
+	check(Nav.current(game).target==B.Ferry.PIER,"ferry guide")
 	game.player.position = Vector3(0,.08,-15)
 	await walk(0,40)
 	game._use()

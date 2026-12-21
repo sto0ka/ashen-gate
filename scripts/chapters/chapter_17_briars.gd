@@ -3,6 +3,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
+const Ferry = preload("res://scripts/chapters/isle_ferry.gd")
 const Road = preload("res://scripts/chapters/briar_road.gd")
 const PARTS := {
 	"keep":preload("res://scripts/chapters/briar_keep.gd"),
@@ -98,6 +99,7 @@ static func build(game,st: Dictionary):
 	_verges(game,root)
 	_battlements(game,root)
 	Road.build(game,true)
+	Ferry.build(game,false)
 	for part in PARTS.values():
 		part.build(game,root,st)
 	for key in MILESTONES:
@@ -132,6 +134,9 @@ static func step(game,st: Dictionary,delta: float):
 
 static func interact(game,use := false) -> String:
 	var st: Dictionary = game._state()
+	var ferry := Ferry.interact(game,use,false)
+	if ferry!="":
+		return ferry
 	var road := Road.interact(game,use,true)
 	if road!="":
 		return road
@@ -172,6 +177,8 @@ static func interact(game,use := false) -> String:
 
 static func guide(game,st: Dictionary) -> Dictionary:
 	if st.briars_done:
+		if not game.level_states.get("ch18_isle",{}).get("isle_done",false):
+			return {"text":"TAKE THE NORTH FERRY","target":Ferry.PIER}
 		return {"text":"RETURN TO THE EXPEDITION","target":Road.CAMP}
 	if st.duel_done:
 		return PARTS.oath.guide(st)

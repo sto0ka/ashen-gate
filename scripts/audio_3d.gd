@@ -39,7 +39,7 @@ const SYNTH_LENGTHS := {
 }
 ## Story foley and speaker chimes (ACT I script §6.6), lengths in seconds at SAMPLE_RATE.
 const STORY_LENGTHS := {
-	"iron_whistle": 4.2, "field_radio": 6.0, "valve_breath": 2.4,
+	"isle_pluck": 1.4, "iron_whistle": 4.2, "field_radio": 6.0, "valve_breath": 2.4,
 	"bell_crack": 2.60, "resonance_wave": 1.80, "collapse": 2.40, "rubble": 1.40,
 	"glass_burst": 0.90, "door_groan": 2.00, "door_slam": 0.80, "wind_gust": 3.00,
 	"thunder_far": 3.50, "chain_strain": 1.20, "chain_snap": 0.60, "timber_groan": 1.60,
@@ -84,6 +84,7 @@ const MAJOR_CUES := {
 }
 ## Synth profiles loop every four bars. Later chapters also use rendered 32-bar stems.
 const CHAPTERS := {
+	"ch18_isle": {"track":"isle", "acoustics":"cathedral", "bpm":80.0, "beats":128, "trim_db":-1.0},
 	"ch17_briars": {"track":"briars", "acoustics":"cathedral", "bpm":72.0, "beats":108, "trim_db":-1.0},
 	"ch16_expedition": {"track":"expedition", "acoustics":"cathedral", "bpm":80.0, "beats":128, "trim_db":-1.0},
 	"ch15_watch": {"track":"watch", "acoustics":"cathedral", "bpm":80.0, "beats":128, "trim_db":-1.0},
@@ -1575,6 +1576,14 @@ static func _render_story(sname: String, duration: float, rate_i: int) -> Packed
 				buf[i] = env * (0.5 * sin(ph) + 0.12 * sin(2.0 * ph) + 0.05 * sin(3.0 * ph))
 			_add_tone(buf, r, 0.0, 2637.0, 10.0, 0.06, 0.4)
 			_add_tone(buf, r, 0.4, 1975.5, 8.0, 0.06, 0.45)
+		"isle_pluck":
+			# A short bridge buzz and a D string with progressively damped partials.
+			for i in n:
+				var t := i / r
+				var ph := TAU * 293.665 * t
+				var string := sin(ph) + .5*sin(ph*2.001)*exp(-2*t) + .29*sin(ph*3.004)*exp(-5*t)
+				var buzz := .27*rng.randf_range(-1.,1.)*exp(-48*t)
+				buf[i] = (.48*string + buzz)*minf(1.,t/.002)*exp(-4*t)*minf(1.,(duration-t)/.08)
 		"vo_chime_echo":
 			var shimmer := PackedFloat32Array([1046.5, 1568.0, 2093.0 * 1.003, 2637.0])
 			var lo := 0.0
