@@ -38,6 +38,7 @@ const ROOM_SEEDS := {
 		Vector3(21, 0, 5), Vector3(27, -0.65, 5), Vector3(0, 0, -30),
 		Vector3(0, 0, -40), Vector3(7.4, 7.8, 32), Vector3(-25, 0, 28), Vector3(-10, 0, 30),
 	],
+	"ch17_briars": [Vector3(0,0,37),Vector3(-18,0,0),Vector3(-54,7.2,-14),Vector3(18,0,0),Vector3(36,3.6,-16),Vector3(35,-3.2,17.5),Vector3(46,0,0),Vector3(0,0,-25)],
 	"ch16_expedition": [Vector3(0,0,35),Vector3(-21,3.2,16),Vector3(0,0,-35)],
 	"ch15_watch": [Vector3(0,0,32),Vector3.ZERO,Vector3(-14,0,0),Vector3(14,0,0),Vector3(0,0,-18),Vector3(-10,-3.2,16),Vector3(9,4,16)],
 	"ch14_flesh": [Vector3(0,0,32),Vector3.ZERO,Vector3(-14,0,0),Vector3(14,0,0),Vector3(0,0,-18)],
@@ -63,6 +64,7 @@ const WATER_SURFACES := {
 	"ch2_tower": [],
 	"ch3_kiln": ["aqueduct_pool", "trough_water", "slag_river", "smeltery_magma"],
 	"ch10_breach": [],
+	"ch17_briars": [],
 	"ch16_expedition": [],
 	"ch15_watch": [],
 	"ch14_flesh": [],
@@ -155,6 +157,8 @@ func _run() -> void:
 
 func _progress(chapter: String, state: Dictionary) -> void:
 	match chapter:
+		"ch17_briars":
+			state.merge({"keep_done":true,"keep_postern":true,"barrow_done":true,"barrow_gate_open":true,"barrow_crypt":true,"barrow_shortcut":true},true)
 		"ch16_expedition":
 			state.merge({"notes":3,"rescued":true,"expedition_done":true,"signal_choice":"walk"},true)
 		"ch15_watch":

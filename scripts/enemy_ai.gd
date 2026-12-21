@@ -63,6 +63,9 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 	var kind: String = enemy.get_meta("kind", "shrieker")
 	var rig: Node3D = enemy.get_meta("rig") if enemy.has_meta("rig") else null
 	var warning: Node3D = enemy.get_meta("warning") if enemy.has_meta("warning") else null
+	# The knight has a dedicated stance and attack controller.
+	if enemy.get_meta("briar_duelist", false):
+		return
 	var dormant := bool(enemy.get_meta("dormant", false))
 	var emerge_timer := float(enemy.get_meta("emerge_timer", 0.0))
 	if dormant or emerge_timer > 0.0:

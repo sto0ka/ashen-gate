@@ -10,7 +10,7 @@ Work through these one at a time. The numbers are the order of ideas after Chapt
 | 4 | XIV | The Fleshworks — living machinery beneath the Hollow |
 | 5 | XV | The City That Watches — infiltration and factions under martial law |
 | 6 | XVI | The Black Expedition — an alien wilderness and its lost civilisation |
-| 7 | XVII | Elden Ring and Souls |
+| 7 | XVII | The Crown of Briars — Elden Ring and Souls |
 | 8 | XVIII | Ghost of Tsushima and Ghost of Yōtei |
 | 9 | XIX | Baldur’s Gate and Divinity |
 | 10 | XX | Clair Obscur: Expedition 33 |
@@ -27,5 +27,6 @@ Starting with XII, give each game-inspired chapter an optional, recognisable obj
 - **XIV · The Fleshworks** nods to *Scorn* with an operator’s chair that takes a brass hand. The release follows the rhythm of the room.
 - **XV · The City That Watches** nods to *Thief* with a moss arrow, a coil of rope and a jewel that goes black in the shade, and to *Deus Ex* with an optician’s smoked lenses behind a four-digit lock. Both reward a detour and neither is needed for any objective.
 - **XVI · The Black Expedition** nods to *Outer Wilds* with a handmade instrument and a traveller’s unfinished record of the night sky.
+- **XVII · The Crown of Briars** nods to *Dark Souls* and *Elden Ring* with a sword among warm coals and an orange message of questionable honesty.
 - **Earlier chapter pass, starting with VII · The Long Relay**. Hide a retired orange-and-charcoal pressure suit with a brass chest gauge and a red handwheel in a maintenance recess. It should reward looking past the tram or freight route. This is the planned *Half-Life* nod.
 - **Following chapters**. Choose a tribute when the inspiration and chapter mechanic are settled. Check each location from the normal route so that a player can miss it without missing any story objective.

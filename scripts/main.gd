@@ -18,6 +18,7 @@ const Monastery = preload("res://scripts/chapters/monastery.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const ChapterRegistry = preload("res://scripts/chapters/chapter_registry.gd")
 const Glass = preload("res://scripts/chapters/chapter_9_glass.gd")
+const Briars = preload("res://scripts/chapters/chapter_17_briars.gd")
 const Expedition = preload("res://scripts/chapters/chapter_16_expedition.gd")
 const WatchCity = preload("res://scripts/chapters/chapter_15_watch.gd")
 const Flesh = preload("res://scripts/chapters/chapter_14_flesh.gd")
@@ -1285,6 +1286,8 @@ func _update_compass() -> void:
 		labels.ward_status.text = Hollow.tide_status(_state())
 	elif chapter_id == "ch9_glass":
 		labels.ward_status.text = Glass.status(self)
+	elif chapter_id == "ch17_briars":
+		labels.ward_status.text = Briars.status(_state())
 	elif chapter_id == "ch16_expedition":
 		labels.ward_status.text = Expedition.status(_state())
 	elif chapter_id == "ch15_watch":
@@ -1720,6 +1723,8 @@ func _physics_process(delta: float) -> void:
 			in_combat = in_combat or Glass.phase(_state()) == "blackout"
 		if chapter_id == "ch13_iron":
 			in_combat = _state().iron_speed > .3
+		if chapter_id == "ch17_briars":
+			in_combat = in_combat or (player.position.z < -20 and not _state().duel_done)
 		if chapter_id == "ch16_expedition":
 			in_combat = in_combat or (_state().notes<3 and _state().cycle>=8)
 		if chapter_id == "ch15_watch":
@@ -1875,6 +1880,9 @@ func _update_puzzles(delta: float) -> void:
 		return
 	if chapter_id == "ch14_flesh":
 		Flesh.step(self, st, delta)
+		return
+	if chapter_id == "ch17_briars":
+		Briars.step(self,st,delta)
 		return
 	if chapter_id == "ch16_expedition":
 		Expedition.step(self,st,delta)
@@ -2172,7 +2180,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	Visuals.configure_environment(world_env, chapter_id)
 	var moon := get_node("Moonlight") as DirectionalLight3D
-	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3"), "ch7_relay": Color("a6d1e4"), "ch8_reach": Color("ffe3ba"), "ch9_glass": Color("b1beff"), "ch10_breach": Color("c88a94"), "ch11_cathedral": Color("72dfe8"), "ch16_expedition": Color("ffd2a0"), "ch15_watch": Color("a6c6ff"), "ch14_flesh": Color("ffd4ac"), "ch13_iron": Color("aacafa"), "ch12_house": Color("93bbff")}[chapter_id]
+	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3"), "ch7_relay": Color("a6d1e4"), "ch8_reach": Color("ffe3ba"), "ch9_glass": Color("b1beff"), "ch10_breach": Color("c88a94"), "ch11_cathedral": Color("72dfe8"), "ch17_briars": Color("ffcd88"), "ch16_expedition": Color("ffd2a0"), "ch15_watch": Color("a6c6ff"), "ch14_flesh": Color("ffd4ac"), "ch13_iron": Color("aacafa"), "ch12_house": Color("93bbff")}[chapter_id]
 	moon.light_energy = 0.92 if chapter_id == "ch3_kiln" else 0.74
 	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 	audio_3d.set_chapter(str(meta.get("music_profile", chapter_id)), str(meta.get("acoustics", "cathedral")))
@@ -2271,7 +2279,7 @@ func _objective() -> void:
 			var name: String = LevelBuilder.BELFRY_WARDS[ward_id].label.get_slice(" ·  ", 1)
 			status.append("[%s %s]" % ["✓" if st.wards.has(ward_id) else "●", name])
 		labels.ward_status.text = "WARDS:   " + "   ".join(status)
-	if chapter_id in ["ch4_hollow","ch5_orchard","ch6_register","ch7_relay","ch8_reach","ch9_glass","ch10_breach","ch11_cathedral","ch12_house","ch13_iron","ch14_flesh","ch15_watch","ch16_expedition"]:
+	if chapter_id in ["ch4_hollow","ch5_orchard","ch6_register","ch7_relay","ch8_reach","ch9_glass","ch10_breach","ch11_cathedral","ch12_house","ch13_iron","ch14_flesh","ch15_watch","ch16_expedition","ch17_briars"]:
 		labels.ward_status.visible = true
 	hud_bars.boss_bg.visible = show_boss
 	_refresh_aegis_hud()
@@ -2283,6 +2291,8 @@ func _boss_display_name() -> String:
 func _should_show_boss_hud() -> bool:
 	if not is_instance_valid(boss) or not enemies.has(boss):
 		return false
+	if boss.get_meta("briar_duelist", false):
+		return player.position.z < -18.0 and not _state().get("duel_done",false)
 	if boss.get_meta("env_only", false):
 		return player.global_position.z < -20.0 or player.global_position.distance_to(boss.global_position) < 14.0
 	if boss.get_meta("kind") == "warden":
@@ -2327,6 +2337,10 @@ func _update_prompt() -> void:
 			return
 	if chapter_id == "ch14_flesh":
 		labels.prompt.text = Flesh.interact(self)
+		if not labels.prompt.text.is_empty():
+			return
+	if chapter_id == "ch17_briars":
+		labels.prompt.text = Briars.interact(self)
 		if not labels.prompt.text.is_empty():
 			return
 	if chapter_id == "ch16_expedition":
@@ -3633,6 +3647,8 @@ func _use_target() -> void:
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
 		return
 	if chapter_id == "ch9_glass" and not Glass.interact(self,true).is_empty():
+		return
+	if chapter_id == "ch17_briars" and not Briars.interact(self,true).is_empty():
 		return
 	if chapter_id == "ch16_expedition" and not Expedition.interact(self,true).is_empty():
 		return

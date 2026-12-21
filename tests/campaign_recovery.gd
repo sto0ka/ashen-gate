@@ -93,7 +93,11 @@ func run():
 	g.level_states.ch15_watch.verdict_done = true
 	check(Nav.current(g).target != null,"Expedition still ahead")
 	g.level_states.ch16_expedition.expedition_done = true
+	check(Nav.current(g).target != null,"Briars still ahead")
+	g.level_states.ch17_briars.briars_done = true
 	check(Nav.current(g).target == null, "exploration after completion")
+	check(g.map_overlay._secret_count({"campfire":true}) == 1, "one discovery for the instrument")
+	check(g.map_overlay._secret_count({"briar_message":true,"briar_ember":true,"keep_secret":true,"barrow_secret":true}) == 4, "briar discoveries")
 	check(g.map_overlay._secret_count({"cache":true,"shift_paid":true,"clinic_secret":true,"rail_stash":true}) == 4, "optional discoveries")
 	g.audio_3d.stop_all()
 	g.free()

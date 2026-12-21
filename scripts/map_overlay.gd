@@ -157,7 +157,7 @@ func _secret_count(state: Dictionary) -> int:
 	# These optional discoveries persist in chapter state, including older saves.
 	for key in ["shipyard_shortcut", "echo_cache_opened", "hosp_book", "hosp_sapling",
 			"mill_shortcut", "index_secret_open", "exchange_shortcut", "pump_stash",
-			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "ward_secret", "arsenal_secret", "campfire", "watch_specs", "watch_gem", "hand_found", "lung_secret", "loom_secret", "house_keepsake", "garden_secret"]:
+			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "ward_secret", "arsenal_secret", "keep_secret", "barrow_secret", "briar_ember", "briar_message", "campfire", "watch_specs", "watch_gem", "hand_found", "lung_secret", "loom_secret", "house_keepsake", "garden_secret"]:
 		if state.get(key, false) == true:
 			count += 1
 	var broken: Variant = state.get("broken")
@@ -191,7 +191,8 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 const BREACH_EXIT = preload("res://scripts/chapters/chapter_9_glass.gd").BREACH_EXIT
 const LANDMARKS := {
 	"ch9_glass": [["Breach gate",BREACH_EXIT.x,BREACH_EXIT.z],["Night lift",0,45],["Clinic",-39,-4],["Skyrail",39,-4],["House of Accounts",0,-44],["Glass Walk",0,9]],
-	"ch16_expedition": [["Camp",0,31],["Survey lens",-22,16],["Rain",20,1],["Root",-16,1],["Sun",0,-16],["First Column",0,-35]],
+	"ch17_briars": [["Mile road",0,41],["Cairn",5,15],["Hill keep",-22,0],["Barrows",22,0],["Thorn gate",0,-17],["Crown",0,-54]],
+	"ch16_expedition": [["Camp",0,31],["Survey lens",-22,16],["Rain",20,1],["Root",-16,1],["Sun",0,-16],["First Column",0,-35],["Last mile",0,-60]],
 	"ch15_watch": [["North road",8,-14],["Optic lift",0,36],["Last Round",-7,25],["Cordon",0,15],["Ward",-34,0],["Arsenal",34,0],["Tribunal",0,-35]],
 	"ch14_flesh": [["Optic lift",0,-51.5],["Feed pipe",0,36],["Lungs",-31,0],["Nerve Loom",31,0],["First Engine",0,-36]],
 	"ch13_iron": [["Feed pipe",4,-61.65],["Rear mirror",0,32],["Sleeper",0,16],["Freight",0,-15],["Chapel",0,-49]],
@@ -221,6 +222,17 @@ func _draw_landmarks(bounds: Rect2, area: Rect2, chapter_id: String, state: Dict
 		draw_circle(point, 2.5, Color("9fb6ba"))
 		draw_string(ThemeDB.fallback_font, edge + Vector2(-190 if left else 8, 5), item[0],
 			HORIZONTAL_ALIGNMENT_RIGHT if left else HORIZONTAL_ALIGNMENT_LEFT, 182, 15, Color("c4d7d9"))
+	if chapter_id == "ch17_briars":
+		if state.get("keep_postern", false):
+			const Keep = preload("res://scripts/chapters/briar_keep.gd")
+			_draw_loop(bounds, area, [Vector2(Keep.STAIR_P1_A.x, Keep.STAIR_P1_A.z),
+				Vector2(Keep.STAIR_P2_B.x, Keep.STAIR_P2_B.z)], "Keep postern", true)
+		if state.get("barrow_shortcut", false):
+			const Barrow = preload("res://scripts/chapters/briar_barrow.gd")
+			# Place the two-line caption between the Crown and Thorn Gate labels.
+			var shift := _point(Vector3(0, 0, -36), bounds, area).y - _point(Barrow.POSTERN_IN, bounds, area).y
+			_draw_loop(bounds, area, [Vector2(Barrow.POSTERN_OUT.x, Barrow.POSTERN_OUT.z),
+				Vector2(Barrow.POSTERN_IN.x, Barrow.POSTERN_IN.z)], "Mausoleum postern", true, true, shift)
 	var flags: Variant = game.get("story_flags")
 	if not flags is Array:
 		return

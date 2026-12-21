@@ -1,4 +1,5 @@
 extends RefCounted
+const Mile = preload("res://scripts/chapters/briar_road.gd")
 const Road = preload("res://scripts/chapters/expedition_road.gd")
 const Basin = preload("res://scripts/chapters/expedition_basin.gd")
 const L = preload("res://scripts/level_builder.gd")
@@ -49,6 +50,7 @@ static func build(game,st: Dictionary):
 	sky.set_shader_parameter("horizon",Color("ffa568"))
 	sky.set_shader_parameter("zenith",Color("231638"))
 	Basin.build(game,root,rt)
+	Mile.build(game,false)
 	Road.build(game,true)
 	var m: Dictionary = rt.m
 	_post(root,LOG,m,"COLUMN II")
@@ -152,6 +154,9 @@ static func _save(game,id: String,title: String):
 
 
 static func interact(game,use := false) -> String:
+	var mile := Mile.interact(game,use,false)
+	if mile != "":
+		return mile
 	var road := Road.interact(game,use,true)
 	if road!="":
 		return road
@@ -227,7 +232,7 @@ static func interact(game,use := false) -> String:
 				st.expedition_done = true
 				_pose(st,rt,0.)
 				var ending := "The wagons came at dusk. We brought everyone back. By morning the survey office had copied the lines from Eda's hands. Orders for a fort went out at noon." if i==0 else "I burned the bearings. Eda made me carry the cook's bad leg on my shoulder for the first mile. She laughed when I gestured at the fork. South, she said. Just south."
-				game._story_event("signal_end","THE LONG WAY",ending+" At the last mile marker a knight in a rusted crown was waiting. Grass grew through the links of his mail.","THE BLACK EXPEDITION  •  SOUTH ROAD OPEN")
+				game._story_event("signal_end","THE LONG WAY",ending+" At the last mile marker a knight in a rusted crown was waiting. Grass grew through the links of his mail.","THE LAST MILE  •  NORTH ROAD OPEN")
 				game._sound("iron_release")
 				_save(game,"signal_end","The long way")
 			else:
@@ -239,6 +244,8 @@ static func interact(game,use := false) -> String:
 
 static func guide(game,st: Dictionary) -> Dictionary:
 	if st.expedition_done:
+		if not game.level_states.get("ch17_briars",{}).get("briars_done",false):
+			return {"text":"CROSS THE LAST MILE  •  NORTH","target":Mile.MILE}
 		return {"text":"SOUTH ROAD  •  RETURN TO THE CITY","target":Road.CAMP}
 	if st.notes==3:
 		if not st.rescued:

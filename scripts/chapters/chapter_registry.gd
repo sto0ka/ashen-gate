@@ -140,8 +140,16 @@ const CHAPTERS := {
 		"title":"THE BLACK EXPEDITION", "subtitle":"The fourth interval",
 		"acoustics":"cathedral", "music_profile":"ch16_expedition", "map_bounds":Rect2(-34,-68,68,114),
 		"landmark_offset":Vector3.ZERO, "map_caption":"Glass Basin • Listening Wall • First Column",
-		"default_spawn":Vector3(0,.08,35), "next_chapter":"",
+		"default_spawn":Vector3(0,.08,35), "next_chapter":"ch17_briars",
 		"script":preload("res://scripts/chapters/chapter_16_expedition.gd"),
+	},
+	"ch17_briars": {
+		"id":"ch17_briars", "index":17, "chapter_num":"ACT III   •   CHAPTER XVII",
+		"title":"THE CROWN OF BRIARS", "subtitle":"The weight of iron",
+		"acoustics":"cathedral", "music_profile":"ch17_briars", "map_bounds":Rect2(-62,-70,124,116),
+		"landmark_offset":Vector3.ZERO, "map_caption":"Hill Keep • Wind Barrows • Thorn Gate",
+		"default_spawn":Vector3(0,.08,37), "next_chapter":"",
+		"script":preload("res://scripts/chapters/chapter_17_briars.gd"),
 	},
 }
 
