@@ -13,12 +13,22 @@ const ElementalComponent = preload("res://scripts/elemental.gd")
 const Meshes3D = preload("res://scripts/meshes_3d.gd")
 const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const Visuals = preload("res://scripts/visuals.gd")
+const AIBlackboard = preload("res://scripts/depth/ai_blackboard.gd")
 
 const META_KEY := &"hollow_patrols"
 const LAYER_WORLD := CombatSystems.LAYER_WORLD
 const LAYER_ENEMY := CombatSystems.LAYER_ENEMY
 const GRAVITY := 18.0
 const SEPARATION_RADIUS := 2.15
+
+# Watch stalker tactical deepening (Slice 1) tuning, authored in data/depth/watch.json.
+const WATCH_CFG_PATH := "res://data/depth/watch.json"
+const FLANK_MIN_DIST := 2.4
+const FLANK_MAX_DIST := 7.5
+const FLANK_TELEGRAPH := 0.3
+const STUCK_TIME_LIMIT := 0.7
+
+static var _watch_cfg_cache: Dictionary = {}
 
 # Central hub walkable bounds (y = 0) and open raft well / cross bridges.
 const HUB_HALF_X := 15.0
@@ -158,6 +168,11 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 		enemy.set_meta("sonar_cd", 0.0)
 		enemy.set_meta("light_cue_cd", 0.0)
 		enemy.set_meta("blink_cooldown", 0.0)
+		if faction == "watch" and spec.kind == "stalker":
+			var bb := AIBlackboard.new()
+			bb.flank_sign = float(enemy.get_meta("strafe_sign", 1.0))
+			bb.last_position = enemy.global_position
+			enemy.set_meta("blackboard", bb)
 		_tint_warning_ring(enemy, WATCH_TINT if faction == "watch" else SCAV_TINT)
 		units.append(enemy)
 
@@ -536,10 +551,19 @@ static func _update_unit(game, rt: Dictionary, st: Dictionary, enemy: CharacterB
 	var facing := -enemy.global_transform.basis.z
 	var attack := ""
 
+	# Watch stalker tactical memory (mode / last_known / sighting / threat / alert).
+	var stalker_bb: AIBlackboard = null
+	if faction == "watch" and kind == "stalker":
+		stalker_bb = _maintain_stalker_blackboard(game, enemy, target, target_is_player, clock, delta)
+
 	var player_close: bool = is_instance_valid(player) and game.hp > 0 and _flat(player.global_position - enemy.global_position).length() <= 2.5
 	var wary_recoil: bool = bool(enemy.get_meta("light_wary", false)) and float(enemy.get_meta("light_wary_timer", 0.0)) > 0.0 and not player_close
 
-	if wary_recoil:
+	if stalker_bb != null and stalker_bb.mode == AIBlackboard.MODE_RETREAT:
+		desired = _flat(_route_around_hole(enemy.global_position, stalker_bb.maneuver_goal)).normalized() * 3.4
+		facing = desired
+		enemy.set_meta("ai_state", "retreat")
+	elif wary_recoil:
 		var lsrc: Vector3 = enemy.get_meta("light_source", Vector3.ZERO)
 		var away := _flat(enemy.global_position - lsrc)
 		if away.length_squared() < 0.04:
@@ -570,9 +594,15 @@ static func _update_unit(game, rt: Dictionary, st: Dictionary, enemy: CharacterB
 			var cautious_lip := phase == "warning" and _in_hole(enemy.global_position, 1.9)
 			match kind:
 				"stalker":
-					desired = toward * (4.3 if dist > 1.85 else 0.0) + side * strafe * 0.9
-					if dist <= 2.65:
-						attack = "melee"
+					if stalker_bb != null:
+						var sm := _stalker_flank_move(game, enemy, target, offset, dist, toward, side, strafe, rig, warning, stalker_bb)
+						desired = sm.desired
+						facing = sm.facing
+						attack = sm.attack
+					else:
+						desired = toward * (4.3 if dist > 1.85 else 0.0) + side * strafe * 0.9
+						if dist <= 2.65:
+							attack = "melee"
 				"executioner":
 					desired = toward * (2.55 if dist > 2.35 else 0.0) + side * strafe * 0.45
 					if dist <= 2.9:
@@ -622,8 +652,24 @@ static func _update_unit(game, rt: Dictionary, st: Dictionary, enemy: CharacterB
 			var speed := 4.4 if faction == "watch" else 3.2
 			desired = _flat(routed).normalized() * minf(speed, sqrt(14.0 * gap))
 		else:
-			enemy.set_meta("search_time", minf(0.8, float(enemy.get_meta("search_time", 0.0))))
+			if enemy.get_meta("hold_bridge", false):
+				enemy.set_meta("hold_bridge", false)
+				enemy.set_meta("search_time", 3.5)
+				enemy.set_meta("bridge_guard", true)
+			elif not enemy.get_meta("bridge_guard", false):
+				enemy.set_meta("search_time", minf(0.8, float(enemy.get_meta("search_time", 0.0))))
 			desired = Vector3.ZERO
+	elif stalker_bb != null and stalker_bb.sighting_memory > 0.0:
+		# Lost sight of the target: search its last known position before giving up.
+		var last_goal := _clamp_to_safe_hub(stalker_bb.last_known)
+		var routed := _route_around_hole(enemy.global_position, last_goal)
+		var gap := _flat(last_goal - enemy.global_position).length()
+		facing = routed
+		enemy.set_meta("ai_state", "search")
+		if gap > 1.2:
+			desired = _flat(routed).normalized() * 3.4
+		else:
+			stalker_bb.sighting_memory = 0.0
 	else:
 		enemy.set_meta("ai_state", "patrol")
 		var route: Array = enemy.get_meta("patrol_points", [])
@@ -667,6 +713,8 @@ static func _update_unit(game, rt: Dictionary, st: Dictionary, enemy: CharacterB
 			desired += push_out * 3.5
 		if not desired.is_zero_approx():
 			desired = _steer_safe(enemy, desired, strafe)
+		if stalker_bb != null:
+			desired = _stalker_recovery(enemy, stalker_bb, desired, delta)
 
 	_move_unit(enemy, desired * slow, delta)
 	_animate_unit(game, enemy, player, rig, clock, 0.0, 0.0)
@@ -745,13 +793,15 @@ static func _listen_unit(game, units: Array, enemy: CharacterBody3D, rig: Node3D
 		if focus <= 0.0 or float(event.get("strength", 0.0)) >= 2.0:
 			fresh.append(event)
 	enemy.set_meta("last_event", events.back())
-	var hearing := 24.0 if kind == "stalker" else (18.5 if faction == "watch" else 13.5)
+	var hearing: float = _watch_config().hearing if kind == "stalker" else (18.5 if faction == "watch" else 13.5)
 	var noise := PhysicsSandbox.get_nearest_noise(fresh, enemy.global_position, hearing)
 	if noise.is_empty():
 		return
 	if float(noise.strength) >= 2.0:
 		enemy.set_meta("sound_focus", 1.2)
 	var pos: Vector3 = noise.pos
+	enemy.set_meta("hold_bridge", faction == "watch" and noise.get("bonded_alarm", false))
+	enemy.set_meta("bridge_guard", false)
 	enemy.set_meta("sound_target", pos)
 	var dist := _flat(pos - enemy.global_position).length()
 	enemy.set_meta("search_time", clampf(2.4 + dist / 4.5, 2.5, 6.5))
@@ -1399,3 +1449,154 @@ static func _face(enemy: CharacterBody3D, direction: Vector3, delta: float) -> v
 
 static func _flat(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0.0, v.z)
+
+
+# =============================================================================
+# Watch Stalker Tactical Deepening (Slice 1) — blackboard, flank, recovery
+# =============================================================================
+
+static func _watch_config() -> Dictionary:
+	if not _watch_cfg_cache.is_empty():
+		return _watch_cfg_cache
+	var cfg: Dictionary = {
+		"hearing": 24.0,
+		"search_seconds": 4.0,
+		"flank_distance": 3.5,
+		"flank_cooldown": 6.0,
+	}
+	if FileAccess.file_exists(WATCH_CFG_PATH):
+		var f := FileAccess.open(WATCH_CFG_PATH, FileAccess.READ)
+		if f != null:
+			var parsed: Variant = JSON.parse_string(f.get_as_text())
+			if parsed is Dictionary:
+				for key: String in cfg.keys():
+					var v: Variant = (parsed as Dictionary).get(key)
+					if v is float or v is int:
+						var fv := float(v)
+						if is_finite(fv) and fv > 0.0:
+							cfg[key] = fv
+	_watch_cfg_cache = cfg
+	return cfg
+
+
+static func _maintain_stalker_blackboard(game, enemy: CharacterBody3D, target: Node3D, target_is_player: bool, clock: float, delta: float) -> AIBlackboard:
+	var bb: AIBlackboard = enemy.get_meta("blackboard") if enemy.has_meta("blackboard") else null
+	if bb == null:
+		bb = AIBlackboard.new()
+		bb.last_position = enemy.global_position
+		enemy.set_meta("blackboard", bb)
+	bb.tick(delta)
+
+	var engaged: bool = is_instance_valid(target)
+	if engaged and _clear_los(enemy, target, 1.15):
+		bb.last_known = target.global_position
+		bb.threat = target.global_position
+		bb.threat_is_player = target_is_player
+		bb.sighting_memory = float(_watch_config().search_seconds)
+		bb.last_sighted = clock
+	elif float(enemy.get_meta("search_time", 0.0)) > 0.0:
+		bb.last_known = Vector3(enemy.get_meta("sound_target", bb.last_known))
+		bb.threat = bb.last_known
+
+	# Perception keeps ticking while a committed maneuver runs.
+	var underway := bb.maneuver_time > 0.0 and _flat(enemy.global_position - bb.maneuver_goal).length() > .45
+	if not engaged:
+		bb.flank_telegraph = 0.0
+	if underway and bb.mode == AIBlackboard.MODE_RETREAT:
+		bb.stuck_time = 0.0
+	elif engaged:
+		if not underway or bb.mode != AIBlackboard.MODE_FLANK:
+			bb.mode = AIBlackboard.MODE_ENGAGE
+	elif float(enemy.get_meta("search_time", 0.0)) > 0.0:
+		bb.mode = AIBlackboard.MODE_INVESTIGATE
+	elif bb.sighting_memory > 0.0:
+		bb.mode = AIBlackboard.MODE_SEARCH
+	else:
+		bb.mode = AIBlackboard.MODE_PATROL
+
+	# Emit once on the patrol/investigate -> engaged (alert) transition only.
+	if engaged and not bb.alerted:
+		bb.alerted = true
+		_emit_enemy_alerted(game, enemy)
+	elif not engaged:
+		bb.alerted = false
+
+	return bb
+
+
+static func _emit_enemy_alerted(game, enemy: CharacterBody3D) -> void:
+	var bus: Variant = game.get("depth_bus")
+	if bus == null:
+		return
+	if bus is Object and bus.has_signal("enemy_alerted"):
+		bus.enemy_alerted.emit(str(enemy.get_meta("id", "")), enemy.global_position)
+
+
+static func _stalker_flank_move(game, enemy: CharacterBody3D, target: Node3D, offset: Vector3, dist: float, toward: Vector3, side: Vector3, strafe: float, rig: Node3D, warning: Node3D, bb: AIBlackboard) -> Dictionary:
+	var cfg := _watch_config()
+	var desired := toward * (4.3 if dist > 1.85 else 0.0) + side * strafe * 0.9
+	var attack := ""
+	var facing := offset
+
+	# Commit to a readable, telegraphed flank when there is room to circle.
+	if bb.flank_cooldown <= 0.0 and dist >= FLANK_MIN_DIST and dist <= FLANK_MAX_DIST and not _in_hole(enemy.global_position, 1.2):
+		bb.flank_cooldown = float(cfg.flank_cooldown)
+		bb.flank_telegraph = FLANK_TELEGRAPH
+		bb.flank_sign = -bb.flank_sign
+		bb.mode = AIBlackboard.MODE_FLANK
+		bb.maneuver_goal = _flank_point(enemy, target.global_position, bb.flank_sign, float(cfg.flank_distance))
+		bb.maneuver_time = FLANK_TELEGRAPH + 1.1
+		if is_instance_valid(rig):
+			Meshes3D.trigger_sonar_pulse(rig)
+		if game.has_method("_sound_at"):
+			game._sound_at("stalker", enemy.global_position, 1.0)
+
+	if bb.flank_telegraph > 0.0:
+		desired = Vector3.ZERO
+		if is_instance_valid(warning):
+			warning.visible = true
+		enemy.set_meta("ai_state", "flank_telegraph")
+	elif bb.mode == AIBlackboard.MODE_FLANK:
+		var routed := _route_around_hole(enemy.global_position, bb.maneuver_goal)
+		desired = _flat(routed).normalized() * 4.3
+		enemy.set_meta("ai_state", "flank")
+		if dist <= 2.65:
+			attack = "melee"
+			bb.mode = AIBlackboard.MODE_ENGAGE
+	else:
+		if dist <= 2.65:
+			attack = "melee"
+
+	return {"desired": desired, "facing": facing, "attack": attack}
+
+
+static func _flank_point(enemy: CharacterBody3D, threat: Vector3, sign: float, distance: float) -> Vector3:
+	var away := _flat(enemy.global_position - threat).normalized()
+	if away.is_zero_approx():
+		away = Vector3.RIGHT
+	var side := away.cross(Vector3.UP)
+	return _clamp_to_safe_hub(threat + away * distance * .25 + side * sign * distance)
+
+
+static func _stalker_recovery(enemy: CharacterBody3D, bb: AIBlackboard, desired: Vector3, delta: float) -> Vector3:
+	var flat_desired := _flat(desired)
+	var moved := _flat(enemy.global_position - bb.last_position).length()
+	bb.last_position = enemy.global_position
+	var speed := flat_desired.length()
+	if speed > 0.5 and moved < speed * delta * 0.25:
+		bb.stuck_time += delta
+	else:
+		bb.stuck_time = maxf(0.0, bb.stuck_time - delta * 2.0)
+
+	if bb.stuck_time > STUCK_TIME_LIMIT:
+		# Blocked or stuck: fall back toward home, then resume.
+		bb.stuck_time = 0.0
+		bb.mode = AIBlackboard.MODE_RETREAT
+		var home: Vector3 = enemy.get_meta("home_pos", enemy.global_position)
+		bb.maneuver_goal = _clamp_to_safe_hub(home)
+		if _flat(home - enemy.global_position).length() < 1.2:
+			bb.maneuver_goal = _clamp_to_safe_hub(enemy.global_position - flat_desired.normalized() * 2.0)
+		bb.maneuver_time = 1.4
+		bb.flank_telegraph = 0.0
+		return Vector3.ZERO
+	return desired

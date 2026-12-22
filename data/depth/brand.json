@@ -1,0 +1,91 @@
+[
+  {
+    "id": "bonded_solved",
+    "speaker": "Quartermaster Brand",
+    "line": "Winch is turned, then. Customs to Bell-Slip, dry underfoot. I'd stamp it, if I still trusted stamps.",
+    "when": {
+      "solved": true
+    },
+    "effects": []
+  },
+  {
+    "id": "watch_at_heels",
+    "speaker": "Quartermaster Brand",
+    "line": "Watch on the quay. Stand still. They hunt by ear.",
+    "when": {
+      "threat": true
+    },
+    "effects": []
+  },
+  {
+    "id": "open_pass",
+    "speaker": "Quartermaster Brand",
+    "line": "They're reading that pass aloud in the ward. Forty nights I kept quiet about it. Go softly.",
+    "when": {
+      "public_hesk": true
+    },
+    "effects": []
+  },
+  {
+    "id": "carrying_cargo",
+    "speaker": "Quartermaster Brand",
+    "line": "That name-iron weighs more than it looks. Leave it on the middle raft if you mean to jump.",
+    "when": {
+      "carrying": true
+    },
+    "effects": []
+  },
+  {
+    "id": "trusted_weight",
+    "speaker": "Quartermaster Brand",
+    "line": "You filed them true, so here's one for you. Grate on the west bridge. Weight on the pan, then wait for the tide.",
+    "when": {
+      "trust": 1
+    },
+    "effects": [
+      "hint"
+    ]
+  },
+  {
+    "id": "trusted_frost",
+    "speaker": "Quartermaster Brand",
+    "line": "Frost holds the raft high. Cross while the brine's still white and turn the far winch.",
+    "when": {
+      "trust": 1
+    },
+    "effects": [
+      "hint"
+    ]
+  },
+  {
+    "id": "trusted_force",
+    "speaker": "Quartermaster Brand",
+    "line": "The red lever's quicker. Iron on iron, though. Every Watchman on the quay will hear it.",
+    "when": {
+      "trust": 1
+    },
+    "effects": [
+      "hint"
+    ]
+  },
+  {
+    "id": "neutral_weight",
+    "speaker": "Quartermaster Brand",
+    "line": "There's a cellar under the west bridge. Weight, frost or the red lever. Only the lever's loud. Turn the winch on the far side.",
+    "when": {
+      "trust": 0
+    },
+    "effects": [
+      "hint"
+    ]
+  },
+  {
+    "id": "low_trust",
+    "speaker": "Quartermaster Brand",
+    "line": "(from below) You had an axe. You didn't need my stair. Find your own way through the stores.",
+    "when": {
+      "trust": -1
+    },
+    "effects": []
+  }
+]

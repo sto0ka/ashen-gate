@@ -222,6 +222,8 @@ The bell gives three seconds’ warning. The Hesk raft, loose cargo and staggere
 
 Visit either district first. In **Customs**, speak through the bars and compare the paperwork with what you remember of the Court. The quartermaster’s stair gives you a two-way shortcut to the high wharf. At the **Bell-Slip**, look for the paired scales and the red shackles. The lever by the entrance recalls lost ballast. The north arcade has a shortcut you can open from the vault.
 
+Look down on the west gangplank for the **Tide Cellar** grate. Ask Brand about the bonded stores before you descend. The winch on the far side opens a passage to Bell-Slip. Forcing the machinery is quick, but the Watch can hear it on the quay. You can always leave through the west grate. [Living Quay playtest](docs/LIVING_QUAY.md)
+
 Both seals open the **Lockyard** under the bell. The blue lights mark shelter when the sea pulls. Look for Caelen’s old bench in the west workshop. The final decision is permanent within that save. Knock at the Orchard door to hear the answer and make a checkpoint. Press **E** again to pass through into Chapter V. You can still explore or retrace your route to the Kiln.
 
 ![The blue shelter lights leading to the Great Lock](assets/gallery/hollow-lockyard.png)

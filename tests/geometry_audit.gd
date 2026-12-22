@@ -18,7 +18,7 @@ const ROOM_SEEDS := {
 	"ch7_relay": [Vector3(0,0,52),Vector3(0,0,21),Vector3(0,0,-15),Vector3(50,0,-20),Vector3(52,0,51)],
 	"ch6_register": [Vector3.ZERO,Vector3(31,0,0),Vector3(72,0,0),Vector3(0,0,-37),Vector3(0,0,-80)],
 	"ch5_orchard": [Vector3(0,0,10),Vector3(0,3,4),Vector3(0,0,32)],
-	"ch4_hollow": [Vector3(-12, 0, 0), Vector3(12, 0, 0), Vector3(0, 0, -12)],
+	"ch4_hollow": [Vector3(-56, 0, 29), Vector3(-24, 0, 29), Vector3(-12, 0, 0), Vector3(12, 0, 0), Vector3(0, 0, -12)],
 	"bonaval": [Vector3.ZERO, Vector3(-14,0,-15), Vector3(0,0,-19), Vector3(7,0,-12)],
 	"ch1_court": [
 		Vector3(0, 0, 43), Vector3(0, 0, 32), Vector3(0, 0, 24),
@@ -186,6 +186,7 @@ func _progress(chapter: String, state: Dictionary) -> void:
 		"ch5_orchard":
 			state.merge({"hospital_done":true,"mill_done":true,"graft_choice":"free"},true)
 		"ch4_hollow":
+			state.story_world.merge({"bonded_stage": 2, "bonded_solved": true, "bonded_method": "weight"}, true)
 			state.merge({"shipyard_done": true, "customs_done": true, "lockyard_done": true, "barge_dark": true}, true)
 		"ch1_court":
 			state.merge({

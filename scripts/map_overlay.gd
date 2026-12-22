@@ -154,6 +154,9 @@ func _secret_count(state: Dictionary) -> int:
 	if discovered is Array or discovered is Dictionary:
 		return discovered.size()
 	var count := 0
+	var world: Variant = state.get("story_world")
+	if world is Dictionary and world.get("bonded_solved", false) == true:
+		count += 1
 	# These optional discoveries persist in chapter state, including older saves.
 	for key in ["shipyard_shortcut", "echo_cache_opened", "hosp_book", "hosp_sapling",
 			"mill_shortcut", "index_secret_open", "exchange_shortcut", "pump_stash",
@@ -204,7 +207,7 @@ const LANDMARKS := {
 	"ch7_relay": [["Mail",0,80],["Junction",0,52],["Dispatch",0,23],["Exchange",0,-21],["Last Line",52,-24],["Outfall",52,51]],
 	"ch6_register": [["Garden",0,49],["Receiving",0,0],["Indexes",54,0],["Press",0,-53]],
 	"ch5_orchard": [["Hospital", -40, 0], ["Windmill", 39, 0], ["Mother Tree", 0, -42], ["Bell Walk", 0, 4], ["Lockyard", 0, 34]],
-	"ch4_hollow": [["Customs", -40, 0], ["Hesk raft", 0, 0], ["Bell-Slip", 40, 10], ["Lockyard", 0, -40], ["Wind stair", -5, 24]],
+	"ch4_hollow": [["Customs", -40, 0], ["Hesk raft", 0, 0], ["Bell-Slip", 40, 10], ["Lockyard", 0, -40], ["Wind stair", -5, 24], ["Tide cellar", -40, 29]],
 	"ch1_court": [["West Cistern", -24, 4], ["East Ossuary", 22, -9], ["Portcullis", -1, -17], ["Gatehouse", 1, 34], ["Aqueduct Walk", 0, 5.7]],
 	"bonaval": [["West portal",-25,0],["Cloister",-14,-18],["Chapter House",0,-20],["Sacristy",7,-12],["South portal",0,14]],
 	"ch2_tower": [["Clockwork Gallery", -23, 1], ["Pendulum Foundry", 24, 3], ["Choir Loft", -8, -18], ["Belfry", 3, -35]],

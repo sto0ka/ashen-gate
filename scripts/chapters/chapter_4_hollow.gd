@@ -6,6 +6,9 @@ const Customs = preload("res://scripts/chapters/hollow_customs.gd")
 const Shipyard = preload("res://scripts/chapters/hollow_shipyard.gd")
 const Lockyard = preload("res://scripts/chapters/hollow_lockyard.gd")
 const Patrols = preload("res://scripts/chapters/hollow_patrols.gd")
+const Passage = preload("res://scripts/chapters/bonded_passage.gd")
+const Stores = preload("res://scripts/chapters/hollow_stores.gd")
+const World = preload("res://scripts/depth/world_state.gd")
 const DISTRICTS = [Customs, Shipyard, Lockyard]
 const GATE := Vector3(0, 0, -18.5)
 const AMBER := Color("ffbd6a")
@@ -17,6 +20,8 @@ const HATCH := Vector3(-12.7, LIFT, -1.1)
 
 static func default_state() -> Dictionary:
 	return {
+		"stores_from_east": false,
+		"story_world": World.ensure({}),
 		"customs_done": false,
 		"shipyard_done": false,
 		"lockyard_done": false,
@@ -46,6 +51,7 @@ static func phase(st: Dictionary) -> String:
 static func build(game, st: Dictionary) -> void:
 	var root: Node3D = game.level_root
 	var m: Dictionary = game.mats
+	World.ensure(st)
 	var q := {"lights": [], "cargo": []}
 	root.set_meta("quay", q)
 	Skyline.build(game, root, q)
@@ -160,12 +166,18 @@ static func build(game, st: Dictionary) -> void:
 		q.lights.append(rune.get_child(0))
 	q.hatch = L.box(root, "staff_hatch", HATCH + Vector3.UP * .035, Vector3(1.7, .07, 1.4), m.brass, false)
 	L.box(q.hatch, "staff_lid", Vector3.UP * .045, Vector3(1.55, .04, 1.25), m.dark, false)
-	Skyline.sign(q.hatch, Vector3.UP * 1.7, "BONDED STORES")
+	Skyline.sign(q.hatch, Vector3.UP * 1.7, "CUSTOMS   •   STAFF STAIR")
 	_raft(game, root, q, st)
 	L.add_alchemical_font(game, Vector3(-5, 0, 12))
 	for part in DISTRICTS:
 		part.build(game, root, st)
 	Patrols.build(game, root, st)
+	Stores.build(game, root, st)
+	Passage.build(game, root, st)
+	q.memory = st.story_world.brand_memory
+	var refresh := _on_solved.bind(root,st)
+	game.depth_bus.puzzle_solved.connect(refresh)
+	root.tree_exiting.connect(game.depth_bus.puzzle_solved.disconnect.bind(refresh), CONNECT_ONE_SHOT)
 	_water(q, phase(st), game.mats)
 	_sync(game, q, st)
 	if "quay_arrival" in game.story_flags:
@@ -187,6 +199,40 @@ static func build(game, st: Dictionary) -> void:
 		)
 	)
 	game._message(fourth + "\nFollow the blue stones to the Hesk raft.", 6)
+
+
+static func _on_solved(_id: String, root: Node3D, st: Dictionary) -> void:
+	Passage.refresh(root,st)
+
+
+static func _brand_change(game, st: Dictionary, q: Dictionary) -> void:
+	var memory: String = st.story_world.brand_memory
+	if memory == q.memory:
+		return
+	if Time.get_ticks_msec() < q.get("retry_at", 0):
+		return
+	# The cage can break during physics, outside the normal use milestone handler.
+	game._on_checkpoint_reached("customs_done", "Customs")
+	if st.get("checkpoint_id", "") != "customs_done":
+		q.retry_at = Time.get_ticks_msec() + 5000
+		return
+	q.memory = memory
+	game.depth_bus.world_changed.emit("brand_trust",st.story_world.brand_trust)
+	game.depth_bus.npc_remembered.emit("brand",memory)
+
+
+static func inspect_depth(game) -> void:
+	var st: Dictionary = game._state()
+	var mode := "absent"
+	for enemy in game.enemies:
+		if is_instance_valid(enemy) and enemy.has_meta("blackboard"):
+			mode = str(enemy.get_meta("blackboard").mode)
+			break
+	var w: Dictionary = st.story_world
+	var info := "Watch %s | Brand %s (%s) | Stores %s %s | %s" % [
+		mode,w.brand_memory,w.brand_trust,w.bonded_stage,w.bonded_method,phase(st)]
+	print(info)
+	game._message(info,5.)
 
 
 static func _raft(game, root: Node3D, q: Dictionary, st: Dictionary) -> void:
@@ -301,9 +347,11 @@ static func step(game, st: Dictionary, delta: float) -> void:
 		game.player.position = Vector3(0, .1, 13)
 		game._reset_arrival_motion()
 		game._message("THE CATCH NET   •   Back on the quay", 2)
+	Stores.step(game, st, delta, now)
 	Patrols.step(game, st, delta, now)
 	for part in DISTRICTS:
 		part.step(game, st, delta, now)
+	_brand_change(game,st,q)
 	_sync(game, q, st)
 	if st.customs_done and st.shipyard_done and not st.quay_open:
 		st.quay_open = true
@@ -318,6 +366,8 @@ static func step(game, st: Dictionary, delta: float) -> void:
 
 static func freeze(game, col: Object) -> bool:
 	var q: Dictionary = game.level_root.get_meta("quay")
+	if Stores.freeze(game,col):
+		return true
 	if col == q.boat:
 		game._state().ice_left = 9.0
 	elif col in q.cargo:
@@ -334,9 +384,14 @@ static func interact(game, use := false) -> String:
 	var q: Dictionary = game.level_root.get_meta("quay")
 	var st: Dictionary = game._state()
 	var p: Vector3 = game.player.position
+	var hatch := Passage.interact(game,st,use)
+	if hatch!="":
+		return hatch
+	if Passage.inside(p):
+		return Stores.interact(game,use)
 	if st.get("customs_route", false) and p.distance_to(HATCH) < 1.3:
 		if use:
-			_take_stair(game, Customs.ROUTE, "BONDED STORES")
+			_take_stair(game, Customs.ROUTE, "CUSTOMS   •   STAFF STAIR")
 		return "[ E ] RETURN TO CUSTOMS"
 	if absf(p.x) < 2.85 and absf(p.z) < 2.85 and absf(p.y - st.raft_y) < 1.0:
 		var prompt := (
@@ -422,6 +477,8 @@ static func interact(game, use := false) -> String:
 		return "[ E ] ENTER THE ORCHARD OF VOICES"
 	for part in DISTRICTS:
 		var prompt: String = part.interact(game, use)
+		if use and part == Customs:
+			_brand_change(game,st,q)
 		if not prompt.is_empty():
 			if (
 				use
@@ -448,6 +505,12 @@ static func _take_stair(game, landing: Vector3, label: String) -> void:
 
 static func guide(game, st: Dictionary) -> Dictionary:
 	var p: Vector3 = game.player.position
+	if Passage.inside(p):
+		if st.story_world.bonded_solved:
+			if st.get("stores_from_east", false):
+				return {"text":"TAKE THE CUSTOMS HATCH","target":Passage.RETURN}
+			return {"text":"TAKE THE BELL-SLIP HATCH","target":Passage.EXIT}
+		return Stores.guide(st)
 	if "orchard_knock" in game.story_flags:
 		if game.level_states.get("ch5_orchard", {}).get("heart_lead", false):
 			return {"text":"RETURN TO THE KILN","target":Vector3(0,0,37)}

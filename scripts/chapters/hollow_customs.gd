@@ -11,6 +11,7 @@ extends RefCounted
 ## Runtime refs live in game.level_root metadata "hollow_customs".
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Brand = preload("res://scripts/depth/brand.gd")
 const META := "hollow_customs"
 const AMBER := Color("ffc27a")
 const TEAL := Color("7fe6dc")
@@ -72,6 +73,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	]
 	game.level_root.set_meta(META, room)
 	_sync(game, st, false)
+	Brand.load_legacy(st)
 
 
 static func _shell(root: Node3D, m: Dictionary) -> void:
@@ -380,12 +382,13 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 		st.customs_done = true
 		st.customs_way = "broke"
 		st.customs_carry = ""
+		Brand.resolve(st, "broke")
 		_sync(game, st, true)
 		game._story_event("customs_broke", "THE ROUGH WAY",
 			"I put my axe through the quartermaster’s slats. He was down his stair before the splinters landed. The bundles, the stamps and the cabinet are still there for anyone who wants to know what happened. I didn’t stop to read them.",
 			"THE SLATS GIVE  •  THE QUARTERMASTER FLEES DOWN HIS STAIR")
 	# Let the player witness the queue waking. Never announce it in another district.
-	if game.player.position.x > -22:
+	if game.player.position.x > -22 or absf(game.player.position.z) > 16:
 		room.phase = "calm"
 	elif room.phase != phase:
 		room.phase = phase
@@ -403,6 +406,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 		elif phase == "rise":
 			base *= .7
 		light.light_energy = base
+	Brand.routine(game, st, delta, phase)
 
 
 static func _on_phase(game, st: Dictionary, room: Dictionary, phase: String) -> void:
@@ -512,6 +516,7 @@ static func _drawer(game, st: Dictionary, key: String, carry: String, use: bool)
 static func _complete(game, st: Dictionary) -> void:
 	st.customs_done = true
 	st.customs_way = "filed"
+	Brand.resolve(st, "filed")
 	var hesk := Hesk.result(game)
 	var coda := "He didn’t ask about the youngest Hesk. I didn’t tell him."
 	if hesk == Hesk.PUBLIC:
@@ -528,7 +533,7 @@ static func _quartermaster(game, st: Dictionary, use: bool) -> String:
 		if use:
 			st.customs_met = true
 			var lead := "“Locksmith. I know that coat.”"
-			if game.story_flags.has(Hesk.PUBLIC) or game.story_flags.has(Hesk.PRIVATE):
+			if game.story_flags.has(Hesk.PUBLIC):
 				lead = "“You’re the one who answered the Hesk girl. The knock carried all the way down here.”"
 			game._story_event("customs_brand", "QUARTERMASTER BRAND",
 				lead + " Hollis Brand, Quartermaster of Customs, wasn’t on the Roll, so the bell left him alone. He hid in the bonded cage on Tithe night and has been here ever since. “The Crown ordered us to stamp them DEPARTED while they stood at the counter. That cabinet’s been lying for forty nights. File it true and I’ll give you my stair. Moon that saw it, crown that willed it, skull that paid it.”",
@@ -537,7 +542,7 @@ static func _quartermaster(game, st: Dictionary, use: bool) -> String:
 		return "[ E ] SPEAK THROUGH THE CAGE"
 	if st.get("customs_done", false):
 		if use:
-			game._message("BRAND  ·  “Go on. Down is up, here. Mind the sea.”", 3.5)
+			Brand.reply(game, st)
 		return "[ E ] QUARTERMASTER BRAND"
 	if use:
 		var missing: Array[String] = []

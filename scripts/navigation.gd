@@ -6,6 +6,8 @@ const Kiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
 
 static func current(game) -> Dictionary:
 	var st: Dictionary = game._state()
+	if game.chapter_id == "ch4_hollow" and preload("res://scripts/chapters/bonded_passage.gd").inside(game.player.position):
+		return preload("res://scripts/chapters/chapter_4_hollow.gd").guide(game, st)
 	# Preserve local guidance on moving lifts and trams. Once at a junction,
 	# completed districts always lead forward, even on a long backtrack.
 	if game.chapter_id == "ch18_isle":

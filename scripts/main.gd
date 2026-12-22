@@ -141,6 +141,7 @@ var npc_nodes: Array[Dictionary] = []
 var wet_zones: Array[Dictionary] = []
 var voltaic_conduits: Array[Node3D] = []
 var checkpoint_triggers: Array[Area3D] = []
+var depth_bus = preload("res://scripts/depth/event_bus.gd").new()
 var noise_events: Array[Dictionary] = []
 
 # Chapter-specific dynamic set-piece references
@@ -245,6 +246,7 @@ func _ready() -> void:
 	add_child(story_director)
 	# Setup connects Narrative's speaker cue to Audio3D for the mounted chapter.
 	story_director.setup(self, null)
+	story_director.bell_tolled.connect(depth_bus.bell_tolled.emit)
 	story_director.set_physics_process(false)
 	_load_chapter("ch1_court")
 	story_flags.append("visited/ch1_court")
@@ -645,7 +647,7 @@ func _smash_pot(pot: RigidBody3D) -> void:
 	var pos := pot.global_position
 	pot.collision_layer = 0
 	pot.queue_free()
-	PhysicsSandbox.emit_noise(noise_events, pos, 22.0, 2.2)
+	_emit_noise(pos, 22.0, 2.2)
 	if is_cask:
 		_detonate_cask(pos)
 		return
@@ -663,7 +665,7 @@ func _smash_pot(pot: RigidBody3D) -> void:
 
 func _detonate_cask(pos: Vector3) -> void:
 	_sound_at("maul", pos, 0.82)
-	PhysicsSandbox.emit_noise(noise_events, pos, 30.0, 3.5)
+	_emit_noise(pos, 30.0, 3.5)
 	camera_shake = maxf(camera_shake, 0.36)
 	_shockwave(pos + Vector3(0, 0.15, 0), Color("ff5c1a"), 5.8)
 	_spell_impact(pos + Vector3(0, 0.4, 0), Color("ff7828"))
@@ -1246,7 +1248,7 @@ func _hurl_held() -> void:
 	cooldown = 0.35
 	_sound("repulse", 0.9)
 	camera_shake = maxf(camera_shake, 0.14)
-	PhysicsSandbox.emit_noise(noise_events, player.global_position, 14.0, 1.5)
+	_emit_noise(player.global_position, 14.0, 1.5)
 	_message("TELEKINETIC HURL!", 1.0)
 
 func _dash() -> void:
@@ -1461,6 +1463,9 @@ func _input(event: InputEvent) -> void:
 				_dash()
 			KEY_X:
 				_start_parry()
+			KEY_F8:
+				if OS.is_debug_build() and chapter_id == "ch4_hollow":
+					Hollow.inspect_depth(self)
 			KEY_F5:
 				_save_game()
 			KEY_F9:
@@ -1532,7 +1537,7 @@ func _update_gait(delta: float, careful: bool, sprinting: bool) -> void:
 		if stride_phase < previous or (previous < PI and stride_phase >= PI):
 			_sound("step")
 			if sprinting and pace > 8.5:
-				PhysicsSandbox.emit_noise(noise_events, player.global_position, 16.0, 1.1)
+				_emit_noise(player.global_position, 16.0, 1.1)
 	gait_motion = gait_motion.lerp((travel / 8.5).limit_length(), 1.0 - exp(-delta * 13.0))
 	var bob := -cos(stride_phase * 2.0) * .024 * gait_motion.length()
 	head.position.y = lerpf(head.position.y, 1.55 + bob - landing_dip, 1.0 - exp(-delta * 16.0))
@@ -1858,6 +1863,17 @@ func _try_ledge_mantle() -> void:
 	var high_q := PhysicsRayQueryParameters3D.create(high_from, high_from + forward * 0.85, LAYER_WORLD)
 	if space.intersect_ray(high_q).is_empty():
 		player.velocity.y = maxf(player.velocity.y, 5.4)
+
+func _emit_noise(pos: Vector3, radius: float, strength: float) -> void:
+	PhysicsSandbox.emit_noise(noise_events, pos, radius, strength)
+	depth_bus.noise_emitted.emit(pos, radius, strength)
+
+
+func _bonded_action(action: String) -> bool:
+	if chapter_id != "ch4_hollow" or hp <= 0:
+		return false
+	return preload("res://scripts/depth/puzzle_state.gd").apply(self, action)
+
 
 func _update_puzzles(delta: float) -> void:
 	var st := _state()
@@ -2930,7 +2946,7 @@ func _hit_shootable_target(target: Node3D, bolt_kind: String) -> void:
 		var bname: String = target.get_meta("bell_name")
 		var bpitch: float = target.get_meta("bell_pitch")
 		_sound_at("bell", target.global_position, bpitch)
-		PhysicsSandbox.emit_noise(noise_events, target.global_position, 24.0, 2.0)
+		_emit_noise(target.global_position, 24.0, 2.0)
 		if _state().wards.has("ward_3"):
 			return
 		if idx == bell_sequence_step:
@@ -3148,7 +3164,7 @@ func _repulse() -> void:
 	_sound("repulse")
 	_shockwave(player.global_position + Vector3(0, 0.12, 0), Color("61dbed"), 6.5)
 	camera_shake = maxf(camera_shake, 0.12)
-	PhysicsSandbox.emit_noise(noise_events, player.global_position, 20.0, 2.0)
+	_emit_noise(player.global_position, 20.0, 2.0)
 
 	var forward := -camera.global_transform.basis.z
 	var flat_fwd := Vector3(forward.x, 0, forward.z).normalized()
@@ -3448,7 +3464,7 @@ func _play_landing(impact_speed: float, careful := false) -> void:
 	camera_shake = maxf(camera_shake, smoothstep(6.0, 16.0, impact_speed) * (.022 if soft else .105))
 	landing_dip = 0.11 * force
 	var pos := player.global_position
-	PhysicsSandbox.emit_noise(noise_events, pos, 6.0 if soft else 14.0, 0.5 if soft else 1.3)
+	_emit_noise(pos, 6.0 if soft else 14.0, 0.5 if soft else 1.3)
 	var wet := raft == null and _is_wet_landing(pos)
 	if wet:
 		_start_wake(pos, force)

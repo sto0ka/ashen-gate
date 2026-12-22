@@ -210,6 +210,27 @@ func _run() -> void:
 	_check(saw_bridge, "Expected patrol unit to cross onto hub cross bridge (|x| > 16)")
 
 	# -------------------------------------------------------------------------
+	# A flank must last beyond the warning. A new perception tick used to
+	# overwrite the maneuver before the first sideways step.
+	st = {"dead": []}
+	arena = _reset_arena(st)
+	stalker = _find_enemy("hollow_patrol_watch_stalker")
+	for u in arena.get_meta("hollow_patrols").units:
+		if u != stalker:
+			u.global_position = Vector3(13, .05, 11)
+	stalker.global_position = Vector3(-10, .05, -2)
+	game.player.global_position = Vector3(-10, .05, -7)
+	await _tick(st, "calm", 8)
+	var tactics = stalker.get_meta("blackboard")
+	_check(tactics.mode == "flank" and tactics.flank_telegraph > 0, "Watch warns before circling")
+	await _tick(st, "calm", 38)
+	_check(tactics.mode == "flank" and absf(stalker.position.x + 10) > .35, "Watch commits to a sideways flank")
+	game.player.position = Vector3(0, .05, 30)
+	await _tick(st, "calm", 3)
+	_check(tactics.mode == "search", "Watch searches last sighting")
+	await _tick(st, "calm", 265)
+	_check(tactics.mode == "patrol", "Watch abandons a stale sighting")
+
 	# 3. Hearing Reaction (Watch Sound-Hunter)
 	# -------------------------------------------------------------------------
 	st = {"dead": []}
@@ -228,7 +249,11 @@ func _run() -> void:
 	await physics_frame
 	PhysicsSandbox.emit_noise(game.noise_events, lure, 22.0, 2.2)
 	var dist_before := stalker.global_position.distance_to(lure)
-	await _tick(st, "calm", 110)
+	await _tick(st, "calm", 3)
+	var board = stalker.get_meta("blackboard")
+	_check(board.mode == "investigate", "noise changes Watch tactics before contact")
+	_check(board.last_known.distance_to(lure) < .2, "Watch remembers the reported position")
+	await _tick(st, "calm", 107)
 	var dist_after := stalker.global_position.distance_to(lure)
 	_check(stalker.get_meta("sound_target", Vector3.ZERO).distance_to(lure) < 0.2, "Watch stalker did not lock onto noise target")
 	_check(dist_after < dist_before - 2.0, "Watch stalker did not move toward lure (before=%.2f after=%.2f)" % [dist_before, dist_after])
