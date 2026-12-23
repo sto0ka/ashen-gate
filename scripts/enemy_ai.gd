@@ -6,6 +6,7 @@ const Meshes3D = preload("res://scripts/meshes_3d.gd")
 const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const CombatSystems = preload("res://scripts/combat_systems.gd")
 const Visuals = preload("res://scripts/visuals.gd")
+const Squad = preload("res://scripts/depth/squad.gd")
 
 const GRAVITY := 18.0
 const LAYER_WORLD := CombatSystems.LAYER_WORLD
@@ -22,6 +23,15 @@ const COLOSSUS_WHISPERS := ["—HESK—", "—third bell—", "—room on the ra
 const BLOOD := Color("bd2820")
 const CINDER := Color("ff7828")
 const VIOLET := Color("bd69f3")
+
+# Slice 2 — stock non-boss enemy coordination (helpers in scripts/depth/squad.gd).
+const SQUAD_GROUP_RADIUS := 14.0     # "nearby group" span for shared attack slots
+const SQUAD_ALERT_RADIUS := 16.0     # same-faction LOS alert relay reach
+const SQUAD_MEMORY_SECONDS := 4.5    # bounded sensed-memory lifetime
+const SQUAD_WOUNDED_RATIO := 0.34    # retreat/regroup below this HP fraction
+const SQUAD_RETREAT_SECONDS := 2.6   # wounded retreat/regroup commitment
+const SQUAD_CHASE_SPEED := 3.1       # sensed-target pursuit speed
+const SQUAD_ARRIVE_RANGE := 1.3      # close enough to a sensed target to stop
 
 
 static func update_all(game, delta: float) -> void:
@@ -134,6 +144,12 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 	elif kind == "colossus":
 		_update_colossus_overdrive(game, enemy, rig, elapsed)
 
+	# Slice 2 — transient coordination for stock enemies. Sets role/tactical_mode
+	# meta, keeps bounded sensed memory and relays same-faction LOS alerts. It may
+	# also pull a relayed enemy into active pursuit of the last known position.
+	if Squad.eligible(enemy) and _squad_update(game, enemy, player, delta, active):
+		active = true
+
 	var windup_progress := 0.0
 	var parry_glint := 0.0
 	var pending: String = enemy.get_meta("pending", "")
@@ -141,9 +157,13 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 		warning.visible = false
 
 	if frozen or not active:
+		if Squad.eligible(enemy):
+			_cancel_windup(enemy)
 		enemy.set_meta("rush_timer", 0.0)
 		_move(enemy, Vector3.ZERO, delta, airborne, 16.0)
 	elif stagger > 0.0:
+		if Squad.eligible(enemy):
+			_cancel_windup(enemy)
 		enemy.set_meta("rush_timer", 0.0)
 		if _move_staggered(game, enemy, delta, airborne):
 			return
@@ -259,6 +279,16 @@ static func _update_tactics(game, enemy: CharacterBody3D, player: CharacterBody3
 	var facing := offset
 	var attack := ""
 
+	# Slice 2 — wounded stock enemies break off and regroup; a relayed last-known
+	# position draws non-stalker stock enemies in while the memory is still fresh.
+	if Squad.eligible(enemy):
+		if float(enemy.get_meta("retreat_timer", 0.0)) > 0.0:
+			_squad_retreat(game, enemy, player, home, delta, airborne, slow)
+			return
+		if enemy.get_meta("tactical_mode", "") == "investigate":
+			if _squad_chase_sensed(game, enemy, delta, airborne, slow):
+				return
+
 	match kind:
 		"shrieker":
 			desired = toward * (3.7 if distance > 1.9 else 0.0) + side * strafe * 1.45
@@ -334,7 +364,13 @@ static func _update_tactics(game, enemy: CharacterBody3D, player: CharacterBody3
 				attack = "melee"
 
 	_face(enemy, facing, delta)
-	if attack_ready and not attack.is_empty() and _can_attack(game, enemy, player, attack):
+	# Slice 2 — cap the group to one melee + one ranged windup at a time so a
+	# pack can't all telegraph at once; a denied attacker keeps repositioning.
+	# Bosses and specialists are never gated (they are not eligible).
+	var slot_open := true
+	if attack_ready and not attack.is_empty() and Squad.eligible(enemy):
+		slot_open = _squad_slot_open(game, enemy, _squad_attack_class(attack) == "melee")
+	if attack_ready and not attack.is_empty() and _can_attack(game, enemy, player, attack) and slot_open:
 		_begin_attack(enemy, kind, attack, toward)
 		desired = Vector3.ZERO
 	else:
@@ -397,6 +433,7 @@ static func _begin_attack(enemy: CharacterBody3D, kind: String, attack: String, 
 	enemy.set_meta("pending", attack)
 	enemy.set_meta("windup", duration)
 	enemy.set_meta("windup_max", duration)
+	enemy.set_meta("slot", _squad_attack_class(attack))
 	if kind == "ash_sentinel":
 		enemy.set_meta("attack_sequence", int(enemy.get_meta("attack_sequence", 0)) + 1)
 	if attack in ["lunge", "shield_charge"]:
@@ -731,3 +768,163 @@ static func _face(enemy: CharacterBody3D, direction: Vector3, delta: float) -> v
 
 static func _flat(vector: Vector3) -> Vector3:
 	return Vector3(vector.x, 0.0, vector.z)
+
+
+# Interruption (freeze, stagger, CC from the parent) cancels a committed
+# telegraph and frees the shared attack slot so an ally can take it immediately.
+static func _cancel_windup(enemy: CharacterBody3D) -> void:
+	enemy.set_meta("pending", "")
+	enemy.set_meta("windup", 0.0)
+	enemy.set_meta("slot", "")
+
+
+# =============================================================================
+# Slice 2 — stock non-boss enemy coordination
+# =============================================================================
+
+# Per-frame transient coordination for one eligible enemy. Sets the role and
+# tactical_mode metas, maintains bounded sensed memory, emits a same-faction LOS
+# alert once per contact, and clears a stale attack slot when the parent's CC /
+# knockback interrupted the windup (the parent clears windup/pending directly;
+# we mirror that into the slot so an ally is never blocked by a dead windup).
+# Returns true when sensed memory should keep an otherwise-idle enemy active.
+static func _squad_update(game, enemy: CharacterBody3D, player: CharacterBody3D, delta: float, active: bool) -> bool:
+	var kind := str(enemy.get_meta("kind", "shrieker"))
+	var role := Squad.role(enemy)
+	enemy.set_meta("role", role)
+
+	var sensed := _tick_timer(enemy, "sensed_time", delta)
+	var wound_ratio := float(enemy.get_meta("hp", 1)) / maxf(1.0, float(enemy.get_meta("max_hp", 1)))
+	var wounded := wound_ratio < SQUAD_WOUNDED_RATIO
+	if wounded and not enemy.get_meta("retreat_used", false):
+		enemy.set_meta("retreat_used", true)
+		enemy.set_meta("retreat_timer", SQUAD_RETREAT_SECONDS)
+	else:
+		_tick_timer(enemy, "retreat_timer", delta)
+
+	var offset := player.global_position - enemy.global_position
+	var in_range := kind != "stalker" or (_flat(offset).length() <= 5.5 and absf(offset.y) < 2.0)
+	var sees := active and in_range and _clear_to_player(game, enemy, player, 1.15)
+	if sees:
+		enemy.set_meta("sensed_target", player.global_position)
+		enemy.set_meta("sensed_time", SQUAD_MEMORY_SECONDS)
+		if not bool(enemy.get_meta("squad_alerted", false)):
+			enemy.set_meta("squad_alerted", true)
+			_squad_emit_alert(game, enemy, player)
+	elif sensed <= 0.0:
+		enemy.set_meta("squad_alerted", false)
+
+	# Interruption mirror: windup and pending are already cleared by the parent,
+	# so any attack slot this enemy was holding is released immediately.
+	if float(enemy.get_meta("windup", 0.0)) <= 0.0 and str(enemy.get_meta("pending", "")) == "":
+		enemy.set_meta("slot", "")
+
+	var sensed_pos: Vector3 = enemy.get_meta("sensed_target", enemy.global_position)
+	var can_seek := sensed > 0.0 and not sees and kind != "stalker" and absf(sensed_pos.y - enemy.global_position.y) < 5.0
+
+	var mode := "press"
+	if float(enemy.get_meta("retreat_timer", 0.0)) > 0.0:
+		mode = "retreat"
+	elif can_seek:
+		mode = "investigate"
+	else:
+		match role:
+			"executioner", "guard":
+				mode = "guard"
+			"acolyte", "flanker":
+				mode = "flank"
+			"stalker", "ambusher":
+				mode = "ambush"
+			"ash_sentinel", "denial":
+				mode = "deny"
+			_:
+				mode = "press"
+	enemy.set_meta("tactical_mode", mode)
+
+	return can_seek
+
+
+# Emit the enemy's own alert once per contact, then relay the threat to
+# same-faction allies that share direct line of sight — never through walls.
+static func _squad_emit_alert(game, enemy: CharacterBody3D, player: CharacterBody3D) -> void:
+	var bus: Variant = game.get("depth_bus")
+	if bus is Object and bus.has_signal("enemy_alerted"):
+		bus.enemy_alerted.emit(str(enemy.get_meta("id", "")), enemy.global_position)
+
+	var faction := Squad.faction(enemy)
+	for ally: CharacterBody3D in game.enemies.duplicate():
+		if not is_instance_valid(ally) or ally == enemy or ally.is_queued_for_deletion():
+			continue
+		if not Squad.eligible(ally) or Squad.faction(ally) != faction:
+			continue
+		if ally.global_position.distance_to(enemy.global_position) > SQUAD_ALERT_RADIUS:
+			continue
+		if _ray_blocked(enemy, enemy.global_position + Vector3.UP * 1.15, ally.global_position + Vector3.UP * 1.15):
+			continue
+		ally.set_meta("sensed_target", player.global_position)
+		ally.set_meta("sensed_time", SQUAD_MEMORY_SECONDS)
+
+
+# Classify a pending attack for the shared slot gate: melee (close-range and
+# rush) vs ranged (spells and volleys). Empty for anything that holds no slot.
+static func _squad_attack_class(attack: String) -> String:
+	match attack:
+		"cast", "cinder_lob", "sonic_volley", "boss_triple":
+			return "ranged"
+		"melee", "lunge", "shield_charge", "cinder_nova":
+			return "melee"
+	return ""
+
+
+# True when no other same-faction ally in the nearby group is already winding up
+# an attack of the same class. Slots are transient: an ally only "holds" one
+# while its windup is live, so CC that clears windup frees the slot immediately.
+static func _squad_slot_open(game, enemy: CharacterBody3D, melee: bool) -> bool:
+	var wanted := "melee" if melee else "ranged"
+	var faction := Squad.faction(enemy)
+	for ally: CharacterBody3D in game.enemies.duplicate():
+		if not is_instance_valid(ally) or ally == enemy or ally.is_queued_for_deletion():
+			continue
+		if not Squad.eligible(ally) or Squad.faction(ally) != faction:
+			continue
+		if ally.global_position.distance_to(enemy.global_position) > SQUAD_GROUP_RADIUS:
+			continue
+		if str(ally.get_meta("slot", "")) == wanted and float(ally.get_meta("windup", 0.0)) > 0.0:
+			return false
+	return true
+
+
+# Wounded enemies break off toward home (or away from the player when home is
+# behind them) and regroup, with a safe fallback direction when the goal is
+# already reached or unreachable.
+static func _squad_retreat(game, enemy: CharacterBody3D, player: CharacterBody3D, home: Vector3, delta: float, airborne: bool, slow: float) -> void:
+	enemy.set_meta("tactical_mode", "retreat")
+	var away := _flat(enemy.global_position - player.global_position)
+	if away.length_squared() < 0.01:
+		away = Vector3.RIGHT
+	var home_safer := _flat(home - player.global_position).length() > _flat(enemy.global_position - player.global_position).length()
+	var goal := home if home_safer else enemy.global_position + away.normalized() * 8.0
+	var desired := _flat(goal - enemy.global_position)
+	if desired.length() < 0.5:
+		desired = away.normalized() * 3.0
+	else:
+		desired = desired.normalized() * 3.2
+	_face(enemy, desired, delta)
+	desired = _steer(enemy, desired, 1.0)
+	_move(enemy, desired * slow, delta, airborne)
+
+
+# Move toward a relayed last-known position. Returns true while still closing in
+# (frame consumed), false once the target is reached or the memory has expired.
+static func _squad_chase_sensed(game, enemy: CharacterBody3D, delta: float, airborne: bool, slow: float) -> bool:
+	var sensed_pos: Vector3 = enemy.get_meta("sensed_target", enemy.global_position)
+	var to_sensed := _flat(sensed_pos - enemy.global_position)
+	if to_sensed.length() <= SQUAD_ARRIVE_RANGE:
+		enemy.set_meta("sensed_time", 0.0)
+		return false
+	enemy.set_meta("tactical_mode", "investigate")
+	var desired := to_sensed.normalized() * SQUAD_CHASE_SPEED
+	_face(enemy, to_sensed, delta)
+	desired = _steer(enemy, desired, 1.0)
+	_move(enemy, desired * slow, delta, airborne)
+	return true

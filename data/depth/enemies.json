@@ -1,0 +1,27 @@
+{
+  "shrieker": {
+    "hp": 65,
+    "role": "rushdown",
+    "armored": false
+  },
+  "executioner": {
+    "hp": 125,
+    "role": "guard",
+    "armored": true
+  },
+  "acolyte": {
+    "hp": 80,
+    "role": "flanker",
+    "armored": false
+  },
+  "stalker": {
+    "hp": 110,
+    "role": "ambusher",
+    "armored": false
+  },
+  "ash_sentinel": {
+    "hp": 165,
+    "role": "denial",
+    "armored": true
+  }
+}

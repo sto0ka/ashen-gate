@@ -1,0 +1,14 @@
+{
+  "mana": {
+    "amount": 35,
+    "label": "BLUE MANA"
+  },
+  "green": {
+    "amount": 30,
+    "label": "GREEN MANA"
+  },
+  "flask": {
+    "amount": 1,
+    "label": "ALCHEMICAL FLASK"
+  }
+}

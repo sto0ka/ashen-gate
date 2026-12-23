@@ -113,6 +113,8 @@ Back at camp, listen for Torin to ask about a skipping rhyme. Approach his slate
 
 ### Chapter II — The Bell Tower
 
+In the west gallery, watch the shield guard and listen for the hunter behind the Moon-Clock. A thrown object can draw the hunter away from the opening. Mana crystals and flasks stay where they are if you’re already full. [Combat playtest route](docs/THINKING_ENEMY.md)
+
 The three wards lead to the Clockwork Gallery, Pendulum Foundry and Choir Loft. Look for the **Voltaic Tuning Fork** in the west gallery. It powers the lift here and the pump in the next chapter. The side stairs also reach the choir.
 
 Above the nave, **Porters’ Crossing** links the Gallery to the Foundry. Read the shift board beside the east scale. A porter’s weight on one pan leaves you free to stand on the other. Breaking the red brake is quicker, but costs you the porters’ bonus.
@@ -613,6 +615,7 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `E` | Interact (NPCs, unpicking locks, levers — including portcullis and capstone drops in X — valves, alchemical fonts, inscriptions) |
 | `F` | Alchemical Flask (+45 HP, refilled at Alchemical Fonts) |
 | `Tab` / `J` | Automap / Story Journal |
+| `F7` / `F8` | Debug builds only — nearby combatants / Chapter IV Quay state |
 | `F5` / `F9` | Quicksave / Quickload (plus automatic milestone checkpoints) |
 | `R` | Reload latest checkpoint after death |
 | `Escape` | Pause & Settings Menu (sensitivity, difficulty, Vulkan graphics toggles) |

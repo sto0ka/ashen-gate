@@ -1,5 +1,9 @@
 extends Node3D
 
+const CombatCatalog = preload("res://scripts/depth/combat_catalog.gd")
+const CombatCues = preload("res://scripts/depth/combat_cues.gd")
+const Squad = preload("res://scripts/depth/squad.gd")
+const Resolve = preload("res://scripts/depth/resolve.gd")
 const ElementalComponent = preload("res://scripts/elemental.gd")
 const LevelBuilder = preload("res://scripts/level_builder.gd")
 const Visuals = preload("res://scripts/visuals.gd")
@@ -809,7 +813,10 @@ func _enemy(pos: Vector3, armored: bool, enemy_id: String, is_boss: bool = false
 	e.floor_snap_length = 0.28
 	e.collision_layer = LAYER_ENEMY
 	e.collision_mask = LAYER_WORLD | LAYER_ENEMY | LAYER_PUSHABLE | LAYER_PLAYER
-	var max_hp_e := 640 if kind == "colossus" else 520 if is_boss else 165 if kind == "ash_sentinel" else 125 if kind == "executioner" else 110 if kind == "stalker" else 80 if kind == "acolyte" else 65
+	var spec := CombatCatalog.enemy(kind)
+	var max_hp_e := 640 if kind == "colossus" else 520 if is_boss else int(spec.get("hp", 65))
+	if not is_boss and not spec.is_empty():
+		e.set_meta("role", spec.role)
 	var cur_hp := max_hp_e
 	if kind == "warden":
 		cur_hp = int(_state().get("boss_hp", max_hp_e))
@@ -818,7 +825,7 @@ func _enemy(pos: Vector3, armored: bool, enemy_id: String, is_boss: bool = false
 	e.set_meta("hp", cur_hp)
 	e.set_meta("max_hp", max_hp_e)
 	e.set_meta("attack", rng.randf_range(0.5, 1.4))
-	e.set_meta("armored", armored or kind == "executioner" or kind == "ash_sentinel" or kind == "colossus")
+	e.set_meta("armored", armored or spec.get("armored", false) or kind == "colossus")
 	e.set_meta("has_shield", kind == "executioner")
 	if kind == "executioner":
 		e.set_meta("shield_hp", CombatSystems.SHIELD_HP)
@@ -1463,6 +1470,9 @@ func _input(event: InputEvent) -> void:
 				_dash()
 			KEY_X:
 				_start_parry()
+			KEY_F7:
+				if OS.is_debug_build():
+					_inspect_combat()
 			KEY_F8:
 				if OS.is_debug_build() and chapter_id == "ch4_hollow":
 					Hollow.inspect_depth(self)
@@ -2521,8 +2531,42 @@ func _enemy_reticle_hint(enemy: CharacterBody3D) -> String:
 		_:
 			return str(enemy.get_meta("kind")).capitalize().to_upper()
 
+func _inspect_combat() -> void:
+	var nearest := INF
+	var summary := "No nearby combatants"
+	for enemy in enemies:
+		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or not enemy.has_meta("role"):
+			continue
+		var distance := player.global_position.distance_to(enemy.global_position)
+		if distance > 24.0:
+			continue
+		var info := "%s • %s • %s • %.2fs" % [enemy.get_meta("role"),
+			enemy.get_meta("tactical_mode", "idle"), enemy.get_meta("pending", ""), enemy.get_meta("windup", 0.0)]
+		print("%s (%.1fm) %s" % [enemy.get_meta("id"), distance, info])
+		if distance < nearest:
+			nearest = distance
+			summary = info
+	_message(summary, 3.0)
+
+
 func _update_enemies(delta: float) -> void:
 	EnemyAI.update_all(self, delta)
+	for enemy in enemies:
+		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+			continue
+		if Squad.eligible(enemy):
+			Resolve.step(enemy, delta)
+		# Cues also need to hide when a previously active actor goes dormant.
+		CombatCues.step(self, enemy, delta)
+
+
+func _control_duration(enemy: CharacterBody3D, kind: String, base: float) -> float:
+	if not Squad.eligible(enemy):
+		return base
+	var duration := Resolve.duration(enemy, kind, base)
+	if duration < base:
+		CombatCues.resisted(self, enemy, kind)
+	return duration
 
 func _spawn_tolling_wave(origin: Vector3, floor_y: float) -> void:
 	_sound_at("bell", origin)
@@ -2791,7 +2835,16 @@ func _resolve_bolt_hit(bolt: Dictionary, hit: Dictionary) -> void:
 func _apply_frost_to_enemy(enemy: CharacterBody3D) -> void:
 	var elem: ElementalComponent = enemy.get_meta("elemental")
 	var low_hp: bool = int(enemy.get_meta("hp")) <= int(enemy.get_meta("max_hp")) * 0.5
-	var res := elem.apply_frost(5.0 if not enemy.get_meta("boss") else 2.2, low_hp)
+	var duration := 2.2 if enemy.get_meta("boss") else 5.0
+	# The primer is a chill. Only solid freezes build resistance. Never
+	# shorten a freeze already earned, or count a thermal shock as a freeze.
+	if Squad.eligible(enemy) and not elem.frost_immune and not elem.is_burning():
+		if elem.is_solid_frozen():
+			duration = elem.frozen_time
+		elif low_hp or elem.is_frozen():
+			duration = _control_duration(enemy, "frost", duration)
+			elem.frozen_time = minf(elem.frozen_time, duration)
+	var res := elem.apply_frost(duration, low_hp)
 	_damage_enemy(enemy, int(16.0 * damage_mult))
 	if res.thermal_shock and is_instance_valid(enemy) and enemies.has(enemy):
 		_trigger_thermal_shock(enemy)
@@ -2988,6 +3041,24 @@ func _hit_shootable_target(target: Node3D, bolt_kind: String) -> void:
 	if bolt_kind == "frost":
 		_handle_frost_world_hit(target, target.global_position)
 
+# Leave full-capacity supplies in the world and report the actual gain.
+func _take_supply(kind: String) -> int:
+	var available: int
+	match kind:
+		"mana": available = max_mana - mana
+		"green": available = max_mana - green_mana
+		"flask": available = 5 - flasks
+		_: return 0
+	if available <= 0:
+		return 0
+	var gain := mini(available, CombatCatalog.supply(kind).amount)
+	match kind:
+		"mana": mana += gain
+		"green": green_mana += gain
+		"flask": flasks += gain
+	return gain
+
+
 func _update_pickups(delta: float) -> void:
 	# In the scripted pour the hot prop becomes a pickup only when quenching ends.
 	if level_root.has_meta("hot_key"):
@@ -3004,15 +3075,11 @@ func _update_pickups(delta: float) -> void:
 				_show_hot_key_hint(node)
 				continue
 			match item.kind:
-				"mana":
-					mana = mini(max_mana, mana + 35)
-					_message("BLUE MANA +35", 1.6)
-				"green":
-					green_mana = mini(max_mana, green_mana + 30)
-					_message("GREEN MANA +30", 1.6)
-				"flask":
-					flasks = mini(5, flasks + 1)
-					_message("ALCHEMICAL FLASK +1", 1.6)
+				"mana", "green", "flask":
+					var gain := _take_supply(item.kind)
+					if gain == 0:
+						continue
+					_message("%s +%d" % [CombatCatalog.supply(item.kind).label, gain], 1.6)
 				"iron_lever":
 					_state().has_lever = true
 					_message("IRON LEVER ACQUIRED  •  INSERT AT NORTH GEARBOX", 3.5)

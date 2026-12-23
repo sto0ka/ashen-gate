@@ -9,6 +9,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	# Hearing uses PhysicsSandbox noise events. Keep device playback out of this test.
+	preload("res://tests/smoke.gd").TestAudio.install(game)
 	for i in 5:
 		await process_frame
 	game.set_physics_process(false)

@@ -543,7 +543,7 @@ static func _shock_enemy(game, enemy: CharacterBody3D, water_bounds: Array[AABB]
 	var can_interrupt := float(enemy.get_meta("interrupt_recovery", 0.0)) <= 0.0
 	game._damage_enemy(enemy, damage)
 	if overloaded and can_interrupt and is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
-		_stagger(enemy, 1.4)
+		_stagger(enemy, game._control_duration(enemy, "shock", 1.4))
 		if enemy.get_meta("boss", false):
 			enemy.set_meta("interrupt_recovery", 3.5)
 

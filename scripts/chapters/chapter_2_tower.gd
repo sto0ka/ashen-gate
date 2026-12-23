@@ -206,7 +206,8 @@ static func _clockwork_gallery(game, root: Node3D, st: Dictionary) -> void:
 	game._enemy(Vector3(-22.5, 0, 1), true, "tower_west_exec", false, "executioner")
 	game._enemy(Vector3(-26.0, 0.0, 6.2), false, "tower_west_aco", false, "acolyte")
 	game._enemy(Vector3(-20.5, 0, 8), false, "tower_west_shr_a", false, "shrieker")
-	game._enemy(Vector3(-29, 0, -6.5), false, "tower_west_shr_b", false, "shrieker")
+	# Keep the original kill ID so a cleared vault stays clear on older saves.
+	game._enemy(Vector3(-31, 0, -6.5), false, "tower_west_shr_b", false, "stalker")
 
 static func _pendulum_foundry(game, root: Node3D, st: Dictionary) -> void:
 	L.slab(root, "pendulum_foundry_floor", Rect2(15.92, -10, 18.08, 22), 0, game.mats.stone)
