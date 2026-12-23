@@ -405,7 +405,7 @@ static func _intro(game):
 	var road: String = game.level_states.get("ch16_expedition",{}).get("signal_choice","")
 	var lead := ""
 	if road=="road":
-		lead = "The wagons took everyone north. The fort orders will be halfway to the engineers by now. I stayed at the mile marker. "
+		lead = "The wagons took everyone home. The fort orders will be halfway to the engineers by now. I stayed at the mile marker. "
 	elif road=="walk":
 		lead = "Eda's people went south on foot. She didn't ask where I was going; she handed me the cook's last onion and pointed back at the marker. "
 	var body := lead+"The knight in the rusted crown had not moved. When I reached for the crown he stood. Grass tore out of his mail by the roots, and he walked north without drawing, into a field where the briars grow in rows like a household. A hedge closed behind him. Its gate has two empty sockets the shape of thorns. His crown is missing two."

@@ -650,13 +650,13 @@ static func _detect_player_hazards(game) -> void:
 	for z: Dictionary in zones:
 		var sx: float = float(z.x)
 		if absf(p.x - sx) < 0.45 and p.z >= float(z.z0) and p.z <= float(z.z1) and p.y < 1.2:
-			game._hurt(10, Vector3(sx, p.y, p.z), Color(0.85, 0.16, 0.12))
+			game._hurt(10, Vector3(sx, p.y, p.z), Color(0.85, 0.16, 0.12), null, 1)
 			game._message("WATCH THE SPIKES!", 1.2)
 			return
 	var vents: Array = game.level_root.get_meta("breach_vent_zones", [])
 	for v: Vector3 in vents:
 		if Vector2(p.x - v.x, p.z - v.z).length() < 0.75 and p.y < 1.0:
-			game._hurt(10, v, Color(0.95, 0.35, 0.10))
+			game._hurt(10, v, Color(0.95, 0.35, 0.10), null, 1)
 			game._message("SCORCHED BY FORGE VENT!", 1.2)
 			return
 

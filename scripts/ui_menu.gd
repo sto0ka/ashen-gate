@@ -25,6 +25,7 @@ var _sensitivity: HSlider
 var _sensitivity_value: Label
 var _word_key: OptionButton
 var _difficulty: OptionButton
+var _guidance: OptionButton
 var _graphics: Dictionary[String, CheckBox] = {}
 var _owns_pause := false
 var _previous_pause := false
@@ -182,6 +183,18 @@ func _build_menu() -> void:
 	_difficulty.item_selected.connect(_on_difficulty_selected)
 	difficulty_row.add_child(_difficulty)
 
+	var guidance_row := _settings_row(options, "Guidance")
+	_guidance = OptionButton.new()
+	_guidance.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_guidance.tooltip_text = "Landmarks hides the arrow and distance. Objectives and your own map pins stay."
+	for mode: String in Saves.GUIDANCE:
+		_guidance.add_item(mode)
+	_guidance.item_selected.connect(func(index: int) -> void:
+		_settings.guidance = Saves.GUIDANCE[index]
+		settings_changed.emit(_settings.duplicate())
+	)
+	guidance_row.add_child(_guidance)
+
 	var word_row := _settings_row(options, "Seal / Iron / Splice / Hour")
 	_word_key = OptionButton.new()
 	_word_key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -277,6 +290,7 @@ func _sync_controls() -> void:
 	_sensitivity.set_value_no_signal(_settings.mouse_sens)
 	_sensitivity_value.text = "%.2f×" % _sensitivity.value
 	_word_key.select(Saves.WORD_KEYS.find(_settings.last_word))
+	_guidance.select(Saves.GUIDANCE.find(_settings.guidance))
 	_difficulty.select(Saves.DIFFICULTIES.find(_settings.difficulty))
 	for key: String in _graphics:
 		_graphics[key].set_pressed_no_signal(_settings[key])

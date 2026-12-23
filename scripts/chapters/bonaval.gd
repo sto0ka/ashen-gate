@@ -91,7 +91,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 			"",
 			"bonaval_map",
 			"BONAVAL",
-			"The sisters kept two hours here. At the font I can call the hour before the fire. The cord above the north aisle brings back the ruins. If I can reach the little bell, its weight will raise the Foundry gate.",
+			"The sisters kept two hours here. The font turns the hour, before the fire or after it. So does the cord above the north aisle. If I can reach the little bell, its weight will raise the Foundry gate.",
 			"BONAVAL  •  THE ABBEY OF TWO HOURS\nListen at the font beneath the rose.",
 			"bell"
 		)

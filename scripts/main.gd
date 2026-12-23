@@ -2,6 +2,8 @@ extends Node3D
 
 const CombatCatalog = preload("res://scripts/depth/combat_catalog.gd")
 const CombatCues = preload("res://scripts/depth/combat_cues.gd")
+const Echoes = preload("res://scripts/echoes/echoes.gd")
+const Remembrance = preload("res://scripts/depth/remembrance.gd")
 const Squad = preload("res://scripts/depth/squad.gd")
 const Resolve = preload("res://scripts/depth/resolve.gd")
 const ElementalComponent = preload("res://scripts/elemental.gd")
@@ -226,6 +228,9 @@ var journal_panel: ColorRect
 var story_flags: Array[String] = []
 var journal_entries: Array[Dictionary] = []
 var journal_index := 0
+var journal_ledger := false
+var ledger_page := 0
+const LEDGER_ROWS := 7
 var seen_echoes: Dictionary = {}
 var triggered_volumes: Dictionary = {}
 var world_env: Environment
@@ -1078,7 +1083,7 @@ func _build_hud() -> void:
 	labels.journal_body = _hud_label(journal_panel, "", Vector2(175, 250), Vector2(930, 290), 24, Color("d6cfbd"))
 	labels.journal_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	labels.journal_count = _hud_label(journal_panel, "", Vector2(175, 565), Vector2(930, 40), 19, Color("a59c8c"))
-	_hud_label(journal_panel, "J CLOSE    •    LEFT / RIGHT TURN PAGE", Vector2(175, 625), Vector2(930, 32), 17, Color("8b9b99"))
+	_hud_label(journal_panel, "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    L DECISIONS", Vector2(175, 625), Vector2(930, 32), 17, Color("8b9b99"))
 
 	pause_menu = PauseMenu.new()
 	pause_menu.handle_escape = false
@@ -1107,6 +1112,7 @@ func _build_hud() -> void:
 		settings = new_settings
 		SaveSystem.save_settings(settings)
 		Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
+		_update_compass()
 	)
 	pause_menu.quit_requested.connect(func() -> void: get_tree().quit())
 
@@ -1327,6 +1333,10 @@ func _update_compass() -> void:
 		labels.goal.text = guide.text
 	var pin: Variant = Survey.pin(_state())
 	var target: Variant = pin if pin != null else guide.target
+	# Landmark guidance keeps the written objective and any pin the player set.
+	if pin == null and target is Vector3 and settings.get("guidance", "Compass") == "Landmarks":
+		labels.compass.text = "TAB  •  MAP & PINS"
+		return
 	if not target is Vector3:
 		labels.compass.text = "FREE EXPLORATION"
 		return
@@ -1343,6 +1353,19 @@ func _update_compass() -> void:
 	labels.compass.text = "%s%s  %d m%s" % ["PIN  " if pin != null else "", arrow if dist > 1 else "◆", dist, height]
 
 func _refresh_journal() -> void:
+	if journal_ledger:
+		var kept := Remembrance.ledger(self)
+		labels.journal_title.text = "WHAT THE CITY REMEMBERS"
+		if kept.is_empty():
+			labels.journal_body.text = "Nothing you've done has settled yet."
+			labels.journal_count.text = "NO DECISIONS"
+			return
+		ledger_page = clampi(ledger_page, 0, (kept.size() - 1) / LEDGER_ROWS)
+		var first := ledger_page * LEDGER_ROWS
+		var last := mini(first + LEDGER_ROWS, kept.size())
+		labels.journal_body.text = "\n".join(kept.slice(first, last))
+		labels.journal_count.text = "DECISIONS %d TO %d OF %d" % [first + 1, last, kept.size()]
+		return
 	if journal_entries.is_empty():
 		labels.journal_title.text = "NO ENTRIES"
 		labels.journal_body.text = ""
@@ -1414,17 +1437,25 @@ func _input(event: InputEvent) -> void:
 			KEY_J:
 				map_overlay.visible = false
 				journal_panel.visible = not journal_panel.visible
+				journal_ledger = false
 				if journal_panel.visible:
 					journal_index = journal_entries.size() - 1
 					_refresh_journal()
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if journal_panel.visible else Input.MOUSE_MODE_CAPTURED
+			KEY_L:
+				if journal_panel.visible:
+					journal_ledger = not journal_ledger
+					ledger_page = 0
+					_refresh_journal()
 			KEY_LEFT:
 				if journal_panel.visible:
-					journal_index -= 1
+					ledger_page -= 1
+					journal_index -= 0 if journal_ledger else 1
 					_refresh_journal()
 			KEY_RIGHT:
 				if journal_panel.visible:
-					journal_index += 1
+					ledger_page += 1
+					journal_index += 0 if journal_ledger else 1
 					_refresh_journal()
 			KEY_1:
 				mode = 0
@@ -1887,6 +1918,7 @@ func _bonded_action(action: String) -> bool:
 
 func _update_puzzles(delta: float) -> void:
 	var st := _state()
+	Echoes.step(self, delta)
 
 	if chapter_id == "ch4_hollow":
 		Hollow.step(self, st, delta)
@@ -2221,6 +2253,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	story_director.begin_chapter(chapter_id, level_root, st)
 	ChapterRegistry.build(self, chapter_id)
+	Echoes.build(self)
 	story_director.finish_chapter_build()
 	if is_instance_valid(map_overlay):
 		map_overlay.queue_redraw()
@@ -2365,6 +2398,9 @@ func _update_prompt() -> void:
 		if is_instance_valid(font) and player.position.distance_to(font.position + Vector3(0, 1.0, 0)) < 2.6:
 			labels.prompt.text = "[ E ] REFILL FLASKS & MANA AT ALCHEMICAL FONT"
 			return
+	labels.prompt.text = Echoes.interact(self)
+	if not labels.prompt.text.is_empty():
+		return
 	if chapter_id == "ch9_glass":
 		labels.prompt.text = Glass.interact(self)
 		if not labels.prompt.text.is_empty():
@@ -2812,7 +2848,8 @@ func _resolve_bolt_hit(bolt: Dictionary, hit: Dictionary) -> void:
 				elif col.get_meta("has_shield", false):
 					CombatSystems.damage_executioner_shield(self, col, 18.0)
 					_sound_at("parry", hit_pos, 0.8)
-					_message("SHIELD BLOCKS BOLT — GRASP [G], SHOCK [4], OR PARRY [X]!", 1.8)
+					_message("SHIELD TAKES MOST OF IT — GRASP [G], SHOCK [4], OR PARRY [X]!", 1.8)
+					_damage_enemy(col, int(42.0 * damage_mult * CombatSystems.AEGIS_BLEED_THROUGH), false)
 				else:
 					var weakpoint: bool = (col.get_meta("kind") != "warden" or wards.is_empty()) and CombatSystems.is_weakpoint_hit(col, hit_pos)
 					var dmg := int(42.0 * damage_mult * (1.5 if weakpoint else 1.0))
@@ -3070,7 +3107,9 @@ func _update_pickups(delta: float) -> void:
 			continue
 		node.rotation.y += delta * 1.8
 		node.position.y = item.y + sin(elapsed * 3.0 + item.y) * 0.08
-		if player.global_position.distance_to(node.global_position) < 1.85:
+		# The Ashen Key hangs over a solid trough. Reach it from the floor beside it.
+		var reach := 2.5 if item.kind == "ashen_key" else 1.85
+		if player.global_position.distance_to(node.global_position) < reach:
 			if node.get_meta("too_hot", false):
 				_show_hot_key_hint(node)
 				continue
@@ -3606,7 +3645,7 @@ func _kill_player_by_fall(death_text: String, tint: Color) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_message(death_text, 9999.0)
 
-func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75, 0.1, 0.05), attacker: CharacterBody3D = null) -> void:
+func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75, 0.1, 0.05), attacker: CharacterBody3D = null, spare: int = 0) -> void:
 	if CombatSystems.evaluate_parry(self, attacker, amount):
 		_refresh_hud_numbers()
 		narrative.show_style_banner("PERFECT PARRY! (+25 MANA)", Color("ffd875"))
@@ -3621,7 +3660,8 @@ func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75
 	if away.length() > 0.01:
 		player.velocity += away.normalized() * (4.0 + scaled * 0.08)
 	view_kick = 0.11
-	hp = maxi(0, hp - scaled)
+	# Scenery passes spare = 1: it can hurt badly but never lands the killing blow.
+	hp = maxi(mini(hp, spare), hp - scaled)
 	flash = 1.0
 	flash_color = tint
 	camera_shake = maxf(camera_shake, 0.18)
@@ -3738,6 +3778,8 @@ func _use_target() -> void:
 			_refresh_hud_numbers()
 			narrative.show_style_banner("FLASKS & MANA RESTORED", Color("70d7df"))
 			return
+	if not Echoes.interact(self, true).is_empty():
+		return
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):
 		story_director.start_sequence(ChapterKiln.SEQ_AFTERWORD)
 		return
@@ -3888,6 +3930,10 @@ func _load_game(from_checkpoint: bool = false) -> void:
 		_message("NO SAVED GAME FOUND", 2.0)
 		return
 	_restore_game(data, "CHECKPOINT LOADED" if from_checkpoint else "QUICKSAVE LOADED")
+	# A checkpoint reached at 5 HP must not become a death loop. F5 saves stay exact.
+	if from_checkpoint and hp < max_hp / 2:
+		hp = max_hp / 2
+		_refresh_hud_numbers()
 
 
 func _capture_chapter_entry() -> void:
@@ -3908,6 +3954,8 @@ func _restart_chapter() -> void:
 
 
 func _restore_game(data: Dictionary, notice: String) -> void:
+	journal_panel.visible = false
+	journal_ledger = false
 	_message("", 0.0)
 	_init_level_states()
 	chapter_entry = SaveSystem.valid_entry(data)

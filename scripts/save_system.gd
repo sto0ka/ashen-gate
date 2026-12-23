@@ -11,11 +11,13 @@ const CHAPTER_IDS := [
 	"ch6_register", "ch7_relay", "ch8_reach", "ch9_glass", "ch10_breach", "ch11_cathedral", "ch12_house", "ch13_iron", "ch14_flesh", "ch15_watch", "ch16_expedition", "ch17_briars", "ch18_isle",
 ]
 const DIFFICULTIES := ["Story", "Cinder-Breaker", "Torment"]
+const GUIDANCE := ["Compass", "Landmarks"]
 const WORD_KEYS := [KEY_5, KEY_V, KEY_T, KEY_B, KEY_Z]
 const DEFAULT_SETTINGS := {
 	"last_word": KEY_5,
 	"mouse_sens": 1.0,
 	"difficulty": "Cinder-Breaker",
+	"guidance": "Compass",
 	"volumetric_fog": true,
 	"ssr": true,
 	"ssao": true,
@@ -50,6 +52,9 @@ static func normalize_settings(settings: Dictionary) -> Dictionary:
 	var difficulty: Variant = settings.get("difficulty")
 	if difficulty is String and difficulty in DIFFICULTIES:
 		result.difficulty = difficulty
+	var guidance: Variant = settings.get("guidance")
+	if guidance is String and guidance in GUIDANCE:
+		result.guidance = guidance
 	for key: String in ["volumetric_fog", "ssr", "ssao", "msaa", "ssil", "upscale", "reduced_motion", "reduced_effects"]:
 		var enabled: Variant = settings.get(key)
 		if enabled is bool:

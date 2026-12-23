@@ -1,0 +1,156 @@
+extends RefCounted
+
+## What earlier chapters left behind, as one read-only view.
+##
+## Nothing here is stored twice: every fact is derived on demand from the
+## chapter that owns it, so reloads, chapter restarts and old saves cannot
+## disagree with it. An unmade, unknown or malformed choice reads as "".
+##
+## Echoes in later chapters keep one kind of durable state: a story flag named
+## "echo/<id>", written through claim(). Flags already persist in v2 saves and
+## roll back with a chapter restart, together with whatever the echo handed out.
+
+const Hesk = preload("res://scripts/hesk_vigil.gd")
+const PREFIX := "echo/"
+
+## fact: [chapter, state key, allowed values]
+const FACTS := {
+	"customs": ["ch4_hollow", "customs_way", ["filed", "broke"]],
+	"lock": ["ch4_hollow", "lk_choice", ["barge", "mark"]],
+	"graft": ["ch5_orchard", "graft_choice", ["free", "keep"]],
+	"heart": ["ch5_orchard", "heart_choice", ["caelen", "ilse"]],
+	"line": ["ch7_relay", "line_choice", ["all_nell", "all_archive", "left_sorters", "left_runners", "left_clerks"]],
+	"station": ["ch8_reach", "station_choice", ["open", "private"]],
+	"clinic": ["ch9_glass", "clinic_choice", ["copy", "lend"]],
+	"crown": ["ch9_glass", "crown_choice", ["remember", "forgive", "hold"]],
+	"quarter": ["ch11_cathedral", "quarter_choice", ["spoken", "written"]],
+	"offer": ["ch11_cathedral", "cathedral_offer", ["name", "roll"]],
+	"tide": ["ch11_cathedral", "cathedral_tide", ["keep", "rise"]],
+	"house": ["ch12_house", "house_choice", ["keep", "burn"]],
+	"engine": ["ch13_iron", "engine_choice", ["ride", "burn"]],
+	"core": ["ch14_flesh", "core_choice", ["blind", "key"]],
+	"verdict": ["ch15_watch", "verdict_choice", ["witness", "seal"]],
+	"signal": ["ch16_expedition", "signal_choice", ["road", "walk"]],
+	"briars": ["ch17_briars", "briars_choice", ["wear", "plant"]],
+	"isle": ["ch18_isle", "isle_choice", ["mend", "share"]],
+}
+
+## Chronicle lines, in story order. Only choices the player has made appear.
+const LEDGER := [
+	["customs", {"filed": "Brand's dockets are filed. He calls it a kindness.", "broke": "Brand's cage is broken. He heard every slat go."}],
+	["lock", {"barge": "The lantern barge is dark. The Great Lock holds.", "mark": "My mark is filed off the Great Lock."}],
+	["graft", {"free": "The grafts are cut. The voices went home.", "keep": "The grafts are sealed. They live, and don't speak."}],
+	["heart", {"caelen": "The Mother Tree has my voice.", "ilse": "The Mother Tree has Ilse's voice."}],
+	["line", {"all_nell": "Everyone came up from the Relay. The archive is whole.", "all_archive": "Everyone came up from the Relay. The archive burned.", "left_sorters": "The sorters are still below the Relay.", "left_runners": "The runners are still below the Relay.", "left_clerks": "The clerks are still below the Relay."}],
+	["station", {"open": "The road home was called in the clear.", "private": "The road home went round by knock."}],
+	["clinic", {"copy": "There are two of Brannoc Tull.", "lend": "Brannoc Tull lent me his name."}],
+	["crown", {"remember": "The Parish leases have their names back.", "forgive": "The Parish leases are blank.", "hold": "The Parish leases are payable to me."}],
+	["quarter", {"spoken": "Loras was named aloud in Merrow.", "written": "Loras was written down, and nobody heard."}],
+	["tide", {"keep": "Merrow kept its sea.", "rise": "Merrow came up."}],
+	["house", {"keep": "The House of Yesterday stands.", "burn": "The House of Yesterday is ash."}],
+	["engine", {"ride": "The Iron Line rode on to the Halt.", "burn": "The Iron Line's ticket burned."}],
+	["core", {"blind": "The First Engine is blind.", "key": "I hold the key to the First Engine's eyes."}],
+	["verdict", {"witness": "Forty-two neighbours spoke for Orla.", "seal": "The city order is torn in two."}],
+	["signal", {"road": "The wagons brought the Expedition home.", "walk": "The Expedition walked south."}],
+	["briars", {"wear": "The road has a keeper. It's me.", "plant": "The crown has flowered in the ring of stones."}],
+	["isle", {"mend": "The broken blade is whole again.", "share": "The broken blade became two knives."}],
+]
+
+
+static func fact(game, key: String) -> String:
+	var spec: Array = FACTS.get(key, [])
+	if spec.is_empty() or game == null:
+		return ""
+	var states: Variant = game.get("level_states")
+	if not states is Dictionary or not (states as Dictionary).get(spec[0]) is Dictionary:
+		return ""
+	var value: Variant = states[spec[0]].get(spec[1], "")
+	return value if value is String and spec[2].has(value) else ""
+
+
+## Brand's opinion: 1 trusted, -1 wronged, 0 never settled. Derived from the
+## Customs route so saves made before Brand had a memory still answer.
+static func brand_trust(game) -> int:
+	return {"filed": 1, "broke": -1}.get(fact(game, "customs"), 0)
+
+
+static func stores_open(game) -> bool:
+	var states: Variant = game.get("level_states")
+	var quay: Variant = states.get("ch4_hollow") if states is Dictionary else null
+	var world: Variant = quay.get("story_world") if quay is Dictionary else null
+	return world is Dictionary and world.get("bonded_solved", false) == true
+
+
+## Which wells were sealed: "sorters", "runners", "clerks" or "".
+static func left_below(game) -> String:
+	var line := fact(game, "line")
+	return line.trim_prefix("left_") if line.begins_with("left_") else ""
+
+
+## Whom the menders' west or east line saved: "infirmary", "lockhouse" or "".
+static func menders(game) -> String:
+	if game.story_flags.has("menders_infirmary"):
+		return "infirmary"
+	return "lockhouse" if game.story_flags.has("menders_lockhouse") else ""
+
+
+## "hesk_recorded", "hesk_home" or "". Name the child only when recorded.
+static func hesk(game) -> String:
+	return Hesk.result(game)
+
+
+## Caelen has no voice after giving it to the Mother Tree. Ilse speaks.
+static func mute(game) -> bool:
+	return fact(game, "heart") == "caelen"
+
+
+static func claimed(game, id: String) -> bool:
+	return game.story_flags.has(PREFIX + id)
+
+
+## True exactly once per playthrough. Hand out the reward only when it is.
+static func claim(game, id: String) -> bool:
+	if claimed(game, id):
+		return false
+	game.story_flags.append(PREFIX + id)
+	game.depth_bus.npc_remembered.emit("echo", id)
+	return true
+
+
+## False when the player is full. Leave the reward where it is, unclaimed.
+static func room_for(game, kind: String) -> bool:
+	match kind:
+		"mana": return game.mana < game.max_mana
+		"green": return game.green_mana < game.max_mana
+		"flask": return game.flasks < 5
+		"health": return game.hp < game.max_hp
+	return false
+
+
+## Add a supply within its cap and return what the player actually gained.
+static func give(game, kind: String, amount: int) -> int:
+	var gained := 0
+	match kind:
+		"mana":
+			gained = clampi(game.max_mana - game.mana, 0, amount)
+			game.mana += gained
+		"green":
+			gained = clampi(game.max_mana - game.green_mana, 0, amount)
+			game.green_mana += gained
+		"flask":
+			gained = clampi(5 - game.flasks, 0, amount)
+			game.flasks += gained
+		"health":
+			gained = clampi(game.max_hp - game.hp, 0, amount)
+			game.hp += gained
+	game._refresh_hud_numbers()
+	return gained
+
+
+static func ledger(game) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for row: Array in LEDGER:
+		var value := fact(game, row[0])
+		if not value.is_empty():
+			lines.append(row[1][value])
+	return lines

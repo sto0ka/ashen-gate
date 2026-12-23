@@ -553,7 +553,7 @@ static func _slam(game, root: Node3D, works: Dictionary) -> void:
 		occupied = true
 		var side := 1.0 if game.player.global_position.z >= HZ else -1.0
 		game.player.global_position.z = HZ + side * (HEAD_SIZE.z * 0.5 + 0.6)
-		game._hurt(CRUSH_PLAYER, impact, Color("ff7832"))
+		game._hurt(CRUSH_PLAYER, impact, Color("ff7832"), null, 1)
 		if game.get("camera_shake") is float:
 			game.camera_shake = maxf(float(game.camera_shake), 0.3)
 	var crushed := false
@@ -603,7 +603,7 @@ static func _guard_cart(game, bottom: float) -> void:
 static func _scald(game, root: Node3D) -> void:
 	var p: Vector3 = game.player.global_position
 	if int(game.hp) > 0 and LANE.has_point(Vector2(p.x, p.z)) and p.y < 2.0 and not _in_footprint(p, 0.35):
-		game._hurt(SCALD_PLAYER, Vector3(HX, 0.8, HZ), Color("e8f4ff"))
+		game._hurt(SCALD_PLAYER, Vector3(HX, 0.8, HZ), Color("e8f4ff"), null, 1)
 		game._message("SCALDED — THE HAMMER BLOWS DOWN AFTER EVERY STROKE", 1.6)
 	for e: Variant in game.enemies.duplicate():
 		if not is_instance_valid(e) or bool((e as Node).get_meta("boss", false)):
