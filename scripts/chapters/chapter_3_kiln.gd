@@ -42,6 +42,8 @@ const COLOSSUS_HP := 640
 const COLOSSUS_NAME := "THE LADLE — CRUCIBLE COLOSSUS"
 const KEY_PICKUP := Vector3(0, 1.2, -5)
 const KEY_COOL_TIME := 22.0
+## Each frost bolt on the hot key takes this much off the wait.
+const KEY_FROST_TIME := 8.0
 const GATE_TURN_GAP := 2.5
 const BELL_POS := Vector3(2.2, -0.3, 10.0)
 const BELL_PERIOD := 14.0
@@ -194,7 +196,7 @@ static func default_state() -> Dictionary:
 		"key_forged": false, "gauntlet_triggered": false, "dropped_cauldrons": [],
 		"colossus_dead": false, "colossus_hp": COLOSSUS_HP, "great_gate_open": false,
 		"rim_met": false, "vessels_seen": false, "ilse_heard": false, "read_tithe_roll": false,
-		"smelt_awake": false, "key_tempered_at": 0.0, "gate_turns": 0, "act_complete": false,
+		"smelt_awake": false, "key_tempered_at": 0.0, "meltdown_waits": false, "gate_turns": 0, "act_complete": false,
 		"story_world": {"seraphina_mark": "S1_rim", "completed_sequences": {}},
 	}
 	state.merge(Works.default_state())
@@ -2264,8 +2266,9 @@ static func _spawn_hot_key(game, root: Node3D, st: Dictionary) -> void:
 	var steam := L.add_steam_jet(hot, Vector3(0, 0.25, 0), Vector3.UP, Color(0.9, 0.92, 0.95, 0.4))
 	steam.amount = 12
 	steam.scale = Vector3.ONE * 0.4
-	_hitbox(hot, "hot_key_hitbox", Vector3.ZERO, Vector3(0.5, 0.4, 1.2), "THE ASHEN KEY — TEMPERING (TOO HOT)")
+	_hitbox(hot, "hot_key_hitbox", Vector3.ZERO, Vector3(0.5, 0.4, 1.2), "THE ASHEN KEY — TOO HOT  •  COOL IT WITH FROST [RMB]")
 	var tw := hot.create_tween().set_parallel()
+	hot.set_meta("fade", tw)
 	tw.tween_property(mat, "emission", Color("5a2a1a"), KEY_COOL_TIME)
 	tw.tween_property(mat, "emission_energy_multiplier", 0.5, KEY_COOL_TIME)
 	tw.tween_property(mat, "albedo_color", Color("6a6a70"), KEY_COOL_TIME)
@@ -2274,7 +2277,46 @@ static func _spawn_hot_key(game, root: Node3D, st: Dictionary) -> void:
 	game._objective()
 
 
+## Frost quenches the key early. Returns true when the bolt was spent on it.
+static func frost_key(game, col: Object, hit_pos: Vector3) -> bool:
+	var root: Node3D = game.level_root
+	var hot: Variant = _meta(root, "hot_key")
+	if not is_instance_valid(hot):
+		return false
+	if not (col is Node and hot.is_ancestor_of(col)) and hit_pos.distance_to(hot.global_position) > 1.1:
+		return false
+	hot.set_meta("cool_at", float(hot.get_meta("cool_at")) - KEY_FROST_TIME)
+	root.set_meta("key_frosted", true)
+	var fade: Tween = hot.get_meta("fade")
+	if fade != null and fade.is_valid():
+		fade.custom_step(KEY_FROST_TIME)
+	game._sound_at("quench_hiss", hot.global_position)
+	Visuals.spawn_impact_light(root, hot.global_position + Vector3.UP * 0.3, Color("e6f8ff"), 3.0, 6.0, 0.6)
+	if float(hot.get_meta("cool_at")) > float(game.elapsed):
+		game._message("THE IRON HISSES  •  AGAIN", 1.6)
+	return true
+
+
+## A key quenched with frost is in hand while Seraphina is still talking. The Ladle
+## waits until she has finished or the player has walked away from her.
+static func hold_meltdown(game) -> bool:
+	if not _confessing(game):
+		return false
+	L.chapter_state(game).meltdown_waits = true
+	return true
+
+
+static func _confessing(game) -> bool:
+	var root: Node3D = game.level_root
+	var sd: Object = _sd_live(game, root)
+	return sd != null and root.has_meta("key_frosted") and bool(sd.call("is_sequence_running", SEQ_TEMPER)) \
+		and game.player.global_position.distance_to(KEY_PICKUP) < 9.0
+
+
 static func _cool_key(game, root: Node3D, st: Dictionary) -> void:
+	if root.has_meta("key_cooled"):
+		return
+	root.set_meta("key_cooled", true)
 	var hot: Variant = _meta(root, "hot_key")
 	if is_instance_valid(hot) and hot is Node3D:
 		(hot as Node3D).queue_free()
@@ -2309,7 +2351,7 @@ static func _tag_key_pickup(game, hot: bool) -> void:
 			var node: Variant = item.get("node")
 			if is_instance_valid(node) and node is Node3D:
 				(node as Node3D).set_meta("too_hot", hot)
-				(node as Node3D).set_meta("interact_hint", "THE ASHEN KEY — TEMPERING (TOO HOT)" if hot else "THE ASHEN KEY — TAKE [E]")
+				(node as Node3D).set_meta("interact_hint", "THE ASHEN KEY — TOO HOT  •  COOL IT WITH FROST [RMB]" if hot else "THE ASHEN KEY — TAKE [E]")
 
 
 ## Legacy main.gd forged the key instantly: still show it cooling for 22 s.
@@ -2640,6 +2682,14 @@ static func _drive(game, root: Node3D, st: Dictionary, mem: Dictionary) -> void:
 			Visuals.spawn_glyph_drift(root, Vector3(18.9, 2.6, -9.5), 40, 20.0, Color("e5dcff"))
 	if _rose(mem, "key_forged", st) and not root.has_meta("tempering") and not root.has_meta("hot_key"):
 		_legacy_hot_key(game, root, st)
+	if root.has_meta("key_frosted") and root.has_meta("hot_key"):
+		var hot: Variant = _meta(root, "hot_key")
+		if is_instance_valid(hot) and now >= float(hot.get_meta("cool_at")):
+			_cool_key(game, root, st)
+	if bool(st.get("meltdown_waits", false)) and not _confessing(game):
+		st.meltdown_waits = false
+		game._trigger_kiln_meltdown()
+		game._objective()
 	if root.has_meta("legacy_cool_at") and now >= float(root.get_meta("legacy_cool_at")):
 		root.remove_meta("legacy_cool_at")
 		_tag_key_pickup(game, false)

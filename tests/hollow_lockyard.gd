@@ -80,12 +80,14 @@ func _run():
 	Lock.step(game, st, .016, "rise")
 	Lock.interact(game, true)
 	_check(int(st.get("lk_tumblers", 0)) == 0, "rise blocks tumblers")
+	_check(not Lock.interact(game).contains("[ E ]") and Lock.interact(game).contains("WAIT"), "at high tide the prompt says wait")
 	var hp_before: int = game.hp
 	game.hurt_cooldown = 0.0
 	for i in 80:
 		Lock.step(game, st, .016, "rise")
 	_check(game.hp < hp_before, "exposed in rising tide hurts")
 	Lock.step(game, st, .016, "calm")
+	_check(Lock.interact(game).contains("[ E ] SET THE MOON"), "and offers the pin again when it falls")
 	Lock.interact(game, true)
 	_check(int(st.get("lk_tumblers", 0)) == 1, "moon tumbler set")
 	Lock.interact(game, true)

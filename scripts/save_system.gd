@@ -17,6 +17,9 @@ const WORD_KEYS := [KEY_5, KEY_V, KEY_T, KEY_B, KEY_Z]
 const DEFAULT_SETTINGS := {
 	"last_word": KEY_5,
 	"mouse_sens": 1.0,
+	"volume": 1.0,
+	"music": 1.0,
+	"fullscreen": false,
 	"difficulty": "Cinder-Breaker",
 	"guidance": "Compass",
 	"volumetric_fog": true,
@@ -47,6 +50,9 @@ static func normalize_settings(settings: Dictionary) -> Dictionary:
 	var sensitivity: Variant = settings.get("mouse_sens")
 	if _is_number(sensitivity):
 		result.mouse_sens = clampf(float(sensitivity), 0.4, 2.4)
+	for key: String in ["volume", "music"]:
+		if _is_number(settings.get(key)):
+			result[key] = clampf(float(settings[key]), 0.0, 1.0)
 	var word_key: Variant = settings.get("last_word")
 	if _is_number(word_key) and int(word_key) in WORD_KEYS:
 		result.last_word = int(word_key)
@@ -56,7 +62,7 @@ static func normalize_settings(settings: Dictionary) -> Dictionary:
 	var guidance: Variant = settings.get("guidance")
 	if guidance is String and guidance in GUIDANCE:
 		result.guidance = guidance
-	for key: String in ["volumetric_fog", "ssr", "ssao", "msaa", "ssil", "upscale", "reduced_motion", "reduced_effects"]:
+	for key: String in ["volumetric_fog", "ssr", "ssao", "msaa", "ssil", "upscale", "reduced_motion", "reduced_effects", "fullscreen"]:
 		var enabled: Variant = settings.get(key)
 		if enabled is bool:
 			result[key] = enabled
@@ -66,7 +72,11 @@ static func save_settings(settings: Dictionary) -> void:
 	_write_json(SETTINGS_PATH, normalize_settings(settings))
 
 static func load_settings() -> Dictionary:
-	return normalize_settings(_read_json(SETTINGS_PATH))
+	var saved := _read_json(SETTINGS_PATH)
+	# A downloaded build fills the screen until the player says otherwise.
+	if OS.has_feature("template") and not saved.has("fullscreen"):
+		saved["fullscreen"] = true
+	return normalize_settings(saved)
 
 static func difficulty_damage_multiplier(diff: String) -> float:
 	match diff:

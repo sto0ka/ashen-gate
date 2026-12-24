@@ -181,6 +181,22 @@ func _run():
 	_guide_ok(st)
 	var before_echo := st.duplicate(true)
 
+	# Coming to the stone late still counts, once he has held still long enough.
+	room = await _mount(before_echo.duplicate(true), {"barge_dark": true})
+	st = game.level_states["ch5_orchard"]
+	game.player.position = Heart.HUSH_STONE + Vector3(3, .05, 0)
+	_phase(st, "warning")
+	_check(Heart.active_guide(game, st).text.contains("STONE"), "the guide sends him to the stone in time")
+	_phase(st, "chorus", 30)
+	game.player.position = Heart.HUSH_STONE + Vector3(0, .05, 0)
+	_phase(st, "chorus", 60)
+	_check(not room.hush, "a second on the stone is not the whole sentence")
+	_phase(st, "chorus", 120)
+	_phase(st, "calm")
+	_check(st.get("heart_echo", "") == "heard", "late to the stone, but he stayed to the end")
+	room = await _mount(before_echo.duplicate(true), {"barge_dark": true})
+	st = game.level_states["ch5_orchard"]
+
 	# Bypass: let it finish its sentence on the prompter's stone.
 	await _walk(Vector3(-5, 0, -42))
 	await _walk(Heart.HUSH_STONE)
@@ -290,6 +306,7 @@ func _run():
 	game.audio_3d.stop_all()
 	for i in 6:
 		await process_frame
+	await _not_told()
 	game.free()
 	await process_frame
 	if not failures.is_empty():
@@ -329,3 +346,35 @@ func _walk(target: Vector3):
 	if flat.length() >= .45 or absf(player.global_position.y - target.y) > 1.0:
 		failures.append("Blocked at %s going to %s" % [player.global_position, target])
 		printerr("HEART BLOCKED at %s going to %s" % [player.global_position, target])
+
+
+# Without the rooted voices nobody names the root, until he has missed it twice.
+func _not_told() -> void:
+	var st := _base({"mill_done": true, "hospital_done": true, "graft_choice": "free", "heart_met": true, "heart_woken": true})
+	var room: Dictionary = await _mount(st)
+	game.player.position = Heart.WATCH + Vector3.UP * .05
+	_phase(st, "calm")
+	_check(Heart.active_guide(game, st).target == Heart.WATCH, "guide to where the roots can be seen")
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	for i in Heart.KNOT_NAMES.size():
+		var ray := PhysicsRayQueryParameters3D.create(Heart.WATCH + Vector3.UP * 1.6, Heart.knot_pos(i) + Vector3.UP * 1.9, 1, [game.player.get_rid()])
+		_check(space.intersect_ray(ray).is_empty(), Heart.KNOT_NAMES[i] + " root in sight from there")
+	var named := func() -> bool:
+		return Heart.KNOT_NAMES.any(func(n): return Heart.active_guide(game, st).text.contains(n))
+	_phase(st, "chorus")
+	_check(room.knots[1].tag.modulate == Heart.AMBER, "his root goes warm while it sings")
+	_check(not named.call(), "the song does not spell the root out")
+	_phase(st, "calm")
+	_check(room.marked == 1 and not named.call(), "nor does the guide afterwards")
+	_check(room.knots[1].tag.modulate != Heart.AMBER, "the root goes quiet with the others")
+	_guide_ok(st)
+	_phase(st, "calm", 10, 1.0)
+	_phase(st, "chorus")
+	_phase(st, "calm", 11, 1.0)
+	_check(room.misses == 2, "two songs missed")
+	_phase(st, "chorus")
+	_phase(st, "calm")
+	_check(Heart.active_guide(game, st).text.contains("MARLOW") and Heart.active_guide(game, st).target == Heart.knot_pos(1), "then Ilse names it")
+	game.player.position = Heart.knot_pos(1) + Vector3(-1.2, .05, 1.0)
+	Heart.interact(game, true)
+	_check(int(st.heart_knots) == 1 and room.misses == 0, "and the next root starts afresh")

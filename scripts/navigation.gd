@@ -134,12 +134,14 @@ static func _kiln(game, st: Dictionary) -> Dictionary:
 	if st.great_gate_open:
 		return _go("APPROACH THE HOLLOW BEYOND", Kiln.MARKS.S5_edge.pos)
 	if game.has_ashen_key:
+		if st.get("meltdown_waits", false):
+			return _go("HEAR HER OUT  ·  OR HEAD FOR THE GATE", Kiln.GATE_APPROACH)
 		if not st.colossus_dead:
 			return _go("DEFEAT THE CRUCIBLE COLOSSUS", game.boss.global_position if is_instance_valid(game.boss) else Kiln.COLOSSUS_SPAWN)
 		return _go("TURN THE ASHEN KEY  ·  %d/3" % st.gate_turns, Kiln.GATE_APPROACH)
 	if st.key_forged:
 		var hot: bool = game.level_root.has_meta("hot_key")
-		return _go("LET THE ASHEN KEY COOL" if hot else "TAKE THE ASHEN KEY", Kiln.KEY_PICKUP)
+		return _go("COOL THE KEY WITH FROST  ·  OR WAIT" if hot else "TAKE THE ASHEN KEY", Kiln.KEY_PICKUP)
 	if not st.trough_flooded:
 		if not st.aqueduct_powered:
 			if not game.has_voltaic:

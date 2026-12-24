@@ -28,6 +28,7 @@ const ONESHOT_PEAK := 0.86
 const STEM_PEAK := 0.74
 const SILENT_DB := -80.0
 const LEGACY_DECK := "legacy"
+const MUSIC_BUS := &"Music"
 
 const WAV_NAMES := [
 	"axe", "hit", "cast", "lever", "pickup", "ambient", "frost",
@@ -574,6 +575,7 @@ func _create_deck(id: String) -> MusicDeck:
 	deck.player = AudioStreamPlayer.new()
 	deck.player.name = "Music_%s" % id
 	deck.player.stream = deck.sync
+	deck.player.bus = MUSIC_BUS
 	deck.p = 0.0
 	deck.target = 1.0
 	_apply_deck_gain(deck)
@@ -819,6 +821,18 @@ func _synthesize(sname: String, duration: float) -> AudioStreamWAV:
 	stream.mix_rate = SAMPLE_RATE
 	stream.data = job.pcm
 	return stream
+
+
+# The player's own levels, 0 to 1. Everything ends at Master, and the score has its own bus.
+static func set_volumes(master: float, music: float) -> void:
+	if AudioServer.get_bus_index(MUSIC_BUS) < 0:
+		AudioServer.add_bus()
+		AudioServer.set_bus_name(AudioServer.get_bus_count() - 1, MUSIC_BUS)
+		AudioServer.set_bus_send(AudioServer.get_bus_count() - 1, &"Master")
+	for level: Array in [[0, master], [AudioServer.get_bus_index(MUSIC_BUS), music]]:
+		AudioServer.set_bus_mute(level[0], level[1] <= 0.0)
+		# Squared, so the middle of the slider sounds like half.
+		AudioServer.set_bus_volume_db(level[0], linear_to_db(maxf(level[1] * level[1], 0.0001)))
 
 
 func _configure_reverb(bus: StringName, room_size: float, damping: float, wet: float, predelay: float) -> void:

@@ -22,7 +22,22 @@ const HEAVY_CLEAVE_MULTIPLIER := 1.45
 const COLOSSUS_OVERDRIVE_HP := 320
 
 
-static func fire_voltaic_arc(game, origin: Vector3, dir: Vector3, range_m: float = 18.0) -> Dictionary:
+# Conduits and wards aren't solid, so the player can stand with the fork already inside one,
+# where the bolt's own ray would start past it.
+static func _touching_target(game, space: PhysicsDirectSpaceState3D, eye: Vector3, muzzle: Vector3) -> Dictionary:
+	var reach := PhysicsRayQueryParameters3D.create(eye, muzzle, LAYER_TARGET)
+	reach.hit_from_inside = true
+	var hit := space.intersect_ray(reach)
+	if hit.is_empty():
+		return hit
+	var target: CollisionObject3D = hit.collider
+	if target.get_meta("voltaic_conduit", false) or target.get_meta("ward", false) or target in game.wards or target in game.shootable_targets:
+		return hit
+	return {}
+
+
+# Pass the eye position when the player fires, so targets closer than the fork's tip still count.
+static func fire_voltaic_arc(game, origin: Vector3, dir: Vector3, range_m: float = 18.0, eye: Vector3 = Vector3.INF) -> Dictionary:
 	var result := {"hit_type": "miss", "pos": origin, "chained": 0}
 	if range_m <= 0.0 or dir.is_zero_approx():
 		return result
@@ -33,11 +48,12 @@ static func fire_voltaic_arc(game, origin: Vector3, dir: Vector3, range_m: float
 		ray.exclude = [player.get_rid()]
 	ray.collide_with_areas = true
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
-	var hit := space.intersect_ray(ray)
+	var touching := _touching_target(game, space, eye, origin) if eye.is_finite() else {}
+	var hit := space.intersect_ray(ray) if touching.is_empty() else touching
 	var target: CollisionObject3D = hit.get("collider")
 	var impact: Vector3 = hit.get("position", endpoint)
 	var water_bounds := _collect_water_bounds(game)
-	var water_impact: Variant = _first_water_impact(water_bounds, origin, impact)
+	var water_impact: Variant = _first_water_impact(water_bounds, origin, impact) if touching.is_empty() else null
 	var hit_water := _is_water_target(target)
 	if water_impact is Vector3:
 		# A cast from inside water still reaches its first solid target.

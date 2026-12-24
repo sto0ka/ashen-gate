@@ -305,6 +305,10 @@ static func interact(game, use := false) -> String:
 				var feedback := _set_tumbler(game, st, room, i)
 				if not feedback.is_empty():
 					game._message(feedback, 3.0)
+			if _sv(st, "lk_bench"):
+				var held := _tumbler_held(game, st, room, i)
+				if not held.is_empty():
+					return held
 			return "[ E ] SET THE %s TUMBLER" % TUMBLER_NAMES[i]
 	if not choice.is_empty():
 		return ""
@@ -345,17 +349,25 @@ static func _strike_drum(game, st: Dictionary) -> void:
 	game._story_event("lockyard_ilse_pin", "PIN ONE", body, "ILSE  •  THE FIRST PIN")
 
 
-static func _set_tumbler(game, st: Dictionary, room: Dictionary, i: int) -> String:
-	if not _sv(st, "lk_bench"):
-		return "THE PINS WANT A MASTER'S FILE  •  YOUR OLD BENCH IS IN THE WEST WORKSHOP"
-	var phase := str(room.get("phase", "calm"))
-	if phase == "rise":
+# Why this tumbler can't be set right now. Empty when it can.
+static func _tumbler_held(game, st: Dictionary, room: Dictionary, i: int) -> String:
+	if str(room.get("phase", "calm")) == "rise":
 		return "THE OCEAN IS DRAWING THE PINS UP  •  WAIT FOR THE TIDE TO FALL"
 	if _wave_alive(game, room):
 		return "THE HOLLOWED ARE STILL IN THE YARD"
 	var set := int(_sv(st, "lk_tumblers", 0))
 	if i != set:
 		return "THE PIN RIDES BACK UP  •  %s FIRST" % TUMBLER_NAMES[set]
+	return ""
+
+
+static func _set_tumbler(game, st: Dictionary, room: Dictionary, i: int) -> String:
+	if not _sv(st, "lk_bench"):
+		return "THE PINS WANT A MASTER'S FILE  •  YOUR OLD BENCH IS IN THE WEST WORKSHOP"
+	var held := _tumbler_held(game, st, room, i)
+	if not held.is_empty():
+		return held
+	var set := int(_sv(st, "lk_tumblers", 0))
 	st["lk_tumblers"] = set + 1
 	var pin: Node3D = room.pins[i]
 	pin.position.y = 1.2

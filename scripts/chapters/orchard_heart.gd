@@ -30,6 +30,10 @@ const ILSE_PLACE := Vector3(3.4, 0, -46.9)
 const ILSE_STAIR := Vector3(9.3, 0, -57.6)
 const HUSH_STONE := Vector3(0, 0, -41.5)
 const HEART := Vector3(0, 0, -46.3)
+## Behind the trunk, where all five roots are in sight.
+const WATCH := Vector3(-1.5, 0, -62.4)
+## Come late to the prompter's stone and this much stillness still counts as hearing the Echo out.
+const LATE_HUSH := 2.5
 const CAELEN_ROOT := Vector3(-3.4, 0, -46.9)
 const ROOT_STAIR := Vector3(11.4, 0, -60.6)
 const ROOT_STAIR_FOOT := Vector3(-.2, 0, .15)
@@ -448,8 +452,10 @@ static func _set_knot_voice(room: Dictionary, i: int, mode: String) -> void:
 	k.mat.emission = tint
 	k.mat.emission_energy_multiplier = 3.0 if mode == "caelen" else (1.4 if mode == "sing" else .6)
 	k.light.light_color = tint
-	k.light.light_energy = 2.4 if mode == "caelen" else (1.2 if mode == "sing" else .8)
+	k.light.light_energy = 7.0 if mode == "caelen" else (1.2 if mode == "sing" else .8)
+	k.light.omni_range = 6.0 if mode == "caelen" else 4.0
 	k.tag.modulate = AMBER if mode == "caelen" else WHISPER
+	k.tag.font_size = 48 if mode == "caelen" else 34
 
 
 static func _ilse(game, root: Node3D, st: Dictionary, room: Dictionary) -> void:
@@ -511,7 +517,7 @@ static func _stage_props(game, root: Node3D, room: Dictionary, m: Dictionary) ->
 static func build(game, root: Node3D, st: Dictionary) -> void:
 	var m: Dictionary = game.mats
 	var room := {
-		"phase": "", "last_pos": Vector3.INF, "caught": 0.0, "marked": -1, "linger": 0.0,
+		"phase": "", "last_pos": Vector3.INF, "caught": 0.0, "marked": -1, "linger": 0.0, "misses": 0, "stone_still": 0.0,
 		"wave": [], "hush": false, "warned": false, "bloom": 0.0, "talk": 0, "echo_spawned": false,
 	}
 	_materials(room)
@@ -669,7 +675,8 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 			if not room.warned:
 				room.warned = true
 				game.narrative.show_style_banner("THE CHOIR DRAWS BREATH  •  HOLD STILL", VIOLET)
-			game._message("THE CHOIR DRAWS BREATH  •  STAND STILL WHILE IT SINGS", 3.0)
+			game._message("YOUR ECHO DRAWS BREATH  •  STAND ON THE PROMPTER'S STONE AND HOLD STILL" if _alive(game, [ECHO_ID])
+				else "THE CHOIR DRAWS BREATH  •  STAND STILL WHILE IT SINGS", 3.0)
 		elif phase == "chorus":
 			_chorus_start(game, st, room, p)
 		elif prev == "chorus":
@@ -679,6 +686,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 		if room.linger == 0.0 and room.marked >= 0:
 			_set_knot_voice(room, room.marked, "idle")
 			room.marked = -1
+			_missed(game, room)
 			game._message("YOUR VOICE FADES FROM THE ROOTS  •  LISTEN AGAIN", 2.5)
 	var echo := str(_sv(st, "heart_echo", ""))
 	if room.echo_spawned and echo.is_empty() and not _alive(game, [ECHO_ID]):
@@ -695,6 +703,12 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 			e.set_meta("pending", "")
 	if moved or not _on_stone(p):
 		room.hush = false
+		room.stone_still = 0.0
+	else:
+		room.stone_still += delta
+		if room.stone_still >= LATE_HUSH and not room.hush and _alive(game, [ECHO_ID]):
+			room.hush = true
+			game._message("IT HAS SEEN YOU  •  HOLD STILL AND LET IT FINISH", 2.5)
 	if moved and ARENA.has_point(Vector2(p.x, p.z)):
 		room.caught += delta
 		if room.caught >= .6:
@@ -716,6 +730,8 @@ static func _animate(game, st: Dictionary, room: Dictionary, delta: float, phase
 		f.node.position = f.base + Vector3(0, sin(t * (2.6 if singing else 1.1) + f.phase) * lift, 0)
 	var pulse := 1.0 + (sin(t * 3.0) * .5 + .5) * (1.5 if singing else .25)
 	room.heart_glow.light_energy = lerpf(room.heart_glow.light_energy, (4.5 if not str(_sv(st, "heart_echo", "")).is_empty() else 2.0) * pulse, minf(1.0, delta * 4))
+	var ring := 1.0 + .12 * sin(t * 4.0) if _alive(game, [ECHO_ID]) else 1.0
+	room.stone_ring.scale = Vector3(ring, 1, ring)
 	for head: MeshInstance3D in room.patients:
 		head.scale = Vector3.ONE * (1.0 + (sin(t * 2.0 + head.position.x) * .06 if singing else 0.0))
 	if room.ilse.visible:
@@ -744,7 +760,7 @@ static func _wake(game, st: Dictionary, room: Dictionary) -> void:
 	game.narrative.show_style_banner("THE CHOIR SPEAKS WITH YOUR VOICE", AMBER)
 	game.narrative.say("THE CHOIR — YOUR VOICE", "Ilse. Step away from him. That's the Hollow wearing my coat.", 4.6, AMBER)
 	game.narrative.say("ILSE", "...You both sound like you. Caelen, you both sound exactly like you.", 4.6, ILSE_COL)
-	game.narrative.say("ILSE", "When it sings, it listens. Don't move while it sings. Find the roots it's using. They'll go warm, the colour of your lamp.", 6.0, ILSE_COL)
+	game.narrative.say("ILSE", "When it sings, it listens. Don't move while it sings. Go round the back, where you can see all the roots. The one with your voice goes warm, the colour of your lamp.", 6.0, ILSE_COL)
 	var body := "The tree started talking the moment I set foot on the stage. In my voice. It told Ilse to come away from me. She can't tell us apart. Every chorus it hides my voice in one of the roots around the trunk. If I hold still and listen, I can find which, and hush it with the file."
 	game._story_event("heart_voice", "MY OWN VOICE", body, "WATCH WHICH ROOT SINGS IN YOUR VOICE")
 
@@ -759,6 +775,8 @@ static func _chorus_start(game, st: Dictionary, room: Dictionary, p: Vector3) ->
 		room.marked = k
 		room.linger = 0.0
 		_set_knot_voice(room, k, "caelen")
+		# His own voice comes from the root itself, lower than the rest.
+		game._sound_at("choir_whisper", knot_pos(k) + Vector3.UP, .55)
 		game.narrative.say("THE CHOIR — YOUR VOICE", CHORUS_LINES[hushed], 5.0, AMBER)
 		var other := (k + 2) % KNOT_NAMES.size()
 		if not room.knots[other].tag.text.ends_with("HUSHED"):
@@ -766,20 +784,40 @@ static func _chorus_start(game, st: Dictionary, room: Dictionary, p: Vector3) ->
 		return
 	if _alive(game, [ECHO_ID]):
 		room.hush = _on_stone(p)
+		room.stone_still = 0.0
+		if room.hush:
+			game._message("HOLD STILL  •  LET IT FINISH", 2.5)
 		game.narrative.say("YOUR ECHO", "I rang nothing. I cut a lock. I told myself— I told myself—", 5.0, AMBER)
 
 
 static func _chorus_end(game, st: Dictionary, room: Dictionary) -> void:
 	for i in KNOT_NAMES.size():
-		if i != room.marked:
+		# Only the rooted voices keep the right root lit. Otherwise it goes quiet with the others.
+		if i != room.marked or not _named(st, room):
 			_set_knot_voice(room, i, "idle")
 	if room.marked >= 0:
 		room.linger = 15.0 if _graft(st) == "keep" else 9.0
 		if _graft(st) == "keep":
 			game._message("THE ROOTED VOICES REMEMBER WHERE IT SANG  •  " + KNOT_NAMES[room.marked], 3.5)
-	if _alive(game, [ECHO_ID]) and room.hush:
-		_dissolve_echo(game, st, room)
+	if _alive(game, [ECHO_ID]):
+		if room.hush:
+			_dissolve_echo(game, st, room)
+		else:
+			game._message("IT LOSES ITS PLACE  •  STAND ON THE PROMPTER'S STONE WHILE IT SINGS", 3.5)
 	room.hush = false
+
+
+# Two wrong turns at the same root and Ilse says which one it was.
+static func _missed(game, room: Dictionary) -> void:
+	room.misses += 1
+	if room.misses == 2:
+		var i: int = FALSE_ORDER[int(_sv(game._state(), "heart_knots", 0))]
+		game.narrative.say("ILSE", "It was in %s, Caelen. I'm sure this time. Wait for it to sing again." % KNOT_NAMES[i].capitalize(), 4.4, ILSE_COL)
+
+
+# Whether the player is told the root outright: the rooted voices remember, or Ilse has said it.
+static func _named(st: Dictionary, room: Dictionary) -> bool:
+	return _graft(st) == "keep" or room.misses >= 2
 
 
 static func _dissolve_echo(game, st: Dictionary, room: Dictionary) -> void:
@@ -953,6 +991,7 @@ static func _pin(game, st: Dictionary, room: Dictionary, i: int) -> String:
 		st["heart_wrong"] = n + 1
 		game.narrative.say("— WHISPER —", KNOT_WHISPERS[i], 3.0, WHISPER)
 		_spawn_penalty(game, room, n, knot_pos(i))
+		_missed(game, room)
 		game._sound_at("choir_whisper", knot_pos(i), 1.2)
 		if KNOT_NAMES[i] == "HESK":
 			game.narrative.say("ILSE", "That's the Hesks, Caelen. That's Pip. Leave them be.", 3.4, ILSE_COL)
@@ -960,6 +999,7 @@ static func _pin(game, st: Dictionary, room: Dictionary, i: int) -> String:
 	var hushed := int(_sv(st, "heart_knots", 0))
 	st["heart_knots"] = hushed + 1
 	room.marked = -1
+	room.misses = 0
 	room.linger = 0.0
 	_hush_visual(room, i)
 	game._sound_at("iron_release", knot_pos(i), .8 + hushed * .1)
@@ -1069,12 +1109,18 @@ static func active_guide(game, st: Dictionary) -> Dictionary:
 	if room.phase == "chorus":
 		if _alive(game, [ECHO_ID]):
 			return {"text": "IT SINGS  •  STAND STILL ON THE STONE", "target": HUSH_STONE}
-		return {"text": "THE CHOIR SINGS  •  STAND STILL", "target": CENTER}
+		if int(_sv(st, "heart_knots", 0)) >= FALSE_ORDER.size():
+			return {"text": "THE CHOIR SINGS  •  STAND STILL", "target": CENTER}
+		return {"text": "STAND STILL  •  WATCH FOR THE WARM ROOT", "target": CENTER}
 	for e in game.enemies:
 		if is_instance_valid(e) and room.wave.has(str(e.get_meta("id", ""))) and int(e.get_meta("hp", 1)) > 0:
 			return {"text": "CLEAR THE CHOIR'S HOLLOWED", "target": e.global_position}
 	if room.marked >= 0:
-		return {"text": "HUSH THE %s ROOT" % KNOT_NAMES[room.marked], "target": knot_pos(room.marked)}
+		if _named(st, room):
+			return {"text": "HUSH THE %s ROOT" % KNOT_NAMES[room.marked], "target": knot_pos(room.marked)}
+		return {"text": "HUSH THE ROOT THAT SANG AS YOU", "target": CENTER}
+	if room.phase == "warning" and _alive(game, [ECHO_ID]):
+		return {"text": "GET ON THE STONE  •  IT IS ABOUT TO SING", "target": HUSH_STONE}
 	return guide(st)
 
 
@@ -1090,9 +1136,9 @@ static func guide(st: Dictionary) -> Dictionary:
 	if not _sv(st, "heart_woken"):
 		return {"text": "STEP ONTO THE DROWNED STAGE", "target": HUSH_STONE}
 	if int(_sv(st, "heart_knots", 0)) < FALSE_ORDER.size():
-		return {"text": "LISTEN  •  WHICH ROOT HAS YOUR VOICE?", "target": CENTER}
+		return {"text": "LISTEN  •  WHICH ROOT HAS YOUR VOICE?", "target": WATCH}
 	if str(_sv(st, "heart_echo", "")).is_empty():
-		return {"text": "YOUR ECHO  •  FIGHT IT OR HEAR IT OUT", "target": HUSH_STONE}
+		return {"text": "FIGHT YOUR ECHO OR HEAR IT FROM THE STONE", "target": HUSH_STONE}
 	if not _sv(st, "heart_heard"):
 		return {"text": "THE HEART IS OPEN  •  LISTEN", "target": HEART}
 	return {"text": "CHOOSE  •  YOUR MARK OR ILSE'S SONG", "target": HEART}

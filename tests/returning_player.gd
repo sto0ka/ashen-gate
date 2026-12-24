@@ -49,6 +49,7 @@ func _run():
 	await _wedged()
 	await _pinned()
 	await _under_the_rail()
+	await _fork_up_close()
 	await _killed_guards()
 	await _screen_shapes()
 	await _old_debris()
@@ -196,6 +197,30 @@ func _under_the_rail():
 			if game.player.global_position.distance_to(spot[1]) > 1.0:
 				free_ways += 1
 		check(free_ways >= 2, "%s: the player can walk out from under the rail (%d of 4 ways)" % [spot[0], free_ways])
+
+
+func _fork_up_close():
+	# The compass leads right up to the pump, which isn't solid.
+	for step in [Vector3.ZERO, Vector3(.5, 0, 0), Vector3(0, 0, .9), Vector3(-1.6, 0, 0)]:
+		game._load_chapter("ch3_kiln", true, false)
+		await _frames(3)
+		for enemy in game.enemies.duplicate():
+			enemy.free()
+		game.enemies.clear()
+		var pump: Node3D = game.voltaic_conduits.filter(func(c): return c.get_meta("id") == "conduit_aqueduct")[0]
+		game.player.global_position = Vector3(pump.global_position.x, .05, pump.global_position.z) + step
+		game.player.velocity = Vector3.ZERO
+		await _frames(2)
+		var to: Vector3 = pump.global_position - game.camera.global_position
+		if step != Vector3.ZERO:
+			game.player.rotation.y = atan2(-to.x, -to.z)
+		await _frames(2)
+		game.has_voltaic = true
+		game.mode = 3
+		game.mana = 100
+		game.cooldown = 0.0
+		game._attack()
+		check(game._state().get("aqueduct_powered", false), "the fork powers the pump from %.1f m" % step.length())
 
 
 func _hold(code: int, pressed: bool):

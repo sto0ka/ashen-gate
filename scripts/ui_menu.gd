@@ -13,6 +13,8 @@ const Saves = preload("res://scripts/save_system.gd")
 const INK := Color("d5cabc")
 const GOLD := Color("e8c186")
 const MUTED := Color("a9a096")
+## The empty box is nearly black by default. Brighten it so it shows on the panel.
+const BOX := Color(5.0, 4.4, 3.8)
 
 @export var handle_escape := true
 
@@ -27,6 +29,9 @@ var _cancel_restart: Button
 var _load_checkpoint: Button
 var _sensitivity: HSlider
 var _sensitivity_value: Label
+var _volumes: Dictionary[String, HSlider] = {}
+var _volume_values: Dictionary[String, Label] = {}
+var _fullscreen: CheckBox
 var _word_key: OptionButton
 var _difficulty: OptionButton
 var _guidance: OptionButton
@@ -99,6 +104,11 @@ func _exit_tree() -> void:
 		close_menu()
 
 func _input(event: InputEvent) -> void:
+	if _resume != null and event is InputEventKey and event.pressed and not event.echo and (
+			event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed)):
+		get_viewport().set_input_as_handled()
+		_fullscreen.button_pressed = not _fullscreen.button_pressed
+		return
 	if not handle_escape or _resume == null:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
@@ -179,6 +189,14 @@ func _build_menu() -> void:
 	)
 	_action_button(_confirm_restart, "Restore Entry", func() -> void: restart_chapter_requested.emit())
 	_action_button(actions, "Quit Game", func() -> void: quit_requested.emit())
+	_add_volume(actions, "volume", "Volume")
+	_add_volume(actions, "music", "Music")
+	_fullscreen = CheckBox.new()
+	_fullscreen.text = "Fullscreen (F11)"
+	_fullscreen.add_theme_color_override("font_color", INK)
+	_fullscreen.add_theme_color_override("checkbox_unchecked_color", BOX)
+	_fullscreen.toggled.connect(_on_graphics_toggled.bind("fullscreen"))
+	actions.add_child(_fullscreen)
 
 	var options := VBoxContainer.new()
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -258,12 +276,32 @@ func _build_menu() -> void:
 	controls.add_child(_label("LMB Attack    •    RMB Frost    •    MMB / X Parry    •    Q Repulse    •    G Grasp / Hurl", 15, INK))
 	controls.add_child(_label("E Use    •    F Heal    •    Tab Map    •    J Journal    •    F5 Save / F9 Load", 15, INK))
 
-func _settings_row(parent: VBoxContainer, caption: String) -> HBoxContainer:
+func _add_volume(parent: VBoxContainer, key: String, caption: String) -> void:
+	var row := _settings_row(parent, caption, 64)
+	var slider := HSlider.new()
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(slider)
+	var amount := _label("", 16, GOLD)
+	amount.custom_minimum_size.x = 45
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(amount)
+	slider.value_changed.connect(func(value: float) -> void:
+		_settings[key] = value
+		amount.text = "%d%%" % roundi(value * 100)
+		settings_changed.emit(_settings.duplicate())
+	)
+	_volumes[key] = slider
+	_volume_values[key] = amount
+
+func _settings_row(parent: VBoxContainer, caption: String, caption_width := 154.0) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	parent.add_child(row)
 	var label := _label(caption, 16, INK)
-	label.custom_minimum_size.x = 154
+	label.custom_minimum_size.x = caption_width
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(label)
 	return row
@@ -273,6 +311,7 @@ func _add_graphics_checkbox(parent: GridContainer, key: String, caption: String)
 	checkbox.text = caption
 	checkbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	checkbox.add_theme_color_override("font_color", INK)
+	checkbox.add_theme_color_override("checkbox_unchecked_color", BOX)
 	checkbox.toggled.connect(_on_graphics_toggled.bind(key))
 	parent.add_child(checkbox)
 	_graphics[key] = checkbox
@@ -316,6 +355,10 @@ func _panel_style(fill: Color, border: Color, padding: float) -> StyleBoxFlat:
 func _sync_controls() -> void:
 	_sensitivity.set_value_no_signal(_settings.mouse_sens)
 	_sensitivity_value.text = "%.2f×" % _sensitivity.value
+	for key: String in _volumes:
+		_volumes[key].set_value_no_signal(_settings[key])
+		_volume_values[key].text = "%d%%" % roundi(_settings[key] * 100)
+	_fullscreen.set_pressed_no_signal(_settings.fullscreen)
 	_word_key.select(Saves.WORD_KEYS.find(_settings.last_word))
 	_guidance.select(Saves.GUIDANCE.find(_settings.guidance))
 	_difficulty.select(Saves.DIFFICULTIES.find(_settings.difficulty))

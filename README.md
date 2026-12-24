@@ -607,7 +607,7 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `T` | Turn the hour in XII. |
 | `1` / `2` / `3` / `4` | Runed Cleaver-Axe / Briar Arbalest / Cinder Thurible / Voltaic Tuning Fork |
 | `LMB` | Attack / Fire / Hurl held object |
-| `RMB` | Frost Bolt (10 Blue Mana) — freezes foes, water channels, spouts, and steam pipes |
+| `RMB` | Frost Bolt (10 Blue Mana) — freezes foes, water channels, spouts, and steam pipes, and cools the hot Ashen Key |
 | `MMB` / `X` | Timed Parry — negates blow, stuns attacker, restores +25 Blue Mana |
 | `Q` | Telekinetic Repulse (15 Blue Mana) — wall-slams foes, reflects orbs, swings pendulum; in X, kicks foes into spike palisades and off the rampart |
 | `G` | Telekinetic Grasp — levitate urns/blocks/casks or **rip tower shields off Executioners** |
@@ -619,7 +619,12 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `F7` / `F8` | Debug builds only — nearby combatants / Chapter IV Quay state |
 | `F5` / `F9` | Quicksave / Quickload (plus automatic milestone checkpoints) |
 | `R` | Reload latest checkpoint after death |
-| `Escape` | Pause & Settings Menu (sensitivity, difficulty, Vulkan graphics toggles) |
+| `F11` / `Alt+Enter` | Fullscreen on or off |
+| `Escape` | Pause & Settings Menu (volume, music, fullscreen, sensitivity, difficulty, Vulkan graphics toggles) |
+
+## Playtest builds
+
+`./package-itch.sh` builds the Windows and Linux downloads into `dist/itch`. The [page text](packaging/ITCH_PAGE.md) covers the itch.io settings and upload. The first run downloads the Godot export templates, about 1 GB.
 
 ## Verification suites
 

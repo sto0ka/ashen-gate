@@ -48,7 +48,7 @@ const OVERLAY_KEYS := [KEY_TAB, KEY_J, KEY_L, KEY_LEFT, KEY_RIGHT, KEY_R, KEY_F5
 const FATAL_FALL_SPEED := 26.5
 # Five carried, plus the one the pump and the rail stash can hand over on top.
 const MAX_FLASKS := 6
-const HOT_KEY_MESSAGE := "ASHEN KEY STILL TEMPERING — TOO HOT TO HANDLE"
+const HOT_KEY_MESSAGE := "ASHEN KEY TOO HOT TO HANDLE  •  COOL IT WITH FROST [RMB]"
 const AXE_SWING_TIMES := [0.38, 0.38, 0.50]
 const FIRE_PATCH_RADIUS := 2.6
 const FIRE_PATCH_TICK := 0.6
@@ -246,6 +246,7 @@ func _ready() -> void:
 	rng.seed = 91475
 	title_font = load("res://fonts/Cinzel.ttf")
 	settings = SaveSystem.load_settings()
+	_apply_device_settings()
 	_init_level_states()
 	_setup_materials()
 	spell_glow_texture = _make_glow_texture()
@@ -275,6 +276,14 @@ func _ready() -> void:
 	var kept := SaveSystem.latest_save()
 	if not kept.is_empty():
 		pause_menu.open_start(settings, str(ChapterRegistry.get_chapter_meta(kept.chapter_id).title).capitalize())
+
+func _apply_device_settings() -> void:
+	Audio3D.set_volumes(float(settings.volume), float(settings.music))
+	if DisplayServer.get_name() == "headless":
+		return
+	var full := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	if full != bool(settings.fullscreen):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if settings.fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
 func _init_level_states() -> void:
 	chapter_entry = {}
@@ -1154,6 +1163,7 @@ func _build_hud() -> void:
 		settings = new_settings
 		SaveSystem.save_settings(settings)
 		Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
+		_apply_device_settings()
 		_update_compass()
 	)
 	pause_menu.quit_requested.connect(func() -> void: get_tree().quit())
@@ -3069,6 +3079,8 @@ func _handle_frost_world_hit(col: Object, hit_pos: Vector3) -> void:
 			_sound_at("frost", hit_pos)
 			narrative.show_style_banner("COGWHEEL FROZEN!", Color("8ce8f5"))
 			return
+	if chapter_id == "ch3_kiln" and ChapterKiln.frost_key(self, col, hit_pos):
+		return
 	if chapter_id == "ch3_kiln" and col is StaticBody3D and col.get_meta("water_spout", false):
 		col.set_meta("frozen_timer", 12.0)
 		col.collision_layer = LAYER_WORLD | LAYER_TARGET
@@ -3237,7 +3249,8 @@ func _update_pickups(delta: float) -> void:
 					_story_event("relic_oath", "ASHEN RELIC: CINDER-BREAKER'S OATH", "Permanently increases all melee & spell damage by +25% and shortens Aether Dash cooldown.", "")
 				"ashen_key":
 					has_ashen_key = true
-					_trigger_kiln_meltdown()
+					if not ChapterKiln.hold_meltdown(self):
+						_trigger_kiln_meltdown()
 					_objective()
 			_refresh_hud_numbers()
 			_state().taken.append(item.id)
@@ -3304,7 +3317,7 @@ func _attack() -> void:
 		_sound("voltaic")
 		var origin := camera.global_position + -camera.global_transform.basis.z * 0.55 + camera.global_transform.basis.x * 0.2
 		var dir := -camera.global_transform.basis.z
-		var res := CombatSystems.fire_voltaic_arc(self, origin, dir, 20.0)
+		var res := CombatSystems.fire_voltaic_arc(self, origin, dir, 20.0, camera.global_position)
 		if res.chained > 0:
 			narrative.show_style_banner("VOLTAIC CHAIN x%d!" % (res.chained + 1), Color("6bf0ff"))
 
