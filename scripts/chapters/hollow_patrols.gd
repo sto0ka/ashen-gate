@@ -439,7 +439,7 @@ static func _step_autonomous_units(game, rt: Dictionary, st: Dictionary, delta: 
 		rt.scene_lights = _collect_scene_lights(game, rt.root)
 
 	for i in range(units.size() - 1, -1, -1):
-		var enemy := units[i] as CharacterBody3D
+		var enemy: CharacterBody3D = units[i] if is_instance_valid(units[i]) else null
 		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or not game.enemies.has(enemy):
 			units.remove_at(i)
 			continue
@@ -765,9 +765,11 @@ static func _choose_target(game, enemy: CharacterBody3D, player: CharacterBody3D
 
 
 static func _alert_faction_player(units: Array, source: CharacterBody3D, faction: String, radius: float) -> void:
-	for entry in units:
+	for entry: Variant in units:
+		if not is_instance_valid(entry):
+			continue
 		var ally := entry as CharacterBody3D
-		if not is_instance_valid(ally) or ally == source or ally.is_queued_for_deletion():
+		if ally == source or ally.is_queued_for_deletion():
 			continue
 		if str(ally.get_meta("faction", "")) == faction and ally.global_position.distance_to(source.global_position) <= radius:
 			ally.set_meta("player_aggro", maxf(float(ally.get_meta("player_aggro", 0.0)), 5.5))
@@ -813,9 +815,11 @@ static func _listen_unit(game, units: Array, enemy: CharacterBody3D, rig: Node3D
 			if game.has_method("_sound_at"):
 				game._sound_at("stalker", enemy.global_position, 1.0 if kind == "stalker" else 0.85)
 		if kind == "stalker" and float(noise.strength) >= 1.5:
-			for entry in units:
+			for entry: Variant in units:
+				if not is_instance_valid(entry):
+					continue
 				var ally := entry as CharacterBody3D
-				if not is_instance_valid(ally) or ally == enemy or str(ally.get_meta("faction", "")) != "watch":
+				if ally == enemy or str(ally.get_meta("faction", "")) != "watch":
 					continue
 				if ally.global_position.distance_to(enemy.global_position) <= 16.0:
 					ally.set_meta("sound_target", pos)
@@ -990,7 +994,7 @@ static func _begin_attack(enemy: CharacterBody3D, target: Node3D, kind: String, 
 
 static func _resolve_attack_target(game, enemy: CharacterBody3D, player: CharacterBody3D) -> Node3D:
 	var stored: Variant = enemy.get_meta("attack_target", null)
-	if stored is Node3D and is_instance_valid(stored) and not stored.is_queued_for_deletion():
+	if is_instance_valid(stored) and stored is Node3D and not stored.is_queued_for_deletion():
 		if stored == player:
 			return player if game.hp > 0 else null
 		if stored is CharacterBody3D and game.enemies.has(stored):
@@ -1047,7 +1051,7 @@ static func _update_rush(game, rt: Dictionary, st: Dictionary, enemy: CharacterB
 		return
 	_move_unit(enemy, direction * speed, delta, 75.0)
 	var target: Variant = enemy.get_meta("rush_target", null)
-	if target is Node3D and is_instance_valid(target) and not target.is_queued_for_deletion():
+	if is_instance_valid(target) and target is Node3D and not target.is_queued_for_deletion():
 		var offset: Vector3 = (target as Node3D).global_position - enemy.global_position
 		var in_front := _flat(offset).normalized().dot(direction) > 0.2
 		if in_front and _flat(offset).length() <= 2.0 and _can_attack_target(enemy, target as Node3D, attack):
@@ -1106,7 +1110,7 @@ static func _step_skirmish_bolts(game, rt: Dictionary, st: Dictionary, delta: fl
 		var hit_done := false
 		if space != null:
 			var query := PhysicsRayQueryParameters3D.create(from, to, LAYER_WORLD | LAYER_ENEMY)
-			var src := bolt.source as CharacterBody3D
+			var src: CharacterBody3D = bolt.source if is_instance_valid(bolt.source) else null
 			if is_instance_valid(src):
 				query.exclude = [src.get_rid()]
 			var hit := space.intersect_ray(query)

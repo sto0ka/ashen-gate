@@ -170,9 +170,11 @@ static func interact(game, use := false) -> String:
 	return ""
 
 
-static func guide(st: Dictionary) -> Dictionary:
+static func guide(st: Dictionary, height := 0.0) -> Dictionary:
 	if bool(st.get("lung_done", false)):
 		return {"text": "THE LUNG BREATHES  •  RETURN EAST", "target": ENTRY}
+	if height > BALCONY_Y - 1.0:
+		return {"text": "TURN THE BREATHLOCK", "target": BREATHLOCK_USE}
 	if bool(st.get("lung_windway", false)):
 		return {"text": "CLIMB THE WINDWAY STAIR", "target": GUIDE_STAIR}
 	return {"text": "BREATHE THE BELLOWS  •  RIDE OR DIVERT", "target": GUIDE_BREATH}

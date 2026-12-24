@@ -2326,6 +2326,21 @@ static func _legacy_hot_key(game, root: Node3D, st: Dictionary) -> void:
 	_temper_quench(game, root)
 
 
+## The nearest enemy still on the crucible floor. The walls stand at x 12.1 and the charging
+## bridge at 6.5 m: whoever is behind or above them does not hold up the pour.
+static func pour_blocker(game) -> Node3D:
+	var nearest: Node3D = null
+	for e: Variant in game.enemies:
+		if not is_instance_valid(e) or bool(e.get_meta("boss", false)):
+			continue
+		var at: Vector3 = e.global_position
+		if absf(at.x) > 12.0 or at.y > 4.0 or at.y < -4.0 or at.distance_to(Vector3(0, 0, -5)) >= 14.0:
+			continue
+		if nearest == null or at.distance_to(game.player.global_position) < nearest.global_position.distance_to(game.player.global_position):
+			nearest = e
+	return nearest
+
+
 ## Pull the chain hoist. Returns "" when the tempering began, else a message for
 ## the player. main.gd calls this instead of forging the key instantly.
 static func pull_hoist_lever(game) -> String:
@@ -2337,9 +2352,8 @@ static func pull_hoist_lever(game) -> String:
 		return "COOLING TROUGH IS DRY — OPEN THE AQUEDUCT VALVE FIRST"
 	if not bool(st.dam_broken):
 		return "HOIST UNPOWERED — SEND THE ORE-CART THROUGH THE SLAG DAM"
-	for e: CharacterBody3D in game.enemies:
-		if is_instance_valid(e) and not bool(e.get_meta("boss", false)) and e.global_position.distance_to(Vector3(0, 0, -5)) < 14.0:
-			return "CLEAR THE CRUCIBLE FLOOR BEFORE YOU POUR"
+	if pour_blocker(game) != null:
+		return "CLEAR THE CRUCIBLE FLOOR BEFORE YOU POUR  •  FOLLOW THE COMPASS"
 	var sd: Object = _sd_live(game, root)
 	if sd != null and bool(sd.call("start_sequence", SEQ_TEMPER)):
 		root.set_meta("tempering", true)

@@ -752,8 +752,8 @@ static func _update_capstone(game, st: Dictionary, delta: float) -> void:
 		if cap.position.y <= CAPSTONE_LAND_Y:
 			cap.position.y = CAPSTONE_LAND_Y
 			# Landing frame: check once, then either kill or re-hoist for a retry.
-			var b: CharacterBody3D = game.boss
-			if is_instance_valid(b) and b.global_position.distance_to(Vector3(CAPSTONE.x, 0.0, CAPSTONE.z)) < CAPSTONE_KILL_RADIUS:
+			if _lord_in_ring(game):
+				var b: CharacterBody3D = game.boss
 				b.set_meta("env_hit", true)
 				game._damage_enemy(b, KILL_DAMAGE)
 				st.crush_kills += 1
@@ -764,7 +764,7 @@ static func _update_capstone(game, st: Dictionary, delta: float) -> void:
 				cap.set_meta("rehoist_notified", false)
 				game._sound("iron_release", 0.65)
 				game.camera_shake = maxf(game.camera_shake, 0.26)
-				game._message("THE CAPSTONE MISSED   •   CIRCLE BEHIND HIM WHILE IT RE-HOISTS", 3.2)
+				game._message("THE CAPSTONE MISSED   •   FROST [RMB] CAN HOLD HIM IN THE RING", 3.6)
 	else:
 		var was_hoisting: bool = cap.position.y < CAPSTONE_READY_Y
 		cap.position.y = move_toward(cap.position.y, CAPSTONE.y, delta * 12.0)
@@ -886,7 +886,14 @@ static func guide(game, st: Dictionary) -> Dictionary:
 	var cap: Node3D = game.level_root.get_meta("breach_capstone", null)
 	if is_instance_valid(cap) and not st.capstone_dropped and cap.position.y < CAPSTONE_READY_Y:
 		return {"text": "CIRCLE BEHIND HIM WHILE THE STONE RISES", "target": Vector3(-4.0, 0.0, -45.0)}
-	return {"text": "LURE THE GATE-LORD INTO THE RING", "target": CAPSTONE_LEVER}
+	if _lord_in_ring(game):
+		return {"text": "HE STANDS IN THE RING  •  DROP THE CAPSTONE", "target": CAPSTONE_LEVER}
+	return {"text": "LURE THE GATE-LORD INTO THE RING", "target": Vector3(CAPSTONE.x, 0.0, CAPSTONE.z)}
+
+
+static func _lord_in_ring(game) -> bool:
+	var lord: Variant = game.boss
+	return is_instance_valid(lord) and lord.global_position.distance_to(Vector3(CAPSTONE.x, 0.0, CAPSTONE.z)) < CAPSTONE_KILL_RADIUS
 
 
 static func interact(game, use: bool = false) -> String:

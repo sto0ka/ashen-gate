@@ -6,6 +6,8 @@ signal load_checkpoint_requested
 signal restart_chapter_requested
 signal settings_changed(settings: Dictionary)
 signal quit_requested
+signal continue_requested
+signal new_game_requested
 
 const Saves = preload("res://scripts/save_system.gd")
 const INK := Color("d5cabc")
@@ -16,6 +18,8 @@ const MUTED := Color("a9a096")
 
 var _settings: Dictionary
 var _heading_font: FontFile
+var _heading: Label
+var _starting := false
 var _resume: Button
 var _restart: Button
 var _confirm_restart: VBoxContainer
@@ -66,8 +70,25 @@ func open_menu(current_settings: Dictionary, can_restart: bool = true) -> void:
 	if is_inside_tree():
 		_resume.grab_focus()
 
+# Shown at launch when there is a save to come back to.
+func open_start(current_settings: Dictionary, chapter_title: String) -> void:
+	open_menu(current_settings)
+	_starting = true
+	_heading.text = "Ashen Gate"
+	_load_checkpoint.text = "Continue  •  " + chapter_title
+	_load_checkpoint.disabled = false
+	_resume.text = "New Game"
+	_restart.hide()
+	if is_inside_tree():
+		_load_checkpoint.grab_focus()
+
 func close_menu() -> void:
 	hide()
+	if _starting:
+		_starting = false
+		_heading.text = "Paused"
+		_load_checkpoint.text = "Load Last Checkpoint"
+		_resume.text = "Resume Game"
 	if _owns_pause:
 		_owns_pause = false
 		get_tree().paused = _previous_pause
@@ -82,12 +103,16 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
+		if _starting:
+			return
 		if visible:
 			_resume_game()
 		else:
 			open_menu(_settings)
 
 func _resume_game() -> void:
+	if _starting:
+		new_game_requested.emit()
 	close_menu()
 	resume_requested.emit()
 
@@ -116,9 +141,9 @@ func _build_menu() -> void:
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 16)
 	card.add_child(body)
-	var heading := _label("Paused", 37, GOLD, _heading_font)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body.add_child(heading)
+	_heading = _label("Paused", 37, GOLD, _heading_font)
+	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.add_child(_heading)
 	var rule := HSeparator.new()
 	var rule_style := StyleBoxLine.new()
 	rule_style.color = Color("70523c")
@@ -133,7 +158,9 @@ func _build_menu() -> void:
 	actions.add_theme_constant_override("separation", 12)
 	columns.add_child(actions)
 	_resume = _action_button(actions, "Resume Game", _resume_game, true)
-	_load_checkpoint = _action_button(actions, "Load Last Checkpoint", func() -> void: load_checkpoint_requested.emit())
+	_load_checkpoint = _action_button(actions, "Load Last Checkpoint", func() -> void:
+		(continue_requested if _starting else load_checkpoint_requested).emit()
+	)
 	_restart = _action_button(actions, "Restart Chapter", func() -> void:
 		_restart.hide()
 		_confirm_restart.show()

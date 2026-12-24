@@ -201,7 +201,7 @@ static func guide(st: Dictionary) -> Dictionary:
 		if str(st.get("engine_house", "")) == "burn":
 			return {"text": "FIT HIS ESCAPEMENT TO THE REGULATOR", "target": REG_USE}
 		return {"text": "SET THE REGULATOR TO HIS EVENING", "target": REG_USE}
-	return {"text": "PUNCH THE TICKET OR BURN IT", "target": (RIDE_USE + BURN_USE) * 0.5}
+	return {"text": "PUNCH IT AT THE STAND  •  OR BURN IT", "target": (RIDE_USE + BURN_USE) * 0.5}
 
 
 static func runtime(game) -> Dictionary:

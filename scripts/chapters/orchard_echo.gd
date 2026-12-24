@@ -540,9 +540,11 @@ static func _emit_tree_replay(game, rt: Dictionary, tree: Dictionary, initial: b
 
 
 static func _apply_light_flare_dazzle(rt: Dictionary, tree: Dictionary) -> void:
-	for entry in rt.hunters:
+	for entry: Variant in rt.hunters:
+		if not is_instance_valid(entry):
+			continue
 		var hunter := entry as CharacterBody3D
-		if not is_instance_valid(hunter) or hunter.is_queued_for_deletion():
+		if hunter.is_queued_for_deletion():
 			continue
 		if _flat_dist(hunter.global_position, tree.device_pos) <= 4.5:
 			hunter.velocity.x *= 0.84
@@ -840,9 +842,11 @@ static func _prime_tree(game, rt: Dictionary, st: Dictionary, tree: Dictionary, 
 
 static func _check_chorus_lures(game, rt: Dictionary, st: Dictionary) -> void:
 	var cycle_lures: Dictionary = rt.cycle_lures
-	for entry in rt.hunters:
+	for entry: Variant in rt.hunters:
+		if not is_instance_valid(entry):
+			continue
 		var hunter := entry as CharacterBody3D
-		if not is_instance_valid(hunter) or hunter.is_queued_for_deletion():
+		if hunter.is_queued_for_deletion():
 			continue
 		if float(hunter.get_meta("search_time", 0.0)) <= 0.0:
 			continue
@@ -959,7 +963,7 @@ static func _step_hub_hunters(game, rt: Dictionary, delta: float) -> void:
 	var player_pos := player.global_position if is_instance_valid(player) else Vector3(0.0, 0.0, 34.0)
 
 	for i in range(hunters.size() - 1, -1, -1):
-		var hunter := hunters[i] as CharacterBody3D
+		var hunter: CharacterBody3D = hunters[i] if is_instance_valid(hunters[i]) else null
 		if not is_instance_valid(hunter) or hunter.is_queued_for_deletion() or not game.enemies.has(hunter):
 			hunters.remove_at(i)
 			continue

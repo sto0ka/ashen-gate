@@ -450,6 +450,7 @@ static func _open_louver(game, st: Dictionary, rt: Dictionary, side: String) -> 
 	else:
 		var other := "NORTH" if side == "s" else "SOUTH"
 		_msg(game, "GALE-LOUVER UNPINNED  •  OPEN THE %s LOUVER" % other, 3.2)
+	game._on_checkpoint_reached("forge_louver_" + side, "The Cliff Forge")
 
 
 static func _fire_gale_bellows(game, st: Dictionary, rt: Dictionary) -> void:

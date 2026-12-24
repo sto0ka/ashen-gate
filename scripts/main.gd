@@ -46,6 +46,8 @@ const GRAVITY := 18.0
 ## Keys that still work while the journal or map is open.
 const OVERLAY_KEYS := [KEY_TAB, KEY_J, KEY_L, KEY_LEFT, KEY_RIGHT, KEY_R, KEY_F5, KEY_F9]
 const FATAL_FALL_SPEED := 26.5
+# Five carried, plus the one the pump and the rail stash can hand over on top.
+const MAX_FLASKS := 6
 const HOT_KEY_MESSAGE := "ASHEN KEY STILL TEMPERING — TOO HOT TO HANDLE"
 const AXE_SWING_TIMES := [0.38, 0.38, 0.50]
 const FIRE_PATCH_RADIUS := 2.6
@@ -269,6 +271,10 @@ func _ready() -> void:
 		""
 	)
 	_capture_chapter_entry()
+	# A returning player must be able to pick up where they stopped.
+	var kept := SaveSystem.latest_save()
+	if not kept.is_empty():
+		pause_menu.open_start(settings, str(ChapterRegistry.get_chapter_meta(kept.chapter_id).title).capitalize())
 
 func _init_level_states() -> void:
 	chapter_entry = {}
@@ -936,6 +942,29 @@ func _hud_label(parent: Control, text_value: String, pos: Vector2, size: Vector2
 	parent.add_child(label)
 	return label
 
+# The HUD is laid out for 1280x720. On any other screen shape each item keeps its distance to
+# its own edge, or to the centre.
+func _pin_hud(item: Control, anchor := Vector2(-1, -1)) -> void:
+	if item.anchor_right > 0.0:
+		return
+	var spot := Rect2(item.position, item.size)
+	if anchor.x < 0.0:
+		var x := spot.position.x
+		anchor.y = 0.0 if spot.position.y < 200.0 else 1.0 if spot.position.y >= 480.0 else 0.5
+		if spot.position.y >= 600.0:
+			anchor.x = 1.0 if x > 900.0 else 0.0
+		else:
+			anchor.x = 0.0 if x < 100.0 else 1.0 if x > 700.0 else 0.5
+	var origin := anchor * Vector2(1280, 720)
+	item.anchor_left = anchor.x
+	item.anchor_right = anchor.x
+	item.anchor_top = anchor.y
+	item.anchor_bottom = anchor.y
+	item.offset_left = spot.position.x - origin.x
+	item.offset_right = spot.end.x - origin.x
+	item.offset_top = spot.position.y - origin.y
+	item.offset_bottom = spot.end.y - origin.y
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -1033,15 +1062,17 @@ func _build_hud() -> void:
 	labels.message = _hud_label(hud, "", Vector2(185, 143), Vector2(910, 80), 21, Color("e4c5a2"))
 	labels.message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	labels.message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	labels.crosshair = _hud_label(hud, "+", Vector2(621, 330), Vector2(40, 40), 25, Color("c8d6d3"))
+	labels.crosshair = _hud_label(hud, "+", Vector2(620, 342), Vector2(40, 40), 25, Color("c8d6d3"))
 	labels.crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	labels.reticle_hint = _hud_label(hud, "", Vector2(340, 368), Vector2(600, 28), 13, Color("d9e3df"))
+	labels.reticle_hint = _hud_label(hud, "", Vector2(340, 380), Vector2(600, 28), 13, Color("d9e3df"))
 	labels.reticle_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	labels.hitmarker = _hud_label(hud, "X", Vector2(611, 320), Vector2(60, 60), 34, Color("ffaf7b"))
+	labels.hitmarker = _hud_label(hud, "X", Vector2(610, 338), Vector2(60, 60), 34, Color("ffaf7b"))
 	labels.hitmarker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	labels.hitmarker.visible = false
 	_hud_label(hud, "WASD • SHIFT RUN • CTRL TREAD • C DASH • 1-4 WEAPONS • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
 
+	for item: Control in hud.get_children():
+		_pin_hud(item)
 	narrative = NarrativeSystem.new()
 	add_child(narrative)
 	narrative.setup(hud, title_font)
@@ -1074,6 +1105,8 @@ func _build_hud() -> void:
 	map_overlay.visible = false
 	hud.add_child(map_overlay)
 	map_overlay.game = self
+	_pin_hud(map_overlay, Vector2(0.5, 0.5))
+	_pin_hud(ending, Vector2(0.5, 0.5))
 
 	journal_panel = ColorRect.new()
 	journal_panel.color = Color(0.025, 0.031, 0.033, 0.98)
@@ -1086,6 +1119,8 @@ func _build_hud() -> void:
 	labels.journal_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	labels.journal_count = _hud_label(journal_panel, "", Vector2(175, 565), Vector2(930, 40), 19, Color("a59c8c"))
 	labels.journal_keys = _hud_label(journal_panel, "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    L DECISIONS", Vector2(175, 625), Vector2(930, 32), 17, Color("8b9b99"))
+	for page_item: Control in journal_panel.get_children():
+		_pin_hud(page_item, Vector2(0.5, 0.5))
 
 	pause_menu = PauseMenu.new()
 	pause_menu.handle_escape = false
@@ -1105,6 +1140,11 @@ func _build_hud() -> void:
 		pause_menu.close_menu()
 		_load_game(true)
 	)
+	pause_menu.continue_requested.connect(func() -> void:
+		pause_menu.close_menu()
+		_load_game(SaveSystem.latest_is_checkpoint())
+	)
+	pause_menu.new_game_requested.connect(SaveSystem.set_checkpoint_aside)
 	pause_menu.restart_chapter_requested.connect(func() -> void:
 		pause_menu.close_menu()
 		_restart_chapter()
@@ -1423,11 +1463,13 @@ func _input(event: InputEvent) -> void:
 		player.velocity.y *= 0.55
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not map_overlay.visible and not journal_panel.visible and hp > 0:
 		var sens: float = float(settings.get("mouse_sens", 1.0))
-		player.rotation.y -= event.relative.x * 0.0022 * sens
-		pitch = clampf(pitch - event.relative.y * 0.0022 * sens, -1.42, 1.42)
+		# The window's stretch scales `relative`. Aim must turn the same at 720p and 4K.
+		var turn: Vector2 = event.screen_relative
+		player.rotation.y -= turn.x * 0.0022 * sens
+		pitch = clampf(pitch - turn.y * 0.0022 * sens, -1.42, 1.42)
 		head.rotation.x = pitch
-		weapon_sway.x = clampf(weapon_sway.x - event.relative.x * 0.0018, -0.08, 0.08)
-		weapon_sway.y = clampf(weapon_sway.y - event.relative.y * 0.0014, -0.06, 0.06)
+		weapon_sway.x = clampf(weapon_sway.x - turn.x * 0.0018, -0.08, 0.08)
+		weapon_sway.y = clampf(weapon_sway.y - turn.y * 0.0014, -0.06, 0.06)
 	if event is InputEventKey and event.pressed and not event.echo:
 		# The world stands still behind the journal and map, so nothing may be spent there.
 		if (map_overlay.visible or journal_panel.visible) and event.keycode not in OVERLAY_KEYS:
@@ -1725,6 +1767,7 @@ func _physics_process(delta: float) -> void:
 	if not was_grounded:
 		_fall_peak_speed = maxf(_fall_peak_speed, maxf(0.0, -falling_speed))
 	player.move_and_slide()
+	_free_stuck_player()
 	if _check_abyss():
 		return
 	if not was_grounded and player.is_on_floor():
@@ -1910,6 +1953,26 @@ func _try_ledge_mantle() -> void:
 	var high_q := PhysicsRayQueryParameters3D.create(high_from, high_from + forward * 0.85, LAYER_WORLD)
 	if space.intersect_ray(high_q).is_empty():
 		player.velocity.y = maxf(player.velocity.y, 5.4)
+
+func _free_stuck_player() -> void:
+	if player.velocity.length() < 1.0 or player.get_real_velocity().length() > 0.1:
+		return
+	# Wedged between props the capsule hangs in the air. Don't bank fall speed there,
+	# and let a jump free it.
+	if not player.is_on_floor() and player.velocity.y < -1.0:
+		player.velocity.y = 0.0
+		_fall_peak_speed = 0.0
+		coyote_time = 0.10
+	# An enemy can press the capsule a hair into scenery, and then no direction is free.
+	if not player.test_move(player.global_transform, Vector3.UP * 0.05):
+		return
+	for enemy in enemies:
+		if not is_instance_valid(enemy):
+			continue
+		var away: Vector3 = enemy.global_position - player.global_position
+		away.y = 0.0
+		if away.length() < 2.0:
+			enemy.move_and_collide(away.normalized() * 0.1)
 
 func _emit_noise(pos: Vector3, radius: float, strength: float) -> void:
 	PhysicsSandbox.emit_noise(noise_events, pos, radius, strength)
@@ -2778,7 +2841,9 @@ func _update_enemy_bolts(delta: float) -> void:
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
 		if not hit.is_empty():
 			if hit.collider == player:
-				_hurt(bolt.damage, node.global_position, Color("bd69f3"), bolt.source)
+				# The caster can die while its bolt is still in the air.
+				var caster: CharacterBody3D = bolt.source if is_instance_valid(bolt.source) else null
+				_hurt(bolt.damage, node.global_position, Color("bd69f3"), caster)
 			_spell_impact(hit.position, node.get_meta("color"))
 			node.queue_free()
 			enemy_bolts.erase(bolt)
@@ -3977,21 +4042,23 @@ func _restore_game(data: Dictionary, notice: String) -> void:
 	has_thurible = bool(data.get("has_thurible", false))
 	has_voltaic = bool(data.get("has_voltaic", false))
 	has_ashen_key = bool(data.get("has_ashen_key", false))
-	hp = int(data.get("hp", 100))
-	max_hp = int(data.get("max_hp", 100))
-	mana = int(data.get("mana", 75))
-	max_mana = int(data.get("max_mana", 100))
-	green_mana = int(data.get("green_mana", 45))
+	max_hp = maxi(1, int(data.get("max_hp", 100)))
+	hp = clampi(int(data.get("hp", 100)), 0, max_hp)
+	max_mana = maxi(1, int(data.get("max_mana", 100)))
+	mana = clampi(int(data.get("mana", 75)), 0, max_mana)
+	green_mana = clampi(int(data.get("green_mana", 45)), 0, max_mana)
 	damage_mult = float(data.get("damage_mult", 1.0))
 	mana_regen_rate = float(data.get("mana_regen_rate", 0.0))
-	flasks = int(data.get("flasks", 2))
+	flasks = clampi(int(data.get("flasks", 2)), 0, MAX_FLASKS)
 	mode = int(data.get("mode", 0))
+	if mode not in range(4) or not [true, has_arbalest, has_thurible, has_voltaic][mode]:
+		mode = 0
 	story_flags.clear()
 	for flag in data.get("story_flags", []):
 		story_flags.append(str(flag))
 	journal_entries.clear()
 	for entry in data.get("journal_entries", []):
-		if entry is Dictionary:
+		if entry is Dictionary and entry.get("title") is String and entry.get("body") is String:
 			journal_entries.append(entry)
 	seen_echoes = data.get("seen_echoes", {}).duplicate(true)
 	triggered_volumes = data.get("triggered_volumes", {}).duplicate(true)
@@ -4000,6 +4067,8 @@ func _restore_game(data: Dictionary, notice: String) -> void:
 	var pos: Array = data.get("pos", [])
 	var default_spawn: Vector3 = ChapterRegistry.get_chapter_meta(chapter_id).default_spawn
 	player.position = Vector3(float(pos[0]), float(pos[1]), float(pos[2])) if pos.size() == 3 else default_spawn
+	if not map_bounds.grow(12.0).has_point(Vector2(player.position.x, player.position.z)) or player.position.y < _chapter_kill_y():
+		player.position = default_spawn
 	player.rotation.y = float(data.get("yaw", 0.0))
 	pitch = float(data.get("pitch", 0.0))
 	head.rotation.x = pitch

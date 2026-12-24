@@ -114,7 +114,7 @@ static func guide(game,st: Dictionary) -> Dictionary:
 			return {"text":"NORTH OPTIC LIFT  •  THE CITY","target":Lift.LOWER}
 		return {"text":"ASCEND THROUGH THE SOUTH PIPE","target":Pipe.RETURN}
 	if PARTS.has(wing):
-		return PARTS[wing].guide(st)
+		return PARTS.lung.guide(st,p.y) if wing=="lung" else PARTS[wing].guide(st)
 	if st.lung_done and st.loom_done:
 		return {"text":"ENTER THE FIRST ENGINE","target":Hall.NORTH}
 	if not st.loom_done and (p.x>3 or st.lung_done):

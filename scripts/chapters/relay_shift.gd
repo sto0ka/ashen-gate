@@ -1180,11 +1180,12 @@ static func _pulse_tube(rt: Dictionary, tube: Node3D, seconds: float) -> void:
 		return
 	L.set_speaking_tube_active(tube, true)
 	if tube.is_inside_tree():
-		tube.get_tree().create_timer(seconds).timeout.connect(func() -> void:
+		# The tween ends with its tube, so leaving the Relay early is safe.
+		tube.create_tween().tween_callback(func() -> void:
 			# Once the trunk is open every mouth stays open.
-			if is_instance_valid(tube) and not rt.get("cascade_on", false):
+			if not rt.get("cascade_on", false):
 				L.set_speaking_tube_active(tube, false)
-		)
+		).set_delay(seconds)
 
 
 static func _caelen_mute(game) -> bool:

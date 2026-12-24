@@ -117,7 +117,12 @@ func _run() -> void:
 	var boss: CharacterBody3D = game.boss
 	_check(is_instance_valid(boss), "Expected valid boss before capstone drop")
 	var boss_id: String = str(boss.get_meta("id"))
+	st.gate_flooded = true
+	st.foundry_done = true
+	boss.position = Vector3(0.0, 0.0, -44.0)
+	_check((Breach.guide(game, st).target as Vector3).distance_to(Vector3(0.0, 0.0, -36.0)) < 0.1, "Expected the compass to point at the ring while he is outside it")
 	boss.position = Vector3(0.0, 0.0, -36.0)
+	_check((Breach.guide(game, st).target as Vector3).is_equal_approx(Breach.CAPSTONE_LEVER), "Expected the compass to point at the lever once he is in the ring")
 	game.player.position = Breach.CAPSTONE_LEVER
 	var cap_prompt: String = Breach.interact(game, true)
 	_check(not cap_prompt.is_empty(), "Expected capstone lever prompt")

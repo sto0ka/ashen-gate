@@ -150,4 +150,7 @@ static func _kiln(game, st: Dictionary) -> Dictionary:
 		return _go("EAST SMELTERY  ·  DRIVE THE ORE CART", game.ore_cart.global_position)
 	if game.level_root.has_meta("tempering"):
 		return _go("WATCH THE POUR", Kiln.KEY_PICKUP)
+	var blocker := Kiln.pour_blocker(game)
+	if blocker != null:
+		return _go("CLEAR THE CRUCIBLE FLOOR", blocker.global_position)
 	return _go("TEMPER THE KEY AT THE HOIST", game.hoist_lever.global_position)

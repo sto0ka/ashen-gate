@@ -3,6 +3,7 @@ extends RefCounted
 
 const CHECKPOINT_PATH := "user://ashen_gate_checkpoint.json"
 const QUICKSAVE_PATH := "user://ashen_gate_save.json"
+const PREVIOUS_PATH := "user://ashen_gate_checkpoint_previous.json"
 const SETTINGS_PATH := "user://ashen_gate_settings.json"
 const SCHEMA_VERSION := 2
 # Stable numeric indices used by legacy saves and the automap.
@@ -252,6 +253,22 @@ static func _clean_sequences(value: Variant) -> Dictionary:
 				sequences[str(id)] = true
 	return sequences
 
+# The save a returning player means by "continue": whichever was written last.
+static func latest_is_checkpoint() -> bool:
+	if read_save(true).is_empty():
+		return false
+	if read_save(false).is_empty():
+		return true
+	return FileAccess.get_modified_time(CHECKPOINT_PATH) >= FileAccess.get_modified_time(QUICKSAVE_PATH)
+
+static func latest_save() -> Dictionary:
+	return read_save(latest_is_checkpoint())
+
+# A new game writes its first checkpoint within minutes. Keep the old one on disk.
+static func set_checkpoint_aside() -> void:
+	if FileAccess.file_exists(CHECKPOINT_PATH):
+		DirAccess.rename_absolute(CHECKPOINT_PATH, PREVIOUS_PATH)
+
 static func has_checkpoint() -> bool:
 	return not read_save(true).is_empty()
 
@@ -293,7 +310,7 @@ static func _is_valid_save(data: Dictionary) -> bool:
 		return false
 	var chapter: Variant = data.get("chapter_id")
 	var states: Variant = data.get("level_states")
-	if not chapter is String or chapter.is_empty() or not states is Dictionary or not states.has(chapter):
+	if not chapter is String or not ChapterRegistry.CHAPTERS.has(chapter) or not states is Dictionary or not states.has(chapter):
 		return false
 	for key: Variant in states:
 		if not key is String or key.is_empty() or not states[key] is Dictionary:

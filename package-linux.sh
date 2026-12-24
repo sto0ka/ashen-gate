@@ -11,7 +11,7 @@ trap 'rm -rf "$stage_root"' EXIT
 stage="$stage_root/ashen-gate-linux"
 mkdir -p "$stage/.tools"
 cp "$engine" "$stage/.tools/"
-cp -r "$game_dir"/{art,audio,assets,fonts,licenses,scripts,shaders} "$stage/"
+cp -r "$game_dir"/{art,audio,assets,data,fonts,licenses,scripts,shaders} "$stage/"
 cp "$game_dir"/{README.md,project.godot,main.tscn,run.sh} "$stage/"
 find "$stage" -name '*.import' -delete
 mkdir -p "$game_dir/dist"

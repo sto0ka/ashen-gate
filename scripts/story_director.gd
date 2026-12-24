@@ -115,7 +115,7 @@ var _jobs: Array[Dictionary] = []
 var _jobs_by_serial: Dictionary = {}
 var _motions: Array[Dictionary] = []
 var _pending_events: Array[Dictionary] = []
-var _debris: Array[Node3D] = []
+var _debris: Array = []
 var _completed: Dictionary = {}
 var _serial := 0
 var _clock := 0.0
@@ -229,7 +229,7 @@ func cancel_chapter(reason: String = "unload") -> void:
 	_jobs_by_serial.clear()
 	_motions.clear()
 	_pending_events.clear()
-	for d: Node3D in _debris:
+	for d: Variant in _debris:
 		if is_instance_valid(d) and not (is_instance_valid(_level) and _level.is_ancestor_of(d) and _level.is_queued_for_deletion()):
 			d.queue_free()
 	_debris.clear()
@@ -443,7 +443,7 @@ func register_arrival(id: String, marker: Marker3D) -> void:
 
 func get_arrival(id: String) -> Marker3D:
 	var m: Variant = _arrivals.get(id, null)
-	if m is Marker3D and is_instance_valid(m):
+	if is_instance_valid(m) and m is Marker3D:
 		return m
 	return null
 
@@ -650,7 +650,7 @@ func _story_suspended() -> bool:
 		return true
 	for key: String in ["map_overlay", "journal_panel", "pause_menu"]:
 		var n: Variant = g.get(key)
-		if n is Object and is_instance_valid(n) and bool((n as Object).get("visible")):
+		if is_instance_valid(n) and n is Object and bool((n as Object).get("visible")):
 			return true
 	return is_inside_tree() and get_tree().paused and process_mode != PROCESS_MODE_ALWAYS
 
@@ -1330,7 +1330,7 @@ func _apply_resonance_pulse(value: float) -> void:
 	var mat: Variant = g.get("resonance_material")
 	if not mat is ShaderMaterial:
 		var rect: Variant = g.get("resonance_rect")
-		if rect is CanvasItem and is_instance_valid(rect):
+		if is_instance_valid(rect) and rect is CanvasItem:
 			mat = (rect as CanvasItem).material
 	if mat is ShaderMaterial:
 		_call_static(Visuals, "set_resonance_pulse", [mat, value])
@@ -1457,7 +1457,7 @@ func _watch_contact(body: RigidBody3D, motion: Dictionary) -> void:
 		if gen != _generation or bool(motion.hit) or other == _player():
 			return
 		var floor_node: Variant = motion.get("floor", null)
-		if floor_node is Node and is_instance_valid(floor_node) and other != floor_node and not (floor_node as Node).is_ancestor_of(other):
+		if is_instance_valid(floor_node) and floor_node is Node and other != floor_node and not (floor_node as Node).is_ancestor_of(other):
 			if not other is StaticBody3D:
 				return
 		motion.hit = true
@@ -1471,7 +1471,7 @@ func _resolve_impact(m: Dictionary) -> void:
 	var pos: Vector3 = m.fallback_pos
 	if m.hit_pos is Vector3:
 		pos = m.hit_pos
-	elif body is Node3D and is_instance_valid(body):
+	elif is_instance_valid(body) and body is Node3D:
 		pos = (body as Node3D).global_position
 	var args: Dictionary = m.args
 	var seed_value := int(m.get("seed", 0))
@@ -1490,16 +1490,16 @@ func _resolve_impact(m: Dictionary) -> void:
 		_story_world()[key] = true
 	if str(m.style) == "chandelier":
 		var wreck: Variant = m.get("wreck", null)
-		if body is RigidBody3D and is_instance_valid(body) and (body as Node).has_meta("settled") and not _method_info(LevelBuilder, "settle_chandelier").is_empty():
+		if is_instance_valid(body) and body is RigidBody3D and (body as Node).has_meta("settled") and not _method_info(LevelBuilder, "settle_chandelier").is_empty():
 			_call_static(LevelBuilder, "settle_chandelier", [body])
-		elif body is Node3D and is_instance_valid(body):
+		elif is_instance_valid(body) and body is Node3D:
 			(body as Node3D).queue_free()
-		if wreck is Node3D and is_instance_valid(wreck):
+		if is_instance_valid(wreck) and wreck is Node3D:
 			(wreck as Node3D).visible = true
 			var owner_job: Dictionary = _jobs_by_serial.get(int(m.get("owner", -1)), {})
 			_gate_collision(owner_job, wreck)
 		beat_applied.emit(seq_id, str(args.get("settled_beat", "settled")))
-	elif body is RigidBody3D and is_instance_valid(body):
+	elif is_instance_valid(body) and body is RigidBody3D:
 		var rb := body as RigidBody3D
 		rb.set_deferred("freeze", true)
 		for cs: Node in _collision_shapes(rb):
@@ -1571,7 +1571,7 @@ func _op_gesture(job: Dictionary, beat: Dictionary) -> void:
 	var gesture := str(args.get("name", args.get("pose", args.get("gesture", "beckon"))))
 	var duration := float(args.get("duration", 1.2))
 	var rig: Variant = actor.rig
-	if rig is Node3D and is_instance_valid(rig):
+	if is_instance_valid(rig) and rig is Node3D:
 		var r := rig as Node3D
 		r.set_meta("gesture", gesture)
 		r.set_meta("gesture_time", duration)
@@ -1650,7 +1650,7 @@ func _set_hollowing(actor_id: String, stage: int) -> void:
 	stage = clampi(stage, 0, 4)
 	actor.hollowing = stage
 	var rig: Variant = actor.rig
-	if rig is Node3D and is_instance_valid(rig):
+	if is_instance_valid(rig) and rig is Node3D:
 		(rig as Node3D).set_meta("hollowing_stage", stage)
 		_call_static(Meshes3D, "set_npc_hollowing", [rig, stage])
 	var holder: Node3D = actor.holder
@@ -1687,14 +1687,14 @@ func _animate_actor(actor: Dictionary, speed: float) -> void:
 func _resolve_lights(group: String) -> Array[Light3D]:
 	var out: Array[Light3D] = []
 	for l: Variant in _light_groups.get(group, []):
-		if l is Light3D and is_instance_valid(l):
+		if is_instance_valid(l) and l is Light3D:
 			out.append(l)
 	var g: Object = _g()
 	if g != null and (group == "all" or group == "crypt"):
 		var src: Variant = g.get("torches" if group == "all" else "crypt_torches")
 		if src is Array:
 			for l: Variant in src:
-				if l is Light3D and is_instance_valid(l) and not out.has(l):
+				if is_instance_valid(l) and l is Light3D and not out.has(l):
 					out.append(l)
 	if is_inside_tree():
 		for n: Node in get_tree().get_nodes_in_group("story_torch_" + group):
@@ -2115,7 +2115,7 @@ func _step_motion(m: Dictionary, delta: float) -> bool:
 			if float(m.t) < float(m.duration):
 				return false
 			var actor: Variant = _actors.get(str(m.actor), null)
-			if actor != null and actor.rig is Node3D and is_instance_valid(actor.rig) and str((actor.rig as Node3D).get_meta("gesture", "")) == str(m.gesture):
+			if actor != null and is_instance_valid(actor.rig) and actor.rig is Node3D and str((actor.rig as Node3D).get_meta("gesture", "")) == str(m.gesture):
 				(actor.rig as Node3D).set_meta("gesture", "")
 			return true
 		"move":
@@ -2158,7 +2158,7 @@ func _step_motion(m: Dictionary, delta: float) -> bool:
 				light.light_energy = float(light.get_meta("story_base_energy", light.light_energy)) * applied
 			if k >= 1.0:
 				for l: Variant in lights:
-					if l is Light3D and is_instance_valid(l):
+					if is_instance_valid(l) and l is Light3D:
 						(l as Light3D).set_meta("story_energy_scale", float(m.to))
 				return true
 			return false
@@ -2193,7 +2193,7 @@ func _step_motion(m: Dictionary, delta: float) -> bool:
 			return false
 		"contact":
 			var body: Variant = m.body
-			if bool(m.hit) or float(m.t) >= float(m.deadline) or not (body is Node3D and is_instance_valid(body)):
+			if bool(m.hit) or float(m.t) >= float(m.deadline) or not (is_instance_valid(body) and body is Node3D):
 				_resolve_impact(m)
 				return true
 			return false
@@ -2312,7 +2312,7 @@ func _step_front(m: Dictionary, delta: float) -> bool:
 	m.r = minf(float(m.radius), prev_r + float(m.speed) * delta)
 	var ring: Variant = m.ring
 	var k := float(m.r) / maxf(float(m.radius), 0.01)
-	if ring is MeshInstance3D and is_instance_valid(ring):
+	if is_instance_valid(ring) and ring is MeshInstance3D:
 		var mi := ring as MeshInstance3D
 		mi.scale = Vector3(maxf(float(m.r), 0.1), 1.0 + 2.0 * (1.0 - k), maxf(float(m.r), 0.1))
 		var mat := mi.material_override as StandardMaterial3D
@@ -2331,7 +2331,7 @@ func _step_front(m: Dictionary, delta: float) -> bool:
 					other.done = true
 			_motions.append({"kind": "pulse", "t": 0.0, "strength": float(m.strength) * falloff, "value": 0.0, "owner": -1})
 	if float(m.r) >= float(m.radius):
-		if ring is Node3D and is_instance_valid(ring):
+		if is_instance_valid(ring) and ring is Node3D:
 			(ring as Node3D).queue_free()
 		return true
 	return false
@@ -2519,7 +2519,7 @@ func _narrative() -> Object:
 	if g == null:
 		return null
 	var n: Variant = g.get("narrative")
-	if n is Object and is_instance_valid(n):
+	if is_instance_valid(n) and n is Object:
 		return n
 	return null
 
@@ -2529,7 +2529,7 @@ func _player() -> Node3D:
 	if g == null:
 		return null
 	var p: Variant = g.get("player")
-	if p is Node3D and is_instance_valid(p) and (p as Node3D).is_inside_tree():
+	if is_instance_valid(p) and p is Node3D and (p as Node3D).is_inside_tree():
 		return p
 	return null
 
@@ -2538,7 +2538,7 @@ func _camera() -> Camera3D:
 	var g: Object = _g()
 	if g != null:
 		var c: Variant = g.get("camera")
-		if c is Camera3D and is_instance_valid(c) and (c as Camera3D).is_inside_tree():
+		if is_instance_valid(c) and c is Camera3D and (c as Camera3D).is_inside_tree():
 			return c
 	if is_inside_tree():
 		return get_viewport().get_camera_3d()
@@ -2575,18 +2575,18 @@ func _resolve_node(id: String) -> Node3D:
 		"$boss":
 			var g: Object = _g()
 			var b: Variant = g.get("boss") if g != null else null
-			return b if b is Node3D and is_instance_valid(b) else null
+			return b if is_instance_valid(b) and b is Node3D else null
 	var t: Variant = _targets.get(id, null)
-	if t is Node3D and is_instance_valid(t):
+	if is_instance_valid(t) and t is Node3D:
 		return t
 	var a: Variant = _actors.get(id, null)
 	if a != null and is_instance_valid(a.holder):
 		return a.holder
 	var tube: Variant = _tubes.get(id, null)
-	if tube is Node3D and is_instance_valid(tube):
+	if is_instance_valid(tube) and tube is Node3D:
 		return tube
 	var chain: Variant = _ward_chains.get(id, null)
-	if chain is Node3D and is_instance_valid(chain):
+	if is_instance_valid(chain) and chain is Node3D:
 		return chain
 	return null
 
@@ -2594,7 +2594,7 @@ func _resolve_node(id: String) -> Node3D:
 func _resolve_pos(ref: Variant) -> Variant:
 	if ref is Vector3:
 		return ref
-	if ref is Node3D and is_instance_valid(ref):
+	if is_instance_valid(ref) and ref is Node3D:
 		return _node_center(ref)
 	if not ref is String or str(ref).is_empty():
 		return null
@@ -2809,7 +2809,7 @@ func _event_rng(key: String, index: int) -> RandomNumberGenerator:
 func _track_debris(body: Node3D, lifetime: float) -> void:
 	_debris.append(body)
 	while _debris.size() > MAX_DEBRIS:
-		var old: Node3D = _debris.pop_front()
+		var old: Variant = _debris.pop_front()
 		if is_instance_valid(old):
 			old.queue_free()
 	if body.is_inside_tree():
@@ -2917,7 +2917,7 @@ func _audio() -> Object:
 	if g == null:
 		return null
 	var a: Variant = g.get("audio_3d")
-	if a is Object and is_instance_valid(a):
+	if is_instance_valid(a) and a is Object:
 		return a
 	return null
 
@@ -3303,10 +3303,10 @@ static func add_echo_wisp(game, pose: Transform3D, echo_id: String, line: Dictio
 				return
 			(seen as Dictionary)[echo_id] = true
 		var audio: Variant = game.get("audio_3d")
-		if audio is Object and is_instance_valid(audio) and is_instance_valid(holder):
+		if is_instance_valid(audio) and audio is Object and is_instance_valid(holder):
 			(audio as Object).call("play_at", level, str(line.get("sound", "cast")), holder.global_position + Vector3.UP * 1.4, float(line.get("pitch", 1.35)), 18.0)
 		var narrative: Variant = game.get("narrative")
-		if narrative is Object and is_instance_valid(narrative) and not text.is_empty():
+		if is_instance_valid(narrative) and narrative is Object and not text.is_empty():
 			if (narrative as Object).has_method("submit_line"):
 				(narrative as Object).call("submit_line", {
 					"id": "echo/" + echo_id, "group_id": "echo/" + echo_id,

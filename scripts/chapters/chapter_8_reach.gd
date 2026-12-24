@@ -300,10 +300,10 @@ static func status(game) -> String:
 		return "THE WIRE IS STILL"
 	if r.phase != "calm":
 		return (
-			"WIRE STORM   •   %s   •   %ds"
+			("WIRE STORM   •   %ds LEFT   •   %s" if r.phase == "storm" else "WIRE STORM IN %ds   •   %s")
 			% [
-				"SHELTERED" if r.cover else "TAKE COVER",
-				ceili((CYCLE if r.phase == "storm" else STORM) - st.weather)
+				ceili((CYCLE if r.phase == "storm" else STORM) - st.weather),
+				"SHELTERED" if r.cover else "TAKE COVER"
 			]
 		)
 	return (

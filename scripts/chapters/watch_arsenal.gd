@@ -440,7 +440,8 @@ static func _sync(game, st: Dictionary, rt: Dictionary) -> void:
 	var boiler := bool(st.get("arsenal_boiler", false))
 	# Disable the golem when the boiler vents, and dismiss it once the seal is
 	# taken so the return west is never blocked.
-	var enforcer: CharacterBody3D = rt.get("enforcer")
+	# It may be dead already, and its freed body stays in the table.
+	var enforcer: Variant = rt.get("enforcer")
 	if is_instance_valid(enforcer):
 		var off := boiler or done
 		enforcer.set_meta("dormant", off)

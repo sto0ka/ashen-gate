@@ -374,8 +374,9 @@ static func _claim_secret(game, st: Dictionary, rt: Dictionary) -> void:
 
 
 static func _neutralize_warden(game, st: Dictionary, rt: Dictionary) -> void:
-	var warden: Node3D = rt.get("warden")
-	if warden is Node3D and is_instance_valid(warden):
+	# The stalker can be killed, and its freed body stays in the table.
+	var warden: Variant = rt.get("warden")
+	if is_instance_valid(warden):
 		warden.set_meta("dormant", true)
 		warden.visible = false
 
@@ -391,8 +392,9 @@ static func _warden_active(game, st: Dictionary) -> bool:
 static func _sight_detect(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
 	if not _warden_active(game, st):
 		return
-	var warden: Node3D = rt.get("warden")
-	if not (warden is Node3D and is_instance_valid(warden)):
+	# The stalker can be killed, and its freed body stays in the table.
+	var warden: Variant = rt.get("warden")
+	if not is_instance_valid(warden):
 		return
 	if bool(warden.get_meta("dormant", false)):
 		return

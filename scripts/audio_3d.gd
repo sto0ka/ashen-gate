@@ -223,9 +223,12 @@ func set_chapter(chapter_id: String, acoustics: String = "", crossfade_seconds: 
 	if not changed or not CHAPTERS.has(id):
 		return
 	if CHAPTERS[id].has("track") and not is_chapter_ready(id):
-		# Load raw Ogg files on first entry, including in unimported Linux packages.
+		# Exported builds only carry the imported track, unimported packages only the raw file.
 		for layer in ["ambient", "combat"]:
-			var track := AudioStreamOggVorbis.load_from_file("res://audio/%s_%s.ogg" % [CHAPTERS[id].track, layer])
+			var path := "res://audio/%s_%s.ogg" % [CHAPTERS[id].track, layer]
+			var track: AudioStreamOggVorbis = load(path) if ResourceLoader.exists(path) else null
+			if track == null:
+				track = AudioStreamOggVorbis.load_from_file(path)
 			if track == null:
 				return
 			track.loop = true
