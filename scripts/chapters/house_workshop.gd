@@ -233,6 +233,8 @@ static func interact(game, use := false) -> String:
 
 	# 5. Master Horologist's Cache (optional secret).
 	if SECRET_BAR_ID in st.broken and not bool(st.get("workshop_secret", false)) and _flat_dist(p, SECRET_POS) < 2.4:
+		if int(game.flasks) >= 5:
+			return "YOUR FLASKS ARE FULL  •  THE CACHE WILL KEEP"
 		if use:
 			_claim_secret(game, st, rt)
 		return "[ E ] OPEN THE MASTER HOROLOGIST'S CACHE"

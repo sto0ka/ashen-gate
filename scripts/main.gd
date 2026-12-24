@@ -43,6 +43,8 @@ const PauseMenu = preload("res://scripts/ui_menu.gd")
 const SaveSystem = preload("res://scripts/save_system.gd")
 
 const GRAVITY := 18.0
+## Keys that still work while the journal or map is open.
+const OVERLAY_KEYS := [KEY_TAB, KEY_J, KEY_L, KEY_LEFT, KEY_RIGHT, KEY_R, KEY_F5, KEY_F9]
 const FATAL_FALL_SPEED := 26.5
 const HOT_KEY_MESSAGE := "ASHEN KEY STILL TEMPERING — TOO HOT TO HANDLE"
 const AXE_SWING_TIMES := [0.38, 0.38, 0.50]
@@ -1083,7 +1085,7 @@ func _build_hud() -> void:
 	labels.journal_body = _hud_label(journal_panel, "", Vector2(175, 250), Vector2(930, 290), 24, Color("d6cfbd"))
 	labels.journal_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	labels.journal_count = _hud_label(journal_panel, "", Vector2(175, 565), Vector2(930, 40), 19, Color("a59c8c"))
-	_hud_label(journal_panel, "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    L DECISIONS", Vector2(175, 625), Vector2(930, 32), 17, Color("8b9b99"))
+	labels.journal_keys = _hud_label(journal_panel, "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    L DECISIONS", Vector2(175, 625), Vector2(930, 32), 17, Color("8b9b99"))
 
 	pause_menu = PauseMenu.new()
 	pause_menu.handle_escape = false
@@ -1353,6 +1355,7 @@ func _update_compass() -> void:
 	labels.compass.text = "%s%s  %d m%s" % ["PIN  " if pin != null else "", arrow if dist > 1 else "◆", dist, height]
 
 func _refresh_journal() -> void:
+	labels.journal_keys.text = "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    L " + ("JOURNAL" if journal_ledger else "DECISIONS")
 	if journal_ledger:
 		var kept := Remembrance.ledger(self)
 		labels.journal_title.text = "WHAT THE CITY REMEMBERS"
@@ -1426,6 +1429,9 @@ func _input(event: InputEvent) -> void:
 		weapon_sway.x = clampf(weapon_sway.x - event.relative.x * 0.0018, -0.08, 0.08)
 		weapon_sway.y = clampf(weapon_sway.y - event.relative.y * 0.0014, -0.06, 0.06)
 	if event is InputEventKey and event.pressed and not event.echo:
+		# The world stands still behind the journal and map, so nothing may be spent there.
+		if (map_overlay.visible or journal_panel.visible) and event.keycode not in OVERLAY_KEYS:
+			return
 		match event.keycode:
 			KEY_SPACE:
 				jump_buffer = 0.14

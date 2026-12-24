@@ -556,6 +556,8 @@ static func _shortcut_in_prompt(game, st: Dictionary, rt: Dictionary, use: bool)
 static func _secret_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
 	if bool(st.forge_secret):
 		return ""
+	if int(game.flasks) >= 5:
+		return "YOUR FLASKS ARE FULL  •  THE CACHE WILL KEEP"
 	if use:
 		st.forge_secret = true
 		_sync(game, st, rt)

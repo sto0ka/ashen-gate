@@ -828,7 +828,7 @@ static func _build_plaza(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	# Notice board.
 	L.box(parent, "board_post", BOARD + Vector3(0, 0.5, 0), Vector3(0.1, 1.0, 0.1), m.timber, false)
 	L.box(parent, "board_face", BOARD + Vector3(0, 1.15, 0), Vector3(1.6, 1.1, 0.08), m.timber, false)
-	_label(parent, BOARD + Vector3(0, 1.15, 0.06), PI, "QUARTER NOTICE", LAMP_COL, 30)
+	_label(parent, BOARD + Vector3(0, 1.15, -0.06), PI, "QUARTER NOTICE", LAMP_COL, 30)
 	# The salt crate hiding the niche.
 	var crate := L.box(parent, "salt_crate", CRATE, Vector3(1.3, 1.2, 1.3), m.timber, true)
 	L.box(crate, "salt_mark", Vector3(0, 0.2, 0.7), Vector3(1.0, 0.2, 0.1), m.salt, false)
@@ -936,7 +936,7 @@ static func _build_lockhouse(parent: Node3D, m: Dictionary, rt: Dictionary) -> v
 	rt.bell = bell_holder
 	# The tide rhyme plaque beside the bell.
 	L.box(parent, "rhyme_plaque", RHYME + Vector3(0, 1.1, 0), Vector3(1.8, 1.3, 0.06), m.brass, false)
-	_label(parent, RHYME + Vector3(0, 1.1, 0.05), PI, "TIDE RHYME", LAMP_COL, 30)
+	_label(parent, RHYME + Vector3(0, 1.1, -0.05), PI, "TIDE RHYME", LAMP_COL, 30)
 	_omni(parent, rt, BELL + Vector3(0, 3.4, 0), Color("ffd9a0"), 1.6, 7.0)
 	# Three gill levers on the north wall.
 	for i in GILLS.size():

@@ -86,8 +86,8 @@ static func _shell(root: Node3D, m: Dictionary) -> void:
 		L.box(root, "customs_east_wall", Vector3(-22.5, H * .5, z), Vector3(1, H, 13), m.dark)
 	L.box(root, "customs_east_lintel", Vector3(-22.5, 5.9, 0), Vector3(1, 2.2, 6), m.dark)
 	L.archway(root, "customs_east_arch", Vector3(-22.5, 0, 0), 7.2, 4.6, .9, m.stone, m.brass, PI * .5)
-	_sign(root, Vector3(-21.9, 5.2, 0), PI * .5, "CUSTOMS HOUSE  ·  LOWER WARD", AMBER, m.iron)
-	_sign(root, Vector3(-23.1, 5.2, 0), -PI * .5, "DEPARTURES  ·  ALL PASSES TO BE STAMPED", AMBER, m.iron)
+	_sign(root, Vector3(-21.7, 5.2, 0), PI * .5, "CUSTOMS HOUSE  ·  LOWER WARD", AMBER, m.iron)
+	_sign(root, Vector3(-23.3, 5.2, 0), -PI * .5, "DEPARTURES  ·  ALL PASSES TO BE STAMPED", AMBER, m.iron)
 	# Office partitions with doors at x -42..-40.
 	for z: float in [-5, 5]:
 		L.box(root, "office_wall", Vector3(-51, H * .5, z), Vector3(18, H, .4), m.dark)

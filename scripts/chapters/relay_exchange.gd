@@ -383,8 +383,8 @@ static func _build_shell_and_floors(game, root: Node3D, m: Dictionary, refs: Dic
 	L.box(root, "shortcut_wall_e", Vector3(22.9, wall_y, -12.5), Vector3(0.8, wall_h, 0.7), m.stone)
 	L.box(root, "shortcut_wall_hdr", Vector3(20.5, 8.55, -12.5), Vector3(4.2, 9.9, 0.7), m.stone)
 	L.archway(root, "shortcut_arch", Vector3(20.5, 0.0, -12.5), 4.7, 3.6, 0.85, m.dark, m.brass, 0.0)
-	_sign(root, Vector3(20.5, 3.95, -11.95), 0.0, "SERVICE BULKHEAD", AMBER_BRASS, m.iron)
-	_sign(root, Vector3(20.5, 3.95, -13.05), PI, "SOUTH INTAKE SHORTCUT", FLOW_TEAL, m.iron)
+	_sign(root, Vector3(20.5, 3.95, -11.74), 0.0, "SERVICE BULKHEAD", AMBER_BRASS, m.iron)
+	_sign(root, Vector3(20.5, 3.95, -13.26), PI, "SOUTH INTAKE SHORTCUT", FLOW_TEAL, m.iron)
 
 	var gate := L.box(
 		root, "shortcut_bulkhead",

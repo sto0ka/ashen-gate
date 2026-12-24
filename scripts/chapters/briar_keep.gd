@@ -347,6 +347,8 @@ static func _read_lore(game, st: Dictionary, rt: Dictionary) -> void:
 
 
 static func _secret_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
+	if int(game.flasks) >= 5:
+		return "YOUR FLASKS ARE FULL  •  THE CACHE WILL KEEP"
 	if use:
 		_claim_secret(game, st, rt)
 		return ""

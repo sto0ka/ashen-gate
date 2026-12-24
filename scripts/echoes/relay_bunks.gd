@@ -57,7 +57,9 @@ static func _build_niche(game, root: Node3D, rt: Dictionary, m: Dictionary, g: S
 	var lit := line != "" and left != g
 	# Hanging strap stays whether or not the crew came up.
 	L.box(root, "bunks_strap_" + g, at + Vector3(0, 2.6, 0.1), Vector3(0.06, 0.5, 0.03), game._material(Color("5a4630")), false)
-	_label(root, at + Vector3(0, 3.3, 0.0), NAMES[g], Color("c9b58a"), 36)
+	# A name plate hangs off the front of the shelf, facing down the car.
+	L.box(root, "bunks_plate_" + g, at + Vector3(0, 1.4, -0.26), Vector3(0.7, 0.2, 0.02), m.timber, false)
+	_label(root, at + Vector3(0, 1.4, -0.28), NAMES[g], Color("c9b58a"), 26, 0.004)
 	if lit:
 		_build_belongings(root, rt, m, g, at)
 	_build_lamp(game, root, rt, at + Vector3(0, 2.15, -0.1), lit)
@@ -100,18 +102,18 @@ static func _build_archive(root: Node3D, line: String) -> void:
 		return
 	for i in 5:
 		L.cylinder(root, "bunks_name_cap", RACK + Vector3(-0.9 + i * 0.45, 3.05, 0.06), 0.05, 0.24, _glow(CREAM, false), false, 6)
-	_label(root, RACK + Vector3(0, 3.42, 0.15), "THE NAMES, COPIED", Color("c9b58a"), 30)
+	_label(root, RACK + Vector3(0, 3.28, 0.12), "THE NAMES, COPIED", Color("c9b58a"), 26, 0.006)
 
 
-static func _label(root: Node3D, pos: Vector3, text: String, color: Color, size: int) -> Label3D:
+static func _label(root: Node3D, pos: Vector3, text: String, color: Color, size: int, pixel: float) -> Label3D:
 	var l := Label3D.new()
 	l.text = text
 	l.position = pos
 	l.font_size = size
-	l.pixel_size = 0.006
+	l.pixel_size = pixel
 	l.modulate = color
 	l.outline_size = 6
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.rotation.y = PI
 	root.add_child(l)
 	return l
 

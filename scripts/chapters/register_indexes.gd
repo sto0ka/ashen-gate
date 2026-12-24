@@ -615,7 +615,7 @@ static func _build_south_furnace(game, root: Node3D, m: Dictionary, idx: Diction
 		L.box(root, "engraved_platen", Vector3(px, 0.09, 18.2), Vector3(1.5, 0.18, 2.6), m.brass, false)
 		L.box(root, "platen_glyph", Vector3(px, 0.20, 18.2), Vector3(0.95, 0.05, 1.9), m.mana, false)
 		game._light(Vector3(px, 1.4, 18.2), SEAL_GOLD, 2.8, 8.0)
-	_sign(root, Vector3(42.2, 2.2, 20.6), 0.0, "ENGRAVED PLATEN · STAMP", SEAL_GOLD, m)
+	_sign(root, Vector3(44.2, 2.2, 20.6), PI, "ENGRAVED PLATEN · STAMP", SEAL_GOLD, m)
 
 	# Stamped Iron Type-Bridge (spans x = 42.2..63.8, z = 16.4..20.2, y = 0.0 once stamped!)
 	var bridge := L.box(

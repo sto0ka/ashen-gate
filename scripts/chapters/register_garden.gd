@@ -66,7 +66,9 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 					m.brass,
 					false
 				)
-			Sign.sign(root, Vector3(side * 4, y, 35), "DEPARTED   •   %04d" % (3011 - i * 613))
+			var tally: Label3D = Sign.sign(root, Vector3(side * 4, y, 35), "DEPARTED   •   %04d" % (3011 - i * 613))
+			tally.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+			tally.rotation.y = -side * PI / 2
 		var fold := Node3D.new()
 		root.add_child(fold)
 		fold.position = Vector3(side * 4.1, 12, 31)

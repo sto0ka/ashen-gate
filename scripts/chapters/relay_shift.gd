@@ -919,7 +919,7 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	var face := L.cylinder(h, "clock_face", CLOCK + Vector3(0, 1.62, 0.14), 0.22, 0.03, m.paper, false, 16)
 	face.rotation.x = PI * 0.5
 	L.box(h, "card_rack", CLOCK + Vector3(0.62, 1.3, 0.02), Vector3(0.4, 0.9, 0.1), m.iron, false)
-	rt.tags.card = _sign(h, CLOCK + Vector3(0, 2.35, 0.2), PI, "TIME CLOCK\nPUNCH IN", CREAM, 26)
+	rt.tags.card = _sign(h, CLOCK + Vector3(0, 2.35, 0.2), 0.0, "TIME CLOCK\nPUNCH IN", CREAM, 26)
 	# Foreman's desk and his own tube.
 	L.box(h, "quill_desk", QUILL_DESK + Vector3(0, 0.45, 0), Vector3(2.6, 0.9, 1.1), m.timber)
 	L.box(h, "quill_ledger", QUILL_DESK + Vector3(-0.5, 0.93, 0), Vector3(0.7, 0.05, 0.5), m.paper, false)
@@ -955,12 +955,12 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	shell.rotation.x = PI * 0.5
 	L.box(carrier, "carrier_slip", Vector3(0, 0.13, 0), Vector3(0.18, 0.02, 0.3), m.paper, false)
 	rt.hopper_carrier = carrier
-	_sign(h, HOPPER + Vector3(0.95, 2.2, 0), -PI * 0.5, "INCOMING CARRIERS", AMBER, 28)
+	_sign(h, HOPPER + Vector3(0.36, 2.2, 0), -PI * 0.5, "INCOMING CARRIERS", AMBER, 28)
 	# West routing board.
 	L.box(h, "board_back", Vector3(X_MIN + 0.66, 2.2, 23.5), Vector3(0.08, 2.8, 13.5), m.timber, false)
 	for key: String in BOARD:
 		var pos: Vector3 = BOARD[key].pos
-		_sign(h, Vector3(X_MIN + 0.72, 2.7, pos.z), PI * 0.5, BOARD[key].name, CREAM, 26)
+		_sign(h, Vector3(X_MIN + 1.02, 2.7, pos.z), PI * 0.5, BOARD[key].name, CREAM, 26)
 	_sign(h, Vector3(X_MIN + 0.72, 2.7, 17.2), PI * 0.5, "TRUNK RETURN", ALARM, 26)
 	# Dot's switch desk.
 	L.box(h, "switch_desk", DOT_POS + Vector3(-0.2, 0.45, -1.1), Vector3(3.0, 0.9, 0.9), m.timber)

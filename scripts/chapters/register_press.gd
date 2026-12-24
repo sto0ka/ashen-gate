@@ -340,7 +340,7 @@ static func _build_shell(game, root: Node3D, m: Dictionary, refs: Dictionary, st
 	var platen := L.box(root, "engraved_platen", PLATEN_POS, Vector3(5.2, 2.6, 0.3), m.brass, false)
 	for i in 5:
 		L.box(platen, "platen_groove", Vector3(-2.0 + float(i), 0.0, -0.18), Vector3(0.12, 2.2, 0.08), m.dark, false)
-	var pl := _sign(root, PLATEN_POS + Vector3(0.0, 1.75, -0.2), PI, "ENGRAVED PLATEN  ·  STRIKE TO SET THE CROSSING", BRASS, m)
+	var pl := _sign(root, PLATEN_POS + Vector3(0.0, -1.62, -0.2), PI, "ENGRAVED PLATEN  ·  STRIKE TO SET THE CROSSING", BRASS, m)
 	refs["platen_sign"] = pl
 	if bool(st.get("press_bridge", false)):
 		pl.text = "CROSSING SET"

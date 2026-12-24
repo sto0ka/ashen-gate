@@ -190,6 +190,8 @@ static func interact(game, use := false) -> String:
 
 	# 3. Pressure-Keeper's Reliquary (optional secret, West Chamber).
 	if not bool(st.get("works_secret", false)) and p.distance_to(SECRET_POS + Vector3.UP) < 2.4 and p.y < 2.2:
+		if int(game.flasks) >= 5:
+			return "YOUR FLASKS ARE FULL  •  THE CACHE WILL KEEP"
 		if use:
 			_claim_secret(game, st, rt)
 		return "[ E ] OPEN THE PRESSURE-KEEPER'S RELIQUARY"

@@ -74,7 +74,7 @@ static func _wronged(game, root: Node3D, m: Dictionary, room: Dictionary) -> voi
 	L.cylinder(root, "notice_post", Vector3(-7.0, 0.7, 4), 0.07, 1.4, m.iron, true, 8)
 	L.box(root, "notice_board", Vector3(-6.9, 1.2, 4), Vector3(0.06, 0.9, 1.4), m.timber, false)
 	L.box(root, "notice_paper", Vector3(-6.86, 1.2, 4), Vector3(0.02, 0.6, 1.0), m.clay, false)
-	_sign(root, Vector3(-6.83, 1.2, 4), "THE CAGE  •  HOLLIS BRAND")
+	_sign(root, Vector3(-6.83, 1.2, 4), "THE CAGE\nHOLLIS BRAND")
 	if Remembrance.claimed(game, "brand_bill"):
 		var flask := L.cylinder(root, "brand_left_flask", Vector3(-7.4, 0.3, 4), 0.11, 0.26, m.blood, false, 8)
 		room.brand_watch_left = flask
@@ -122,12 +122,13 @@ static func _taken(game, id: String) -> void:
 static func _sign(root: Node3D, pos: Vector3, text: String) -> void:
 	var label := Label3D.new()
 	label.position = pos
-	label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	# Written on the paper. A billboard would turn half of it into the board.
+	label.rotation.y = PI * 0.5
 	label.text = text
 	label.modulate = Color("e8d8b4")
 	label.font_size = 34
 	label.outline_size = 6
-	label.pixel_size = 0.004
+	label.pixel_size = 0.0035
 	root.add_child(label)
 
 

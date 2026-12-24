@@ -49,7 +49,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 static func _build_row(root: Node3D, m: Dictionary, g: String, i: int, line: String, left: String) -> void:
 	var y := 1.62 - i * 0.55
 	var at := MUSTER + Vector3(0, y, 0.06)
-	_label(root, at + Vector3(-0.52, 0, 0), NAMES[g], Color("c9b58a"), 40)
+	_label(root, at + Vector3(-0.42, 0, 0.01), NAMES[g], Color("c9b58a"), 30)
 	if line == "":
 		return
 	if left == g:
@@ -114,7 +114,6 @@ static func _label(root: Node3D, pos: Vector3, text: String, color: Color, size:
 	l.pixel_size = 0.006
 	l.modulate = color
 	l.outline_size = 6
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	root.add_child(l)
 	return l
 

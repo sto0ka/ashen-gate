@@ -406,7 +406,7 @@ static func _approach(game, root: Node3D) -> void:
 	arch.rotation.z = 0.04
 	SD.add_masonry_pile(root, Transform3D(Basis(), Vector3(1.6, 6.0, 62.4)), m.stone, 61, false)
 	game._light(Vector3(0, 8.2, 60.6), AMBER, 0.9, 7.0)
-	_chalk(root, "THE EAST ROAD", Vector3(0, 10.7, 62.7), Vector3.ZERO, 64, Color(0.82, 0.74, 0.6, 0.7))
+	_chalk(root, "THE EAST ROAD", Vector3(0, 10.35, 62.5), Vector3(0, PI, 0), 64, Color(0.82, 0.74, 0.6, 0.7))
 
 
 # --- Z1b: Outer viaduct, gatehouse, Seraphina's cell --------------------------
@@ -1194,8 +1194,8 @@ static func _tithe_wall(game, root: Node3D) -> void:
 		for k in 3:
 			var handprint := L.box(root, "child_handprint", Vector3(side * (7.0 + 0.5 * k), 0.85 + 0.08 * k, 15.43), Vector3(0.11, 0.13, 0.01), hand, false)
 			handprint.rotation.z = 0.3 * float(k - 1)
-	_chalk(root, "THERE ARE NO RAFTS", Vector3(-7.6, 2.9, 15.41), Vector3(0, PI, 0.08), 96, Color(0.04, 0.03, 0.03, 0.95))
-	_chalk(root, "THERE ARE NO RAFTS", Vector3(7.6, 2.6, 15.41), Vector3(0, PI, -0.05), 96, Color(0.04, 0.03, 0.03, 0.95))
+	_chalk(root, "THERE\nARE NO\nRAFTS", Vector3(-7.6, 2.9, 15.41), Vector3(0, PI, 0.08), 96, Color(0.04, 0.03, 0.03, 0.95))
+	_chalk(root, "THERE\nARE NO\nRAFTS", Vector3(7.6, 2.6, 15.41), Vector3(0, PI, -0.05), 96, Color(0.04, 0.03, 0.03, 0.95))
 	_plaque(game, Vector3(-8.0, 0, 14.6), "THE TITHE NOTICE", TITHE_TEXT, true)
 
 
@@ -1221,7 +1221,7 @@ static func _ward_vault(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> 
 	L.box(root, "ward_vault_mouth_head", Vector3(16.24, 1.9, -12.6), Vector3(0.14, 0.18, 2.2), m.stone, false)
 	for z: float in [-13.66, -11.54]:
 		L.box(root, "ward_vault_mouth_jamb", Vector3(16.24, 0.58, z), Vector3(0.14, 2.56, 0.16), m.stone, false)
-	_chalk(root, "C.  —  LINE III", Vector3(16.27, 1.55, -11.22), Vector3(0, PI * 0.5, 0), 26, Color(0.92, 0.86, 0.72, 0.78))
+	_chalk(root, "C.  —  LINE III", Vector3(16.33, 1.9, -12.6), Vector3(0, PI * 0.5, 0), 26, Color(0.92, 0.86, 0.72, 0.78))
 	var wedge := L.box(root, "ward_vault_mason_wedge", Vector3(16.48, -0.66, -12.95), Vector3(0.24, 0.08, 0.11), m.brass, false)
 	wedge.rotation.y = 0.42
 	var dead_lamp := SD.add_broken_lantern(root, Transform3D(Basis(Vector3.UP, -0.6), Vector3(16.55, -0.7, -12.15)), m, "")
@@ -1629,7 +1629,11 @@ static func _restore_spawns(game, st: Dictionary, ctx: Dictionary) -> void:
 	if bool(st.cistern_raised):
 		for id: String in RISEN_IDS:
 			_spawn(game, st, id)
+	if int(st.siege_stage) > 0:
+		_siege_supplies(game)
 	if int(st.siege_stage) > 0 and not bool(st.gate_open):
+		for jet: GPUParticles3D in ctx.ram_jets:
+			jet.emitting = true
 		for s in range(1, int(st.siege_stage) + 1):
 			for id: String in WAVE_IDS[s]:
 				_spawn(game, st, id)
@@ -2265,14 +2269,19 @@ static func _on_watchmen_rise(game, st: Dictionary, ctx: Dictionary) -> void:
 	_spawn(game, st, "court_ambush_shr2")
 
 
+# Both helpers skip an item already taken or broken, so a reload may ask again.
+static func _siege_supplies(game) -> void:
+	game._pickup(Vector3(-4.6, 0.5, -15.9), "flask", "court_siege_flask")
+	L.add_explosive_cask(game, Vector3(6.5, 0, -12), "court_cask_siege")
+
+
 static func _on_siege_ratchet(game, st: Dictionary, ctx: Dictionary, d: SD) -> void:
 	st.gearbox_unpicked = true
 	ctx.stage_t = float(ctx.t)
 	for jet: Variant in ctx.ram_jets:
 		if jet is GPUParticles3D and is_instance_valid(jet):
 			(jet as GPUParticles3D).emitting = true
-	game._pickup(Vector3(-4.6, 0.5, -15.9), "flask", "court_siege_flask")
-	L.add_explosive_cask(game, Vector3(6.5, 0, -12), "court_cask_siege")
+	_siege_supplies(game)
 	var gal := d.get_actor("seraphina_gallery")
 	if gal != null:
 		gal.visible = true

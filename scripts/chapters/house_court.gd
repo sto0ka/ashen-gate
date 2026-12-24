@@ -92,7 +92,7 @@ static func build(game, rt: Dictionary):
 				for y in [1.4,3.9,4.6]:
 					L.box(root,"tracery",Vector3(x,y,z),Vector3(1.31,.09,.74),m.iron,false)
 		L.archway(root,"wing",Vector3(13.2*side,0,0),7.1,5,1,m.basalt,m.brass,PI/2)
-		Sign.sign_at(root,Vector3(12.58*side,5.58,0),"WORKSHOP" if side<0 else "CONSERVATORY",-side*PI/2,.006)
+		Sign.sign_at(root,Vector3(12.43*side,5.58,0),"WORKSHOP" if side<0 else "CONSERVATORY",-side*PI/2,.006)
 	for z in [23,-15.6]:
 		L.archway(root,"passage",Vector3(0,0,z),7.1,6,1,m.basalt,m.brass)
 		var gate := L.box(root,"iron_grille",Vector3(0,3,z),Vector3(6,6,.4),m.iron)
@@ -104,8 +104,8 @@ static func build(game, rt: Dictionary):
 			L.box(gate,"brace",Vector3(0,y,0),Vector3(6,.14,.16),m.brass,false)
 		rt["entrance" if z>0 else "inner"] = gate
 		_lamp(root,Vector3(0,4,z+2),Color("ffc474"),8)
-	Sign.sign_at(root,Vector3(0,6.6,23.68),"THE HOUSE OF YESTERDAY")
-	rt.board = Sign.sign_at(root,Vector3(0,6.55,-14.96),"",0,.0055)
+	Sign.sign_at(root,Vector3(0,6.6,23.76),"THE HOUSE OF YESTERDAY")
+	rt.board = Sign.sign_at(root,Vector3(0,6.55,-14.84),"",0,.0055)
 	# Suspended astronomical dial, high enough to frame the doorway.
 	var dial := Vector3(0,11,23)
 	for radius in [3.2,3.46,3.79]:

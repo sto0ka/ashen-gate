@@ -704,7 +704,7 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, mill: Dictionar
 		L.box(root, "pin_cap_%d" % i, sp + Vector3(0.0, 0.72, -side * 0.2), Vector3(1.26, 0.16, 0.52), m.brass, false)
 		_sign(
 			root,
-			sp + Vector3(0.0, 1.32, -side * 0.35),
+			sp + Vector3(-0.45, 1.32, side * 0.05),
 			PI if side < 0.0 else 0.0,
 			"GOVERNOR PIN  ·  SMASH OR REPULSE",
 			CRIMSON,

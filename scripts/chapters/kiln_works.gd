@@ -181,7 +181,7 @@ static func _charging_bridge(game, root: Node3D, st: Dictionary, works: Dictiona
 	_tally(game, root)
 	# Signage readable from the valve deck and from the rim.
 	_label(root, "charging_bridge_sign", "CHARGING BRIDGE  ·  TO THE SMELTERY", Vector3(WEST_TOP_X + 0.4, DECK_Y + 2.3, BZ), 40, 0.006, Color("ffd486"), -PI * 0.5)
-	_label(root, "charging_bridge_sign_e", "CHARGING BRIDGE  ·  TO THE AQUEDUCT", Vector3(12.0, DOOR_TOP - 0.45, BZ), 34, 0.006, Color("76efe8"), -PI * 0.5)
+	_label(root, "charging_bridge_sign_e", "CHARGING BRIDGE\nTO THE AQUEDUCT", Vector3(12.0, DOOR_TOP - 0.45, BZ), 34, 0.006, Color("76efe8"), -PI * 0.5)
 	L.hanging_chain_lamp(game, root, Vector3(-14.2, DECK_Y + 4.4, BZ), 1.6, Color("ffcf8a"), 2.6, 9.0)
 	L.hanging_chain_lamp(game, root, Vector3(13.3, DECK_Y + 3.4, BZ), 0.9, Color("ffcf8a"), 2.2, 7.0)
 	L.focus_light(root, Vector3(0, 15.0, BZ + 3.0), Vector3(0, DECK_Y, BZ), Color("ffcf9a"), 3.2, 30.0, 0.4)

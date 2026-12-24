@@ -184,6 +184,8 @@ static func interact(game, use := false) -> String:
 
 	# 1. Stoker's cache (optional secret, behind the smashed panel).
 	if SECRET_BAR_ID in st.broken and not bool(st.get("freight_secret", false)) and p.distance_to(SECRET_POS) < 2.4:
+		if int(game.flasks) >= 5:
+			return "YOUR FLASKS ARE FULL  •  THE CACHE WILL KEEP"
 		if use:
 			_claim_secret(game, st, rt)
 		return "[ E ] OPEN THE STOKER'S CACHE"

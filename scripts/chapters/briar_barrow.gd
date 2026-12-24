@@ -464,6 +464,8 @@ static func _postern_in_prompt(game, st: Dictionary, rt: Dictionary, use: bool) 
 static func _secret_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
 	if bool(st.barrow_secret):
 		return ""
+	if int(game.flasks) >= 5:
+		return "YOUR FLASKS ARE FULL  •  THE CACHE WILL KEEP"
 	if use:
 		st.barrow_secret = true
 		_sync(game, st, rt)

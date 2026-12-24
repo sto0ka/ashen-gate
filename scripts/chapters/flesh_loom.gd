@@ -159,6 +159,8 @@ static func interact(game, use := false) -> String:
 		return ""
 
 	if not bool(st.loom_secret) and _near(p, SECRET_POS):
+		if int(game.flasks) >= 5:
+			return "YOUR FLASKS ARE FULL  •  THE CACHE WILL KEEP"
 		if use:
 			_claim_secret(game, st, rt)
 		return "[ E ] TAKE THE WINE OF SIGHT"
