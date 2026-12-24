@@ -81,7 +81,7 @@ Expect rough edges. I'm one person, and I'd love to hear where you stopped, wher
 
 ## Pictures
 
-`packaging/page` holds a 630×500 cover and ten screenshots. The packager copies them to `dist/itch/page`. Upload them in number order, because the first two or three do most of the work:
+`packaging/page` holds a 630×500 cover, a tall poster and ten screenshots. The packager copies them to `dist/itch/page`. Use `poster.jpg` for launch posts, not as the cover. Upload the screenshots in number order, because the first two or three do most of the work:
 
 | Picture | Caption |
 | --- | --- |
