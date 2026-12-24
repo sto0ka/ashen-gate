@@ -48,6 +48,7 @@ func _run():
 	await _bolt_outlives_caster()
 	await _wedged()
 	await _pinned()
+	await _under_the_rail()
 	await _killed_guards()
 	await _screen_shapes()
 	await _old_debris()
@@ -174,6 +175,27 @@ func _pinned():
 	await _frames(45)
 	_hold(KEY_S, false)
 	check(game.player.global_position.distance_to(from) > 1.0, "a player pinned against scenery can back away: %.2f" % game.player.global_position.distance_to(from))
+
+
+func _under_the_rail():
+	# A foe can shove the player under the leaning end of a stair rail.
+	for spot in [["ch18_isle", Vector3(37.0, 4.6, -19.75)], ["ch18_isle", Vector3(37.05, 4.6, -19.85)], ["ch6_register", Vector3(72.58, 0, 2.3)]]:
+		game._load_chapter(spot[0], true, false)
+		await _frames(3)
+		for enemy in game.enemies.duplicate():
+			enemy.free()
+		game.enemies.clear()
+		var free_ways := 0
+		for turn in 4:
+			game.player.global_position = spot[1]
+			game.player.velocity = Vector3.ZERO
+			game.player.rotation.y = turn * PI * .5
+			_hold(KEY_W, true)
+			await _frames(30)
+			_hold(KEY_W, false)
+			if game.player.global_position.distance_to(spot[1]) > 1.0:
+				free_ways += 1
+		check(free_ways >= 2, "%s: the player can walk out from under the rail (%d of 4 ways)" % [spot[0], free_ways])
 
 
 func _hold(code: int, pressed: bool):

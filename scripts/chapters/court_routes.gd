@@ -206,8 +206,9 @@ static func _build_tide_lock_culvert(game, root: Node3D, st: Dictionary, ctx: Di
 	# Floor slabs: west dry inspection walkway (Y = 0.0) and east flooded spillway bed (Y = -0.7).
 	L.slab(root, "culvert_floor_w", Rect2(9.4, 2.5, 2.9, 10.3), 0.0, m.floor)
 	L.slab(root, "culvert_floor_e", Rect2(12.2, 2.5, 4.1, 10.3), -0.7, m.stone)
-	# Smooth steps down from the dry inspection landing to the flooded spillway bed.
-	L.staircase(root, "culvert_steps", Vector3(12.2, 0.0, 5.4), Vector3(14.3, -0.7, 5.4), 2.0, m.stone, m.iron)
+	# Smooth steps down from the dry inspection landing to the flooded spillway bed. The foot stays
+	# well short of the east wall, or the rail ends leave no room to walk round to the channel.
+	L.staircase(root, "culvert_steps", Vector3(12.2, 0.0, 5.4), Vector3(13.6, -0.7, 5.4), 2.0, m.stone, m.iron)
 	# Low weir dividing the dry south-west valve alcove from the flooded east channel.
 	L.box(root, "culvert_weir_curb", Vector3(12.25, 0.15, 9.7), Vector3(0.36, 1.7, 6.2), m.stone)
 	for z: float in [4.2, 7.8, 11.2]:

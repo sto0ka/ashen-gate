@@ -120,6 +120,8 @@ func _run() -> void:
 	_check(into_culvert.distance_to(Vector3(11.3, 0.0, 5.4)) < 0.45, "Failed walking into open Tide-Lock Culvert (reached %s)" % into_culvert)
 	var down_culvert := await _walk_capsule(Vector3(11.3, 0.0, 5.4), Vector3(14.5, -0.7, 5.4))
 	_check(down_culvert.distance_to(Vector3(14.5, -0.7, 5.4)) < 0.45, "Failed walking down culvert_steps (reached %s)" % down_culvert)
+	var round_culvert := await _walk_capsule(Vector3(14.6, -0.7, 5.4), Vector3(14.6, -0.7, 8.5))
+	_check(round_culvert.distance_to(Vector3(14.6, -0.7, 8.5)) < 0.45, "Failed walking from culvert_steps round to the channel (reached %s)" % round_culvert)
 	var blocked_oss := await _walk_capsule(Vector3(14.5, -0.7, 8.5), Vector3(17.2, -0.7, 8.5))
 	_check(blocked_oss.x < 15.6, "Pressurized Ossuary Culvert Grate must block exit before Frost/Bleed (reached %s)" % blocked_oss)
 

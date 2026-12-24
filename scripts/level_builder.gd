@@ -147,8 +147,33 @@ static func staircase(parent: Node3D, node_name: String, start_pos: Vector3, end
 		rshape.size = Vector3(0.32, 1.25, length + 0.4)
 		rcol.shape = rshape
 		rail.add_child(rcol)
+		_rail_post(rail, rshape.size, slope, rail_mat)
 		holder.add_child(rail)
 	return holder
+
+# The lower end of a sloped rail leans out over the floor, and a player shoved under
+# it could not move in any direction. An upright post fills that gap.
+static func _rail_post(rail: StaticBody3D, size: Vector3, slope: float, mat: Material) -> void:
+	if absf(slope) < 0.01:
+		return
+	var upright := Basis(Vector3.RIGHT, slope)
+	var low_end := signf(slope) * size.z * 0.5
+	var top := upright * Vector3(0, size.y * 0.5, low_end)
+	var foot := upright * Vector3(0, -size.y * 0.5, low_end)
+	var post := BoxShape3D.new()
+	post.size = Vector3(size.x, top.y - foot.y, absf(top.z - foot.z))
+	var place := Transform3D(upright.inverse(), upright.inverse() * ((top + foot) * 0.5))
+	var col := CollisionShape3D.new()
+	col.shape = post
+	col.transform = place
+	rail.add_child(col)
+	var mesh := BoxMesh.new()
+	mesh.size = post.size
+	var vis := MeshInstance3D.new()
+	vis.mesh = mesh
+	vis.material_override = mat
+	vis.transform = place
+	rail.add_child(vis)
 
 static func add_trigger_volume(game, pos: Vector3, size: Vector3, trigger_id: String, objective_text: String = "", journal_id: String = "", journal_title: String = "", journal_body: String = "", short_msg: String = "", sound_name: String = "") -> Area3D:
 	var area := Area3D.new()
