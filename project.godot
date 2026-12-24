@@ -20,6 +20,7 @@ anti_aliasing/quality/msaa_3d=2
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/positional_shadow/atlas_size=4096
 textures/default_filters/use_nearest_mipmap_filter=true
+rendering_device/pipeline_cache/save_chunk_size_mb=4096.0
 environment/defaults/default_clear_color=Color(0.024, 0.032, 0.042, 1)
 environment/ssil/blur_passes=2
 environment/ssil/fadeout_from=24.0

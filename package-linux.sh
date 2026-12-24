@@ -12,7 +12,7 @@ stage="$stage_root/ashen-gate-linux"
 mkdir -p "$stage/.tools"
 cp "$engine" "$stage/.tools/"
 cp -r "$game_dir"/{art,audio,assets,data,fonts,licenses,scripts,shaders} "$stage/"
-cp "$game_dir"/{README.md,project.godot,main.tscn,run.sh} "$stage/"
+cp "$game_dir"/{LICENSE,README.md,project.godot,main.tscn,run.sh} "$stage/"
 find "$stage" -name '*.import' -delete
 mkdir -p "$game_dir/dist"
 tar -czf "$game_dir/dist/ashen-gate-linux.tar.gz" -C "$stage_root" ashen-gate-linux

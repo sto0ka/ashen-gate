@@ -649,3 +649,7 @@ Run all suites from the repository root with `./run-tests.sh`. The runner isolat
 ```bash
 TEST_TIMEOUT=600s ./run-tests.sh tests/campaign_recovery.gd tests/geometry_audit.gd
 ```
+
+## Licence
+
+Copyright © 2026 sto0ka. All rights reserved. The source is here to read, not to reuse: see [LICENSE](LICENSE). Godot Engine, the Cinzel typeface and the Bonaval geometry keep their own terms, listed in the same file.

@@ -5,6 +5,8 @@ START
            Windows may warn about an unknown publisher. Choose "More info", then "Run anyway".
   Linux:   unzip, then run ./ashen-gate.x86_64
            If it won't start: chmod +x ashen-gate.x86_64
+  The first start can take up to a minute while your graphics card prepares.
+  Later starts take a few seconds.
 
 YOU NEED
   A 64-bit PC and a graphics card with Vulkan support. Mouse and keyboard.
@@ -28,4 +30,5 @@ LOG FILE, if it crashed
   Windows: %APPDATA%\Godot\app_userdata\ASHEN GATE\logs
   Linux:   ~/.local/share/godot/app_userdata/ASHEN GATE/logs
 
+Copyright (c) 2026 sto0ka. All rights reserved. See LICENSE.txt.
 Licences for the engine, font and Bonaval model are in the "licenses" folder.

@@ -47,6 +47,7 @@ build() { # <preset> <program>
   fi
   sed "s|@VERSION@|$version|" "$game_dir/packaging/README.txt" > "$dir/README.txt"
   cp "$work/Godot.txt" "$game_dir/licenses/Bonaval.md" "$game_dir/fonts/OFL-Cinzel.txt" "$dir/licenses/"
+  cp "$game_dir/LICENSE" "$dir/LICENSE.txt"
   (cd "$work" && python3 -m zipfile -c "$out/ashen-gate-$1.zip" "ashen-gate-$1/")
 }
 build linux ashen-gate.x86_64

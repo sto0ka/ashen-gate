@@ -23,13 +23,16 @@ func _run():
 	game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
 	await _frames(3)
+	# Saving the shader cache in the background hangs the engine when a new player quits early.
+	check(float(ProjectSettings.get_setting("rendering/rendering_device/pipeline_cache/save_chunk_size_mb")) >= 1024.0, "the shader cache is only saved on exit")
 	_settings()
 	await _menu()
 	await _frost_the_key(true)
 	await _frost_the_key(false)
 	await _reload_with_key()
 	game.free()
-	await process_frame
+	# The audio thread needs a moment to let go of the last sounds.
+	await create_timer(.3).timeout
 	if failures == 0:
 		print("SETTINGS AND KEY PASS")
 	quit(mini(failures, 1))

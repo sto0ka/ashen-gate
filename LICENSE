@@ -1,0 +1,25 @@
+Ashen Gate
+Copyright (c) 2026 sto0ka. All rights reserved.
+
+This covers the game's code, story, levels, art, music and sound.
+
+You may play copies of the game that sto0ka has released, on your own devices.
+You may not copy, change, redistribute or sell the game or any part of it, or
+use any part of it in another project, without written permission from sto0ka.
+
+Being able to read the source code online does not grant any further rights,
+beyond those the hosting service's own terms give its users.
+
+The game is provided "as is", without warranty of any kind. As far as the law
+allows, sto0ka is not liable for any damage that comes from using it.
+
+THIRD-PARTY WORK
+
+These parts belong to other people and keep their own terms:
+
+- Godot Engine: MIT licence.
+- Cinzel typeface: SIL Open Font License 1.1.
+- Santa Maria de Bonaval, architectural geometry by javierb507: used with the
+  author's permission, as reported by the game's maintainer.
+
+The notices for each are included with the game.

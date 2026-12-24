@@ -7,38 +7,114 @@ Everything to paste into the project form at <https://itch.io/game/new>. Build t
 | Field | Value |
 | --- | --- |
 | Title | Ashen Gate |
-| Short description | A first-person dark fantasy about the bell-wright who built the city's locks, and what they were for. |
+| Short description | You built the city's locks. Now come home and find out what they were for. |
 | Classification | Games |
 | Kind of project | Downloadable |
 | Release status | In development |
 | Pricing | No payments |
-| Uploads | `dist/itch/ashen-gate-windows.zip` marked Windows, `dist/itch/ashen-gate-linux.zip` marked Linux |
+| Uploads | `dist/itch/ashen-gate-linux.zip`, marked Linux. Add `ashen-gate-windows.zip`, marked Windows, once it has been tried on a Windows PC |
 | Genre | Action |
 | Tags | first-person, dark-fantasy, singleplayer, story-rich, 3d, godot, atmospheric |
-| AI generation disclosure | Answer this yourself. Code was written with AI help. Say yes for graphics, sound or text if any of those were too. |
+| AI generation disclosure | Yes. Tick all four: graphics, sound, text and code. |
 | Community | Comments on |
-| Visibility | Restricted, with a password or download keys, until the first few people have finished Chapter I |
+| Visibility | Draft until the first build is uploaded, then Public |
 
 ## Description
 
-The bells are tolling again, and people are disappearing.
+Paste it from a rendered view of this file so the headings and bold text survive.
 
-You are Caelen, the bell-wright who helped build the city's locks. Seven years after your exile you come home to a drowned court, a sealed gate and an archivist who knows what the locks were for.
+---
 
-- **Eighteen chapters** in three acts, from the Sunken Court to the Isle of Two Blades
-- **Four weapons and a pair of hands:** freeze water to walk on it, pull a shield off its owner, catch a spell and throw it back
-- **Decisions that stay with you.** What you keep, burn or give back changes who speaks to you later
-- **Levels that loop back on themselves,** with shortcuts to open and side routes to find
+**The bells are tolling again, and the city is emptying. Not into graves. Into iron.**
 
-**This is a playtest build.** Expect rough edges. I'd love to hear where you stopped, where you got lost and which fight felt unfair.
+You are Caelen, the bell-wright who helped build the city's locks. Seven years after your exile a letter calls you home to a drowned court, a sealed gate and an archivist who knows what the locks were for.
 
-You need a 64-bit PC with a Vulkan graphics card, a mouse and a keyboard. Gamepads barely work yet, and keys can't be rebound.
+*Ashen Gate* is a first-person dark fantasy with the pace of a nineties shooter and a story that never takes the camera away from you.
 
-Bonaval is based on a 3D reconstruction of Santa María de Bonaval by javierb507. Made with Godot Engine.
+### Eighteen chapters, no two alike
+
+- An **orchard that remembers sound**, where you throw a noise into the trees and let the hunters follow it
+- A **neon market** where somebody has been renting out your face
+- A **house that exists in two hours at once**. Plant a cutting in one, then come back in the other for the tree
+- A **cathedral on rails**, crossing the ice with passengers nobody counted
+- A **city wall at night**, where the wall is your best weapon
+
+### Fight with what's in the room
+
+Freeze falling water and walk across it. Pull a shield off its owner. Catch a spell and throw it back. Kick someone off a rampart. You carry a cleaver-axe, a briar arbalest, a burning censer and a tuning fork that throws lightning, and the level is usually a better idea than any of them.
+
+### Your answers are remembered
+
+What you keep, burn or give back decides who speaks to you later.
+
+## What inspired it
+
+Ashen Gate began with a simple question: what if one of the gothic hub shooters of the nineties had been told like *Half-Life*?
+
+- ***Hexen*** gave it levels that loop back on themselves, with shortcuts that open from the far side
+- ***Half-Life*** gave it the rule that there are no cutscenes. People talk to you through grates and speaking tubes while you walk around
+- ***Dark Messiah of Might and Magic*** gave it the kick, and a wall full of places to use it
+
+Later chapters each tip their hat to a game I love: the two-hour mansion in *Dishonored 2*, the train in *Metro Exodus*, the shadows of *Thief* and *Deus Ex*, the last knights of *Dark Souls* and *Elden Ring*, the wind in *Ghost of Tsushima*. Several of them hide a small tribute. I won't tell you where.
+
+One place is real. The abbey of **Bonaval** is based on a 3D reconstruction of Santa María de Bonaval, a ruined monastery in Spain, by [javierb507](https://github.com/javierb507/Bonaval).
+
+## This is a playtest
+
+**Linux is ready now. Windows is coming soon:** it's built and being tested. Follow me on itch to hear when it's up.
+
+Expect rough edges. I'm one person, and I'd love to hear where you stopped, where you got lost and which fight felt unfair. Leave a comment, even a short one.
+
+**You need** a 64-bit Linux PC (Windows coming soon), a graphics card with Vulkan, a mouse and a keyboard. Gamepads barely work yet and keys can't be rebound. The first start can take up to a minute while your graphics card prepares.
+
+**Made with AI tools.** The art, story, music and code were created with AI under my direction. The ideas and the design are mine, and I kept sending things back until they matched what I had in mind.
+
+*Ashen Gate is an independent game. The games named above belong to their owners, who have nothing to do with it. Made with Godot Engine.*
+
+---
+
+### Check before you publish
+
+- When Windows goes up, take out the two "coming soon" notes and mark the page as Windows too.
+- "A game I love", "I'm one person" and the reasons behind each inspiration are written in your voice, from the chapter notes and your development post. Change anything that isn't true.
+- Keep the other games' names out of the title and tags. In the text they explain the game. In the tags they look like bait.
 
 ## Pictures
 
-`packaging/page` holds a 630×500 cover and five screenshots: the Sunken Court, the Glass Parish, the Black Expedition, the Crown of Briars and the Isle of Two Blades. The packager copies them to `dist/itch/page`.
+`packaging/page` holds a 630×500 cover and ten screenshots. The packager copies them to `dist/itch/page`. Upload them in number order, because the first two or three do most of the work:
+
+| Picture | Caption |
+| --- | --- |
+| `01-glass-parish.jpg` | The Glass Parish. Travel as someone they trust. |
+| `02-breach.jpg` | The Breach. He's standing under the capstone. You're near the lever. |
+| `03-sunken-court.jpg` | The Sunken Court. Seven years away, and somebody left the lamps on. |
+| `04-drowned-cathedral.jpg` | The Drowned Cathedral. The city that chose to sink. |
+| `05-bonaval.jpg` | Santa María de Bonaval, from the reconstruction by javierb507. |
+| `06-orchard.jpg` | The Orchard of Voices. Careful what you say. The trees remember. |
+| `07-two-hours.jpg` | The House of Yesterday. One gate, two hours. |
+| `08-iron-pilgrimage.jpg` | The Iron Pilgrimage. A cathedral on rails. |
+| `09-isle.jpg` | The Isle of Two Blades. Follow the west wind. |
+| `10-crown-of-briars.jpg` | The Crown of Briars. The last mile. |
+
+A short clip sells a first-person game better than any still. The first one to record is 15 seconds of the Breach: kick, spikes, over the wall.
+
+## Launch posts
+
+**Devlog on itch.io, first post**
+
+> **Ashen Gate is open for playtesting**
+>
+> Ashen Gate is a first-person dark fantasy about a bell-wright who comes home to find out what his locks were for. It has eighteen chapters, no cutscenes and a kick that works very well near ledges.
+>
+> I've played it far too often to judge it any more, so I need people who haven't. Play for as long as it holds you, then tell me where you stopped. "I quit at the second door because I was bored" is the most useful thing you could write.
+>
+> Free. Linux today, Windows soon.
+
+**Reddit, Discord or Mastodon**
+
+> I've been making a first-person dark fantasy in Godot: Hexen's looping levels, Half-Life's no-cutscene rule and Dark Messiah's kick. Eighteen chapters, free, on Linux now with Windows to follow. I'm looking for a few people to play the first one and tell me where they'd stop. [link]
+
+Read each community's rules on self-promotion first. Some only allow it on certain days.
 
 ## Questions for testers
 
