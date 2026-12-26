@@ -56,8 +56,19 @@ func _settings():
 	check(AudioServer.get_bus_volume_db(0) < -10.0 and not AudioServer.is_bus_mute(0) and AudioServer.is_bus_mute(music), "half volume, no music")
 	Audio3D.set_volumes(1.0, 1.0)
 	check(not AudioServer.is_bus_mute(music), "music comes back")
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	var scaled := Save.normalize_settings({"upscale": true, "volumetric_fog": true, "ssr": true, "ssao": true, "ssil": true})
+	game.Visuals.apply_graphics_settings(game.world_env, root, scaled)
+	var expected_mode := Viewport.SCALING_3D_MODE_FSR if forward_plus else Viewport.SCALING_3D_MODE_BILINEAR
+	check(root.scaling_3d_mode == expected_mode and is_equal_approx(root.scaling_3d_scale, 0.75), "upscale uses FSR on Forward+ and 75% bilinear on compatibility")
+	check(game.world_env.volumetric_fog_enabled == forward_plus and game.world_env.ssr_enabled == forward_plus and game.world_env.ssao_enabled == forward_plus and game.world_env.ssil_enabled == forward_plus, "Forward+ environment effects stay gated on compatibility")
+	game.Visuals.apply_graphics_settings(game.world_env, root, Save.normalize_settings({"upscale": false}))
+	check(root.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR and is_equal_approx(root.scaling_3d_scale, 1.0), "disabling upscale restores native bilinear")
+	game.Visuals.apply_graphics_settings(game.world_env, root, game.settings)
 	for deck in game.audio_3d._decks:
 		check(deck.player.bus == &"Music", "the score plays on the music bus")
+		if not Audio3D._can_play_audio():
+			check(not deck.player.playing, "headless does not start unused deck playback")
 
 
 func _menu():

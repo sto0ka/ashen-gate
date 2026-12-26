@@ -46,8 +46,8 @@ const GRAVITY := 18.0
 ## Keys that still work while the journal or map is open.
 const OVERLAY_KEYS := [KEY_TAB, KEY_J, KEY_L, KEY_LEFT, KEY_RIGHT, KEY_R, KEY_F5, KEY_F9]
 const FATAL_FALL_SPEED := 26.5
-# Five carried, plus the one the pump and the rail stash can hand over on top.
-const MAX_FLASKS := 6
+# Five carried, plus one each from the pump and rail stashes.
+const MAX_FLASKS := 7
 const HOT_KEY_MESSAGE := "ASHEN KEY TOO HOT TO HANDLE  •  COOL IT WITH FROST [RMB]"
 const AXE_SWING_TIMES := [0.38, 0.38, 0.50]
 const FIRE_PATCH_RADIUS := 2.6
@@ -1153,7 +1153,6 @@ func _build_hud() -> void:
 		pause_menu.close_menu()
 		_load_game(SaveSystem.latest_is_checkpoint())
 	)
-	pause_menu.new_game_requested.connect(SaveSystem.set_checkpoint_aside)
 	pause_menu.restart_chapter_requested.connect(func() -> void:
 		pause_menu.close_menu()
 		_restart_chapter()

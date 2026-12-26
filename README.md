@@ -82,7 +82,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## Graphics
 
-Open **Escape → Vulkan Graphics** to tune the renderer. The default uses native resolution, 4× MSAA and indirect lighting. On integrated graphics, enable **FSR (75%)** and disable **4× MSAA**, **SSR Reflections** and **Indirect Lighting**. FSR renders the world at 75% of each screen dimension and keeps the interface at native resolution.
+Open **Escape → Graphics** to tune the renderer. The default uses native resolution, 4× MSAA and indirect lighting. On integrated graphics, enable **FSR (75%)** and disable **4× MSAA**, **SSR Reflections** and **Indirect Lighting**. OpenGL offers **Bilinear (75%)** in place of FSR. Both render the world at 75% of each screen dimension and keep the interface at native resolution.
 
 The Court opens under moonlit clouds above the flooded quays. Look for the gold bell on the gate standards and again on the woven runner in the Tower. In the Kiln, blue light picks out the ash trail above the furnace vents.
 
@@ -592,6 +592,8 @@ The survey fills in as you explore. Teal shows your floor, bronze shows higher g
 | :---: | :---: |
 | ![The Aqueduct Walk connects two explored areas of the Court](assets/gallery/court-survey.png) | ![Bonaval’s survey map marks the chapter house, sacristy and return gate](assets/gallery/monastery-survey.png) |
 
+**New Game** asks for confirmation. If you quit before saving or reaching a checkpoint, **Continue** still opens your most recent save. The first checkpoint replaces the previous checkpoint. Your quicksave remains available with **F9** until you press **F5** again.
+
 **Restart Chapter** in the pause menu restores your most recent arrival in the current chapter, including your inventory, journal and earlier decisions. Confirming replaces the automatic checkpoint and leaves the F5 save alone. A return visit starts from the progress you brought back with you. For an older save without an entry snapshot, use **Load Last Checkpoint** or cross a chapter boundary to create a new snapshot.
 
 Press **J** to reread clues. **F5** saves your game and **F9** restores it, including progress on the Choir Loft chimes and Stillhouse relay. After a wrong chime, check the inscription beside the bells.
@@ -620,11 +622,13 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `F5` / `F9` | Quicksave / Quickload (plus automatic milestone checkpoints) |
 | `R` | Reload latest checkpoint after death |
 | `F11` / `Alt+Enter` | Fullscreen on or off |
-| `Escape` | Pause & Settings Menu (volume, music, fullscreen, sensitivity, difficulty, Vulkan graphics toggles) |
+| `Escape` | Pause & Settings Menu (volume, music, fullscreen, sensitivity, difficulty, graphics options) |
 
 ## Playtest builds
 
 `./package-itch.sh` builds the Windows and Linux downloads into `dist/itch`. The [page text](packaging/ITCH_PAGE.md) covers the itch.io settings and upload. The first run downloads the Godot export templates, about 1 GB.
+
+For the separate Linux runtime bundle, run `./package-linux.sh` from the same commit. Check `ashen-gate-linux/version.txt` inside `dist/ashen-gate-linux.tar.gz` against `dist/itch/version.txt` before sharing it.
 
 ## Verification suites
 

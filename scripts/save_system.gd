@@ -152,8 +152,12 @@ static func write_save(game: Object, is_checkpoint: bool = false) -> bool:
 		return false
 	return _write_json(CHECKPOINT_PATH if is_checkpoint else QUICKSAVE_PATH, data)
 
+# Older builds moved the checkpoint aside immediately on New Game.
+static func _checkpoint_path() -> String:
+	return CHECKPOINT_PATH if FileAccess.file_exists(CHECKPOINT_PATH) else PREVIOUS_PATH
+
 static func read_save(is_checkpoint: bool = false) -> Dictionary:
-	var data := _read_json(CHECKPOINT_PATH if is_checkpoint else QUICKSAVE_PATH)
+	var data := _read_json(_checkpoint_path() if is_checkpoint else QUICKSAVE_PATH)
 	if not data.has("schema_version") and data.has("stage"):
 		data = _upgrade_legacy_save(data)
 	var states: Variant = data.get("level_states")
@@ -269,15 +273,10 @@ static func latest_is_checkpoint() -> bool:
 		return false
 	if read_save(false).is_empty():
 		return true
-	return FileAccess.get_modified_time(CHECKPOINT_PATH) >= FileAccess.get_modified_time(QUICKSAVE_PATH)
+	return FileAccess.get_modified_time(_checkpoint_path()) >= FileAccess.get_modified_time(QUICKSAVE_PATH)
 
 static func latest_save() -> Dictionary:
 	return read_save(latest_is_checkpoint())
-
-# A new game writes its first checkpoint within minutes. Keep the old one on disk.
-static func set_checkpoint_aside() -> void:
-	if FileAccess.file_exists(CHECKPOINT_PATH):
-		DirAccess.rename_absolute(CHECKPOINT_PATH, PREVIOUS_PATH)
 
 static func has_checkpoint() -> bool:
 	return not read_save(true).is_empty()

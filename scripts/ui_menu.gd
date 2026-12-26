@@ -7,7 +7,6 @@ signal restart_chapter_requested
 signal settings_changed(settings: Dictionary)
 signal quit_requested
 signal continue_requested
-signal new_game_requested
 
 const Saves = preload("res://scripts/save_system.gd")
 const INK := Color("d5cabc")
@@ -27,6 +26,9 @@ var _restart: Button
 var _confirm_restart: VBoxContainer
 var _cancel_restart: Button
 var _load_checkpoint: Button
+var _confirm_new: VBoxContainer
+var _cancel_new: Button
+var _start_new: Button
 var _sensitivity: HSlider
 var _sensitivity_value: Label
 var _volumes: Dictionary[String, HSlider] = {}
@@ -62,6 +64,8 @@ func open_menu(current_settings: Dictionary, can_restart: bool = true) -> void:
 	_load_checkpoint.disabled = not Saves.has_checkpoint()
 	_confirm_restart.hide()
 	_restart.show()
+	_confirm_new.hide()
+	_resume.show()
 	_restart.disabled = not can_restart
 	_restart.text = "Restart Chapter" if can_restart else "No Entry Snapshot"
 	_restart.tooltip_text = "" if can_restart else "Older save. Load Last Checkpoint or enter another chapter to create a snapshot."
@@ -114,6 +118,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()
 		if _starting:
+			if _confirm_new.visible:
+				_cancel_new_game()
 			return
 		if visible:
 			_resume_game()
@@ -121,10 +127,21 @@ func _input(event: InputEvent) -> void:
 			open_menu(_settings)
 
 func _resume_game() -> void:
-	if _starting:
-		new_game_requested.emit()
 	close_menu()
 	resume_requested.emit()
+
+func _on_resume_pressed() -> void:
+	if _starting:
+		_resume.hide()
+		_confirm_new.show()
+		_cancel_new.grab_focus()
+	else:
+		_resume_game()
+
+func _cancel_new_game() -> void:
+	_confirm_new.hide()
+	_resume.show()
+	_resume.grab_focus()
 
 func _build_menu() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -167,7 +184,15 @@ func _build_menu() -> void:
 	actions.custom_minimum_size.x = 238
 	actions.add_theme_constant_override("separation", 12)
 	columns.add_child(actions)
-	_resume = _action_button(actions, "Resume Game", _resume_game, true)
+	_resume = _action_button(actions, "Resume Game", _on_resume_pressed, true)
+	_confirm_new = VBoxContainer.new()
+	actions.add_child(_confirm_new)
+	_confirm_new.hide()
+	var new_warning := _label("Start a new game? The first checkpoint will replace your old one. F5 replaces your quicksave.", 16, GOLD)
+	new_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_confirm_new.add_child(new_warning)
+	_cancel_new = _action_button(_confirm_new, "Cancel", _cancel_new_game)
+	_start_new = _action_button(_confirm_new, "Start New Game", _resume_game)
 	_load_checkpoint = _action_button(actions, "Load Last Checkpoint", func() -> void:
 		(continue_requested if _starting else load_checkpoint_requested).emit()
 	)
@@ -251,7 +276,8 @@ func _build_menu() -> void:
 	)
 	word_row.add_child(_word_key)
 
-	options.add_child(_label("Vulkan Graphics", 19, GOLD, _heading_font))
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	options.add_child(_label("Graphics", 19, GOLD, _heading_font))
 	var graphics_grid := GridContainer.new()
 	graphics_grid.columns = 2
 	graphics_grid.add_theme_constant_override("h_separation", 18)
@@ -263,7 +289,11 @@ func _build_menu() -> void:
 	_add_graphics_checkbox(graphics_grid, "ssao", "SSAO")
 	_add_graphics_checkbox(graphics_grid, "msaa", "4× MSAA")
 	_add_graphics_checkbox(graphics_grid, "ssil", "Indirect Lighting")
-	_add_graphics_checkbox(graphics_grid, "upscale", "FSR (75%)")
+	_add_graphics_checkbox(graphics_grid, "upscale", "FSR (75%)" if forward_plus else "Bilinear (75%)")
+	if not forward_plus:
+		for key in ["volumetric_fog", "ssr", "ssao", "ssil"]:
+			_graphics[key].disabled = true
+			_graphics[key].tooltip_text = "Requires Forward+"
 
 	var reference := PanelContainer.new()
 	reference.add_theme_stylebox_override("panel", _panel_style(Color("1c171b"), Color("493629"), 14.0))

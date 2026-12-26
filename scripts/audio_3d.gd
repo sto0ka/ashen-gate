@@ -151,6 +151,7 @@ var _duck_timer := 0.0
 var _duck_depth := DUCK_DB
 var _duck_db := 0.0
 var _room := "cathedral"
+var _playback_dirty := false
 
 
 # --------------------------------------------------------------------------------------------
@@ -359,6 +360,7 @@ func stop_all() -> void:
 	for voice: Node in _voices.values():
 		if is_instance_valid(voice):
 			voice.call("stop")
+			voice.set("stream", null)
 			voice.queue_free()
 	_voices.clear()
 	_positional.clear()
@@ -378,11 +380,41 @@ func stop_all() -> void:
 
 func _exit_tree() -> void:
 	stop_all()
+	_drain_if_needed()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		_cancel_jobs()
+		_drain_if_needed()
+
+
+static func _can_play_audio() -> bool:
+	return DisplayServer.get_name() != "headless" and AudioServer.get_driver_name() != "Dummy"
+
+
+func _drain_if_needed() -> void:
+	if not _playback_dirty:
+		return
+	_playback_dirty = false
+	_drain_audio_mix()
+
+
+# AudioServer fades stopped playbacks out on the audio thread before AudioServer::finish() can reap them.
+# Wait for one mix step strictly after stop() so real shutdowns never leak AudioStreamPlaybackSynchronized.
+static func _drain_audio_mix(max_wait_ms: int = 200) -> void:
+	AudioServer.lock()
+	AudioServer.unlock()
+	var prev := AudioServer.get_time_since_last_mix()
+	var deadline := Time.get_ticks_msec() + max_wait_ms
+	while Time.get_ticks_msec() < deadline:
+		OS.delay_msec(1)
+		var cur := AudioServer.get_time_since_last_mix()
+		if cur < prev:
+			break
+		prev = cur
+	AudioServer.lock()
+	AudioServer.unlock()
 
 
 # --------------------------------------------------------------------------------------------
@@ -405,7 +437,9 @@ func _spawn_2d(sname: String, pitch: float, vol_db: float, priority: bool) -> No
 	_track_voice(voice, stream.get_length() / voice.pitch_scale)
 	_register(voice, _flat, priority)
 	voice.finished.connect(voice.queue_free)
-	voice.play()
+	if _can_play_audio():
+		voice.play()
+		_playback_dirty = true
 	if MAJOR_CUES.has(_resolve(sname)):
 		duck_music(1.2)
 	return voice
@@ -433,7 +467,9 @@ func _spawn_positional(parent: Node3D, sname: String, pos: Vector3, pitch: float
 	_track_voice(voice, stream.get_length() / voice.pitch_scale)
 	_register(voice, _positional, priority)
 	voice.finished.connect(voice.queue_free)
-	voice.play()
+	if _can_play_audio():
+		voice.play()
+		_playback_dirty = true
 	if MAJOR_CUES.has(_resolve(sname)):
 		duck_music(1.2)
 	return voice
@@ -467,6 +503,7 @@ func _kill_voice(id: int) -> void:
 	_forget(id)
 	if is_instance_valid(voice):
 		voice.call("stop")
+		voice.set("stream", null)
 		voice.queue_free()
 
 
@@ -580,8 +617,9 @@ func _create_deck(id: String) -> MusicDeck:
 	deck.target = 1.0
 	_apply_deck_gain(deck)
 	add_child(deck.player)
-	if is_inside_tree():
+	if is_inside_tree() and _can_play_audio():
 		deck.player.play()
+		_playback_dirty = true
 	_decks.append(deck)
 	return deck
 
@@ -627,7 +665,9 @@ func _start_loop(sname: String, vol_db: float) -> AudioStreamPlayer:
 	voice.stream = stream
 	voice.volume_db = vol_db
 	add_child(voice)
-	voice.play()
+	if _can_play_audio():
+		voice.play()
+		_playback_dirty = true
 	return voice
 
 

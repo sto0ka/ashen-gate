@@ -56,6 +56,7 @@ func _run():
 	await _patrol_deaths()
 	await _hoist_floor()
 	await _forge_checkpoint()
+	await _flask_bonus()
 	await _damaged_saves()
 	await _come_back()
 	paused = false
@@ -151,12 +152,35 @@ func _come_back():
 	await create_timer(1.1).timeout
 	Save.write_save(game, false)
 	check(Save.latest_save().chapter_id == "ch10_breach", "continue from the later quicksave")
-	DirAccess.remove_absolute(Save.QUICKSAVE_PATH)
 	await _launch()
-	game.pause_menu._resume.pressed.emit()
+	menu = game.pause_menu
+	menu._resume.pressed.emit()
 	await physics_frame
-	check(game.chapter_id == "ch1_court" and not paused and not Save.has_checkpoint(), "New Game starts over")
-	check(Save._read_json(Save.PREVIOUS_PATH).get("chapter_id") == "ch9_glass", "and keeps the old checkpoint on disk")
+	check(menu.visible and paused and Save.has_checkpoint(), "New Game asks before starting")
+	check(menu._confirm_new.visible and not menu._resume.visible, "and shows a confirmation with a cancel")
+	menu._cancel_new.pressed.emit()
+	await physics_frame
+	check(menu.visible and not menu._confirm_new.visible and menu._resume.visible, "cancel returns to the start menu")
+	check(Save.has_checkpoint(), "without hiding the checkpoint")
+	menu._resume.pressed.emit()
+	await physics_frame
+	menu._start_new.pressed.emit()
+	await physics_frame
+	check(game.chapter_id == "ch1_court" and not paused, "New Game starts over")
+	check(Save.read_save(true).chapter_id == "ch9_glass", "starting alone keeps the old checkpoint")
+	check(Save.read_save(false).chapter_id == "ch10_breach", "starting alone keeps the newer quicksave")
+	await _launch()
+	check(game.pause_menu.visible and Save.latest_save().chapter_id == "ch10_breach", "early quit keeps Continue")
+	game.pause_menu._load_checkpoint.pressed.emit()
+	await physics_frame
+	check(game.chapter_id == "ch10_breach", "Continue restores the newer quicksave")
+	DirAccess.remove_absolute(Save.QUICKSAVE_PATH)
+	DirAccess.rename_absolute(Save.CHECKPOINT_PATH, Save.PREVIOUS_PATH)
+	await _launch()
+	check(game.pause_menu.visible, "a checkpoint set aside by older builds is offered")
+	game.pause_menu._load_checkpoint.pressed.emit()
+	await physics_frame
+	check(game.chapter_id == "ch9_glass", "Continue recovers the previous checkpoint")
 
 
 func _pinned():
@@ -327,3 +351,23 @@ func _forge_checkpoint():
 	game._load_game(true)
 	await _frames(2)
 	check(game.chapter_id == "ch18_isle" and game._state().forge_louver_s, "an opened louver stays open after a reload")
+
+
+func _flask_bonus():
+	# Five carried, plus the pump and rail stashes' +1 each, is seven flasks.
+	# A save and reload must not clamp the seven back down to six.
+	game._load_chapter("ch8_reach", true, false)
+	await _frames(2)
+	game.flasks = 5
+	var Pump = load("res://scripts/chapters/reach_pump.gd")
+	Pump._claim_stash(game, game._state(), game.level_root.get_meta(Pump.META_KEY))
+	check(game.flasks == 6, "the pump stash hands over a flask on top of five")
+	game._load_chapter("ch9_glass", true, false)
+	await _frames(2)
+	var Rail = load("res://scripts/chapters/glass_rail.gd")
+	Rail._claim_stash(game, game._state(), game.level_root.get_meta(Rail.META_KEY))
+	check(game.flasks == 7, "the rail stash makes seven flasks")
+	Save.write_save(game, false)
+	game.flasks = 0
+	game._load_game(false)
+	check(game.flasks == 7, "seven flasks survive a reload")

@@ -157,7 +157,7 @@ static func configure_environment(env: Environment, stage: Variant) -> void:
 	env.fog_enabled = true
 	env.fog_sky_affect = 0.45
 
-	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus" or DisplayServer.get_name() == "headless"
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	env.volumetric_fog_enabled = forward_plus
 	env.volumetric_fog_anisotropy = 0.58
 	env.volumetric_fog_length = 60.0
@@ -529,7 +529,7 @@ static func _arc_ribbon(mesh: ImmediateMesh, points: PackedVector3Array, axis: V
 
 
 static func apply_graphics_settings(env: Environment, viewport: Viewport, settings: Dictionary) -> void:
-	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus" or DisplayServer.get_name() == "headless"
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	if settings.has("volumetric_fog"):
 		env.volumetric_fog_enabled = forward_plus and bool(settings["volumetric_fog"])
 	if settings.has("ssr"):
@@ -539,8 +539,9 @@ static func apply_graphics_settings(env: Environment, viewport: Viewport, settin
 	if settings.has("ssil"):
 		env.ssil_enabled = forward_plus and bool(settings.ssil)
 	if settings.has("upscale"):
-		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if settings.upscale else Viewport.SCALING_3D_MODE_BILINEAR
-		viewport.scaling_3d_scale = .75 if settings.upscale else 1.0
+		var upscale := bool(settings["upscale"])
+		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if forward_plus and upscale else Viewport.SCALING_3D_MODE_BILINEAR
+		viewport.scaling_3d_scale = 0.75 if upscale else 1.0
 	if settings.has("msaa"):
 		viewport.msaa_3d = Viewport.MSAA_4X if bool(settings["msaa"]) else Viewport.MSAA_DISABLED
 
