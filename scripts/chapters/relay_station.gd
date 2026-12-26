@@ -107,8 +107,23 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 	r.drawing.visible = not st.get("letter", false)
 	Sign.sign(root, TICKET + Vector3.UP * 2.15, "UNDELIVERED   •   03")
 	Sign.sign(root, SENDER + Vector3.UP * 2.15, "03   •   PRIVATE POST")
+	r.receipt = L.box(root, "return_slip", SENDER + Vector3.UP * 1.12, Vector3(.56, .025, .39), paper, false)
+	r.receipt.visible = false
+	r.address = Sign.sign(r.receipt, Vector3.UP * .48, "")
+	r.address.pixel_size = .003
+	r.address.visibility_range_end = 4.5
 	if st.get("sent", false) and not st.get("returned_card", false):
+		_deliver_receipt(st, r)
 		_reward(game)
+
+
+# The address is fixed when the drawing goes into the tube. Returning to
+# Seraphina later cannot change a slip that Marrit already sent.
+static func _deliver_receipt(st: Dictionary, r: Dictionary) -> void:
+	if st.get("post_address", "") not in ["sign", "blank"]:
+		return
+	r.address.text = "CAELEN" if st.post_address == "sign" else "TO THE MAN WITH THE DRAWING"
+	r.receipt.visible = true
 
 
 static func _receiver(root, m, r, at: Vector3, side: int):
@@ -158,6 +173,7 @@ static func interact(game, st: Dictionary, r: Dictionary, use: bool) -> String:
 					)
 				)
 				return "RETURNED"
+			st.post_address = game.level_states.get("ch6_register", {}).get("column_choice", "")
 			r.reply_time = 3.5
 			game._sound_at("chain_strain", SENDER, 1.35)
 			(
@@ -170,6 +186,18 @@ static func interact(game, st: Dictionary, r: Dictionary, use: bool) -> String:
 			)
 			_reward(game)
 		return "[ E ] SEND THE DRAWING DOWN LINE THREE"
+	if r.receipt.visible and p.distance_to(SENDER) < 2.38:
+		if use:
+			var note := (
+				"The machine printed my name on the return slip. Even the little hook where my pen caught in the paper at Seraphina’s desk. Under it Marrit wrote, ‘Caelen, she’s put the patch on the wrong boot. I’d forgotten about the patch.’"
+				if st.post_address == "sign" else
+				"The machine tried twice to address the slip. Two rows of pinholes and no ink. Marrit turned it over and wrote, ‘To the man with the drawing. She does my boots better than I do.’"
+			)
+			game._story_event("relay_address", "BY RETURN POST", note, r.address.text)
+			game._sound_at("pickup", SENDER)
+			r.receipt.hide()
+			st.post_address = "taken"
+		return "[ E ] READ MARRIT’S RETURN SLIP"
 	return ""
 
 
@@ -180,6 +208,7 @@ static func step(game, r: Dictionary, delta: float):
 	r.packet.visible = r.reply_time > 0
 	r.packet.position.z = 4 + absf(1. - r.reply_time / 1.75) * 35
 	if r.reply_time == 0:
+		_deliver_receipt(game._state(), r)
 		game._sound_at("bell", SENDER, 1.65)
 		game.narrative.say("MARRIT — NIGHT SORTER", "Look at her. She's grown into both boots.", 3.9, JADE)
 

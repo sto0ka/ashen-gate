@@ -275,7 +275,7 @@ Cross east to the **Red Indexes**. Take the balcony above the patrol or ride the
 
 ![The Walking Press and its escort](assets/gallery/register-warrant.png)
 
-Watch the red lanes in the **Walking Press**. Its punches can break its own chains. Ordinary weapons work on the chain guides, so an empty seal needn’t stop you. Dock the head after the press kneels, then take the garden lift at the far end. The choice you made at the Mother Tree determines who answers the roll.
+Watch the red lanes in the **Walking Press**. Its punches can break its own chains. Ordinary weapons work on the chain guides, so an empty seal needn’t stop you. Dock the head after the press kneels, then take the garden lift at the far end. The choice you made at the Mother Tree determines who answers the roll. Before you leave the hall, try the small proof press on the west side and watch the blue lamps along the wall. Back in the garden, Seraphina has a question at her desk. Use the pen to sign or the blotter to leave the line blank. You can also walk away.
 
 **The Ink Runs Red** is an original 150 BPM score. The Orchard knock carries into the bells under the metal riff. Two synchronized 32-bar loops let the percussion and distorted strings enter during combat. The [offline score generator](tools/register_score.py) uses NumPy, SciPy and FFmpeg. The game ships with both rendered tracks.
 
@@ -285,7 +285,7 @@ Watch the red lanes in the **Walking Press**. Its punches can break its own chai
 
 ![The mail car at the Register stop](assets/gallery/relay-tram.png)
 
-At **Junction**, look for an undelivered drawing before you clock in. Listen to the staff in Dispatch as you sort the carriers. The shift starts quietly enough to learn where the tools are kept.
+At **Junction**, look for an undelivered drawing before you clock in. Listen to the staff in Dispatch as you sort the carriers. The shift starts quietly enough to learn where the tools are kept. Talk to Dot, then talk to her again. Something you teach her now can matter in all three rooms.
 
 ![Dispatch before the alarm](assets/gallery/relay-dispatch.png)
 
@@ -293,13 +293,15 @@ In the **Pneumatic Exchange**, look for a way to steady the machinery. The west 
 
 ![Steam crossing the Exchange intake](assets/gallery/relay-exchange.png)
 
-Follow the east line to the **Lung**. The pipes on the table mirror the ones underfoot. Listen to the wells before you commit the pressure. Who you helped earlier can change what’s possible here.
+Follow the east line to the **Lung**. The pipes on the table mirror the ones underfoot. Listen twice at each well to hear where the crew disagree. Stand square to hear them again, or step to one side of the horn to answer. Only the lift controls spend pressure. After sealing the line, visit the muster and try the Dispatch tube west of the Outfall gate.
 
 ![The glass pressure tank and routing table](assets/gallery/relay-lung.png)
 
 ![The upper works from Outfall](assets/gallery/relay-shaft.png)
 
-The relief car runs from **Outfall** back to Junction. Take the mail car to the Register stop. Use the arch to visit Seraphina’s desk in the garden for the Night Roll, or climb the east ladder to Chapter VIII.
+If you carried the drawing from Junction, look for the private post at the foot of the Outfall shaft. When a reply comes, check how it was addressed.
+
+The relief car runs from **Outfall** back to Junction. Take the mail car to the Register stop. Use the arch to visit Seraphina’s desk in the garden for the Night Roll, or climb the east ladder to Chapter VIII. [Register and Relay playtest (spoilers)](docs/REGISTER_RELAY_PLAYTEST.md)
 
 **Between Stations** builds its rhythm from wheel clicks and pneumatic hisses. The two 80-second loops share a 96 BPM pulse so the alarm can bring in the heavier beat without restarting the music. The [score generator](tools/relay_score.py) uses NumPy, SciPy and FFmpeg. Both tracks ship with the game.
 

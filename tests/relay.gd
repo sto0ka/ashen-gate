@@ -104,6 +104,16 @@ func _run():
 	_walk(35, -22)
 	_advance(12)
 	assert(st.line_revealed)
+	# Repeating the centre interaction must never make a promise or spend a lift.
+	var horn: Dictionary = Line.POCKETS.runners
+	var yaw: float = horn.rot
+	var centre: Vector3 = horn.tube + Vector3(sin(yaw), 0, cos(yaw)) * .9
+	_at(centre, "TUBE")
+	_at(centre, "KEEP LISTENING")
+	_at(centre, "LISTEN AGAIN")
+	assert(st.line_voices.runners == "asked" and st.line_lifted.is_empty())
+	_at(centre + Vector3(cos(yaw), 0, -sin(yaw)), "THE TRUTH")
+	assert(st.line_voices.runners == "truth" and st.line_lifted.is_empty())
 	for i in 3:
 		if i == 2:
 			_at(Line.SIGNAL_DESK + Vector3.BACK, "FITTER")
@@ -115,6 +125,7 @@ func _run():
 	_advance(4)
 	assert(st.line_choice == "all_nell" and st.line_lifted.size() == 3)
 	assert(Save.read_save(true).level_states.ch7_relay.line_done)
+	assert(Save.read_save(true).level_states.ch7_relay.line_voices.runners == "truth")
 	for i in 2:
 		assert(r.gates[i].leaf.collision_layer == 0)
 	await physics_frame

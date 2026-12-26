@@ -35,6 +35,9 @@ extends RefCounted
 ## privacy (the Hesk name is only spoken if the family chose a public record),
 ## Nell, whether the player fought, and which well was left.
 ##
+## The crews themselves (who they are, what they want, how they stand at the
+## muster) and Dot's line from Dispatch live in relay_voices.gd. All optional.
+##
 ## Parent contract:
 ##   build(game, root, st)   once per ch7_relay mount, after parent geometry.
 ##   step(game, st, delta)   every physics frame while mounted.
@@ -48,6 +51,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Voices = preload("res://scripts/chapters/relay_voices.gd")
 
 const CHAPTER := "ch7_relay"
 const META_KEY := "relay_line"
@@ -140,6 +144,8 @@ static func default_state() -> Dictionary:
 		"line_quiet": true,
 		"line_done": false,
 		"line_choice": "",
+		"line_voices": {},
+		"line_blankets": false,
 	}
 
 
@@ -173,6 +179,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_stations(root, m, rt, st)
 	_build_gate(root, m, rt, st)
 	_build_burst(root, m, rt, st)
+	Voices.build(root, m, rt, st, POCKETS, MUSTER)
 	_refresh_routes(rt, st)
 	if not bool(st.line_done):
 		for e: Array in ENEMIES:
@@ -197,6 +204,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	_step_vent(game, rt, dt)
 	_step_gate(rt, st, dt)
 	_step_burst_car(rt, dt)
+	Voices.step(game, st, rt, dt)
 	if bool(st.line_quiet):
 		for e: Array in ENEMIES:
 			if (st.dead as Array).has(e[0]):
@@ -219,18 +227,22 @@ static func interact(game, use := false) -> String:
 		var pk: Dictionary = POCKETS[id]
 		var mouth: Vector3 = pk.tube
 		if _near(p, Vector3(mouth.x, 0.0, mouth.z), REACH):
+			if str(st.line_lost) == id:
+				return "THE %s' TUBE  •  SEALED" % pk.short
+			if not _is_lifted(st, id):
+				var talk := Voices.tube(game, st, id, pk, p, use, _heart(game, st))
+				if not talk.is_empty():
+					return talk
 			if use:
 				_speak_tube(game, st, rt, id)
 			if _is_lifted(st, id):
 				return "%s ARE UP  •  THE TUBE IS QUIET" % pk.short
-			if str(st.line_lost) == id:
-				return "THE %s' TUBE  •  SEALED" % pk.short
 			return ("[ E ] TAP ON THE %s' TUBE" if mute else "[ E ] SPEAK INTO THE %s' TUBE") % pk.short
 
 	if bool(st.line_done):
 		if _near(p, GATE_PANEL, REACH + 0.6):
 			return "THE OUTFALL IS OPEN  •  THE RIDE BACK WAITS SOUTH"
-		return ""
+		return Voices.hall(game, st, rt, p, use)
 
 	# Routing selector
 	if _near(p, SELECTOR, REACH):
@@ -316,7 +328,7 @@ static func interact(game, use := false) -> String:
 				_complete(game, st, rt, left)
 			return "[ E ] SEAL THE RELAY  •  LEAVE %s BELOW  (CANNOT BE UNDONE)" % POCKETS[left].name
 		return "THE OUTFALL GATE  •  THE LINE IS NOT SETTLED"
-	return ""
+	return Voices.hall(game, st, rt, p, use)
 
 
 static func guide(st: Dictionary) -> Dictionary:
@@ -364,6 +376,7 @@ static func _defaults(st: Dictionary) -> void:
 	for k: String in d:
 		if not st.has(k):
 			st[k] = (d[k] as Array).duplicate() if d[k] is Array else d[k]
+	Voices.repair(st)
 	st.line_charges = clampi(int(st.line_charges), 0, MAX_CHARGES)
 	st.line_intro = clampi(int(st.line_intro), 0, INTRO_TIMES.size())
 
@@ -604,7 +617,7 @@ static func _build_pockets(root: Node3D, m: Dictionary, rt: Dictionary, st: Dict
 		rt.channels[id] = [mat, mini]
 		if lifted:
 			for i in int(pk.count):
-				_spawn_figure(root, rt, id, i, true)
+				_spawn_figure(root, rt, st, id, i, true)
 		var jet := L.add_steam_jet(root, riser + Vector3(1.9, 0.4, 1.9), Vector3.UP)
 		jet.emitting = false
 		rt.jets[id] = jet
@@ -703,31 +716,16 @@ static func _place_car(rt: Dictionary) -> void:
 	car.rotation.z = -0.9 * t * t
 
 
-static func _spawn_figure(root: Node3D, rt: Dictionary, id: String, i: int, at_muster: bool) -> void:
+static func _spawn_figure(root: Node3D, rt: Dictionary, st: Dictionary, id: String, i: int, at_muster: bool) -> void:
 	var pk: Dictionary = POCKETS[id]
 	var fig := Node3D.new()
 	fig.name = "rescued_%s_%d" % [id, i]
-	var small := id == "runners"
-	var body := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.24 if small else 0.3
-	cap.height = 1.25 if small else 1.7
-	body.mesh = cap
-	body.position.y = cap.height * 0.5
-	body.material_override = _mat(Color("6a5f55") if id != "clerks" else Color("3e2a2a"))
-	fig.add_child(body)
-	var lamp := MeshInstance3D.new()
-	var bulb := SphereMesh.new()
-	bulb.radius = 0.08
-	bulb.height = 0.16
-	lamp.mesh = bulb
-	lamp.material_override = _mat(WELL_COL, 2.0)
-	lamp.position = Vector3(0.25, cap.height * 0.6, 0.0)
-	fig.add_child(lamp)
-	var col := ORDER.find(id)
-	var target := MUSTER + Vector3(-4.0 + col * 4.0 + (i % 3) * 0.8 - 0.8, 0.0, -floorf(i / 3.0) * 0.9)
+	var looks := Voices.dress(fig, id, i, st)
+	var pose := Voices.pose(st, id, i, POCKETS, MUSTER)
+	var target: Vector3 = pose.at
 	var start: Vector3 = pk.riser + Vector3(-0.6 + (i % 3) * 0.6, 0.1, -0.4 + floorf(i / 3.0) * 0.6)
 	fig.position = target if at_muster else start
+	fig.rotation.y = pose.yaw if at_muster else 0.0
 	root.add_child(fig)
 	var path: Array = []
 	var side := (i % 3) * 0.7
@@ -739,8 +737,11 @@ static func _spawn_figure(root: Node3D, rt: Dictionary, id: String, i: int, at_m
 		_:
 			path = [Vector3(60.0 + side, 0, -6.5)]
 	path.append(target)
-	(rt.figures as Array).append({"node": fig, "target": target, "path": path, "leg": path.size() - 1 if at_muster else 0,
-		"delay": 0.0 if at_muster else 0.35 * i})
+	var f := {"node": fig, "id": id, "i": i, "target": target, "yaw": pose.yaw, "path": path,
+		"leg": path.size() - 1 if at_muster else 0, "delay": 0.0 if at_muster else 0.35 * i}
+	f.merge(looks)
+	Voices.set_lamp(f, pose.lamp)
+	(rt.figures as Array).append(f)
 
 
 # =============================================================================
@@ -838,7 +839,7 @@ static func _step_cages(game, st: Dictionary, rt: Dictionary, dt: float) -> void
 			if not bool(c.spilled):
 				c.spilled = true
 				for i in int(POCKETS[id].count):
-					_spawn_figure(game.level_root, rt, id, i, false)
+					_spawn_figure(game.level_root, rt, st, id, i, false)
 				game._sound_at("iron_release", POCKETS[id].riser, 1.1)
 				_cage_up_line(game, st, id)
 
@@ -858,6 +859,8 @@ static func _step_figures(rt: Dictionary, dt: float) -> void:
 		if d.length() <= 0.05:
 			if int(f.leg) < path.size() - 1:
 				f.leg = int(f.leg) + 1
+			else:
+				node.rotation.y = lerp_angle(node.rotation.y, float(f.yaw), minf(1.0, dt * 4.0))
 			continue
 		node.position += d.normalized() * minf(d.length(), WALK_SPEED * dt)
 		node.rotation.y = atan2(d.x, d.z)
@@ -972,6 +975,7 @@ static func _speak_tube(game, st: Dictionary, rt: Dictionary, id: String) -> voi
 	var first := not (st.line_heard as Array).has(id)
 	if first:
 		(st.line_heard as Array).append(id)
+	Voices.spoke(st, id)
 	if not bool(st.line_revealed):
 		st.line_revealed = true
 		st.line_intro = INTRO_TIMES.size()
@@ -1020,6 +1024,7 @@ static func _set_route(game, st: Dictionary, rt: Dictionary, id: String) -> void
 
 
 static func _lift(game, st: Dictionary, rt: Dictionary, id: String) -> void:
+	Voices.hush(game)
 	st.line_charges = int(st.line_charges) - 1
 	(st.line_lifted as Array).append(id)
 	st.line_route = ""
@@ -1046,7 +1051,10 @@ static func _dry_line(game, st: Dictionary) -> void:
 		return
 	var id: String = rem[0]
 	var spk := "— THE %s' TUBE —" % POCKETS[id].short
-	match id:
+	var known := Voices.dry_line(st, id)
+	match id if known.is_empty() else "":
+		"":
+			_say(game, "%s — DOWN THE TUBE" % known[0], known[1], 4.6, WELL_COL)
 		"sorters":
 			_say(game, spk, "...We heard it. The big lung went quiet. ...That's all right. Sorters know what a full sack is.", 5.0, WELL_COL)
 		"runners":
@@ -1057,7 +1065,10 @@ static func _dry_line(game, st: Dictionary) -> void:
 
 
 static func _cage_up_line(game, st: Dictionary, id: String) -> void:
-	match id:
+	var known := Voices.cage_line(st, id)
+	match id if known.is_empty() else "":
+		"":
+			_say(game, Voices.FULL[known[0]], known[1], 4.2, WELL_COL)
 		"sorters":
 			_say(game, "MARRIT — NIGHT SORTER", "Air. Real air. Put me down by the gate, lads, I'll wait for the rest.", 4.2, WELL_COL)
 		"runners":
@@ -1156,6 +1167,8 @@ static func _complete(game, st: Dictionary, rt: Dictionary, left: String) -> voi
 	st.line_done = true
 	st.line_route = ""
 	_refresh_routes(rt, st)
+	Voices.hush(game)
+	Voices.settle(rt, st, POCKETS, MUSTER)
 	var gjet: GPUParticles3D = rt.burst_jet
 	if is_instance_valid(gjet):
 		gjet.emitting = false
@@ -1173,13 +1186,14 @@ static func _complete(game, st: Dictionary, rt: Dictionary, left: String) -> voi
 	else:
 		var nm: String = POCKETS[left].name
 		body = "I sealed the Relay with %s still below. The Lung had nothing left, and I chose not to spend what else was on the line." % nm.to_lower()
+		body += Voices.journal(st, left)
 		match left:
 			"sorters":
 				body += " The sorters' tube said, quite calmly, that they would sort themselves into a good order and wait."
 			"runners":
 				body += " The runners' tube kept asking whether the singing was for them. I didn't answer it."
 			"clerks":
-				body += " The clerks had asked for it. That doesn't make it lighter. The last thing up their tube was a stamp coming down on paper, once."
+				body += " The last thing up their tube was a stamp coming down on paper, once."
 	if bool(st.line_quiet):
 		body += " Nobody on the gantry was killed tonight, not even the hollowed."
 	if bool(st.line_nell_called) and not left.is_empty():

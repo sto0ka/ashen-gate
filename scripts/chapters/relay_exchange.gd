@@ -32,6 +32,7 @@ extends RefCounted
 ## metadata under META_KEY and never reference root, game, or st.
 
 const L = preload("res://scripts/level_builder.gd")
+const Pressure = preload("res://scripts/chapters/relay_pressure.gd")
 
 const META_KEY := "relay_exchange"
 
@@ -122,6 +123,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 		"piston_t": 0.0,
 		"pan_hold": 0.0,
 		"jet_push_cd": 0.0,
+		"jet_msg_cd": 0.0,
 		"shortcut_t": 1.0 if shortcut_open else 0.0,
 		"shortcut_opening": false,
 		"diverter_t": 1.0 if done else 0.0,
@@ -152,6 +154,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 		_apply_stabilized_visual(refs, m)
 	if done:
 		_apply_done_visual(refs, m)
+	Pressure.build(game, root, st, refs)
 	if ambush_triggered:
 		_spawn_ambush(game, st)
 
@@ -168,11 +171,13 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.1)
 	refs.time = float(refs.time) + dt
 	refs.jet_push_cd = maxf(0.0, float(refs.jet_push_cd) - dt)
+	refs.jet_msg_cd = maxf(0.0, float(refs.get("jet_msg_cd", 0.0)) - dt)
 
 	_step_ambient_machinery(refs, st, dt)
 	_step_shortcut_gate(refs, dt)
 	_step_diverter_anim(refs, dt)
 	_step_moving_platforms(refs, st, dt)
+	Pressure.step(game, st, refs, dt)
 
 	if int(game.hp) <= 0:
 		return
@@ -1015,17 +1020,55 @@ static func _step_ballast_pan(game, st: Dictionary, refs: Dictionary, dt: float)
 
 
 static func _step_blowback_hazards(game, st: Dictionary, refs: Dictionary, _dt: float) -> void:
-	if bool(st.get("exchange_stabilized", false)) or bool(st.get("exchange_done", false)):
+	if bool(st.get("exchange_done", false)):
+		return
+	if not Pressure.is_blowback_active(game, st):
 		return
 	if float(refs.jet_push_cd) > 0.0:
 		return
 	var p: Vector3 = game.player.global_position
-	# Scalding blowback jet sweeps across the Piston 1 threshold until condenser is frozen or pan is weighted
-	if p.x > -0.8 and p.x < 3.6 and p.z < -14.6 and p.z > -18.8 and p.y > -1.0 and p.y < 2.4:
-		refs.jet_push_cd = 0.9
-		game.player.velocity += Vector3(-2.0, 2.2, 6.5)
-		game._sound_at("wind_gust", Vector3(1.5, 1.0, -15.5), 1.15)
-		game._message("BLOWBACK JET  •  FREEZE CONDENSER [RMB] OR WEIGHT WEST PAN [G]", 2.8)
+	var stabilized := bool(st.get("exchange_stabilized", false))
+	var push_scale := Pressure.blowback_push_scale(st)
+	var scald_dmg := Pressure.blowback_damage(st)
+	var settings: Variant = game.get("settings")
+	var reduced_mo := settings is Dictionary and bool((settings as Dictionary).get("reduced_motion", false))
+	var reduced_fx := settings is Dictionary and bool((settings as Dictionary).get("reduced_effects", false))
+
+	# 1. Lower scalding blowback jet across Piston 1 threshold (active until stabilized).
+	if not stabilized and p.x > -0.8 and p.x < 3.6 and p.z < -14.6 and p.z > -18.8 and p.y > -1.0 and p.y < 2.4:
+		refs.jet_push_cd = 1.15
+		if game.has_method("_hurt"):
+			game._hurt(scald_dmg, Vector3(-1.4, 0.65, -14.3), PRESSURE_RED, null, 1)
+			if reduced_mo:
+				game.camera_shake = minf(float(game.camera_shake), 0.05)
+			if reduced_fx:
+				game.flash = minf(float(game.flash), 0.35)
+		game.player.velocity += Vector3(-1.6, 1.8, 4.8) * push_scale
+		Pressure.play_hazard_hit_audio(game, Vector3(1.5, 1.0, -15.5))
+		if float(refs.get("jet_msg_cd", 0.0)) <= 0.0:
+			refs.jet_msg_cd = 3.0
+			game._message("BLOWBACK JET  •  FREEZE CONDENSER [RMB] OR WEIGHT WEST PAN [G]", 2.8)
+		return
+
+	# 2. North Manifold Gallery blowback vents at x = ±6.5 (active until Diverter is thrown).
+	if p.y > HIGH_Y - 0.5 and p.y < HIGH_Y + 3.0 and p.z > -42.8 and p.z < -35.7:
+		for vx: float in Pressure.NORTH_VENT_X:
+			if absf(p.x - vx) < 1.55:
+				refs.jet_push_cd = 1.15
+				var vent_src := Vector3(vx, HIGH_Y + 1.2, -41.0)
+				if game.has_method("_hurt"):
+					game._hurt(scald_dmg, vent_src, PRESSURE_RED, null, 1)
+					if reduced_mo:
+						game.camera_shake = minf(float(game.camera_shake), 0.05)
+					if reduced_fx:
+						game.flash = minf(float(game.flash), 0.35)
+				var side_push := -1.0 if p.x < vx else 1.0
+				game.player.velocity += Vector3(side_push * 2.2, 0.9, 2.4) * push_scale
+				Pressure.play_hazard_hit_audio(game, Vector3(vx, HIGH_Y + 1.8, -40.5))
+				if float(refs.get("jet_msg_cd", 0.0)) <= 0.0:
+					refs.jet_msg_cd = 3.2
+					game._message("MANIFOLD BLOWBACK  •  CROSS BETWEEN PIPEWORK SURGES", 2.6)
+				return
 
 
 static func _step_reactive_ambush(game, st: Dictionary, refs: Dictionary) -> void:
@@ -1045,6 +1088,7 @@ static func _freeze_condenser(game, st: Dictionary, refs: Dictionary) -> void:
 		return
 	st["exchange_frozen"] = true
 	_apply_frozen_visual(refs, game.mats)
+	Pressure.sync_state(game, st)
 	game._sound_at("frost", CONDENSER_POS, 1.0)
 	game._sound_at("quench_hiss", CONDENSER_POS, 0.92)
 	if not bool(st.get("exchange_stabilized", false)):
@@ -1058,6 +1102,7 @@ static func _stabilize(game, st: Dictionary, refs: Dictionary, method: String) -
 	if str(st.get("exchange_method", "")).is_empty():
 		st["exchange_method"] = method
 	_apply_stabilized_visual(refs, game.mats)
+	Pressure.sync_state(game, st)
 	game._sound_at("iron_release", PAN_POS if method == "ballast" else CONDENSER_POS, 1.0)
 	game._sound_at("gear_grind", Vector3(0.0, MID_Y, CARRIER_Z), 0.95)
 	if method == "frost":
@@ -1078,6 +1123,7 @@ static func _redirect_pressure(game, st: Dictionary, refs: Dictionary) -> void:
 	refs.diverter_t = 0.0
 	_apply_stabilized_visual(refs, game.mats)
 	_apply_done_visual(refs, game.mats)
+	Pressure.sync_state(game, st)
 
 	game._sound_at("steam_ram", DIVERTER_POS, 0.85)
 	game._sound_at("iron_release", Vector3(0.0, 9.0, -41.5), 0.92)

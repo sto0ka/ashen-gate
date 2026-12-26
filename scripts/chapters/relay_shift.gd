@@ -22,8 +22,16 @@ extends RefCounted
 ## THE DISASTER (caused by that wheel):
 ##   Lamps burst, the overhead header pipe falls across the north doorway, three
 ##   scalding jets open, the wheel shears off its spindle, and the fitter's well
-##   hatch warps shut over Nell. Quill and Dot flee south; Otto is scalded at his
-##   pressure station.
+##   hatch warps shut over Nell. Quill flees south; Otto is scalded at his
+##   pressure station. A trained Dot (st.drill_taught) stays behind.
+##
+## THE DRILL (optional mentorship, before the disaster):
+##   During the quiet shift, walk Dot from her switch desk to Otto's red dump.
+##   Reaching the dump sets st.drill_taught. After the rupture, send a trained
+##   Dot to pull the red dump herself (st.drill_helped once she has), freeing
+##   Caelen to go down the well for Nell. Dot always physically walks the route,
+##   never teleports. Untrained, interrupted or purely manual escape below stays
+##   fully viable.
 ##
 ## THE ESCAPE (physical, no camera takeover):
 ##   a. Pull the red DUMP at Otto's station (east): kills the jets.
@@ -71,6 +79,9 @@ const HEADER_CEIL := Vector3(0, 5.9, 7.4)
 const HEADER_LIFT := Vector3(0, 5.05, 7.4)
 const NELL_SPOT := Vector3(-3.2, 0, 10.2)
 const SOUTH_OUT := Vector3(-1.5, 0, 39.5)
+
+const DOT_DRILL_GAP := 1.4
+const DOT_WALK_SPEED := 3.8
 
 const REACH := 2.3
 const BOARD := {
@@ -159,6 +170,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 		"people": {},
 		"tags": {},
 		"talk": {"quill": 0, "dot": 0, "otto": 0, "nell": 0},
+		"drill_offer": false,
 		"chatter_t": 6.0,
 		"chatter_i": 0,
 		"voice_t": 0.0,
@@ -230,6 +242,10 @@ static func interact(game, use := false) -> String:
 		var escape := _escape_prompt(game, st, rt, p, use)
 		if escape != "":
 			return escape
+	# --- Dot's emergency-route drill (optional mentorship) -------------------
+	var drill := _drill_prompt(game, st, rt, p, use)
+	if drill != "":
+		return drill
 	# --- coworkers -----------------------------------------------------------
 	for id: String in ["quill", "dot", "otto"]:
 		var who: Node3D = rt.people.get(id)
@@ -240,6 +256,8 @@ static func interact(game, use := false) -> String:
 				var lines: Array = TALK[id]
 				var i: int = int(rt.talk[id])
 				rt.talk[id] = i + 1
+				if id == "dot":
+					rt.drill_offer = true
 				_say(game, _full_name(id), lines[i % lines.size()], 3.8, _person_color(id))
 			return "[ E ] TALK TO " + _full_name(id).split(" ")[0]
 	return ""
@@ -251,6 +269,8 @@ static func guide(st: Dictionary) -> Dictionary:
 	if not st.get("clocked", false):
 		return {"text": "RELAY DISPATCH  ·  PUNCH THE TIME CLOCK", "target": CLOCK}
 	if not st.get("cascade", false):
+		if st.get("drill_active", false):
+			return {"text": "THE DUMP ROUTE  ·  WALK DOT TO THE PRESSURE STATION", "target": DUMP}
 		var done := int(st.get("carriers", 0))
 		var carry := str(st.get("carry", ""))
 		if carry == "well":
@@ -262,9 +282,17 @@ static func guide(st: Dictionary) -> Dictionary:
 		if not st.get("notice", false):
 			return {"text": "FOREMAN'S DESK  ·  QUILL HAS A NOTICE", "target": QUILL_DESK}
 		return {"text": "DEEP TRUNK  ·  OPEN THE SEALED LINE (%d/3)" % int(st.get("wheel", 0)), "target": WHEEL_USE}
+	var alive := _nell_waiting(st)
 	if not st.get("dumped", false):
+		if st.get("drill_sent", false):
+			if alive and not st.get("has_bar", false):
+				return {"text": "DOT IS ON THE DUMP  ·  TAKE NELL'S BAR", "target": CART}
+			if alive:
+				return {"text": "DOT IS ON THE DUMP  ·  PRY THE HATCH FOR NELL", "target": WELL_RIM}
+			return {"text": "DOT IS ON THE DUMP", "target": DUMP}
+		if st.get("drill_taught", false):
+			return {"text": "DISPATCH  ·  SEND DOT TO THE DUMP", "target": DOT_POS}
 		return {"text": "PRESSURE STATION  ·  PULL THE RED DUMP", "target": DUMP}
-	var alive: bool = not st.get("nell_saved", false) and not st.get("nell_lost", false)
 	if alive and st.get("has_bar", false) and not st.get("header_up", false):
 		return {"text": "FITTER'S WELL  ·  PRY THE HATCH FOR NELL", "target": WELL_RIM}
 	if not st.get("header_up", false):
@@ -312,6 +340,7 @@ static func _clock_in(game, st: Dictionary, rt: Dictionary) -> void:
 		_say(game, "ABNER QUILL", "Two minutes early. Mark it, Dot. Carriers in the east hopper, routes on the west board.", 4.6, C_QUILL)
 	if home:
 		_say(game, "DOT FERRANCE", "My aunt walked home out of the Register queue last night. Forty years in line, and she wanted toast.", 4.6, C_DOT)
+	_say(game, "DOT FERRANCE", "And when you've a minute — walk me to Otto's red dump. I want to know the route with my feet, not just my eyes.", 4.6, C_DOT)
 
 
 static func _routine_prompt(game, st: Dictionary, rt: Dictionary, p: Vector3, use: bool) -> String:
@@ -449,6 +478,7 @@ static func _start_cascade(game, st: Dictionary, rt: Dictionary) -> void:
 	st.cascade = true
 	st.cascade_t = 0.0
 	st.nell_air = float(st.get("nell_air", NELL_AIR))
+	st.drill_active = false
 	_sound(game, "underwater_bell", TRUNK)
 	game.camera_shake = maxf(float(game.camera_shake), 0.2)
 	rt.tags.seal.visible = false
@@ -652,6 +682,109 @@ static func _finish(game, st: Dictionary, rt: Dictionary) -> void:
 
 
 # =============================================================================
+# Drill (optional mentorship with Dot)
+# =============================================================================
+
+## Handles the quiet-shift walk (start / cancel / complete) and the cascade
+## delegation (send a trained Dot to pull the red dump herself).
+static func _drill_prompt(game, st: Dictionary, rt: Dictionary, p: Vector3, use: bool) -> String:
+	var dot: Node3D = rt.people.get("dot")
+	if not is_instance_valid(dot):
+		return ""
+	if not st.get("cascade", false):
+		if st.get("drill_active", false):
+			if _near(p, DUMP_USE, REACH + 0.6):
+				if dot.position.distance_to(DUMP) < 3.5:
+					if use:
+						_finish_drill(game, st, rt)
+					return "[ E ] SHOW DOT THE DUMP  ·  ROUTE COMPLETE"
+				return "WALK DOT TO THE DUMP  ·  SHE'S NOT HERE YET"
+			if _near(p, dot.position, 2.2):
+				if use:
+					_cancel_drill(game, st, rt)
+				return "[ E ] CALL OFF THE DRILL"
+			return ""
+		# She has to get a word in first, so the offer never hides her own lines.
+		if st.get("clocked", false) and not st.get("drill_taught", false) and rt.drill_offer:
+			if _near(p, dot.position, 2.2):
+				if use:
+					_start_drill(game, st, rt)
+				return "[ E ] SHOW DOT THE DUMP ROUTE"
+		return ""
+	if st.get("drill_taught", false) and not st.get("dumped", false) and not st.get("drill_sent", false):
+		if dot.visible and _near(p, dot.position, 2.4):
+			if use:
+				_send_dot(game, st, rt)
+			return "[ E ] SEND DOT TO PULL THE DUMP"
+	return ""
+
+
+static func _start_drill(game, st: Dictionary, rt: Dictionary) -> void:
+	st.drill_active = true
+	_sound(game, "pickup", DOT_POS)
+	_sync(game, st, rt)
+	_say(game, "DOT FERRANCE", "Show me the red dump, love. I've watched Otto pull it a hundred times and never once walked it.", 4.2, C_DOT)
+
+
+static func _finish_drill(game, st: Dictionary, rt: Dictionary) -> void:
+	st.drill_taught = true
+	st.drill_active = false
+	_sound(game, "lever", DUMP)
+	_sync(game, st, rt)
+	_story_event(game, "relay_drill_taught", "THE DUMP ROUTE",
+		"I walked Dot the length of Dispatch to Otto's pressure station and made her point out the red dump. She'll know the way if it ever matters.")
+	_say(game, "DOT FERRANCE", "Three gauges, pull the red one, and the header goes dead. My feet know the way now.", 3.8, C_DOT)
+
+
+static func _cancel_drill(game, st: Dictionary, rt: Dictionary) -> void:
+	st.drill_active = false
+	rt.drill_offer = false
+	_sync(game, st, rt)
+	_say(game, "DOT FERRANCE", "Some other time, then. I'll just keep watching Otto's back.", 3.0, C_DOT)
+
+
+static func _send_dot(game, st: Dictionary, rt: Dictionary) -> void:
+	st.drill_sent = true
+	_sync(game, st, rt)
+	var line := "On it! Go get Nell — don't wait for me!" if _nell_waiting(st) else "On it! Mind the jets. I know the way."
+	_say(game, "DOT FERRANCE", line, 2.8, C_DOT)
+
+
+## Nell is still under the hatch and can still be reached.
+static func _nell_waiting(st: Dictionary) -> bool:
+	return not st.get("nell_saved", false) and not st.get("nell_lost", false)
+
+
+static func _dot_dump(game, st: Dictionary, rt: Dictionary) -> void:
+	if st.get("dumped", false):
+		return
+	st.dumped = true
+	st.drill_helped = true
+	st.drill_sent = false
+	_sound(game, "iron_release", DUMP)
+	_sound(game, "quench_hiss", TRUNK)
+	_sync(game, st, rt)
+	_story_event(game, "relay_drill_helped", "THE DUMP",
+		"Dot walked the route I taught her and pulled the red dump herself. The jets choked to a sigh, and I never had to cross the hall to do it.")
+	_say(game, "DOT FERRANCE", "Got it! Red one's down!" + (" Now go get Nell!" if _nell_waiting(st) else ""), 3.2, C_DOT)
+	_say(game, "OTTO BRISK", "Dot — that's my girl. Header's dead. Hoist by the north door. I'll crawl south. Go!", 4.2, C_OTTO)
+
+
+## Dot follows the player on foot during the drill, never teleporting.
+static func _follow_dot(rt: Dictionary, delta: float, p: Vector3) -> void:
+	var dot: Node3D = rt.people.get("dot")
+	if not is_instance_valid(dot) or not dot.visible:
+		return
+	var d := p - dot.position
+	d.y = 0.0
+	var dist := d.length()
+	if dist > DOT_DRILL_GAP:
+		var dir := d / dist
+		dot.position += dir * minf(DOT_WALK_SPEED * delta, dist - DOT_DRILL_GAP)
+		_face(dot, p)
+
+
+# =============================================================================
 # Sync / animation
 # =============================================================================
 
@@ -712,7 +845,7 @@ static func _place_people(st: Dictionary, rt: Dictionary) -> void:
 	people.dot.position = DOT_POS
 	people.otto.position = OTTO_POS
 	people.quill.visible = not fallen
-	people.dot.visible = not fallen
+	people.dot.visible = (not fallen) or (st.get("drill_taught", false) and not st.get("dumped", false))
 	people.otto.visible = not (fallen and st.get("dumped", false))
 	people.otto.rotation.x = -1.2 if fallen else 0.0
 	if fallen and not st.get("dumped", false):
@@ -768,12 +901,29 @@ static func _animate(game, st: Dictionary, rt: Dictionary, delta: float, p: Vect
 	var people: Dictionary = rt.people
 	if cascade and t >= BURST_T:
 		for id: String in ["quill", "dot"]:
+			if id == "dot" and st.get("drill_taught", false):
+				continue
 			var who: Node3D = people[id]
 			if who.visible:
 				who.position = who.position.move_toward(SOUTH_OUT + Vector3(2.5 if id == "quill" else 0.0, 0, 0), delta * 4.5)
 				_face(who, SOUTH_OUT)
 				if who.position.z > Z_MAX + 0.6:
 					who.visible = false
+	# A trained Dot stays behind: wait at her desk, walk to the dump when sent,
+	# pull it herself, then follow Otto south.
+	var dot: Node3D = people.dot
+	if cascade and t >= FALL_T and st.get("drill_taught", false) and dot.visible:
+		if not st.get("dumped", false) and st.get("drill_sent", false):
+			var dot_goal: Vector3 = DUMP_USE + Vector3(0, 0, 0.7)
+			dot.position = dot.position.move_toward(dot_goal, delta * DOT_WALK_SPEED)
+			_face(dot, DUMP)
+			if dot.position.distance_to(dot_goal) < 1.05:
+				_dot_dump(game, st, rt)
+		elif st.get("dumped", false):
+			dot.position = dot.position.move_toward(SOUTH_OUT + Vector3(0.5, 0, 0), delta * 1.7)
+			_face(dot, SOUTH_OUT)
+			if dot.position.z > Z_MAX + 0.6:
+				dot.visible = false
 	var otto: Node3D = people.otto
 	if cascade and t >= FALL_T and otto.visible:
 		if st.get("dumped", false):
@@ -800,6 +950,13 @@ static func _animate(game, st: Dictionary, rt: Dictionary, delta: float, p: Vect
 			nell.visible = false
 	elif not cascade:
 		_face(people.quill, p)
+		if st.get("drill_active", false) and dot.visible:
+			_follow_dot(rt, delta, p)
+		elif dot.visible and dot.position.distance_to(DOT_POS) > 0.05:
+			dot.position = dot.position.move_toward(DOT_POS, delta * 2.5)
+			_face(dot, DOT_POS)
+		else:
+			dot.rotation.y = PI
 	# Name tags read only up close.
 	for id: String in people:
 		var who: Node3D = people[id]

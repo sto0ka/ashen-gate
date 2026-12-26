@@ -22,6 +22,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Proof = preload("res://scripts/chapters/register_proof.gd")
 
 const META_KEY := "register_press"
 
@@ -134,6 +135,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_chains(game, root, m, refs, st)
 	_build_supplies(game, root, m, refs, st)
 	_build_sanctum(game, root, m, refs, st)
+	Proof.build(game, root, st)
 
 	for i in 3:
 		if _chain_broken(st, i):
@@ -171,6 +173,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 		return
 	_step_entry_beat(game, st, refs)
 	_step_slugs(game, st, refs)
+	Proof.step(game, st, dt)
 
 	var done := bool(st.get("press_done", false))
 	if done:
@@ -228,6 +231,10 @@ static func interact(game, use := false) -> String:
 		if use:
 			_read_roll(game, st)
 		return "[ E ] READ THE ROLL OF THE MISSING"
+
+	var proof_prompt := Proof.interact(game, use)
+	if proof_prompt != "":
+		return proof_prompt
 
 	return ""
 

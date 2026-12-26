@@ -28,6 +28,8 @@ static func default_state() -> Dictionary:
 		"mail_dir": 0,
 		"relief": 0.0,
 		"relief_dir": 0,
+		"drill_taught": false,
+		"drill_helped": false,
 		"shift_done": false,
 		"exchange_done": false,
 		"line_done": false,

@@ -3,6 +3,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
 const Leaves = preload("res://scripts/chapters/orchard_blossoms.gd")
+const Column = preload("res://scripts/chapters/register_column.gd")
 const TOP := Vector3(0, 12, 35)
 const BOTTOM := Vector3(0, 0, 35)
 
@@ -115,6 +116,7 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 	r.back = L.box(root, "back", Vector3(0, .99, 38.86), Vector3(8, 2, .2), m.iron)
 	r.sign = Sign.sign(lift, Vector3(0, 1.8, -2.8), "PULL THE PAGE")
 	r.light = game._light(Vector3(0, 4, 35), Color("ff521c"), 5, 12)
+	Column.build(game, root, st, r)
 	_sync(r, st)
 
 
@@ -147,6 +149,7 @@ static func _sync(r: Dictionary, st: Dictionary):
 static func step(game, st: Dictionary, r: Dictionary, delta: float):
 	if not st.press_done:
 		r.pen.position.x = -2.8 + sin(Time.get_ticks_msec() * .005) * .44
+	Column.step(game, st, r, delta)
 	if st.travel == 0:
 		return
 	var old_y: float = r.lift.position.y
@@ -169,6 +172,9 @@ static func step(game, st: Dictionary, r: Dictionary, delta: float):
 static func interact(game, st: Dictionary, r: Dictionary, use: bool) -> String:
 	if st.travel != 0:
 		return ""
+	var column := Column.interact(game, st, r, use)
+	if column != "":
+		return column
 	var p: Vector3 = game.player.position
 	if absf(p.x) > 3.55 or absf(p.z - 35) > 3.4 or absf(p.y - r.lift.position.y) > 1:
 		return ""

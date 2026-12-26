@@ -34,6 +34,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Visuals = preload("res://scripts/visuals.gd")
+const RegisterStream = preload("res://scripts/chapters/register_stream.gd")
 
 const CHAPTER_ID := "ch6_register"
 const META := "register_floor"
@@ -200,6 +201,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_seraphina_vitrine(game, root, m, data)
 	_build_inscriptions(game)
 	_build_industrial_hell_vista(root, m, data)
+	RegisterStream.build(game, root, st)
 
 	# Resume any encounter already in progress on reload (respecting st.dead).
 	if bool(st.get("floor_rush_started", false)):
@@ -236,6 +238,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	_step_chutes(data, dt)
 	_step_index_return_machinery(game, st, data, dt)
 	_step_atmosphere(data, t, dt)
+	RegisterStream.step(game, st, dt)
 
 
 # =============================================================================

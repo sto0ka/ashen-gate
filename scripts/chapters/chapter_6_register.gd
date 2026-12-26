@@ -28,6 +28,8 @@ const CHUTES := [
 
 static func default_state() -> Dictionary:
 	return {
+		"column_choice": "",
+		"proof_stage": 0,
 		"page": 0.0,
 		"travel": 0,
 		"word_taken": false,
