@@ -4,6 +4,7 @@ const Lift = preload("res://scripts/chapters/watch_lift.gd")
 const Pipe = preload("res://scripts/chapters/flesh_pipe.gd")
 const Hall = preload("res://scripts/chapters/flesh_hall.gd")
 const Core = preload("res://scripts/chapters/flesh_core.gd")
+const Mark = preload("res://scripts/chapters/flesh_mark.gd")
 const PARTS := {
 	"lung":preload("res://scripts/chapters/flesh_lung.gd"),
 	"loom":preload("res://scripts/chapters/flesh_loom.gd"),
@@ -16,6 +17,7 @@ const CHECKS := {"lung_done":"The bellows","loom_done":"The nerve loom","core_do
 static func default_state() -> Dictionary:
 	var st := {"pulse":0.0,"hand_set":false,"hand_found":false,
 		"lung_done":false,"loom_done":false,"core_done":false}
+	st.merge(Mark.default_state())
 	for part in PARTS.values():
 		if part.has_method("default_state"):
 			st.merge(part.default_state())
@@ -43,6 +45,7 @@ static func build(game,st: Dictionary):
 	Hall.build(game,root,st)
 	for part in PARTS.values():
 		part.build(game,root,st)
+	Mark.build(game,root,st)
 	for key in CHECKS:
 		rt[key] = st[key]
 
@@ -70,6 +73,7 @@ static func step(game,st: Dictionary,delta: float):
 	if not st.core_arrived and not game.story_director.is_transitioning():
 		Core.arrival(game,st)
 	Hall.step(game,st,delta)
+	Mark.step(game,st,delta)
 	for part in PARTS.values():
 		part.step(game,st,delta)
 	_sync(game,st)
@@ -98,6 +102,8 @@ static func interact(game,use := false) -> String:
 	var wing := _part(p)
 	if PARTS.has(wing):
 		var hint: String = PARTS[wing].interact(game,use)
+		if hint.is_empty() and wing=="core":
+			hint = Mark.interact(game,use)
 		if use:
 			_sync(game,st)
 		return hint

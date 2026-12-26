@@ -46,6 +46,14 @@ Leave guidance off for the first attempt and keep subtitles on. Everything here 
 3. Speak to Sorrel in private. Put her story beside what you heard at the grate. Does it change what you want to do at the firebox?
 4. Compare the engine room with the valve each way. The gauge, the plumes and the rattling flap should change. Nothing there should hurt you.
 
+## XIV · The Fleshworks
+
+1. Meet the Tender, then turn the small plate south of the Mother Valve. Have you seen that shape before?
+2. Hold **E** and keep your eyes on the two little shutters. The valve should stay open through one breath it should have missed.
+3. Walk away. Your hand should come with you.
+4. Compare a save where you cut the trial plate in the House of Yesterday with one where you didn't. It should take longer without it, and nobody should mention a cut you never made.
+5. Compare keeping the house with burning it. One leaves a cut and the other a rubbing, turned over.
+
 ## XV · The City That Watches
 
 1. Talk to Maren in the corner by the court wall before you do either errand. Does what she says change where you go first?

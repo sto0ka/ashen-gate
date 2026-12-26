@@ -23,7 +23,9 @@ extends RefCounted
 ## wraps every eight seconds (intake below 0.5, exhale above). This module
 ## only reads it; the heart beats at the turn (0.5) and the Mother Valve
 ## stands open through the outbreath (0.5..1, plus a short grace). Without
-## st.pulse it keeps its own eight-second phase.
+## st.pulse it keeps its own eight-second phase. When the slip on the plate's
+## hidden face is held (st.mark_held, set by flesh_mark.gd) the valve stays
+## open through one missed breath, one full period, then beats as before.
 ##
 ## THE STORY. The Tender meets Caelen. The Mother Valve, read on the beat,
 ## holds Caelen's discovery: its key-plate is the first ward Varrow ever let
@@ -162,6 +164,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	var rt := {
 		"holder": holder, "time": 0.0, "said": [], "pending": "", "pending_t": 0.0,
 		"pulse": 0.0, "phase": 0.0, "beat_t": -100.0, "eyes": [], "leaflets": [], "mats": _make_mats(game),
+		"mark_seen": bool(st.get("mark_held", false)), "missed": 0.0,
 	}
 	root.set_meta(META_KEY, rt)
 	_build_shell(holder, rt)
@@ -180,6 +183,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.1)
 	rt.time = float(rt.time) + dt
 	_read_pulse(st, rt)
+	_note_mark(st, rt, dt)
 	if not bool(st.core_seen) and _gates_open(st) and _inside(_player_pos(game)):
 		_enter(game, st, rt)
 	if not str(rt.pending).is_empty() and float(rt.time) - float(rt.pending_t) > CONFIRM_TIME:
@@ -301,6 +305,20 @@ static func _read_pulse(st: Dictionary, rt: Dictionary) -> void:
 
 static func _on_beat(rt: Dictionary) -> bool:
 	return float(rt.get("phase", 0.0)) >= BEAT or float(rt.time) - float(rt.beat_t) <= BEAT_GRACE
+
+
+## The Mother Valve stands open on the beat, and through one missed breath
+## when the slip on its hidden plate is held.
+static func valve_open(st: Dictionary, rt: Dictionary) -> bool:
+	return bool(st.get("core_tender", false)) and (_on_beat(rt) or float(rt.get("missed", 0.0)) > 0.0)
+
+
+static func _note_mark(st: Dictionary, rt: Dictionary, dt: float) -> void:
+	if bool(st.get("mark_held", false)) and not bool(rt.get("mark_seen", false)):
+		rt["mark_seen"] = true
+		rt["missed"] = PERIOD
+	if float(rt.get("missed", 0.0)) > 0.0:
+		rt["missed"] = maxf(0.0, float(rt.get("missed", 0.0)) - dt)
 
 
 
@@ -442,7 +460,7 @@ static func _meet_tender(game, st: Dictionary, rt: Dictionary) -> void:
 static func _valve_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
 	if not bool(st.core_tender):
 		return "THE MOTHER VALVE  •  THE TENDER FIRST"
-	if not _on_beat(rt):
+	if not valve_open(st, rt):
 		if use:
 			game._message("THE VALVE IS SHUT  •  WAIT FOR THE OUTBREATH", 2.5)
 		return "THE MOTHER VALVE IS SHUT  •  WAIT FOR THE OUTBREATH"
@@ -602,7 +620,7 @@ static func _animate(st: Dictionary, rt: Dictionary) -> void:
 	var light: Variant = rt.get("core_light")
 	if light is OmniLight3D and is_instance_valid(light):
 		(light as OmniLight3D).light_energy = (1.2 if resting else 1.6) + 2.4 * p
-	var open := bool(st.core_tender) and _on_beat(rt)
+	var open := valve_open(st, rt)
 	var i := 0
 	for leaf: Variant in rt.leaflets:
 		if leaf is Node3D and is_instance_valid(leaf):

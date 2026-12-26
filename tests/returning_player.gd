@@ -92,12 +92,14 @@ func _wedged():
 	await _frames(150)
 	check(game.player.velocity.y > -3.0, "no fall speed is banked while wedged: %.1f" % game.player.velocity.y)
 	var stuck_at: float = game.player.global_position.y
-	var top := stuck_at
+	# Watch every physics step, also those that pass while the key is handled.
+	var top := [stuck_at]
+	var watch := func(): top[0] = maxf(top[0], game.player.global_position.y)
+	physics_frame.connect(watch)
 	await _key(KEY_SPACE)
-	for i in 20:
-		await physics_frame
-		top = maxf(top, game.player.global_position.y)
-	check(top > stuck_at + .4, "a jump frees the player: %.2f" % (top - stuck_at))
+	await _frames(20)
+	physics_frame.disconnect(watch)
+	check(top[0] > stuck_at + .4, "a jump frees the player: %.2f" % (top[0] - stuck_at))
 	await _frames(60)
 	game.player.global_position = Vector3(3, .3, 34)
 	await _frames(40)

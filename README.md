@@ -52,6 +52,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## What's new
 
+- **There’s something new to find in every chapter.** Get a copied seal past two different guards, watch a knight through a hole in a hedge, or cut a small mistake in one chapter and find it again two chapters later. You can walk past almost all of it. [Playtest notes for the later chapters (spoilers)](docs/LATE_CHAPTERS_PLAYTEST.md).
 - **Chapter XVIII follows the west wind.** The knight’s sword was made for two hands. Sail to [the island where it broke](#the-isle-of-two-blades), recover both halves and learn who stayed behind.
 - **Chapter XVII opens the hedge gate.** Recover two missing thorns in either order, face the Rust-Crowned Knight and decide what becomes of his oath. [Walk the last mile](#the-crown-of-briars).
 - **Chapter XVI follows the missing expedition.** Read the first column’s signals, lure hunters with the horns and decide how to bring the survivors home. [Explore the Glass Basin](#the-black-expedition).
@@ -483,7 +484,7 @@ The ribs open and close every eight seconds. The dial in the crossing and the **
 
 - **West lungs.** Jump between the three pistons and ride the outbreath to the balcony, or find the windway valve and take the stairs.
 - **East nerve loom.** Ivory screens break the moving beams’ line of sight. Read the sight ledger or climb above the loom to find another way through.
-- **First Engine.** When both wings answer, the north jaws part. Find the Tender and examine the Mother Valve on the beat. The final choice takes a second press to confirm.
+- **First Engine.** When both wings answer, the north jaws part. Find the Tender and examine the Mother Valve on the beat. There’s a smaller plate on its south side that turns. The final choice takes a second press to confirm.
 
 | The south approach | The Breathing Hall |
 | :---: | :---: |
