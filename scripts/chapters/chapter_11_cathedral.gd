@@ -74,6 +74,7 @@ static func build(game, st: Dictionary):
 	for part in PARTS.values():
 		part.build(game,root,st)
 	Slit.build(game,root,st)
+	preload("res://scripts/chapters/cathedral_dressing.gd").build(game,root)
 	for flag in LABELS:
 		rt[flag] = st.get(flag,false)
 	_sync_gate(st,rt)

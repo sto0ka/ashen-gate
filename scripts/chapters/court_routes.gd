@@ -77,7 +77,7 @@ static func _build_aqueduct_walk(game, root: Node3D, m: Dictionary) -> void:
 	L.hanging_chain_lamp(game, root, Vector3(8.35, 5.1, 6.2), 1.2, AMBER, 2.2, 8.5)
 
 	# High Aqueduct Bridge spanning East -> West across the Court of Seals above the Sunken Fountain (Y = 3.0, bottom 2.66).
-	L.slab(root, "court_aqueduct_bridge", Rect2(-10.0, 4.6, 17.5, 2.2), WALK_Y, m.stone, 0.34)
+	L.slab(root, "court_aqueduct_bridge", Rect2(-9.8, 4.6, 17.3, 2.2), WALK_Y, m.stone, 0.34)
 	_parapet_rail(root, "aqueduct_rail_n", Vector3(-1.3, WALK_Y + 0.5, 4.68), Vector3(17.2, 1.0, 0.16), m)
 	_parapet_rail(root, "aqueduct_rail_s", Vector3(-1.3, WALK_Y + 0.5, 6.72), Vector3(17.2, 1.0, 0.16), m)
 	# Visual arched underside masonry ribs & copper aqueduct pipe running along the north fascia.
@@ -91,10 +91,10 @@ static func _build_aqueduct_walk(game, root: Node3D, m: Dictionary) -> void:
 		for side: float in [-1.0, 1.0]:
 			L.box(root, "aqueduct_lamp_post", Vector3(x, WALK_Y + 1.25, 5.7 + side * 1.12), Vector3(0.14, 2.5, 0.14), m.iron, false)
 	_chalk(root, "GUILD AQUEDUCT WALK  •  W: CISTERN  •  E: SPILLWAY & OVERLOOK",
-		Vector3(0.0, WALK_Y + 0.52, 6.82), Vector3.ZERO, 24, Color(0.92, 0.86, 0.72, 0.82))
+		Vector3(0.0, WALK_Y + 0.52, 6.90), Vector3.ZERO, 24, Color(0.92, 0.86, 0.72, 0.82))
 
 	# North-East Court Overlook Balcony (passes east of column (7.2, 0, 3.0) via 1.35m neck, then widens to X: 7.0..9.35, Z: -11.4..2.2).
-	L.slab(root, "court_ne_balcony_neck", Rect2(7.95, 2.1, 1.4, 2.6), WALK_Y, m.timber, 0.34)
+	L.slab(root, "court_ne_balcony_neck", Rect2(7.95, 2.1, 1.4, 2.5), WALK_Y, m.timber, 0.34)
 	L.slab(root, "court_ne_balcony", Rect2(7.0, -11.4, 2.35, 13.6), WALK_Y, m.timber, 0.34)
 	# Railings along west edge of balcony; north tip (Z = -11.4) stays open as an intentional flank drop behind court_north_exec.
 	_parapet_rail(root, "ne_balcony_rail_w", Vector3(7.08, WALK_Y + 0.5, -4.6), Vector3(0.16, 1.0, 13.4), m)

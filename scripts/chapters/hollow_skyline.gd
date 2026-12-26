@@ -22,9 +22,12 @@ static func build(game, root: Node3D, q: Dictionary) -> void:
 	var sea := ShaderMaterial.new()
 	sea.shader = preload("res://shaders/hollow_sea.gdshader")
 	q.sea = sea
-	L.box(root, "sky_sea", Vector3(0, 32, -10), Vector3(270, .3, 270), sea, false)
+	L.box(root, "sky_sea", Vector3(0, 32, -10), Vector3(340, .3, 340), sea, false)
 	var lights: Array[Transform3D] = []
 	var ledges: Array[Transform3D] = []
+	var houses_dark: Array[Transform3D] = []
+	var houses_stone: Array[Transform3D] = []
+	var roofs: Array[Transform3D] = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3011
 	for i in 58:
@@ -34,16 +37,17 @@ static func build(game, root: Node3D, q: Dictionary) -> void:
 		var z := sin(a) * r - 8
 		var h := rng.randf_range(6, 18)
 		var w := rng.randf_range(4, 8)
-		L.box(
-			root,
-			"hanging_house",
-			Vector3(x, 32 - h * .5, z),
-			Vector3(w, h, w),
-			m.dark if i % 2 else m.stone,
-			false
+		var hxf := Transform3D(Basis.from_scale(Vector3(w, h, w)), Vector3(x, 32 - h * .5, z))
+		if i % 2:
+			houses_dark.append(hxf)
+		else:
+			houses_stone.append(hxf)
+		roofs.append(
+			Transform3D(
+				Basis(Vector3.UP, PI / 4).scaled(Vector3(w * .79, w * .8, w * .79)),
+				Vector3(x, 32 - h - w * .38, z)
+			)
 		)
-		var roof := L.cone(root, "slate", Vector3(x, 32 - h - w * .38, z), .035, w * .79, w * .8, m.basalt, 4)
-		roof.rotation.y = PI / 4
 		for row in range(1, int(h / 3) + 1):
 			var y := 33.3 - row * 3
 			ledges.append(
@@ -65,7 +69,21 @@ static func build(game, root: Node3D, q: Dictionary) -> void:
 								Vector3(x + side * w * .5, y, z + k * w * .22)
 							)
 						)
-	L.instances(root, "glowing_windows", BoxMesh.new(), m.ember, lights)
+	L.instances(root, "hanging_houses_dark", BoxMesh.new(), m.dark, houses_dark)
+	L.instances(root, "hanging_houses_stone", BoxMesh.new(), m.stone, houses_stone)
+	var slate_cone := CylinderMesh.new()
+	slate_cone.bottom_radius = .035
+	slate_cone.top_radius = 1.0
+	slate_cone.height = 1.0
+	slate_cone.radial_segments = 4
+	slate_cone.rings = 1
+	L.instances(root, "hanging_slates", slate_cone, m.basalt, roofs)
+	var win_glass := ShaderMaterial.new()
+	win_glass.shader = preload("res://shaders/lit_window.gdshader")
+	win_glass.set_shader_parameter("glow", Color("ff9e4a"))
+	win_glass.set_shader_parameter("strength", 1.45)
+	win_glass.set_shader_parameter("leaded", true)
+	L.instances(root, "glowing_windows", BoxMesh.new(), win_glass, lights)
 	L.instances(root, "cornices", BoxMesh.new(), m.timber, ledges)
 	q.glow = Node3D.new()
 	root.add_child(q.glow)
@@ -92,23 +110,34 @@ static func build(game, root: Node3D, q: Dictionary) -> void:
 	# The answering kitchen faces the east wharf, above the Bell-Slip.
 	L.box(root, "kitchen", Vector3(21, 24, 0), Vector3(5, 16, 6), m.stone, false)
 	L.cone(root, "kitchen_roof", Vector3(21, 14.6, 0), .03, 4.45, 3, m.basalt, 4).rotation.y = PI / 4
-	q.window = L.box(root, "kitchen_window", Vector3(18.48, 18.2, 0), Vector3(.13, 2.5, 1.8), m.ember, false)
+	q.window = L.box(root, "kitchen_window", Vector3(18.48, 18.2, 0), Vector3(.13, 2.5, 1.8), win_glass, false)
 	q.window.visible = "home_light" in game.story_flags
 	for y in [16.2, 19.8, 23.4, 27]:
 		L.box(root, "sill", Vector3(21, y, 0), Vector3(5.6, .3, 6.6), m.timber, false)
 	L.box(root, "mullion", Vector3(18.3, 18.2, 0), Vector3(.23, 2.6, .15), m.timber, false)
 	L.box(root, "lintel", Vector3(18.3, 18.2, 0), Vector3(.23, .16, 2), m.timber, false)
-	# A stationary crown marks true north during a tide.
-	for i in 7:
-		L.cylinder(
-			root, "bell", Vector3(0, 10.3 + i * .63, -18.5), 3.3 - sqrt(i) * .68, .65, m.brass, false, 24
-		)
-	L.cylinder(root, "bell_chain", Vector3(0, 23, -18.5), .22, 18, m.iron)
-	q.beacon = L.cylinder(root, "bell_rim", Vector3(0, 9.85, -18.5), 3.44, .23, m.mana, false, 24).get_child(
-		0
-	)
-	L.cylinder(root, "clapper", Vector3(0, 9, -18.5), .32, 1.66, m.iron)
-	L.cylinder(root, "strike", Vector3(0, 8.15, -18.5), .63, .59, m.brass)
+	# A stationary cast bronze crown bell marks true north during a tide.
+	var north_bell := MeshInstance3D.new()
+	north_bell.name = "north_bell"
+	north_bell.mesh = L.Bells.mesh(3.35, 5.1, true)
+	north_bell.material_override = m.brass
+	north_bell.position = Vector3(0, 12.15, -18.5)
+	north_bell.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(north_bell)
+	L.cylinder(root, "bell_chain", Vector3(0, 23.4, -18.5), .22, 17.6, m.iron)
+	var rim_vis := MeshInstance3D.new()
+	rim_vis.name = "bell_rim"
+	var rim_torus := TorusMesh.new()
+	rim_torus.inner_radius = 3.22
+	rim_torus.outer_radius = 3.44
+	rim_torus.rings = 28
+	rim_torus.ring_segments = 10
+	rim_vis.mesh = rim_torus
+	rim_vis.material_override = m.mana
+	rim_vis.position = Vector3(0, 9.72, -18.5)
+	rim_vis.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(rim_vis)
+	q.beacon = rim_vis
 	for side in [-1, 1]:
 		L.hanging_chain(root, Vector3(side * 12, 10, -18.5), Vector3(side * 1.8, 12, -18.5), .24, m.iron)
 		L.cylinder(root, "bell_stay", Vector3(side * 12, 9, -18.5), .4, 4, m.brass)

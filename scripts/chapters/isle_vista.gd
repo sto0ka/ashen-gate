@@ -107,6 +107,7 @@ static func build(game, root: Node3D, st) -> void:
 
 	var foliage_mat := ShaderMaterial.new()
 	foliage_mat.shader = FOLIAGE_SHADER
+	foliage_mat.set_shader_parameter("u_sprig", preload("res://scripts/foliage.gd").sprig())
 	foliage_mat.set_shader_parameter("u_sun_dir", sun_n)
 
 	var ocean_mat := ShaderMaterial.new()

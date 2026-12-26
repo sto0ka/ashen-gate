@@ -4,6 +4,7 @@ const L = preload("res://scripts/level_builder.gd")
 const Street = preload("res://scripts/chapters/glass_street.gd")
 const Windows = preload("res://scripts/chapters/glass_windows.gd")
 const Checkpoint = preload("res://scripts/chapters/glass_checkpoint.gd")
+const Dressing = preload("res://scripts/chapters/glass_dressing.gd")
 const PARTS = {
 	"clinic": preload("res://scripts/chapters/glass_clinic.gd"),
 	"rail": preload("res://scripts/chapters/glass_rail.gd"),
@@ -89,6 +90,7 @@ static func build(game, st: Dictionary):
 	for part in PARTS.values():
 		part.build(game, root, st)
 	Checkpoint.build(game, root, st)
+	Dressing.build(game, root)
 	if not "parish_arrival" in game.story_flags:
 		(
 			game
@@ -126,7 +128,7 @@ static func _build_breach_gate(game, root: Node3D, st: Dictionary) -> void:
 		var x: float = BREACH_EXIT.x + side * 2.65
 		L.box(root, "breach_pier", Vector3(x, 3.2, -57.15), Vector3(1.1, 6.4, 1.1), m.basalt)
 		L.box(root, "breach_strip", Vector3(x - side * .58, 3, -56.62), Vector3(.08, 5.6, .08), glow, false)
-	L.box(root, "breach_lintel", Vector3(BREACH_EXIT.x, 6.7, -57.15), Vector3(6.4, .7, 1.1), m.iron)
+	L.box(root, "breach_lintel", Vector3(BREACH_EXIT.x, 6.72, -57.15), Vector3(6.48, .64, 1.18), m.iron)
 	L.box(root, "breach_dark", Vector3(BREACH_EXIT.x, 2.9, -57.54), Vector3(4.2, 5.8, .06), m.iron, false)
 	L.box(root, "breach_threshold", Vector3(BREACH_EXIT.x, .03, -56.6), Vector3(4.2, .06, 1.6), m.brass, false)
 	var grille := Node3D.new()

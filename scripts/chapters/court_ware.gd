@@ -187,13 +187,14 @@ static func _build_machinery(game, root: Node3D, w: Dictionary) -> void:
 	# Draw handle — pull the lantern through (a pull-rod on a floor post).
 	var draw := Node3D.new()
 	draw.name = "ware_draw_handle"
-	draw.position = DRAW_POS
+	draw.position = Vector3(DRAW_POS.x, 0.0, DRAW_POS.z)
 	holder.add_child(draw)
 	w["draw"] = draw
-	L.cylinder(draw, "post", Vector3(0, 0.3, 0), 0.05, 0.6, m.iron, false, 8)
-	L.cylinder(draw, "rod", Vector3(0, 0.72, 0), 0.03, 0.5, m.brass, false, 8)
-	L.box(draw, "grip", Vector3(0.14, 0.98, 0), Vector3(0.05, 0.05, 0.22), m.brass, false)
+	L.cylinder(draw, "post", Vector3(0, 0.8, 0), 0.05, 1.6, m.iron, false, 8)
+	L.cylinder(draw, "rod", Vector3(0, 1.72, 0), 0.03, 0.5, m.brass, false, 8)
+	L.box(draw, "grip", Vector3(0.05, 1.98, 0), Vector3(0.05, 0.05, 0.22), m.brass, false)
 	L.box(holder, "draw_link", Vector3(1.6, 0.45, 30.6), Vector3(1.6, 0.03, 0.03), m.iron, false)
+	L.box(holder, "draw_link_post", Vector3(1.6, 0.225, 30.6), Vector3(0.08, 0.47, 0.08), m.iron, false)
 
 	# Brace handle — a lever whose pawl clamps the cradle. Pivot sits over the
 	# cradle; the grip the player pulls is its -x end.
@@ -202,6 +203,8 @@ static func _build_machinery(game, root: Node3D, w: Dictionary) -> void:
 	pivot.position = Vector3(CRADLE_REST.x, 1.0, 31.05)
 	holder.add_child(pivot)
 	L.box(pivot, "bracket", Vector3(0, 0.0, 0), Vector3(0.12, 0.2, 0.12), m.dark, false)
+	L.box(pivot, "pivot_post", Vector3(0, -0.55, 0), Vector3(0.1, 0.92, 0.1), m.iron, false)
+	L.box(pivot, "ratchet_sector", Vector3(0, -0.24, 0.06), Vector3(0.7, 0.36, 0.03), m.iron, false)
 	var arm := Node3D.new()
 	arm.name = "ware_brace_arm"
 	pivot.add_child(arm)

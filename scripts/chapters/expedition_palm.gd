@@ -55,6 +55,11 @@ const TEAL := Color("63ddd1")
 const INK := Color("0b0810")
 const SKIN := Color("7d5540")   # the basin is bright; a paler skin burns out to white
 const CLOTH := Color("e6d2a2")
+# Where the painting of Eda (art/cast/src/eda.png) shows her palm, wrist and cuff, in metres.
+const Cast := preload("res://scripts/cast.gd")
+const PALM := Vector3(0.166, 1.35, 0.08)
+const WRIST := Vector3(0.168, 1.312, 0.08)
+const CUFF := Vector3(0.174, 1.078, 0.08)
 
 
 static func default_state() -> Dictionary:
@@ -164,51 +169,39 @@ static func _build_eda(scout: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.cone(body, "eda_hood", Vector3(0.0, 1.52, -0.02), 0.21, 0.04, 0.40, m.hood, 7)
 	for side: float in [-1.0, 1.0]:
 		L.box(body, "eda_boot", Vector3(side * 0.13, 0.05, 0.08), Vector3(0.13, 0.10, 0.28), m.dark, false)
-	# Right arm relaxed at side.
-	var arm_r := L.box(body, "eda_arm_r", Vector3(-0.24, 1.02, 0.04), Vector3(0.11, 0.42, 0.11), m.coat, false)
-	arm_r.rotation.x = -0.18
-	L.box(arm_r, "eda_hand_r", Vector3(0.0, -0.24, 0.02), Vector3(0.09, 0.10, 0.10), m.skin, false)
-
-	# Left arm: rolled sleeve + bare pale forearm + open palm with advancing ink street-plan.
-	var arm_l := Node3D.new()
-	arm_l.name = "eda_arm_l"
-	arm_l.position = Vector3(0.22, 1.14, 0.06)
-	body.add_child(arm_l)
-	rt.eda_arm = arm_l
-	L.box(arm_l, "eda_upper_l", Vector3(0.0, -0.04, 0.10), Vector3(0.12, 0.12, 0.24), m.coat, false)
-	L.cylinder(arm_l, "eda_cuff_l", Vector3(0.0, -0.04, 0.22), 0.075, 0.06, m.cloth, false, 8).rotation.x = PI * 0.5
-	# Bare forearm from cuff (z = 0.24) to wrist (z = 0.54) and open palm (z = 0.62).
-	L.box(arm_l, "eda_forearm_l", Vector3(0.0, -0.04, 0.39), Vector3(0.085, 0.075, 0.32), m.skin, false)
-	L.box(arm_l, "eda_palm_l", Vector3(0.0, -0.045, 0.59), Vector3(0.11, 0.045, 0.13), m.skin, false)
-	# Fingers, slightly spread, and a thumb: this is a hand, and it's what the scene costs.
-	for f in 4:
-		var finger := L.box(arm_l, "eda_finger_l", Vector3(-0.042 + float(f) * 0.028, -0.045, 0.695 - absf(float(f) - 1.6) * 0.010), Vector3(0.021, 0.026, 0.095), m.skin, false)
-		finger.rotation.y = (float(f) - 1.5) * 0.07
-	var thumb := L.box(arm_l, "eda_thumb_l", Vector3(-0.068, -0.042, 0.605), Vector3(0.024, 0.028, 0.085), m.skin, false)
-	thumb.rotation.y = -0.55
+	Cast.swap(body, "eda", 1.74)
+	# The painting shows her bare left forearm; the ink grows on it from the wrist to the cuff.
+	# `eda_arm` stands on her axis and turns with the painting, so the line stays on the skin.
+	var arm := Node3D.new()
+	arm.name = "eda_arm_l"
+	body.add_child(arm)
+	rt.eda_arm = arm
+	var down := (CUFF - WRIST).normalized()
+	var over := Vector3(-down.y, down.x, 0.0)
+	var pitch := WRIST.distance_to(CUFF) / 10.0
+	var lean := atan2(down.x, -down.y)
 	# Faint base mark inside her open palm (always present from the first meeting).
-	L.box(arm_l, "eda_palm_seed", Vector3(0.0, -0.018, 0.59), Vector3(0.04, 0.008, 0.06), m.ink, false)
-	# 10 segments advancing from palm (z = 0.54) up her wrist to the cuff (z = 0.24).
+	L.box(arm, "eda_palm_seed", PALM, Vector3(0.012, 0.016, 0.003), m.ink, false).rotation.z = lean
+	# 10 segments advancing from the wrist to the cuff, stepping aside at each corner like a street.
 	for i in 10:
-		var z := lerpf(0.535, 0.255, float(i) / 9.0)
-		var seg := L.box(arm_l, "wrist_seg_%d" % i, Vector3(0.0, 0.001, z), Vector3(0.018, 0.009, 0.036), m.ink, false)
+		var step_aside: Vector3 = over * [0.0, 0.004, 0.004, -0.003, -0.003, 0.002, 0.006, 0.006, -0.002, 0.0][i]
+		var seg := L.box(arm, "wrist_seg_%d" % i, WRIST + down * pitch * (float(i) + 0.5) + step_aside, Vector3(0.006, pitch * 1.12, 0.003), m.ink, false)
+		seg.rotation.z = lean
 		seg.visible = false
 		rt.wrist_segs.append(seg)
-	# 4 branching street-plan cross-veins along the forearm.
+	# 4 side streets.
 	for b_idx in 4:
-		var frac := 0.20 + float(b_idx) * 0.23
-		var bz := lerpf(0.535, 0.255, frac)
 		var side := 1.0 if b_idx % 2 == 0 else -1.0
-		var branch := L.box(arm_l, "wrist_branch_%d" % b_idx, Vector3(side * 0.022, 0.001, bz), Vector3(0.038, 0.008, 0.012), m.ink, false)
-		branch.rotation.y = side * 0.45
+		var branch := L.box(arm, "wrist_branch_%d" % b_idx, WRIST.lerp(CUFF, 0.20 + float(b_idx) * 0.23) + over * side * 0.011, Vector3(0.02, 0.0045, 0.003), m.ink, false)
+		branch.rotation.z = lean + side * 0.16
 		branch.visible = false
 		rt.wrist_branches.append(branch)
-	var tip := L.box(arm_l, "wrist_tip", Vector3(0.0, 0.006, 0.535), Vector3(0.026, 0.012, 0.016), m.teal_glow, false)
+	var tip := L.box(arm, "wrist_tip", WRIST, Vector3(0.011, 0.011, 0.004), m.teal_glow, false)
 	tip.visible = false
 	rt.wrist_tip = tip
 	# Small warm lantern at Eda's waist so her wrist reads clearly in the twilight basin.
 	var lamp := OmniLight3D.new()
-	lamp.position = Vector3(0.28, 1.25, 0.42)
+	lamp.position = Vector3(0.3, 1.2, 1.0)
 	lamp.light_color = Color("ffd5a0")
 	lamp.light_energy = 0.72
 	lamp.omni_range = 3.0
@@ -385,7 +378,7 @@ static func _build_long_route(game, root: Node3D, m: Dictionary, rt: Dictionary)
 		cloth.rotation.y = float(info.yaw)
 		rt.cloths.append({"node": cloth, "base_yaw": float(info.yaw), "phase": float(idx) * 1.7})
 		if bool(info.mug):
-			L.cylinder(marker, "tin_mug", Vector3(0.24, 1.25, 0.0), 0.075, 0.15, m.brass, false, 8)
+			L.cylinder(marker, "tin_mug", Vector3(0.23, 0.765, 0.0), 0.075, 0.15, m.brass, false, 8)
 		# Modest warm trail lantern so silhouettes read clearly against the dark marl.
 		var lm_light := OmniLight3D.new()
 		lm_light.position = Vector3(0.0, 2.05, 0.0)
@@ -418,7 +411,7 @@ static func _build_long_route(game, root: Node3D, m: Dictionary, rt: Dictionary)
 	# U-shaped low dry-stone windbreak open to the east and south-east (interior 4.4m clear).
 	L.box(lee, "lee_wall_n", Vector3(-0.3, 0.72, -2.6), Vector3(4.8, 1.44, 0.55), m.stone, true)
 	L.box(lee, "lee_wall_w", Vector3(-2.6, 0.72, -0.4), Vector3(0.55, 1.44, 4.4), m.stone, true)
-	L.box(lee, "lee_wall_nw", Vector3(-2.1, 0.72, -2.1), Vector3(1.2, 1.44, 0.55), m.cairn, false).rotation.y = PI * 0.25
+	L.box(lee, "lee_wall_nw", Vector3(-2.1, 0.70, -2.1), Vector3(1.2, 1.40, 0.55), m.cairn, false).rotation.y = PI * 0.25
 	# River-stone fire ring, dry stacked kindling, dented copper kettle, folded tarp.
 	for i in 8:
 		var a := TAU * float(i) / 8.0
@@ -839,9 +832,11 @@ static func _sync(game, st: Dictionary, rt: Dictionary) -> void:
 			# Visibility before expedition_done stays governed by st.notes == 3.
 			scout.visible = int(st.get("notes", 0)) == 3
 	var arm_l: Node3D = rt.get("eda_arm")
-	if is_instance_valid(arm_l):
-		arm_l.rotation.x = 0.0 if holding else -0.32
-		arm_l.position.y = 1.08 if holding else 1.14
+	var eye := game.get_viewport().get_camera_3d() as Camera3D
+	if is_instance_valid(arm_l) and arm_l.is_inside_tree() and eye != null:
+		var way := eye.global_position - arm_l.global_position
+		if Vector2(way.x, way.z).length() > 0.05:
+			arm_l.global_rotation = Vector3(0.0, atan2(way.x, way.z), 0.0)
 	var eda_lamp: OmniLight3D = rt.get("eda_lamp")
 	if is_instance_valid(eda_lamp):
 		var in_camp := bool(st.get("expedition_done", false)) and engaged
@@ -860,7 +855,7 @@ static func _sync(game, st: Dictionary, rt: Dictionary) -> void:
 	if is_instance_valid(tip):
 		tip.visible = holding and line < 1.0
 		if tip.visible:
-			tip.position.z = lerpf(0.535, 0.255, line)
+			tip.position = WRIST.lerp(CUFF, line)
 			tip.scale = Vector3.ONE if reduced_mo else Vector3.ONE * (1.0 + 0.18 * sin(clock * 8.0))
 
 	# 3. Survey instrument scale bar, shutter, sight beam, and slate map glyphs.

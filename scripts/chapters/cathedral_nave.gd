@@ -67,6 +67,7 @@ extends RefCounted
 ## game.level_root metadata. No dependencies on other new scripts.
 
 const L = preload("res://scripts/level_builder.gd")
+const Dressing = preload("res://scripts/chapters/cathedral_dressing.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 
 const CHAPTER := "ch11_cathedral"
@@ -1035,12 +1036,14 @@ static func _make_mats(game) -> Dictionary:
 	var foam := _mat(Color("d8fff8"), 1.2, 0.55, 0.0, 0.1)
 	foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return {
-		"stone": _mat(Color("2f3b3d"), 0.0, 1.0, 0.1, 0.4),
-		"wet": _mat(Color("1d2729"), 0.0, 1.0, 0.3, 0.1),
-		"trim": _mat(Color("566a69"), 0.0, 1.0, 0.2, 0.45),
+		"stone": Dressing.tinted(gm.stone, "8ea3a3", 0.55),
+		"paving": Dressing.seabed(gm.floor, "90a6aa", 0.34),
+		"wet": Dressing.tinted(gm.floor, "6d8084", 0.24),
+		"trim": Dressing.tinted(gm.stone, "a9c0bb", 0.6),
 		"rock": _mat(Color("101a1d"), 0.0, 1.0, 0.0, 0.9),
 		"barnacle": _mat(Color("8a9a8c"), 0.0, 1.0, 0.0, 0.95),
 		"kelp": _mat(Color("2c5a3c"), 0.15, 0.85, 0.0, 0.6),
+		"weed": Dressing.weed_material("2f6a45"),
 		"iron": gm.get("iron", _mat(Color("8f9aa3"), 0.0, 1.0, 0.7, 0.4)),
 		"brass": gm.get("brass", _mat(Color("e6be82"), 0.0, 1.0, 0.8, 0.3)),
 		"glass": _mat(Color("9ff3ea"), 0.15, 0.16, 0.3, 0.03),
@@ -1129,7 +1132,7 @@ static func _build_shell(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	sh.name = "Shell"
 	root.add_child(sh)
 	# Nave floor (solid ground), chapel floors over the cavern.
-	L.slab(sh, "nave_floor", Rect2(X_MIN, -48.0, X_MAX - X_MIN, 31.0), 0.0, m.stone, 0.6)
+	L.slab(sh, "nave_floor", Rect2(X_MIN, -48.0, X_MAX - X_MIN, 31.0), 0.0, m.wet, 0.6)
 	for side: float in [-1.0, 1.0]:
 		var x0 := CHAPEL_X if side > 0 else -16.4
 		L.slab(sh, "chapel_floor", Rect2(x0, COLUMN_Z, 16.4 - CHAPEL_X, -48.0 - COLUMN_Z), 0.0, m.stone, 0.6)
@@ -1207,10 +1210,10 @@ static func _build_nave(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 			var z := -21.5 - i * 6.0
 			L.cylinder(nv, "pillar", Vector3(side * 10.2, 7.0 + AISLE_Y * 0.5, z), 0.55, 14.0 - AISLE_Y, m.stone, true, 12)
 			L.cylinder(nv, "pillar_base", Vector3(side * 10.2, AISLE_Y + 0.3, z), 0.75, 0.6, m.trim, false, 12)
-			L.cylinder(nv, "barnacles", Vector3(side * 10.2, AISLE_Y + 1.2 + 0.4 * (i % 2), z), 0.6, 0.5, m.barnacle, false, 9)
-			L.box(nv, "kelp_banner", Vector3(side * 10.85, 6.5, z), Vector3(0.04, 4.0 + 0.6 * (i % 3), 0.7), m.kelp, false)
+			var kelp := L.box(nv, "kelp_banner", Vector3(side * 10.85, 6.5, z), Vector3(0.04, 4.0 + 0.6 * (i % 3), 0.7), m.kelp, false)
+			Dressing.reshape(kelp, Dressing.weed(), Vector3(0.7, 4.0 + 0.6 * (i % 3), 1.1), m.weed)
 	# Channel details: wet gutter lines and the drain at the door.
-	L.box(nv, "channel_wet", Vector3(0, 0.012, (SURGE_Z0 + Z_MAX) * 0.5), Vector3(CHANNEL_X * 2.0 - 0.4, 0.02, Z_MAX - SURGE_Z0 - 0.8), m.wet, false)
+	L.box(nv, "channel_wet", Vector3(0, 0.012, (SURGE_Z0 + Z_MAX) * 0.5), Vector3(CHANNEL_X * 2.0 - 0.4, 0.02, Z_MAX - SURGE_Z0 - 0.8), m.paving, false)
 	for side: float in [-1.0, 1.0]:
 		L.box(nv, "channel_line", Vector3(side * 7.6, 0.025, (SURGE_Z0 + Z_MAX) * 0.5), Vector3(0.08, 0.02, Z_MAX - SURGE_Z0 - 0.8), m.sea_glow, false)
 	L.box(nv, "door_drain", Vector3(0, 0.02, -18.2), Vector3(7.0, 0.03, 0.5), m.iron, false)
@@ -1360,6 +1363,7 @@ static func _build_apse(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.cylinder(cantor, "cantor_lantern", Vector3(0, 0.15, 0.32), 0.1, 0.18, m.lantern, false, 8)
 	for side: float in [-1.0, 1.0]:
 		L.box(cantor, "cantor_gill", Vector3(side * 0.16, 0.45, 0.08), Vector3(0.02, 0.18, 0.06), m.sea_glow, false)
+	preload("res://scripts/cast.gd").swap(cantor, "cantor_drowned", 2.3, [], {"lift": -1.55})
 	rt.cantor = cantor
 	_omni(ap, rt.lights, CANTOR + Vector3(0, 0.2, 0.6), LANTERN_COL, 1.0, 4.5)
 	var tube := L.cylinder(ap, "bell_tube", Vector3(0, DAIS_Y + 1.2, APSE_Z + 0.25), 0.16, 0.4, m.brass, false, 10)
@@ -1476,7 +1480,9 @@ static func _build_city(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	var rose := L.cylinder(cv, "merrow_rose", cath + Vector3(0, 6.0, 3.52), 1.0, 0.05, m.window, false, 16)
 	rose.rotation.x = PI * 0.5
 	for i in 3:
-		_omni(cv, rt.city_lights, Vector3(-9.0 + i * 9.0, CAVERN_FLOOR + 6.0, -55.6), SEA if i != 1 else LANTERN_COL, 2.4, 22.0)
+		# The warm middle light sits in front of the drowned cathedral's rose, not inside its body.
+		var lz := -54.0 if i == 1 else -55.6
+		_omni(cv, rt.city_lights, Vector3(-9.0 + i * 9.0, CAVERN_FLOOR + 6.0, lz), SEA if i != 1 else LANTERN_COL, 2.4, 22.0)
 
 
 static func _build_lanterns(root: Node3D, m: Dictionary, rt: Dictionary) -> void:

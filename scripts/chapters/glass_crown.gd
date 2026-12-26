@@ -952,16 +952,28 @@ static func _mat(color: Color, glow := 0.0, alpha := 1.0, metal := 0.0, rough :=
 	return m
 
 
+static func _tinted(gm: Dictionary, key: String, hex: String, rough: float) -> Material:
+	var src = gm.get(key)
+	if src is StandardMaterial3D:
+		var d: StandardMaterial3D = src.duplicate()
+		d.albedo_color = Color(hex)
+		d.roughness = rough
+		d.remove_meta(&"surface_kind")
+		return d
+	return _mat(Color(hex), 0.0, 1.0, 0.1, rough)
+
+
 static func _make_mats(game) -> Dictionary:
 	var gm: Dictionary = game.mats
-	var beam := _mat(Color("e8f6ff"), 1.6, 0.16)
-	beam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var ward := _mat(NEON_PINK, 2.0, 0.32)
+	var beam := ShaderMaterial.new()
+	beam.shader = preload("res://shaders/glass_beam.gdshader")
+	beam.set_shader_parameter("beam", Color("e8f6ff", .3))
+	var ward := _mat(NEON_PINK, 1.5, 0.14)
 	ward.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	return {
-		"stone": _mat(Color("3a3742"), 0.0, 1.0, 0.1, 0.35),
-		"wet": _mat(Color("24222b"), 0.0, 1.0, 0.25, 0.12),
-		"trim": _mat(Color("5d5868"), 0.0, 1.0, 0.2, 0.4),
+		"stone": _tinted(gm, "dark", "6d687f", 0.44),
+		"wet": _tinted(gm, "floor", "464354", 0.18),
+		"trim": _tinted(gm, "stone", "938ea2", 0.42),
 		"iron": gm.get("iron", _mat(Color("9ea9b3"), 0.0, 1.0, 0.7, 0.4)),
 		"brass": gm.get("brass", _mat(Color("e6be82"), 0.0, 1.0, 0.8, 0.3)),
 		"copper": gm.get("copper", _mat(Color("529e8a"), 0.0, 1.0, 0.6, 0.4)),
@@ -1145,8 +1157,8 @@ static func _build_nave(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	# Corner pinnacles.
 	for x: float in [x0, x1]:
 		for z: float in [z0, z1]:
-			L.box(nv, "pinnacle", Vector3(x, y1 + 1.6, z), Vector3(0.9, 3.2, 0.9), m.trim, false)
-			L.cone(nv, "pinnacle_tip", Vector3(x, y1 + 3.2, z), 0.5, 0.02, 1.6, m.pink)
+			L.box(nv, "pinnacle", Vector3(x, y1 + 1.6, z), Vector3(0.9, 3.2, 0.9), m.trim, false).set_meta("old_pinnacle", true)
+			L.cone(nv, "pinnacle_tip", Vector3(x, y1 + 3.2, z), 0.5, 0.02, 1.6, m.pink).set_meta("old_pinnacle", true)
 	# Glass roof (solid) on iron ribs.
 	L.box(nv, "glass_roof", Vector3(0, y1 + 0.15, -45.0), Vector3(20.6, 0.3, 10.6), m.glass)
 	for z in [-48.0, -45.0, -42.0]:
@@ -1202,6 +1214,7 @@ static func _build_nave(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 		head.position = Vector3(0, 1.95, 0)
 		fig.add_child(head)
 		L.box(fig, "teller_heart", Vector3(0, 1.25, 0.2), Vector3(0.12, 0.12, 0.05), m.gold, false)
+		preload("res://scripts/cast.gd").swap(fig, "glass_teller", 2.05)
 	_omni(nv, rt.parish_lights, TELLER + Vector3(0, 2.6, 1.0), TELLER_COL, 1.3, 7.0)
 	# Roll of Leases (west wall).
 	L.box(nv, "roll_board", Vector3(-9.55, y0 + 3.2, -42.2), Vector3(0.12, 4.6, 2.6), m.wet, false)

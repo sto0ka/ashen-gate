@@ -29,6 +29,7 @@ const Ware = preload("res://scripts/chapters/court_ware.gd")
 const Seats = preload("res://scripts/chapters/court_seats.gd")
 const Promise = preload("res://scripts/chapters/court_promise.gd")
 const CourtRoutes = preload("res://scripts/chapters/court_routes.gd")
+const Dressing = preload("res://scripts/chapters/court_dressing.gd")
 
 const SEQ := "ch1_court/"
 const AMBER := Color("ffbd70")
@@ -362,6 +363,7 @@ static func build(game, st: Dictionary) -> void:
 	_causeway(game, root, st, ctx)
 	CourtArchitecture.build_all(game, root)
 	CourtRoutes.build_all(game, root, st, ctx)
+	Dressing.build(game, root)
 	_actors(game, root, st, ctx, d)
 	for scene in [Ware, Seats, Promise]:
 		scene.build(game, root, st, ctx)
@@ -436,7 +438,7 @@ static func _gatehouse(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> v
 		L.box(root, "viaduct_parapet", Vector3(x, 0.55, 41.7), Vector3(0.8, 1.7, 13.2), m.stone)
 		_invisible_wall(root, "viaduct_parapet_guard", Vector3(x, 2.9, 41.7), Vector3(0.8, 3.2, 13.2))
 		for z: float in [38, 45]:
-			L.box(root, "bridge_buttress", Vector3(x, -3.0, z), Vector3(2.0, 6.0, 2.6), m.dark)
+			L.box(root, "bridge_buttress", Vector3(x, -3.02, z), Vector3(2.0, 6.0, 2.6), m.dark)
 			L.box(root, "weathered_merlon", Vector3(x, 1.75, z), Vector3(1.1, 0.9, 0.9), m.stone, false)
 			L.box(root, "viaduct_arch_pier", Vector3(x, 2.8, z), Vector3(0.9, 2.0, 0.85), m.dark, false)
 	for z: float in [38, 45]:
@@ -651,7 +653,7 @@ static func _cloister(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> vo
 	L.box(root, "cloister_east", Vector3(9.3, 4.95, 24.85), Vector3(1, 10.7, 11.1), m.dark)
 	L.box(root, "cloister_south_w", Vector3(-8.4, 4.95, 29.8), Vector3(8.2, 10.7, 1), m.stone)
 	L.box(root, "cloister_south_e", Vector3(6.8, 4.95, 29.8), Vector3(6, 10.7, 1), m.stone)
-	L.box(root, "cloister_south_header", Vector3(0, 9.35, 29.8), Vector3(9.1, 1.9, 1), m.dark)
+	L.box(root, "cloister_south_header", Vector3(-0.25, 9.35, 29.8), Vector3(8.1, 1.9, 1), m.dark)
 	L.box(root, "cloister_roof", Vector3(-1.4, 10.25, 23.45), Vector3(22.6, 0.8, 14.1), m.dark)
 	var broken := _is_done(st, "cloister_breach")
 	for z: float in [19, 23, 27.5]:
@@ -724,7 +726,10 @@ static func _cistern(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 	ctx["cistern_lantern"] = lantern
 	for z: float in [-9, 0, 11]:
 		L.vaulted_rib(root, Vector3(-20, 4.6, z), 19, 6.1, m.stone, m.brass)
-		game._torch(Vector3(-28.8, 2.2, z))
+		if z == -9:
+			game._torch(Vector3(-28.2, 2.42, -8.8))
+		else:
+			game._torch(Vector3(-28.8, 2.2, z))
 	L.hanging_chain_lamp(game, root, Vector3(-23.75, 3.7, 11), 5.6, AMBER, 4.4, 11.0)
 	L.hanging_chain_lamp(game, root, Vector3(-17.8, 4.15, 0), 5.65, CISTERN_LIGHT, 3.3, 10.0)
 	L.focus_light(root, Vector3(-19.6, 5.0, 1.4), Vector3(-17.8, 0.95, -1.2), CISTERN_LIGHT, 4.2, 23.0)
@@ -746,6 +751,7 @@ static func _cistern(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 	ctx["sluice"] = sluice
 	var padlock := Node3D.new()
 	padlock.name = "sluice_padlock"
+	padlock.position = Vector3(-0.06, 0.32, 0)
 	sluice.add_child(padlock)
 	for i in 5:
 		var link := L.cylinder(padlock, "sluice_chain_link", Vector3(0.0, 0.35 + i * 0.16, 0.38), 0.06, 0.04, m.iron, false, 8)
@@ -784,10 +790,15 @@ static func _cistern(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 	L.focus_light(root, Vector3(-28.25, 5.55, -6.15), Vector3(-25.7, 3.62, -8.1), AMBER, 2.2, 22.0)
 	game._pickup(Vector3(-25.7, 3.15, -11.7), "relic_heart", "relic_heart_vaelor")
 	var mural_art: Texture2D = load("res://art/vaelor_mural.png")
-	L.add_wall_mural(game, root, "kings_edict", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-28.58, 3.85, -10.4)), Vector2(2.2, 1.6), mural_art, null, {
+	var edict := L.add_wall_mural(game, root, "kings_edict", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-28.58, 3.85, -10.4)), Vector2(2.2, 1.6), mural_art, null, {
 		"title": "THE KING'S EDICT", "writing": EDICT_TEXT, "interact_hint": "KING VAELOR'S EDICT — READ [E]",
 		"light_color": Color("ffd3a0"), "light_energy": 1.1,
 	})
+	# Set the mural lamp below the vault roof so the spotlight shines on the canvas.
+	var edict_light := edict.get_meta("focus_light") as SpotLight3D
+	if edict_light != null:
+		edict_light.position = Vector3(0, 1.3, 1.88)
+		edict_light.quaternion = Quaternion(Vector3.FORWARD, edict_light.position.direction_to(Vector3(0, -0.128, 0.12)))
 	# Drain grate (West Loop return): winched from the cistern side only.
 	L.staircase(root, "drain_steps", Vector3(-10.75, -0.8, 13.6), Vector3(-10.75, 0.0, 16.0), 1.4, m.stone, m.iron)
 	L.slab(root, "drain_threshold", Rect2(-11.7, 15.95, 1.9, 2.8), 0, m.stone)
@@ -979,10 +990,14 @@ static func _ossuary(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 		var tooth := L.box(root, "breach_jag", Vector3(brng.randf_range(21.0, 25.0), 0.8 if i < 5 else 3.2, -18.0),
 			Vector3(brng.randf_range(0.3, 0.7), brng.randf_range(0.3, 0.6), 0.95), m.dark, false)
 		tooth.rotation.z = brng.randf_range(-0.8, 0.8)
+	var skull_shape := Dressing._skull(bone, m.dark)
 	for i in 9:
-		_sphere(root, "breach_skull", Vector3(21.3 + 0.42 * i, 0.95, -17.7 + brng.randf_range(-0.1, 0.1)), 0.15, bone)
+		var skull := _sphere(root, "breach_skull", Vector3(21.3 + 0.42 * i, 0.93, -17.7 + brng.randf_range(-0.1, 0.1)), 0.15, null)
+		skull.mesh = skull_shape
+		skull.scale = Vector3.ONE * 1.55
+		skull.rotation.y = brng.randf_range(-0.6, 0.6)
 	L.box(root, "ossuary_roof", Vector3(22.95, 6.1, 0.9), Vector3(14.7, 0.7, 38.4), m.dark)
-	for pos: Vector3 in [Vector3(20.1, 3.55, -2), Vector3(26.5, 3.9, -6.1), Vector3(23, 3.65, -13.1), Vector3(19, 3.65, 8.7)]:
+	for pos: Vector3 in [Vector3(20.1, 3.55, -2), Vector3(26.5, 3.9, -4.4), Vector3(23, 3.65, -13.1), Vector3(19, 3.65, 8.7)]:
 		var lamp := L.hanging_chain_lamp(game, root, pos, 5.75 - pos.y - 0.4, CRYPT_LIGHT, 1.55, 7.8)
 		for n: Node in lamp.find_children("*", "OmniLight3D", true, false):
 			(ctx.route_lights as Array).append(n)
@@ -1118,7 +1133,9 @@ static func _basin(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> void:
 			L.pier_trim(root, Vector3(x, 0, z), .74, 5.6, m)
 			L.cylinder(root, "basin_column", Vector3(x, 2.8, z), 0.74, 5.6, m.stone, true, 12)
 			game._torch(Vector3(x * 0.88, 2.6, z))
-	var idle_rune: Material = game._material(Color("9e6941"), true)
+	# A cold seam of copper until the plate is weighted.
+	var idle_rune: StandardMaterial3D = game._material(Color("9e6941"), true)
+	idle_rune.emission_energy_multiplier = 0.4
 	var active_rune: Material = game._material(CRYPT_LIGHT, true)
 	var conduits := {}
 	for x: float in [-3.8, 3.8]:
@@ -1291,8 +1308,8 @@ static func _ward_vault(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> 
 	var padlock := Node3D.new()
 	padlock.name = "ward_vault_padlock"
 	bolt.add_child(padlock)
-	L.box(padlock, "bolt_lock_plate", Vector3(0, 0.75, 0.37), Vector3(0.24, 0.22, 0.08), m.brass, false)
-	_chalk(padlock, "C", Vector3(0, 0.75, 0.42), Vector3.ZERO, 20, Color(0.2, 0.15, 0.1, 1.0))
+	L.box(padlock, "bolt_lock_plate", Vector3(0, 0.75, -0.37), Vector3(0.24, 0.22, 0.08), m.brass, false)
+	_chalk(padlock, "C", Vector3(0, 0.75, -0.42), Vector3(0, PI, 0), 20, Color(0.2, 0.15, 0.1, 1.0))
 	padlock.visible = not opened
 	_set_hint(bolt, "BYPASS BOLT — DRAWN (COURT OF SEALS OPEN)" if opened else "BYPASS BOLT — YOUR MASTER'S MARK — UNPICK [HOLD E]", not opened, "ward_vault_bolt")
 	ctx["ward_vault_bolt"] = bolt
@@ -1408,7 +1425,7 @@ static func _causeway(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> vo
 		mist.material = mist_material
 		root.add_child(mist)
 	L.focus_light(root, shaft_source, shaft_target, CRYPT_LIGHT, 7.05, 28.0, 4.2)
-	L.focus_light(root, Vector3(-8.1, 4.7, -16.55), Vector3(-5.8, 0.95, -16.9), AMBER, 4.4, 27.0)
+	L.focus_light(root, Vector3(-8.1, 4.7, -15.0), Vector3(-5.8, 0.95, -16.9), AMBER, 4.4, 27.0)
 	game.switch_node = L.lever(root, "north_gearbox", Vector3(-5.8, 0, -16.9), m.dark, m.brass,
 		"NORTH GEARBOX — THE CRANK IS MISSING (EAST OSSUARY)")
 	game.switch_node.set_meta("lock_id", "gearbox")
@@ -1455,8 +1472,8 @@ static func _keep_facade(game, root: Node3D, st: Dictionary, ctx: Dictionary) ->
 	L.box(root, "keep_facade_e", Vector3(7.5, 10.8, -44.0), Vector3(9.0, 22.4, 4.0), m.dark)
 	L.box(root, "keep_facade_lintel", Vector3(0, 14.5, -44.0), Vector3(6.5, 15.0, 4.0), m.dark)
 	for side: float in [-1.0, 1.0]:
-		var haunch := L.box(root, "keep_door_haunch", Vector3(side * 2.2, 7.45, -42.6), Vector3(2.0, 0.9, 1.2), m.stone, false)
-		haunch.rotation.z = side * 0.42
+		var haunch := L.box(root, "keep_door_haunch", Vector3(side * 2.2, 7.45, -42.58), Vector3(2.0, 0.9, 1.2), m.stone, false)
+		haunch.rotation.z = -side * 0.42
 		L.box(root, "keep_door_jamb", Vector3(side * 3.25, 3.6, -41.85), Vector3(0.5, 7.2, 0.5), m.stone, false)
 		L.box(root, "keep_tower", Vector3(side * 12.6, 12.0, -44.0), Vector3(1.8, 24.0, 4.8), m.dark)
 		L.cone(root, "keep_tower_spire", Vector3(side * 12.6, 27.5, -44.0), 1.3, 0.06, 7.0, m.dark, 8)
@@ -1464,7 +1481,6 @@ static func _keep_facade(game, root: Node3D, st: Dictionary, ctx: Dictionary) ->
 		gable.rotation.z = -side * 0.5
 		for y: float in [5.0, 12.0]:
 			L.box(root, "keep_statue_niche", Vector3(side * 7.5, y + 1.3, -41.9), Vector3(1.3, 2.8, 0.3), m.stone, false)
-			L.cone(root, "keep_saint", Vector3(side * 7.5, y + 0.95, -41.6), 0.42, 0.18, 1.9, m.stone, 8)
 	var rose := L.cylinder(root, "keep_rose_window", Vector3(0, 14.2, -41.9), 2.1, 0.2, m.brass, false, 24)
 	rose.rotation.x = PI * 0.5
 	var glass: Material = game._material(Color("a678ff"), true)

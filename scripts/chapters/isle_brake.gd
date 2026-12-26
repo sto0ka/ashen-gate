@@ -19,6 +19,7 @@ extends RefCounted
 ## bar never comes down on anyone: it stays up while someone is under it or while
 ## Caelen is on the cradle. Skipping it all is fine. The ferry is always open.
 
+const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Story = preload("res://scripts/chapters/isle_story.gd")
 
@@ -210,6 +211,7 @@ static func _figure(root: Node3D, m: Dictionary, coat: Material, hood: Material,
 		L.box(sleeve, "hand", Vector3(0, 0, .25), Vector3(.09, .09, .1), m.skin, false)
 		L.box(fig, "boot", Vector3(side * .13, .05, .12), Vector3(.14, .1, .3), m.dark, false)
 	L.cylinder(fig, "belt", Vector3(0, .84, 0), .235, .07, m.dark, false, 8)
+	Cast.swap(fig, {"tamsin_of_reed": "tamsin", "brannoc_of_ash": "smith_brannoc", "witness_at_the_hoist": "hoist_witness"}.get(title, title), 1.68)
 	return fig
 
 
@@ -217,6 +219,7 @@ static func _crowd(root: Node3D, m: Dictionary, rt: Dictionary, st: Dictionary) 
 	var coats := [Color("2c3640"), Color("55281b"), Color("3a4026"), Color("1f3040"), Color("4a3530")]
 	for i in PEOPLE:
 		var fig := _figure(root, m, _coat(coats[i]), _coat(coats[i].darkened(.35)), "hoist_traveller", [1.12, .72, 1.08, 1.15, .98][i], .1 if i == CRATE else 0.0)
+		Cast.swap(fig, ["traveller_a", "traveller_child", "traveller_c", "traveller_d", "traveller_b"][i], 1.68)
 		var across: bool = i < int(st.brake_crossed)
 		rt.walkers.append({"node": fig, "i": i, "stage": "across" if across else "aboard", "leg": 0})
 		fig.position = _rest(i) if across else _berth(i)

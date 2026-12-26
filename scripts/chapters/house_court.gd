@@ -52,6 +52,7 @@ static func build(game, rt: Dictionary):
 	pane.emission = Color("ffb953")
 	pane.emission_energy_multiplier = 1.25
 	var ember: Material = game._material(Color("fa6236"),true)
+	var rose: Material = game._material(Color("b8423c"))
 	L.slab(root,"court",Rect2(-14,-16,28,32),0,m.floor)
 	L.slab(root,"drive",Rect2(-14,16,28,27),0,m.stone)
 	L.box(root,"south_wall",Vector3(0,3,43),Vector3(28,6,.6),m.basalt)
@@ -136,16 +137,15 @@ static func build(game, rt: Dictionary):
 			for z in [28,34]:
 				var bed := Vector3(p.x,.17,z)
 				L.box(root,"raised_bed",bed,Vector3(1.85,.34,4.7),m.basalt,true)
-				L.box(rt.past,"topiary",bed+Vector3.UP*.49,Vector3(1.66,.67,4.51),m.copper,false)
 				for j in 5:
-					L.cylinder(rt.past,"rose",bed+Vector3(.19*sin(i+j),.86,j-2),.17,.18,m.ember,false,7)
+					L.cylinder(rt.past,"rose",bed+Vector3(.19*sin(i+j),.86,j-2),.13,.13,rose,false,7)
 					L.box(rt.ash,"cinders",bed+Vector3(.2*cos(j),.21,j-2),Vector3(.64,.11,.3),m.dark,false).rotation.y=j
 		for z in [-9,9,15,30,36]:
 			var arch := L.vaulted_rib(rt.past,Vector3.ZERO,6,2.21,m.timber,m.brass)
 			arch.rotation.y = PI/2
 			arch.position=Vector3(10*side,4.6,z)
 		for z in [-10,-6,6,10]:
-			L.box(root,"arch_recess",Vector3(13.66*side,3,z),Vector3(.12,4.9,3.2),m.dark,false)
+			L.box(root,"arch_recess",Vector3(13.625*side,3,z),Vector3(.19,4.9,3.2),m.dark,false)
 			for offset in [-.68,.68]:
 				L.box(rt.past,"pane",Vector3(13.57*side,3,z+offset),Vector3(.1,3.61,1.04),pane,false)
 				L.box(rt.ash,"shard",Vector3(13.57*side,1.58,z+offset),Vector3(.11,.73,.89),m.copper,false).rotation.x=offset*.6

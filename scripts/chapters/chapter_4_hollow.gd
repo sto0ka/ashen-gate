@@ -9,6 +9,7 @@ const Patrols = preload("res://scripts/chapters/hollow_patrols.gd")
 const Passage = preload("res://scripts/chapters/bonded_passage.gd")
 const Stores = preload("res://scripts/chapters/hollow_stores.gd")
 const Telltales = preload("res://scripts/chapters/hollow_telltales.gd")
+const Dressing = preload("res://scripts/chapters/hollow_dressing.gd")
 const World = preload("res://scripts/depth/world_state.gd")
 const DISTRICTS = [Customs, Shipyard, Lockyard]
 const GATE := Vector3(0, 0, -18.5)
@@ -89,7 +90,7 @@ static func build(game, st: Dictionary) -> void:
 	})
 	L.slab(root, "threshold", Rect2(-5, 31, 10, 8), 0, m.basalt)
 	L.archway(root, "far_side", Vector3(0, 0, 37), 7, 8, 1.3, m.basalt, m.brass)
-	L.box(root, "gate_light", Vector3(0, 4, 38), Vector3(7, 8, .4), m.portal)
+	L.veil(L.box(root, "gate_light", Vector3(0, 4, 38), Vector3(7, 8, .4), m.portal))
 	Skyline.sign(root, Vector3(0, 4, 36.2), "THE KILN   •   RETURN")
 	for i in 5:
 		var x := sin(i * 1.8) * .67
@@ -97,12 +98,22 @@ static func build(game, st: Dictionary) -> void:
 		for side in [-1, 1]:
 			L.box(
 				root,
-				"wind_edge",
-				Vector3(x + side * 2.22, .02, 29.5 - 3 * i),
-				Vector3(.065, .045, 2.8),
-				m.mana,
+				"wind_kerb",
+				Vector3(x + side * 2.24, .03, 29.5 - 3 * i),
+				Vector3(.16, .06, 2.86),
+				m.iron,
 				false
 			)
+			L.cylinder(
+				root,
+				"wind_edge",
+				Vector3(x + side * 2.22, .062, 29.5 - 3 * i),
+				.018,
+				2.76,
+				m.mana,
+				false,
+				6
+			).rotation.x = PI * .5
 	# The lower net catches slips from the broken approach and the raft well.
 	L.slab(root, "quay_net", Rect2(-64, -67, 128, 109), -3.2, m.dark)
 	for x in [-63, 63]:
@@ -120,7 +131,8 @@ static func build(game, st: Dictionary) -> void:
 		L.slab(root, "high_wharf", Rect2(11 if side > 0 else -15, -2, 4, 4), LIFT, m.timber, .35)
 		L.box(root, "wharf_span", Vector3(side * 7, LIFT - .17, 0), Vector3(8, .34, 2.2), m.timber)
 		for x in [5, 9, 13]:
-			L.box(root, "wharf_beacon", Vector3(side * x, LIFT + .06, 1), Vector3(.8, .08, .1), m.mana, false)
+			L.box(root, "wharf_cleat", Vector3(side * x, LIFT + .045, 1), Vector3(.88, .09, .18), m.iron, false)
+			L.cylinder(root, "wharf_beacon", Vector3(side * x, LIFT + .095, 1), .028, .76, m.mana, false, 6).rotation.z = PI * .5
 		for end in [-1, 1]:
 			var anchor := Vector3(side * 11.6, 4.15, end * 1.65)
 			L.cylinder(root, "anchor", anchor + Vector3.UP * .48, .18, 1.15, m.brass)
@@ -177,6 +189,7 @@ static func build(game, st: Dictionary) -> void:
 	Stores.build(game, root, st)
 	Passage.build(game, root, st)
 	Telltales.build(game, root, st)
+	Dressing.build(game, root, q)
 	q.memory = st.story_world.brand_memory
 	var refresh := _on_solved.bind(root,st)
 	game.depth_bus.puzzle_solved.connect(refresh)
@@ -273,7 +286,7 @@ static func _raft(game, root: Node3D, q: Dictionary, st: Dictionary) -> void:
 	q.lantern = L.box(boat, "lantern", Vector3(0, 2.3, -1.75), Vector3(.44, .65, .44), m.ember, false)
 	q.flame = game._light(Vector3(0, 2, -1.6), AMBER, 5, 10)
 	q.flame.reparent(boat, false)
-	q.tag = Skyline.sign(boat, Vector3(0, 1.5, -1.7), "HESK")
+	q.tag = Skyline.sign(boat, Vector3(0, 1.5, -1.52), "HESK")
 	q.iron = L.box(boat, "name_iron", Vector3(0, .5, -1.25), Vector3(.75, 1, .38), m.iron, false)
 	boat.set_meta("interact_hint", "HESK RAFT   •   FROST HOLDS THE DECK")
 	_status(q, st)

@@ -71,7 +71,7 @@ const BOOTPRINT_PATH := [
 ]
 
 # Motion & gauge targets per tide phase.
-const POINTER_CALM_Y := 0.72
+const POINTER_CALM_Y := 0.70
 const POINTER_WARN_Y := 2.25
 const POINTER_RISE_Y := 4.05
 

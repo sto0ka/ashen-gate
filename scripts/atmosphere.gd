@@ -15,7 +15,7 @@ const GRADES := {
 	},
 	"ch3_kiln": {
 		"angle": Vector2(-39, 137), "key": "a5cfff", "power": 1.20, "fill": "b4bfdc", "energy": .84,
-		"fog": "82483e", "haze": 82., "mist": .005, "exposure": 1.29, "contrast": .99,
+		"fog": "6a3c38", "haze": 112., "mist": .005, "exposure": 1.29, "contrast": .99,
 		"zenith": "251b30", "horizon": "e37842", "corona": "ffa44c", "disc": 0.,
 	},
 	"bonaval": {
@@ -30,7 +30,7 @@ const GRADES := {
 	},
 	"ch5_orchard": {
 		"angle": Vector2(-24, 145), "key": "ffe1ac", "power": 1.19, "fill": "a3c9c4", "energy": .56,
-		"fog": "4d8073", "haze": 94., "mist": .004, "exposure": 1.07, "contrast": 1.01,
+		"fog": "3d655f", "haze": 122., "mist": .004, "exposure": 1.07, "contrast": 1.01,
 		"zenith": "081e30", "horizon": "ffae76", "corona": "fff1b4", "disc": .55,
 	},
 	"ch6_register": {

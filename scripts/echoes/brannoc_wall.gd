@@ -148,12 +148,19 @@ static func _build_courier(game, parent: Node3D, at: Vector3) -> void:
 	var leather: StandardMaterial3D = game._material(Color("372622"))
 	var scarf: StandardMaterial3D = game._material(Color("c39659"))
 	L.box(parent, "bench", at + Vector3(0, 0.2, -0.12), Vector3(0.55, 0.4, 0.8), m.timber, false)
+	var sitter := Node3D.new()
+	sitter.name = "courier"
+	sitter.position = at
+	parent.add_child(sitter)
+	parent = sitter
+	at = Vector3.ZERO
 	for side: float in [-1.0, 1.0]:
 		L.cylinder(parent, "boot", at + Vector3(side * 0.14, 0.26, 0.3), 0.1, 0.44, leather, false, 8)
 	L.cylinder(parent, "coat", at + Vector3(0, 0.9, 0), 0.28, 1.05, coat, false, 10)
 	L.cylinder(parent, "chest", at + Vector3(0, 1.22, 0), 0.3, 0.5, coat, false, 10)
 	L.cylinder(parent, "head", at + Vector3(0, 1.66, 0), 0.15, 0.28, skin, false, 10)
 	L.cylinder(parent, "cap", at + Vector3(0, 1.82, 0), 0.17, 0.12, scarf, false, 10)
+	preload("res://scripts/cast.gd").swap(sitter, "courier", 1.5)
 
 
 # ---------------------------------------------------------------------------

@@ -83,7 +83,6 @@ const REINFORCEMENT_SPAWNS := [
 ]
 
 # Palette (golden reeds over warm packed earth).
-const SAND := Color("8a7a58")
 const GOLD := Color("d9b34a")
 const REED := Color("e8c85a")
 const BAMBOO := Color("5f8a46")
@@ -495,11 +494,9 @@ static func _animate(st: Dictionary, rt: Dictionary, dt: float) -> void:
 	var t := float(rt.time)
 	var gust := float(st.get("gust", 0.0))
 	var windy := gust >= WINDY_AT
-	for band: Dictionary in rt.reeds:
-		for r: Dictionary in band.stems:
-			var stem: Node3D = r.node
-			if is_instance_valid(stem):
-				stem.rotation.z = float(r.lean) + sin(t * 2.2 + float(r.phase)) * (0.10 + (0.42 if windy else 0.05))
+	var straw: ShaderMaterial = rt.straw
+	straw.set_shader_parameter("clock", t)
+	straw.set_shader_parameter("swing", 0.52 if windy else 0.15)
 	var bell: Node3D = rt.get("bell")
 	if is_instance_valid(bell):
 		bell.rotation.z = sin(t * 0.9) * (0.08 + (0.30 if bool(st.get("village_alarm", false)) else 0.0))
@@ -568,11 +565,10 @@ static func _mat(color: Color, glow := 0.0, alpha := 1.0, metal := 0.0, rough :=
 static func _make_mats(game) -> Dictionary:
 	var gm: Dictionary = game.mats if game != null and game.get("mats") is Dictionary else {}
 	return {
-		"sand": _mat(SAND),
+		"sand": _sand(),
 		"stone": gm.get("stone", _mat(STONE)),
 		"timber": gm.get("timber", _mat(TIMBER)),
-		"thatch": _mat(THATCH),
-		"reed": _mat(GOLD, 0.5),
+		"thatch": preload("res://scripts/chapters/isle_dressing.gd").thatch(gm.timber) if gm.has("timber") else _mat(THATCH),
 		"gold": _mat(GOLD, 1.4),
 		"bamboo": _mat(BAMBOO),
 		"brass": gm.get("brass", _mat(BRASS, 0.0, 1.0, 0.8, 0.3)),
@@ -583,6 +579,12 @@ static func _make_mats(game) -> Dictionary:
 		"cloth": _mat(Color("7a6a55")),
 		"hat": _mat(Color("5f5340")),
 	}
+
+
+static func _sand() -> ShaderMaterial:
+	var ground := ShaderMaterial.new()
+	ground.shader = preload("res://shaders/isle_sand.gdshader")
+	return ground
 
 
 static func _omni(parent: Node3D, pos: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
@@ -643,6 +645,7 @@ static func _villager(parent: Node3D, pos: Vector3, idx: int, m: Dictionary) -> 
 	head.position = Vector3(0, 1.42, 0)
 	node.add_child(head)
 	L.cone(node, "hat", Vector3(0, 1.72, 0), 0.3, 0.06, 0.5, m.hat, 8)
+	preload("res://scripts/cast.gd").swap(node, ["islander_a", "islander_b", "islander_c"][idx % 3], [1.82, 1.68, 1.72][idx % 3])
 	return {"node": node, "phase": float(idx) * 2.1}
 
 
@@ -666,7 +669,7 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "village_east_north", Vector3(X_MAX - 0.25, WALL_H * 0.5, Z_MIN + leaf * 0.5), Vector3(0.5, WALL_H, leaf), m.stone)
 	L.box(holder, "village_east_south", Vector3(X_MAX - 0.25, WALL_H * 0.5, DOOR_Z_MAX + leaf * 0.5), Vector3(0.5, WALL_H, leaf), m.stone)
 	L.box(holder, "village_east_lintel", Vector3(X_MAX - 0.25, (DOOR_H + WALL_H) * 0.5, door_zc), Vector3(0.5, WALL_H - DOOR_H, DOOR_Z_MAX - DOOR_Z_MIN), m.stone)
-	_label(holder, Vector3(X_MAX - 0.55, DOOR_H + 0.7, door_zc), PI * 0.5, "THE ISLE OF TWO BLADES  •  WEST VILLAGE", GOLD, 30)
+	_label(holder, Vector3(X_MAX - 0.55, DOOR_H + 0.7, door_zc), -PI * 0.5, "THE ISLE OF TWO BLADES  •  WEST VILLAGE", GOLD, 30)
 
 
 static func _build_reed_house(holder: Node3D, rt: Dictionary) -> void:
@@ -766,11 +769,14 @@ static func _build_bamboo(holder: Node3D, rt: Dictionary) -> void:
 
 
 static func _build_reeds(holder: Node3D, rt: Dictionary) -> void:
-	var m: Dictionary = rt.mats
+	const Foliage = preload("res://scripts/foliage.gd")
+	var straw := Foliage.reed_material()
 	rt.reeds = []
+	rt.straw = straw
 	for bi in REED_BANDS.size():
 		var band: Rect2 = REED_BANDS[bi]
-		var entry := {"min": Vector2(band.position.x, band.position.y), "max": Vector2(band.end.x, band.end.y), "stems": []}
+		var entry := {"min": Vector2(band.position.x, band.position.y), "max": Vector2(band.end.x, band.end.y)}
+		var plots := {}
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 1742 + bi * 977
 		var step := 1.15
@@ -781,10 +787,37 @@ static func _build_reeds(holder: Node3D, rt: Dictionary) -> void:
 				var pos := Vector3(x + rng.randf_range(-0.2, 0.2), 0, z + rng.randf_range(-0.2, 0.2))
 				if not _in_house(pos):
 					var h := rng.randf_range(2.2, 3.2)
-					var stem := L.cone(holder, "village_reed", pos + Vector3(0, h * 0.5, 0), 0.09, 0.015, h, m.reed, 5)
-					entry.stems.append({"node": stem, "lean": rng.randf_range(-0.22, 0.22), "phase": rng.randf() * TAU})
+					# Leaves spread a metre, so the outer rows stand clear of the walls.
+					var foot := Vector3(clampf(pos.x, X_MIN + 1.6, X_MAX - 1.1), 0, clampf(pos.z, Z_MIN + 1.6, Z_MAX - 1.6))
+					var plot := Vector2i(floori(foot.x / 7.0), floori(foot.z / 7.0))
+					if not plots.has(plot):
+						plots[plot] = []
+					# The shader bends each clump: lean, phase, height over width.
+					plots[plot].append([Transform3D(Basis.from_scale(Vector3(1.5, h, 1.5)), foot), Color(rng.randf_range(-0.22, 0.22), rng.randf() * TAU, h / 1.5)])
 				z += step
 			x += step
+		for plot: Vector2i in plots:
+			var batch := MultiMesh.new()
+			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.use_custom_data = true
+			batch.mesh = Foliage.reed_clump()
+			batch.instance_count = plots[plot].size()
+			var room := AABB(plots[plot][0][0].origin, Vector3.ZERO)
+			for i in batch.instance_count:
+				var foot: Vector3 = plots[plot][i][0].origin
+				room = room.merge(AABB(foot - Vector3(.6, 0, .6), Vector3(1.2, plots[plot][i][0].basis.y.length(), 1.2)))
+				batch.set_instance_transform(i, plots[plot][i][0])
+				batch.set_instance_custom_data(i, plots[plot][i][1])
+			var bed := MultiMeshInstance3D.new()
+			bed.name = "village_reeds"
+			bed.multimesh = batch
+			bed.material_override = straw
+			bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			bed.custom_aabb = room
+			bed.set_meta("dresses_walls", true)
+			bed.extra_cull_margin = 2.0
+			bed.visibility_range_end = 44.0
+			holder.add_child(bed)
 		rt.reeds.append(entry)
 
 

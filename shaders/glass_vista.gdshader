@@ -34,8 +34,8 @@ uniform vec3 u_violet : source_color = vec3(0.62, 0.24, 1.00);
 uniform vec3 u_amber : source_color = vec3(1.00, 0.68, 0.24);
 uniform vec3 u_gold_free : source_color = vec3(1.00, 0.88, 0.56);
 uniform vec3 u_emergency : source_color = vec3(1.00, 0.14, 0.10);
-uniform vec3 u_haze_midnight : source_color = vec3(0.032, 0.046, 0.095);
-uniform vec3 u_haze_horizon : source_color = vec3(0.115, 0.068, 0.175);
+uniform vec3 u_haze_midnight : source_color = vec3(0.055, 0.068, 0.128);
+uniform vec3 u_haze_horizon : source_color = vec3(0.165, 0.105, 0.245);
 
 varying vec3 v_world_pos;
 varying vec3 v_world_nrm;
@@ -272,13 +272,14 @@ void fragment() {
 	float top_rim = clamp(wn.y * 0.5 + 0.5, 0.0, 1.0) * fresnel;
 	ambient_bounce += vec3(0.14, 0.20, 0.34) * top_rim * (0.18 + u_blackout * 0.22);
 
-	// Distance atmospheric haze tuned cleanly for camera far = 180m.
+	// Distance atmospheric haze tuned cleanly for camera far = 180m:
+	// nearer things stay darker and sharper, farther towers recede lighter and hazier.
 	float cam_dist = length(v_world_pos - CAMERA_POSITION_WORLD);
-	float dist_haze = smoothstep(54.0, 168.0, cam_dist) * 0.56 * u_haze_strength;
-	float abyss_haze = (1.0 - smoothstep(-22.0, 2.0, v_world_pos.y)) * 0.52 * u_haze_strength;
-	float haze = clamp(max(dist_haze, abyss_haze), 0.0, 0.66);
+	float dist_haze = smoothstep(46.0, 160.0, cam_dist) * 0.66 * u_haze_strength;
+	float abyss_haze = (1.0 - smoothstep(-22.0, 2.0, v_world_pos.y)) * 0.56 * u_haze_strength;
+	float haze = clamp(max(dist_haze, abyss_haze), 0.0, 0.72);
 
-	vec3 haze_col = mix(u_haze_midnight, u_haze_horizon, smoothstep(-10.0, 62.0, v_world_pos.y) * 0.65);
+	vec3 haze_col = mix(u_haze_midnight, u_haze_horizon, smoothstep(-10.0, 62.0, v_world_pos.y) * 0.72);
 	haze_col += mix(u_magenta, u_cyan, clamp(-v_world_pos.x * 0.008 + 0.5, 0.0, 1.0)) * 0.075 * neon_alive;
 	haze_col = mix(haze_col, vec3(0.018, 0.024, 0.044), u_blackout * 0.72);
 	haze_col = mix(haze_col, vec3(0.075, 0.125, 0.205), free_boost * 0.42);
@@ -287,6 +288,6 @@ void fragment() {
 	METALLIC = metal * (1.0 - haze * 0.55);
 	ROUGHNESS = mix(rough, 0.88, haze * 0.68);
 	SPECULAR = mix(0.62, 0.86, rain_sheen);
-	// Keep neon & lit windows punching vividly through the rainy midnight haze!
-	EMISSION = emission * (1.0 - haze * 0.18) + ambient_bounce * (1.0 - haze * 0.35) + haze_col * haze * 0.16;
+	// Soften far window & neon intensity into the haze so foreground reads crisper than the far skyline.
+	EMISSION = emission * (1.0 - haze * 0.48) + ambient_bounce * (1.0 - haze * 0.42) + haze_col * haze * 0.24;
 }

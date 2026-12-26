@@ -84,15 +84,10 @@ static func build(game, st: Dictionary):
 	)
 	for side in [-1, 1]:
 		L.cylinder(root, "ladder", SURFACE + Vector3(.64, 3, side * .73), .074, 6, game.mats.brass)
+	var rung_frames: Array[Transform3D] = []
 	for i in 15:
-		L.box(
-			root,
-			"rung",
-			SURFACE + Vector3(.64, i * .4 + .15, 0),
-			Vector3(.13, .11, 1.46),
-			game.mats.iron,
-			false
-		)
+		rung_frames.append(Transform3D(Basis.from_scale(Vector3(.13, .11, 1.46)), SURFACE + Vector3(.64, i * .4 + .15, 0)))
+	L.instances(root, "surface_ladder_rungs", BoxMesh.new(), game.mats.iron, rung_frames).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	r.surface = Sign.sign(
 		root, SURFACE + Vector3.UP * 2.62, "↑  GREY REACH" if st.relay_home else "↑  SURFACE CLOSED"
 	)
@@ -110,6 +105,7 @@ static func build(game, st: Dictionary):
 	Tram.build(game, root, st, r)
 	for part in PARTS.values():
 		part.build(game, root, st)
+	preload("res://scripts/chapters/relay_dressing.gd").build(game, root, st, r)
 	for i in GATES.size():
 		var spec: Array = GATES[i]
 		var frame := Node3D.new()
@@ -125,7 +121,9 @@ static func build(game, st: Dictionary):
 				L.box(leaf, "brace", Vector3(x, 0, 0), Vector3(.12, 6, .58), game.mats.brass, false)
 		for side in [-1, 1]:
 			L.box(frame, "runner", Vector3(side * 3.78, 3, 0), Vector3(.43, 6.8, .85), game.mats.iron)
-		var light := L.box(frame, "signal", Vector3(0, 4, 0), Vector3(4, .18, 1), r.lit, false)
+		L.box(frame, "signal_housing", Vector3(0, 4.14, 0), Vector3(4.2, .24, .72), game.mats.iron, false)
+		var light := L.cylinder(frame, "signal", Vector3(0, 3.94, 0), .13, 3.85, r.lit, false, 10)
+		light.rotation.z = PI * .5
 		Sign.sign(frame, Vector3(0, 3.53, .52), spec[2])
 		var open: bool = st[spec[0]]
 		r.gates.append({"leaf": leaf, "light": light, "open": open})

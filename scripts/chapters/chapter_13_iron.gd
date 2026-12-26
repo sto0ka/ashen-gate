@@ -9,6 +9,7 @@ const Chapel = preload("res://scripts/chapters/iron_engine.gd")
 const Vista = preload("res://scripts/chapters/iron_vista.gd")
 const Sleeper = preload("res://scripts/chapters/iron_sleeper.gd")
 const Heat = preload("res://scripts/chapters/iron_heat.gd")
+const Dressing = preload("res://scripts/chapters/iron_dressing.gd")
 const RETURN := Vector3(0,0,33)
 const ARRIVAL := Vector3(0,.08,29)
 const CHECKS := {"freight_done":"Steam restored","engine_done":"The last ticket","engine_stopped":"Hoarfrost Halt"}
@@ -55,7 +56,8 @@ static func build(game,st: Dictionary):
 			for end in [-1,1]:
 				L.cylinder(root,"coupler_lamp",Vector3(side*2.42,1.77,z+end*1.8),.12,.53,game._material(Color("ffbc65"),true))
 	rt.door = L.box(root,"steam_lock",Vector3(0,2.1,-31.75),Vector3(5,4.2,.28),game.mats.copper)
-	rt.sign = Signs.sign_at(root,Vector3(0,2.13,-31.59),"NO PRESSURE  •  CHECK THE BOILER",0,.0046)
+	Dressing.build(game,root,rt.door)
+	rt.sign = Signs.sign_at(root,Vector3(0,2.13,-31.33),"NO PRESSURE  •  CHECK THE BOILER",0,.0046)
 	var marker := Marker3D.new()
 	root.add_child(marker)
 	marker.position = ARRIVAL

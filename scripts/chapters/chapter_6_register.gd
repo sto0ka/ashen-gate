@@ -87,7 +87,7 @@ static func build(game, st: Dictionary):
 	L.cylinder(root, "mail_pillar", MAIL + Vector3.UP * 1.55, .24, 3.1, game.mats.brass, true)
 	L.box(root, "mail_box", MAIL + Vector3.UP * 1.35, Vector3(.96, 1.18, 1.2), game.mats.iron)
 	L.box(root, "slot", MAIL + Vector3(-.51, 1.5, 0), Vector3(.06, .16, .83), game.mats.portal, false)
-	r.mail_sign = Sign.sign(root, MAIL + Vector3.UP * 2.52, "MAIL   •   OFF DUTY")
+	r.mail_sign = Sign.sign(root, MAIL + Vector3.UP * 3.42, "MAIL   •   OFF DUTY")
 	if "register_home" in game.story_flags:
 		r.mail_sign.text = "MAIL   •   THE LONG RELAY"
 	Garden.build(game, root, st, r)
@@ -98,9 +98,9 @@ static func build(game, st: Dictionary):
 		L.box(root, "press_jamb", Vector3(side * 3.9, 2.3, -31.45), Vector3(.45, 4.6, 1.7), m.brass)
 		L.box(root, "rail", Vector3(side * 3.9, .65, -27), Vector3(.2, 1.3, 10), m.brass)
 		L.box(root, "rail", Vector3(24, .65, side * 3.9), Vector3(4, 1.3, .2), m.brass)
-		game._light(Vector3(side * 3.5, 3, -27), Color("ff5f21"), 3.5, 8)
+		game._light(Vector3(side * 3.5, 3, -26.4), Color("ff5f21"), 3.5, 8)
 	r.gate = L.box(root, "warrant", GATE + Vector3.UP * 4, Vector3(8, 8, .65), m.iron)
-	Sign.sign(r.gate, Vector3(0, -1, .42), "WARRANT SEALED   •   REVERSE THE INDEXES")
+	Sign.sign(r.gate, Vector3(0, -1, .5), "WARRANT SEALED   •   REVERSE THE INDEXES")
 	for i in range(-4, 5):
 		L.box(r.gate, "rib", Vector3(i * .87, 0, .36), Vector3(.11, 8, .12), m.brass, false)
 	r.gate.position.y = 13 if st.index_done else 4

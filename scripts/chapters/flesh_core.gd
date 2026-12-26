@@ -53,6 +53,7 @@ extends RefCounted
 ## (named only if public). State is JSON-safe, prefixed core_, read with
 ## defaults; runtime refs live in the build root's metadata (game.level_root).
 
+const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 
@@ -1025,7 +1026,8 @@ static func _build_valve(root: Node3D, rt: Dictionary) -> void:
 		leaflets.append(pivot)
 	L.box(root, "core_key_plate", Vector3(face - 0.04, 1.4, c.z), Vector3(0.05, 0.8, 1.2), m.iron, false)
 	rt.plate_label = _label(root, Vector3(face - 0.12, 1.05, c.z), -PI * 0.5, "MOTHER VALVE", BRASS, 24)
-	_label(root, Vector3(face - 0.12, 4.18, c.z), -PI * 0.5, "MOTHER VALVE", SINEW, 34)
+	# Just above the valve frame, clear of the vault-rib springing overhead.
+	_label(root, Vector3(face - 0.12, 3.55, c.z), -PI * 0.5, "MOTHER VALVE", SINEW, 34)
 	_omni(root, Vector3(face - 1.6, 2.8, c.z), Color("ffba62"), 1.9, 11.0)
 
 
@@ -1062,10 +1064,13 @@ static func _build_people(root: Node3D, rt: Dictionary) -> void:
 		L.cylinder(root, "tender_cuff", cuff_p, 0.15, 0.14, m.brass, false, 8)
 		L.cylinder(root, "tender_joint", elbow_p, 0.16, 0.22, m.brass, false, 8)
 		L.cylinder(root, "tender_flange", roof_p, 0.22, 0.16, m.iron, false, 8)
+	Cast.swap(tender, "tender", 1.66)
 	rt.tender = tender
 	rt.assessor = _figure(root, "Assessor", ASSESSOR, 1.85, m.watch, m, ASSESSOR_USE)
+	Cast.swap(rt.assessor, "assessor", 1.88)
 	var guard := _figure(root, "Guard", GUARD, 1.9, m.watch, m, ENTRY)
 	L.cylinder(guard, "pike", Vector3(0.35, 1.3, 0.1), 0.03, 2.6, m.iron)
+	Cast.swap(guard, "watch_guard", 2.3)
 	rt.guard = guard
 	rt.mark_tender = L.box(root, "mark_tender", TENDER + Vector3(0, 2.3, 0), Vector3(0.14, 0.14, 0.14), m.marker, false)
 	rt.mark_assessor = L.box(root, "mark_assessor", ASSESSOR + Vector3(0, 2.5, 0), Vector3(0.14, 0.14, 0.14), m.marker, false)

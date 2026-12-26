@@ -60,7 +60,7 @@ static func build(game,root: Node3D,st: Dictionary):
 		for z in [17,22,27,32,37]:
 			L.box(root,"post",Vector3(side*11.82,2.40,z),Vector3(.28,4.04,.14),m.brass,false)
 		L.box(root,"header",Vector3(side*11.82,4.46,27),Vector3(.28,.12,22),m.brass,false)
-		L.box(root,"rim",Vector3(side*11.82,.41,27),Vector3(.36,.08,22),m.brass,false)
+		L.box(root,"rim",Vector3(side*11.82,.41,27),Vector3(.32,.08,22),m.brass,false)
 		L.box(root,"front",Vector3(side*7.75,4,-15.8),Vector3(8.5,8,.4),m.basalt)
 		L.box(root,"track",Vector3(side*2.1,.013,10),Vector3(.12,.02,52),m.brass,false)
 		for z in [-2.12,2.12]:

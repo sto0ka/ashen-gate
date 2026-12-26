@@ -230,7 +230,7 @@ static func _pulpit(game, root: Node3D) -> void:
 	var horn := L.cone(root, "orrun_speaking_horn", Vector3(PULPIT.x + 0.6, DECK_Y + 1.35, rect.position.y + 0.3), 0.07, 0.32, 0.7, m.brass, 12)
 	horn.rotation.x = -PI * 0.5
 	_beam(root, "speaking_pipe", Vector3(PULPIT.x + 0.6, DECK_Y + 1.35, rect.position.y + 0.65), Vector3(PULPIT.x + 0.6, -0.3, rect.position.y + 0.65), 0.05, m.brass)
-	L.cylinder(root, "foreman_whistle", Vector3(PULPIT.x - 0.95, DECK_Y + 1.5, rect.position.y + 0.04), 0.03, 0.14, m.brass, false, 6).rotation.z = PI * 0.5
+	L.cylinder(root, "foreman_whistle", Vector3(PULPIT.x - 0.95, DECK_Y + 1.13, rect.position.y - 0.05), 0.03, 0.14, m.brass, false, 6).rotation.z = PI * 0.5
 	game._light(Vector3(PULPIT.x, DECK_Y + 2.0, rect.get_center().y), Color("ffd9a8"), 1.4, 5.0)
 	game._pickup(Vector3(PULPIT.x + 0.55, DECK_Y + 0.55, rect.get_center().y), "mana", "kiln_pulpit_mana")
 	_inspectable(game, root, "orrun_pour_log", Vector3(PULPIT.x, DECK_Y, BZ - DECK_HALF - 0.4), PULPIT_TITLE,

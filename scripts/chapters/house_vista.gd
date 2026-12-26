@@ -112,7 +112,7 @@ static func _tower(parent: Node3D, name_: String, pos: Vector3, width: float, he
 	L.box(t, "shaft", Vector3(0, height * 0.5, 0), Vector3(width, height, width), stone, false)
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
-			L.box(t, "quoin", Vector3(sx * (width * 0.5 - 0.18), height * 0.5, sz * (width * 0.5 - 0.18)), Vector3(0.34, height, 0.34), trim, false)
+			L.box(t, "quoin", Vector3(sx * (width * 0.5 - 0.18), height * 0.5 - 0.005, sz * (width * 0.5 - 0.18)), Vector3(0.34, height - 0.03, 0.34), trim, false)
 	L.box(t, "corbel", Vector3(0, height - 0.15, 0), Vector3(width + 0.7, 0.5, width + 0.7), trim, false)
 	L.box(t, "band", Vector3(0, height + 0.35, 0), Vector3(width + 0.4, 0.45, width + 0.4), stone, false)
 	var cap := L.cone(t, "cap", Vector3(0, height + 2.2, 0), width * 0.82, 0.05, 3.8, roof, 4)
@@ -372,13 +372,13 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	var energy_today: Array[float] = []
 	lights_yest.append(_light(era_yest, Vector3(0, 34, -70), Color("ffb968"), 1.6, 60)); energy_yest.append(1.6)
 	lights_yest.append(_light(era_yest, Vector3(0, 9, 30), Color("ff9a55"), 1.1, 45)); energy_yest.append(1.1)
-	lights_yest.append(_light(era_yest, Vector3(-20, 17, 30), Color("ffc075"), 1.0, 18)); energy_yest.append(1.0)
-	lights_yest.append(_light(era_yest, Vector3(20, 17, 30), Color("ffc075"), 1.0, 18)); energy_yest.append(1.0)
+	lights_yest.append(_light(era_yest, Vector3(-20, 17, 34.5), Color("ffc075"), 1.0, 18)); energy_yest.append(1.0)
+	lights_yest.append(_light(era_yest, Vector3(20, 17, 34.5), Color("ffc075"), 1.0, 18)); energy_yest.append(1.0)
 	lights_today.append(_light(era_today, Vector3(0, 44, -70), Color("88baff"), 1.1, 70)); energy_today.append(1.1)
 	lights_today.append(_light(era_today, Vector3(0, 9, 30), Color("6892cc"), 0.6, 45)); energy_today.append(0.6)
-	lights_today.append(_light(era_today, Vector3(0, 22, -82), Color("ff6e38"), 1.0, 32)); energy_today.append(1.0)
-	lights_today.append(_light(era_today, Vector3(-20, 17, 30), Color("88baff"), 0.5, 16)); energy_today.append(0.5)
-	lights_today.append(_light(era_today, Vector3(20, 17, 30), Color("88baff"), 0.5, 16)); energy_today.append(0.5)
+	lights_today.append(_light(era_today, Vector3(0, 22, -72), Color("ff6e38"), 1.0, 32)); energy_today.append(1.0)
+	lights_today.append(_light(era_today, Vector3(-20, 17, 34.5), Color("88baff"), 0.5, 16)); energy_today.append(0.5)
+	lights_today.append(_light(era_today, Vector3(20, 17, 34.5), Color("88baff"), 0.5, 16)); energy_today.append(0.5)
 
 	# Window instancing (one MultiMesh per material, toggled per era).
 	var warm_mi := _panes(holder, "warm_windows", win_warm, warm_win)

@@ -28,6 +28,7 @@ extends RefCounted
 ## interact(game,use:=false) -> String, guide(st) -> {text<=42,target},
 ## status(st) -> String. The parent owns the gate at GATE, the guide until
 ## witness_done, checkpoints and the return to FERRY.
+const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
@@ -158,6 +159,7 @@ static func _build_keeper(game,root: Node3D,m: Dictionary,rt: Dictionary):
 	hands.position = Vector3(0,.95,.26)
 	L.box(hands,"isle_rope",Vector3(0,0,.1),Vector3(.5,.04,.04),m.timber,false)
 	L.box(hands,"isle_hands",Vector3(0,-.02,.02),Vector3(.3,.08,.1),m.skin,false)
+	Cast.swap(fig, "ferry_keeper", 1.5)
 	rt.splice = hands
 	# A coil, a lantern on a pole and four crew knots that drop away once
 	# Reed House is done.
@@ -250,6 +252,7 @@ static func _build_site(game,root: Node3D,m: Dictionary,rt: Dictionary):
 	w.scale = Vector3(1.,.78,1.)
 	L.box(w,"isle_scabbard",Vector3(.3,.5,.1),Vector3(.06,.9,.08),m.dark,false).rotation.z=.5
 	S._ring(w,Vector3(0,1.62,0),.14,m.rust,.02)
+	Cast.swap(w, "last_witness", 1.55)
 	rt.witness = w
 	var light := OmniLight3D.new()
 	light.light_color = Color("f0c39a")

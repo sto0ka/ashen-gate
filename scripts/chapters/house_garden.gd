@@ -522,8 +522,12 @@ static func _make_mats(game) -> Dictionary:
 	warm_brick.roughness = 0.76
 
 	var char_stone: StandardMaterial3D = gm.basalt.duplicate()
-	char_stone.albedo_color = Color("3a383c")
+	char_stone.albedo_color = Color("625e60")
 	char_stone.roughness = 0.84
+
+	var burnt_paving: StandardMaterial3D = gm.stone.duplicate()
+	burnt_paving.albedo_color = Color("77726f")
+	burnt_paving.roughness = 0.8
 
 	var char_wood: StandardMaterial3D = gm.timber.duplicate()
 	char_wood.albedo_color = CHAR_DARK
@@ -633,6 +637,7 @@ static func _make_mats(game) -> Dictionary:
 		"marble": marble,
 		"marble_gold": marble_gold,
 		"warm_brick": warm_brick,
+		"burnt_paving": burnt_paving,
 		"char_stone": char_stone,
 		"char_wood": char_wood,
 		"loam_wet": loam_wet,
@@ -673,7 +678,7 @@ static func _build_shell(shared: Node3D, past: Node3D, today: Node3D, m: Diction
 	# Decorative inlaid floor runners along the main conservatory axes
 	L.box(past, "walkway_main_past", Vector3(31.0, 0.015, 0.0), Vector3(30.0, 0.03, 3.8), m.marble_gold, false)
 	L.box(past, "walkway_cross_past", Vector3(29.0, 0.015, 0.0), Vector3(3.8, 0.03, 24.0), m.marble_gold, false)
-	L.box(today, "walkway_main_today", Vector3(31.0, 0.012, 0.0), Vector3(30.0, 0.025, 3.8), m.char_stone, false)
+	L.box(today, "walkway_main_today", Vector3(31.0, 0.012, 0.0), Vector3(30.0, 0.025, 3.8), m.burnt_paving, false)
 
 	# West perimeter wall (x = 14.0..14.6) with open threshold at z = -3..3, y = 0..4.2
 	var wx := X_MIN + 0.3
@@ -728,7 +733,7 @@ static func _build_shell(shared: Node3D, past: Node3D, today: Node3D, m: Diction
 static func _build_rose_window(shared: Node3D, past: Node3D, today: Node3D, m: Dictionary, center: Vector3) -> void:
 	for i in 12:
 		var ang := TAU * float(i) / 12.0
-		var spoke := L.box(shared, "rose_spoke_%d" % i, center + Vector3(0.0, cos(ang) * 1.4, sin(ang) * 1.4), Vector3(0.14, 2.8, 0.1), m.brass, false)
+		var spoke := L.box(shared, "rose_spoke_%d" % i, center + Vector3(0.0, cos(ang) * 1.4, sin(ang) * 1.4), Vector3(0.10, 2.8, 0.1), m.brass, false)
 		spoke.rotation.x = ang
 		var past_mat: Material = m.glass_sunset if i % 3 == 0 else (m.glass_rose if i % 3 == 1 else m.glass_emerald)
 		var pane_p := L.box(past, "rose_pane_p_%d" % i, center + Vector3(0.04, cos(ang) * 1.75, sin(ang) * 1.75), Vector3(0.07, 1.35, 0.72), past_mat, false)
@@ -859,8 +864,8 @@ static func _build_fountain_and_gardens(shared: Node3D, past: Node3D, today: Nod
 				roses.append(Transform3D(Basis.IDENTITY.scaled(Vector3(0.18, 0.16, 0.18)), bc + Vector3(ox, 0.42 + h, oz)))
 			elif k % 5 == 0:
 				golds.append(Transform3D(Basis.IDENTITY.scaled(Vector3(0.16, 0.16, 0.16)), bc + Vector3(ox, 0.40 + h, oz)))
-			var thorn_b := Basis.from_euler(Vector3(0.55 * sin(ang), ang * 1.5, 0.65 * cos(ang)))
-			thorns.append(Transform3D(thorn_b.scaled_local(Vector3(0.08, 0.55 + h * 0.4, 0.08)), bc + Vector3(ox, 0.48, oz)))
+			var thorn_b := Basis.from_euler(Vector3(0.3 * sin(ang), ang * 1.5, 0.3 * cos(ang)))
+			thorns.append(Transform3D(thorn_b.scaled_local(Vector3.ONE * (0.6 + h * 0.6)), bc + Vector3(ox, 0.28, oz)))
 
 	# Hanging ivy drapes along the colonnade piers in Yesterday
 	for rx: float in [23.0, 28.5, 34.0, 39.5]:
@@ -878,10 +883,16 @@ static func _build_fountain_and_gardens(shared: Node3D, past: Node3D, today: Nod
 		var sb := Basis.from_euler(Vector3(0.0, float(s) * 1.13, 0.0))
 		shards.append(Transform3D(sb.scaled_local(Vector3(0.32, 0.02, 0.18)), Vector3(sx, 0.02, sz)))
 
-	L.instances(past, "garden_foliage", BoxMesh.new(), m.foliage, leaves)
-	L.instances(past, "garden_roses", SphereMesh.new(), m.rose_bloom, roses)
-	L.instances(past, "garden_golds", SphereMesh.new(), m.gold_bloom, golds)
-	L.instances(today, "garden_thorns", BoxMesh.new(), m.char_wood, thorns)
+	const Foliage = preload("res://scripts/foliage.gd")
+	L.instances(past, "garden_foliage", Foliage.crown(12), Foliage.material(Color("7d9a48"), Color("213a22")), leaves)
+	var bloom := SphereMesh.new()
+	bloom.radial_segments = 12
+	bloom.rings = 5
+	L.instances(past, "garden_roses", bloom, m.rose_bloom, roses)
+	L.instances(past, "garden_golds", bloom, m.gold_bloom, golds)
+	var brambles := L.instances(today, "garden_thorns", Foliage.snag(1, true), m.char_wood, thorns)
+	brambles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	brambles.visibility_range_end = 34.0
 	L.instances(today, "garden_glass_shards", BoxMesh.new(), m.glass_moon, shards)
 
 	# Era-specific solid spatial obstacles (for real tactile contrast & can_shift testing):
@@ -1156,7 +1167,7 @@ static func _build_secret_vault(shared: Node3D, past: Node3D, today: Node3D, m: 
 	# Shared vault enclosure: x = 18.0..26.5, z = -15.4..-9.5, height = 4.6
 	L.box(shared, "vault_wall_w", Vector3(18.0, 2.3, -12.45), Vector3(0.5, 4.6, 6.1), m.warm_brick, true)
 	L.box(shared, "vault_wall_e", Vector3(26.5, 2.3, -12.45), Vector3(0.5, 4.6, 6.1), m.warm_brick, true)
-	L.slab(shared, "vault_roof", Rect2(18.0, -15.4, 8.5, 6.2), 4.6, m.dark, 0.45)
+	L.slab(shared, "vault_roof", Rect2(18.02, -15.38, 8.46, 6.14), 4.6, m.dark, 0.45)
 
 	# South partition wall at z = -9.5 with a 2.6m doorway bay (x = 21.0..23.6, y = 0..2.8)
 	L.box(shared, "vault_south_w", Vector3(19.5, 2.3, -9.5), Vector3(3.0, 4.6, 0.6), m.warm_brick, true)

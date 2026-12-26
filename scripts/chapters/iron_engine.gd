@@ -39,6 +39,7 @@ extends RefCounted
 ## JSON-safe, prefixed engine_, read with defaults; runtime refs live in the
 ## build root's metadata (game.level_root).
 
+const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Trim = preload("res://scripts/chapters/cathedral_crossing.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
@@ -674,7 +675,7 @@ static func _build_shell(root: Node3D, rt: Dictionary) -> void:
 	var zc := (Z_MIN + Z_MAX) * 0.5
 	var zl := Z_MAX - Z_MIN
 	L.slab(root, "engine_floor", Rect2(X_MIN, Z_MIN, X_MAX - X_MIN, zl), 0.0, m.floor, 0.6)
-	L.box(root, "aisle_runner", Vector3(0, 0.01, zc + 1.0), Vector3(1.6, 0.02, zl - 6.0), m.cloth, false)
+	L.box(root, "aisle_runner", Vector3(0, 0.01, zc + 1.0), Vector3(1.6, 0.02, zl - 6.0), preload("res://scripts/chapters/iron_dressing.gd").weave(0, Vector2(.8, 13.0), "2f2438", "121524"), false)
 	for side: float in [-1.0, 1.0]:
 		var x := side * 5.8
 		# Side walls: solid below the sill and above the head, glass between.
@@ -808,11 +809,12 @@ static func _build_people(root: Node3D, rt: Dictionary) -> void:
 	var cond := _figure(root, "Conductor", CONDUCTOR, 1.9, m.cassock, m)
 	L.cylinder(cond,"cap",Vector3(0,1.89,0),.261,.16,m.dark_iron)
 	L.cylinder(cond,"braid",Vector3(0,1.84,.04),.28,.03,m.brass)
+	Cast.swap(cond, "conductor", 1.98)
 	rt.conductor = cond
-	_figure(root, "Stoker", WITNESSES.stoker.at, 1.8, m.coat, m)
-	_figure(root, "Mother", WITNESSES.widow.at, 1.7, m.cloth, m, true)
-	_figure(root, "Child", WITNESSES.widow.at + Vector3(0.7, 0, 0.1), 1.1, m.coat, m, true)
-	_figure(root, "Cantor", WITNESSES.cantor.at, 1.8, m.cassock, m, true)
+	Cast.swap(_figure(root, "Stoker", WITNESSES.stoker.at, 1.8, m.coat, m), "stoker", 1.82)
+	Cast.swap(_figure(root, "Mother", WITNESSES.widow.at, 1.7, m.cloth, m, true), "mother", 1.32)
+	Cast.swap(_figure(root, "Child", WITNESSES.widow.at + Vector3(0.7, 0, 0.1), 1.1, m.coat, m, true), "train_child", .98)
+	Cast.swap(_figure(root, "Cantor", WITNESSES.cantor.at, 1.8, m.cassock, m, true), "cantor_train", 1.38)
 	L.cylinder(root, "whistle_cord", WITNESSES.cantor.at + Vector3(-0.6, 4.0, 0), 0.03, 5.6, m.wood)
 	for w: String in WITNESS_ORDER:
 		rt["mark_" + w] = L.box(root, "mark_" + w, WITNESSES[w].at + Vector3(0, 2.4, 0), Vector3(0.14, 0.14, 0.14), m.marker, false)

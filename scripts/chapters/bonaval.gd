@@ -253,7 +253,7 @@ static func _crossing(game, abbey: Node3D, room: Dictionary, m: Dictionary) -> v
 		game._light(point + Vector3.UP * 2.2, AMBER, 2.3, 6)
 	game._light(Vector3(28, 2.6, 32), AMBER, 3.2, 8)
 	_sign(abbey, Vector3(28, 2.36, 34.9), PI, "SINGERS’ STAIR", AMBER)
-	_sign(abbey, ROPE + Vector3.UP * 2.4, 0, "SECOND HOUR   •   THE FIRE", BLUE)
+	_sign(abbey, ROPE + Vector3(0, 2.4, 0.06), 0, "SECOND HOUR   •   THE FIRE", BLUE)
 	_sign(abbey, Vector3(25, 2.98, 12.6), 0, "FOUNDRY   •   BELL ABOVE", AMBER)
 	(
 		game

@@ -17,14 +17,23 @@ void vertex() {
     VERTEX.x += .07*height*sin(base.y+clock*2.);
 }
 void fragment() {
-    float width = abs(UV.x-.5)*2.;
-    float plume = smoothstep(.68,.75,height);
-    float edge = mix(.23,1.-abs(height-.84)*5.,plume);
-    if (width > edge+.065*sin(height*160.)) discard;
-    vec3 straw = mix(vec3(.075,.069,.013),vec3(.56,.35,.062),height);
-    vec3 seed = mix(vec3(.52,.26,.043),vec3(.95,.75,.41),gold);
+    // A thin stalk under a feathered plume, combed downwind.
+    float across = (UV.x-.5)*2.;
+    float width = abs(across);
+    float along = clamp((height-.56)/.43,0.,1.);
+    float plume = step(.56,height);
+    float hair = height*88.-width*11.;
+    float strand = mix(fract(sin(floor(hair)*91.7+gold*40.)*4375.5),fract(sin(floor(hair*.31+sign(across)*.5)*47.3)*917.5),.45);
+    float feather = sin(pow(along,.72)*3.14159)*(.32+.62*strand);
+    float leaf = smoothstep(.10,.30,height)*(1.-smoothstep(.34,.56,height))*step(0.,across*(gold-.5));
+    float edge = max(mix(.11,feather,plume), leaf*(.75-abs(height-.30)*2.6));
+    if (width > edge) discard;
+    vec3 straw = mix(vec3(.045,.050,.014),vec3(.36,.25,.055),height);
+    vec3 seed = mix(vec3(.30,.17,.045),vec3(.62,.47,.24),gold);
+    seed *= mix(.62,1.12,strand)*mix(.8,1.1,1.-width);
     ALBEDO = mix(straw,seed,plume);
-    EMISSION = seed*plume*(.09+.18*gale);
-    NORMAL = normalize(vec3(0.,.8,.4));
+    EMISSION = seed*plume*(.05+.14*gale);
+    NORMAL = normalize(vec3(across*.5,.8,.4));
+    BACKLIGHT = ALBEDO*.5;
     ROUGHNESS = .9;
 }

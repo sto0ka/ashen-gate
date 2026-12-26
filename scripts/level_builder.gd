@@ -1,6 +1,9 @@
 class_name LevelBuilder
 extends RefCounted
 
+const Bells = preload("res://scripts/bells.gd")
+const LampCase = preload("res://scripts/lamp_case.gd")
+
 const LAYER_WORLD := 1
 const LAYER_ENEMY := 2
 const LAYER_PUSHABLE := 4
@@ -24,9 +27,10 @@ static func box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, 
 	parent.add_child(root)
 	var visual := MeshInstance3D.new()
 	const Budget = preload("res://scripts/render_budget.gd")
-	visual.mesh = Budget.box(node_name, size)
+	visual.mesh = _railing(size) if solid and _is_guard(node_name, size, mat) else Budget.box(node_name, size)
 	Budget.fade_detail(visual, node_name)
 	visual.material_override = mat
+	LampCase.dress(visual, node_name, size, mat, false)
 	root.add_child(visual)
 	if solid:
 		var collider := CollisionShape3D.new()
@@ -35,6 +39,38 @@ static func box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, 
 		collider.shape = shape
 		root.add_child(collider)
 	return root
+
+# A waist-high iron slab named as a rail is drawn as railings. It stops the same things as before.
+static func _is_guard(node_name: String, size: Vector3, mat: Material) -> bool:
+	return node_name.contains("rail") and size.y >= 0.85 and size.y <= 1.65 and minf(size.x, size.z) <= 0.6 \
+		and maxf(size.x, size.z) >= 1.2 and mat != null and mat.get_meta(&"surface_kind", "") == "iron"
+
+
+static func _railing(size: Vector3) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var length := maxf(size.x, size.z)
+	var thick := minf(size.x, size.z)
+	var bars := maxi(4, roundi(length / 0.19))
+	_rail_bar(surface, Vector3(0, size.y * 0.5 - 0.05, 0), Vector3(maxf(thick, 0.12), 0.1, length), 0.0)
+	_rail_bar(surface, Vector3(0, 0.1 - size.y * 0.5, 0), Vector3(minf(thick, 0.12), 0.07, length), 0.0)
+	_rail_bar(surface, Vector3(0, size.y * 0.5 - 0.24, 0), Vector3(0.05, 0.045, length), 0.0)
+	for i in bars + 1:
+		var z := lerpf(-0.5, 0.5, float(i) / bars) * (length - 0.1)
+		if i % 9 == 0 or i == bars:
+			_rail_bar(surface, Vector3(0, 0, z), Vector3(0.1, size.y, 0.1), 0.0)
+		else:
+			_rail_bar(surface, Vector3(0, 0.02, z), Vector3(0.036, size.y - 0.16, 0.036), 0.0)
+			if i % 3 == 1:
+				_rail_bar(surface, Vector3(0, -0.08, z), Vector3(0.075, 0.11, 0.075), 0.0)
+	surface.generate_normals()
+	var mesh := surface.commit()
+	if size.x < size.z:
+		return mesh
+	var turned := SurfaceTool.new()
+	turned.append_from(mesh, 0, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO))
+	return turned.commit()
+
 
 static func cylinder(parent: Node3D, node_name: String, pos: Vector3, radius: float, height: float, mat: Material, solid: bool = false, sides: int = 10, layer: int = LAYER_WORLD) -> Node3D:
 	var root: Node3D = StaticBody3D.new() if solid else Node3D.new()
@@ -49,6 +85,7 @@ static func cylinder(parent: Node3D, node_name: String, pos: Vector3, radius: fl
 	visual.mesh = Budget.cylinder(node_name, radius, radius, height, sides, mat)
 	Budget.fade_detail(visual, node_name)
 	visual.material_override = mat
+	LampCase.dress(visual, node_name, Vector3(radius * 2.0, height, radius * 2.0), mat, true)
 	root.add_child(visual)
 	if solid:
 		var collider := CollisionShape3D.new()
@@ -66,9 +103,10 @@ static func cone(parent: Node3D, node_name: String, pos: Vector3, bottom: float,
 	parent.add_child(root)
 	var visual := MeshInstance3D.new()
 	const Budget = preload("res://scripts/render_budget.gd")
-	visual.mesh = Budget.cylinder(node_name, bottom, top, height, sides, mat)
+	visual.mesh = Bells.mesh(bottom, height) if Bells.is_bell(node_name, bottom, top) else Budget.cylinder(node_name, bottom, top, height, sides, mat)
 	Budget.fade_detail(visual, node_name)
 	visual.material_override = mat
+	LampCase.dress(visual, node_name, Vector3(maxf(bottom, top) * 2.0, height, maxf(bottom, top) * 2.0), mat, true)
 	root.add_child(visual)
 	return root
 
@@ -83,7 +121,7 @@ static func archway(parent: Node3D, node_name: String, pos: Vector3, width: floa
 	box(holder, "pier_l", Vector3(-half_w, height * 0.5, 0), Vector3(1.1, height, depth), stone_mat, true)
 	box(holder, "pier_r", Vector3(half_w, height * 0.5, 0), Vector3(1.1, height, depth), stone_mat, true)
 	box(holder, "lintel", Vector3(0, height + 0.55, 0), Vector3(width + 1.4, 1.15, depth + 0.25), stone_mat, false)
-	box(holder, "keystone", Vector3(0, height + 0.45, 0), Vector3(0.95, 1.35, depth + 0.45), trim_mat, false)
+	box(holder, "keystone", Vector3(0, height + 0.45, 0), Vector3(0.95, 1.32, depth + 0.45), trim_mat, false)
 	return holder
 
 # Smooth, guarded stone staircase (visible steps + butter-smooth invisible collision ramp + banisters!)
@@ -135,6 +173,10 @@ static func staircase(parent: Node3D, node_name: String, start_pos: Vector3, end
 		rmesh.size = Vector3(0.32, 1.25, length + 0.4)
 		rvis.mesh = rmesh
 		rvis.material_override = rail_mat
+		rvis.add_child(_rail_trim(rmesh.size, slope, rail_mat))
+		# A metal guard is open work between its piers. It still stops everything a solid one would.
+		if rail_mat and (rail_mat.get_meta(&"surface_kind", "") in ["iron", "brass"] or rail_mat is StandardMaterial3D and rail_mat.metallic > .5):
+			rvis.mesh = _balusters(rmesh.size, slope)
 		rail.add_child(rvis)
 		var rcol := CollisionShape3D.new()
 		var rshape := BoxShape3D.new()
@@ -144,6 +186,65 @@ static func staircase(parent: Node3D, node_name: String, start_pos: Vector3, end
 		_rail_post(rail, rshape.size, slope, rail_mat)
 		holder.add_child(rail)
 	return holder
+
+## Gives a glowing slab across a doorway the look of a hanging veil of light.
+static func veil(slab_node: Node3D) -> Node3D:
+	var look := slab_node.get_child(0) as MeshInstance3D
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/veil.gdshader")
+	var size: Vector3 = (look.mesh as BoxMesh).size
+	mat.set_shader_parameter("size", Vector2(size.x, size.y))
+	look.material_override = mat
+	return slab_node
+
+
+# A coping, a footing and upright piers, so the guard reads as built and not as one plank.
+static func _rail_trim(size: Vector3, slope: float, mat: Material) -> MeshInstance3D:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_rail_bar(surface, Vector3(0, size.y * 0.5 + 0.03, 0), Vector3(size.x + 0.12, 0.12, size.z + 0.08), 0.0)
+	_rail_bar(surface, Vector3(0, 0.11 - size.y * 0.5, 0), Vector3(size.x + 0.07, 0.22, size.z + 0.02), 0.0)
+	# The piers stand plumb however steep the stair is.
+	var shear := tan(-slope)
+	var room := size.z - 0.3 - absf(shear) * size.y
+	var piers := maxi(2, roundi(room / 1.5) + 1)
+	for i in piers:
+		var z := lerpf(-0.5, 0.5, i / (piers - 1.0)) * room
+		_rail_bar(surface, Vector3(0, 0, z), Vector3(size.x + 0.08, size.y - 0.02, 0.2), shear)
+	surface.generate_normals()
+	var trim := MeshInstance3D.new()
+	trim.name = "trim"
+	trim.mesh = surface.commit()
+	trim.material_override = mat
+	return trim
+
+
+# Upright bars with a collar on every third, and a flat rail tying them near the top.
+static func _balusters(size: Vector3, slope: float) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shear := tan(-slope)
+	var room := size.z - 0.24 - absf(shear) * size.y
+	var bars := maxi(3, roundi(room / 0.19))
+	for i in bars:
+		var z := lerpf(-0.5, 0.5, (i + 0.5) / bars) * room
+		_rail_bar(surface, Vector3(0, 0, z), Vector3(0.045, size.y - 0.1, 0.045), shear)
+		if i % 3 == 1:
+			_rail_bar(surface, Vector3(0, 0, z), Vector3(0.085, 0.13, 0.085), shear)
+	_rail_bar(surface, Vector3(0, size.y * 0.5 - 0.2, 0), Vector3(0.075, 0.05, size.z - 0.1), 0.0)
+	surface.generate_normals()
+	return surface.commit()
+
+
+static func _rail_bar(surface: SurfaceTool, middle: Vector3, size: Vector3, shear: float) -> void:
+	for face: Array in [[0, 1, 3, 2], [5, 4, 6, 7], [4, 0, 2, 6], [1, 5, 7, 3], [2, 3, 7, 6], [4, 5, 1, 0]]:
+		surface.set_smooth_group(-1)
+		for k: int in [0, 2, 1, 0, 3, 2]:
+			var corner: int = face[k]
+			var v := Vector3(corner & 1, (corner >> 1) & 1, corner >> 2) - Vector3.ONE * 0.5
+			v *= size
+			surface.add_vertex(middle + v + Vector3(0, 0, v.y * shear))
+
 
 # The lower end of a sloped rail leans out over the floor, and a player shoved under
 # it could not move in any direction. An upright post fills that gap.
@@ -1286,9 +1387,11 @@ static func _landmark_bell(root: Node3D, iron: Material, brass: Material) -> voi
 	bronze.albedo_color = Color("6f5430")
 	bronze.metallic = 0.85
 	bronze.roughness = 0.4
-	cone(bell, "bell_lip", Vector3(0, -1.9, 0), 2.8, 2.55, 0.6, bronze, 28)
-	cone(bell, "bell_waist", Vector3(0, 0.1, 0), 2.55, 1.45, 3.4, bronze, 28)
-	cone(bell, "bell_shoulder", Vector3(0, 2.0, 0), 1.45, 0.9, 0.4, bronze, 24)
+	var body := MeshInstance3D.new()
+	body.name = "bell_body"
+	body.mesh = Bells.mesh(2.8, 4.4, false)
+	body.material_override = bronze
+	bell.add_child(body)
 	var crown := MeshInstance3D.new()
 	crown.name = "bell_canons"
 	var loop := TorusMesh.new()
@@ -1328,9 +1431,7 @@ static func _landmark_bell(root: Node3D, iron: Material, brass: Material) -> voi
 
 # Profile of the bell's outer surface; local y is measured from the bell centre.
 static func _bell_radius(y: float) -> float:
-	if y < -1.6:
-		return lerpf(2.8, 2.55, (y + 2.2) / 0.6)
-	return lerpf(2.55, 1.45, clampf((y + 1.6) / 3.4, 0.0, 1.0))
+	return 2.8 * Bells.radius_at(clampf((y + 2.2) / 4.4, 0.0, 1.0))
 
 static func _bell_crack_mesh(seed_value: int) -> ArrayMesh:
 	var rng := RandomNumberGenerator.new()
@@ -1909,38 +2010,30 @@ static func _vessel_spot(r: int, c: int, width: float, pitch_x: float, pitch_y: 
 	return Vector3(-width * 0.5 + 0.25 + (float(c) + 0.5) * pitch_x, 0.25 + float(r) * pitch_y + 0.21, 0.02)
 
 static func _name_vessel_mesh(iron: Material, glow: Material) -> ArrayMesh:
-	var body := CylinderMesh.new()
-	body.top_radius = 0.12
-	body.bottom_radius = 0.15
-	body.height = 0.42
-	body.radial_segments = 10
-	body.rings = 1
-	var band := CylinderMesh.new()
-	band.top_radius = 0.145
-	band.bottom_radius = 0.152
-	band.height = 0.07
-	band.radial_segments = 10
-	band.rings = 1
-	var lid := CylinderMesh.new()
-	lid.top_radius = 0.06
-	lid.bottom_radius = 0.11
-	lid.height = 0.06
-	lid.radial_segments = 8
-	lid.rings = 1
+	# A turned jar: foot, belly, two ridges with the glass let in between them, neck and lid.
 	var mesh := ArrayMesh.new()
-	_add_offset_surface(mesh, body, Vector3.ZERO, iron)
-	_add_offset_surface(mesh, band, Vector3(0, -0.05, 0), glow)
-	_add_offset_surface(mesh, lid, Vector3(0, 0.24, 0), iron)
+	_add_turned(mesh, [Vector2(.10, -.21), Vector2(.125, -.20), Vector2(.105, -.165), Vector2(.15, -.10), Vector2(.162, -.045), Vector2(.146, -.035)], iron)
+	_add_turned(mesh, [Vector2(.146, -.035), Vector2(.152, -.012), Vector2(.146, .012)], glow)
+	_add_turned(mesh, [Vector2(.146, .012), Vector2(.160, .022), Vector2(.148, .07), Vector2(.10, .135), Vector2(.085, .165), Vector2(.115, .18), Vector2(.112, .205), Vector2(.06, .235), Vector2(.03, .245), Vector2(.036, .27), Vector2(.0, .285)], iron)
 	return mesh
 
-static func _add_offset_surface(mesh: ArrayMesh, primitive: PrimitiveMesh, offset: Vector3, mat: Material) -> void:
-	var arrays := primitive.get_mesh_arrays()
-	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	for i in verts.size():
-		verts[i] += offset
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+static func _add_turned(mesh: ArrayMesh, line: Array, mat: Material, sides := 10) -> void:
+	var out := SurfaceTool.new()
+	out.begin(Mesh.PRIMITIVE_TRIANGLES)
+	out.set_smooth_group(0)
+	for r in line.size() - 1:
+		for i in sides:
+			var a := Vector3(cos(TAU * i / sides), 0, sin(TAU * i / sides))
+			var b := Vector3(cos(TAU * ((i + 1) % sides) / sides), 0, sin(TAU * ((i + 1) % sides) / sides))
+			var low: Vector3 = Vector3.UP * line[r].y
+			var high: Vector3 = Vector3.UP * line[r + 1].y
+			for v: Vector3 in [a * line[r].x + low, b * line[r].x + low, a * line[r + 1].x + high, b * line[r].x + low, b * line[r + 1].x + high, a * line[r + 1].x + high]:
+				out.add_vertex(v)
+	out.index()
+	out.generate_normals()
+	out.commit(mesh)
 	mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+
 
 # --- shared internals -------------------------------------------------------
 

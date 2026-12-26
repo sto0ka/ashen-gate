@@ -561,10 +561,10 @@ static func _build_lung(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 static func _build_table(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.box(root, "routing_table", TABLE + Vector3(0, 0.5, 0), Vector3(6.0, 1.0, 4.0), m.timber)
 	L.box(root, "routing_slate", TABLE + Vector3(0, 1.02, 0), Vector3(5.6, 0.04, 3.6), m.dark, false)
-	_label(root, TABLE + Vector3(0, 2.6, 2.1), 0.0, "ROUTING TABLE", LIFT_GOLD, 56)
+	for face: float in [0.0, PI]:
+		_label(root, TABLE + Vector3(0, 2.6, 2.1 if face == 0.0 else 2.08), face, "ROUTING TABLE", LIFT_GOLD, 56).double_sided = false
 	L.cylinder(root, "table_hub", TABLE + Vector3(0, 1.08, 0), 0.32, 0.1, m.brass, false, 12)
-	var wheel := L.cylinder(root, "selector_wheel", SELECTOR + Vector3(0, 1.1, 0), 0.55, 0.12, m.brass, false, 14)
-	wheel.rotation.x = PI * 0.5
+	var wheel := _handwheel(root, "selector_wheel", SELECTOR + Vector3(0, 1.1, 0), 0.55, m.brass, m.iron, m.copper, 0.0)
 	L.box(root, "selector_post", SELECTOR + Vector3(0, 0.5, 0), Vector3(0.3, 1.0, 0.3), m.iron)
 	rt.selector = wheel
 
@@ -640,34 +640,55 @@ static func _build_stations(root: Node3D, m: Dictionary, rt: Dictionary, st: Dic
 	_label(root, SIGNAL_DESK + Vector3(0, 3.6, -1.5), 0.0, "FITTERS' LINE", NELL_COL, 48)
 	# Outfall cross-feed wheel.
 	L.box(root, "cross_feed_post", CROSS_FEED + Vector3(0, 0.6, 0), Vector3(0.4, 1.2, 0.4), m.iron)
-	var cw := L.cylinder(root, "cross_feed_wheel", CROSS_FEED + Vector3(0, 1.3, 0), 0.6, 0.12, m.copper, false, 12)
-	cw.rotation.x = PI * 0.5
+	var cw := _handwheel(root, "cross_feed_wheel", CROSS_FEED + Vector3(0, 1.3, 0), 0.6, m.copper, m.iron, m.brass, 0.0)
 	rt.cross_wheel = cw
 	_label(root, CROSS_FEED + Vector3(0, 2.4, 0.2), 0.0, "OUTFALL CROSS-FEED", NELL_COL, 40)
-	# Register Main and its archive racks.
+	# Register Main: flanged brass valve assembly & spoked crimson-enamel handwheel.
 	L.box(root, "register_main_post", REGISTER_MAIN + Vector3(0.6, 0.8, 0), Vector3(0.6, 1.6, 0.6), m.iron)
-	var rw := L.cylinder(root, "register_main_wheel", REGISTER_MAIN + Vector3(0.6, 1.7, 0), 0.75, 0.14, _mat(WARN, 0.3), false, 14)
-	rw.rotation.z = PI * 0.5
+	L.box(root, "register_main_cap", REGISTER_MAIN + Vector3(0.6, 1.64, 0), Vector3(0.74, 0.12, 0.74), m.brass, false)
+	var stem := L.cylinder(root, "register_main_stem", REGISTER_MAIN + Vector3(1.36, 1.7, 0), 0.14, 1.9, m.copper, false, 10)
+	stem.rotation.z = PI * 0.5
+	for sx: float in [0.95, 1.85]:
+		var fl := L.cylinder(root, "register_main_flange", REGISTER_MAIN + Vector3(sx, 1.7, 0), 0.26, 0.10, m.brass, false, 12)
+		fl.rotation.z = PI * 0.5
+	var rim_warn := _mat(Color("d85a26"), 0.0)
+	rim_warn.roughness = 0.36
+	rim_warn.metallic = 0.25
+	_handwheel(root, "register_main_wheel", REGISTER_MAIN + Vector3(0.22, 1.7, 0), 0.70, rim_warn, m.iron, m.brass, PI * 0.5)
 	var main := L.cylinder(root, "register_main_pipe", Vector3(73.0, 3.0, -18.0), 0.6, 6.0, m.brass, false, 12)
 	main.rotation.x = 0.0
+	for my: float in [0.8, 2.4, 4.2, 5.6]:
+		L.cylinder(root, "register_main_collar", Vector3(73.0, my, -18.0), 0.72, 0.18, m.iron, false, 12)
 	_label(root, REGISTER_MAIN + Vector3(2.4, 4.0, 0), -PI * 0.5, "REGISTER MAIN  •  WARRANT LINE", WARN, 44)
 	var burned := bool(st.line_archive_burned)
+	var cap_cyl := CylinderMesh.new()
+	cap_cyl.top_radius = 0.10
+	cap_cyl.bottom_radius = 0.10
+	cap_cyl.height = 0.28
+	cap_cyl.radial_segments = 8
 	for r in 3:
 		var rack := Node3D.new()
 		rack.name = "archive_rack_%d" % r
 		rack.position = Vector3(73.0, 0.0, [-23.4, -21.2, -13.4][r])
 		root.add_child(rack)
 		L.box(rack, "rack_frame", Vector3(0, 1.6, 0), Vector3(0.8, 3.2, 1.6), m.timber, true)
-		var cap_mat := _mat(LOST_RED if burned else Color("e8d6b0"), 0.0 if burned else 0.4)
+		# Brass shelf ledges & dark iron corner uprights framing the archive tubes.
+		L.box(rack, "rack_crown", Vector3(-0.04, 3.25, 0), Vector3(0.92, 0.12, 1.72), m.brass, false)
+		for sz: float in [-0.78, 0.78]:
+			L.box(rack, "rack_stile", Vector3(-0.41, 1.6, sz), Vector3(0.08, 3.22, 0.08), m.iron, false)
+		for y in 4:
+			L.box(rack, "rack_shelf", Vector3(-0.44, 0.34 + y * 0.7, 0), Vector3(0.24, 0.05, 1.56), m.brass, false)
+		var cap_mat := _mat(LOST_RED if burned else Color("dfcca4"), 0.0 if burned else 0.18)
+		var cap_frames: Array[Transform3D] = []
 		for y in 4:
 			for zc in 3:
-				L.cylinder(rack, "name_capsule", Vector3(-0.42, 0.5 + y * 0.7, -0.5 + zc * 0.5), 0.12, 0.3, cap_mat, false, 8)
+				cap_frames.append(Transform3D(Basis.IDENTITY, Vector3(-0.44, 0.52 + y * 0.7, -0.5 + zc * 0.5)))
+		L.instances(rack, "name_capsules", cap_cyl, cap_mat, cap_frames).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		rack.set_meta("cap_mat", cap_mat)
 		rt.archive_racks.append(rack)
 	# East mains steam valve and the gantry jets it feeds.
 	L.box(root, "steam_valve_post", STEAM_VALVE + Vector3(0, 0.6, 0), Vector3(0.4, 1.2, 0.4), m.iron)
-	var sw := L.cylinder(root, "steam_valve_wheel", STEAM_VALVE + Vector3(0, 1.3, 0), 0.5, 0.12, m.brass, false, 12)
-	sw.rotation.x = PI * 0.5
+	_handwheel(root, "steam_valve_wheel", STEAM_VALVE + Vector3(0, 1.3, 0), 0.5, m.brass, m.iron, m.copper, 0.0)
 	_label(root, STEAM_VALVE + Vector3(0, 2.4, 0.2), 0.0, "EAST MAINS", ROUTE_TEAL, 40)
 	var gantry_jets: Array = []
 	for z: float in [-24.0, -18.0, -12.0]:
@@ -675,8 +696,54 @@ static func _build_stations(root: Node3D, m: Dictionary, rt: Dictionary, st: Dic
 		gj.emitting = false
 		gantry_jets.append(gj)
 	rt.gantry_jets = gantry_jets
-	# Raised east gantry deck the hollowed haunt (walkable, ramped from the hall).
-	L.box(root, "gantry_rail", Vector3(GANTRY.position.x, 0.5, GANTRY.get_center().y), Vector3(0.2, 1.0, GANTRY.size.y), m.iron, false)
+	# Open industrial iron-and-brass handrail framing the east gantry (replaces bare solid slab).
+	var gx := GANTRY.position.x
+	var gcz := GANTRY.get_center().y
+	var glen := GANTRY.size.y
+	var gr_iron: Array[Transform3D] = [
+		Transform3D(Basis.from_scale(Vector3(0.14, 0.18, glen)), Vector3(gx, 0.09, gcz)),
+		Transform3D(Basis.from_scale(Vector3(0.08, 0.07, glen)), Vector3(gx, 0.54, gcz)),
+	]
+	var gr_brass: Array[Transform3D] = [
+		Transform3D(Basis.from_scale(Vector3(0.14, 0.09, glen + 0.16)), Vector3(gx, 1.02, gcz)),
+	]
+	for pi in 9:
+		var pz := GANTRY.position.y + float(pi) * (glen / 8.0)
+		var is_end := (pi == 0 or pi == 8)
+		var pw := 0.16 if is_end else 0.09
+		gr_iron.append(Transform3D(Basis.from_scale(Vector3(pw, 1.02, pw)), Vector3(gx, 0.51, pz)))
+		gr_brass.append(Transform3D(Basis.from_scale(Vector3(pw + 0.06, 0.08, pw + 0.06)), Vector3(gx, 1.08, pz)))
+	var gblk := BoxMesh.new()
+	L.instances(root, "gantry_rail_iron", gblk, m.iron, gr_iron).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "gantry_rail_brass", gblk, m.brass, gr_brass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Spoked cast-iron and brass industrial valve handwheel (local XY plane, spins around Z).
+static func _handwheel(parent: Node3D, node_name: String, pos: Vector3, radius: float, rim_mat: Material, spoke_mat: Material, hub_mat: Material, yaw: float) -> Node3D:
+	var holder := Node3D.new()
+	holder.name = node_name
+	holder.position = pos
+	holder.rotation.y = yaw
+	parent.add_child(holder)
+	var rim := MeshInstance3D.new()
+	rim.name = "rim"
+	var torus := TorusMesh.new()
+	torus.inner_radius = maxf(0.12, radius - 0.085)
+	torus.outer_radius = radius
+	torus.rings = 18
+	torus.ring_segments = 8
+	rim.mesh = torus
+	rim.rotation.x = PI * 0.5
+	rim.material_override = rim_mat
+	holder.add_child(rim)
+	var hub := L.cylinder(holder, "hub", Vector3.ZERO, radius * 0.24, 0.16, hub_mat, false, 12)
+	hub.rotation.x = PI * 0.5
+	for i in 3:
+		var spoke := L.box(holder, "spoke_%d" % i, Vector3.ZERO, Vector3(radius * 1.88, 0.07, 0.065), spoke_mat, false)
+		spoke.rotation.z = float(i) * PI / 3.0
+	var grip := L.cylinder(holder, "grip", Vector3(radius - 0.04, 0.0, 0.12), 0.042, 0.18, hub_mat, false, 8)
+	grip.rotation.x = PI * 0.5
+	return holder
 
 
 static func _build_gate(root: Node3D, m: Dictionary, rt: Dictionary, st: Dictionary) -> void:

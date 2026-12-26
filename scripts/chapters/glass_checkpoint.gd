@@ -756,12 +756,26 @@ static func _mat(color: Color, glow := 0.0, alpha := 1.0, metal := 0.0, rough :=
 
 static func _make_mats(game) -> Dictionary:
 	var gm: Dictionary = game.mats
+	var plaster: Material = _mat(Color("8f887c"), 0.0, 1.0, 0.0, 0.65)
+	if gm.get("stone") is StandardMaterial3D:
+		var ps: StandardMaterial3D = gm.stone.duplicate()
+		ps.albedo_color = Color("8c877e")
+		ps.roughness = 0.72
+		ps.remove_meta(&"surface_kind")
+		plaster = ps
+	var slate: Material = _mat(Color("3b3e45"), 0.0, 1.0, 0.15, 0.45)
+	if gm.get("dark") is StandardMaterial3D:
+		var sl: StandardMaterial3D = gm.dark.duplicate()
+		sl.albedo_color = Color("545966")
+		sl.roughness = 0.48
+		sl.remove_meta(&"surface_kind")
+		slate = sl
 	return {
 		"timber": gm.get("timber", _mat(Color("7a5a40"))),
 		"iron": gm.get("iron", _mat(Color("5d6670"), 0.0, 1.0, 0.6, 0.5)),
 		"brass": gm.get("brass", _mat(Color("c9a35d"), 0.0, 1.0, 0.7, 0.35)),
-		"plaster": _mat(Color("8f887c"), 0.0, 1.0, 0.0, 0.65),
-		"slate": _mat(Color("3b3e45"), 0.0, 1.0, 0.15, 0.45),
+		"plaster": plaster,
+		"slate": slate,
 		"dark": _mat(Color("2a2d33"), 0.0, 1.0, 0.3, 0.6),
 		"dead": _mat(Color("2a2d33"), 0.0, 1.0, 0.3, 0.6),
 		"paper": _mat(Color("e4dcc4")),
@@ -955,6 +969,7 @@ static func _build_staffed(holder: Node3D, m: Dictionary, rt: Dictionary) -> voi
 	rig.add_child(arm)
 	L.cylinder(arm, "reach_arm", Vector3(0.0, -0.3, 0.0), 0.055, 0.6, m.coat_clerk, false, 6)
 	_sphere(arm, "reach_hand", Vector3(0.0, -0.62, 0.0), 0.07, m.skin)
+	preload("res://scripts/cast.gd").swap(rig, "papers_clerk", 1.84)
 	rt.attendant = rig
 	rt.att_arm = arm
 
@@ -976,7 +991,7 @@ static func _build_reader(holder: Node3D, m: Dictionary, rt: Dictionary) -> void
 	rt.reader_eye = eye
 	L.cylinder(holder, "papers_reader_lamp_post", Vector3(-26.22, 1.72, READER_POS.z - 0.34), 0.02, 0.16, m.brass, false, 6)
 	rt.record_bulb = _sphere(holder, "papers_reader_record_bulb", Vector3(-26.22, 1.84, READER_POS.z - 0.34), 0.06, m.dead)
-	rt.record_light = _omni(holder, Vector3(-26.45, 1.95, READER_POS.z - 0.34), Color("ffb04a"), 0.0, 3.4)
+	rt.record_light = _omni(holder, Vector3(-26.56, 1.95, READER_POS.z - 0.34), Color("ffb04a"), 0.0, 3.4)
 	rt.reader_light = _omni(holder, Vector3(-26.1, 1.9, READER_POS.z), Color("cfefff"), 0.0, 4.2)
 	var disc := L.cylinder(holder, "papers_seal_reader", READER_SEAL_POS, 0.085, 0.03, m.seal, false, 16)
 	disc.visible = false
@@ -1013,8 +1028,8 @@ static func _build_store(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	contents.visible = false
 	rt.parcel_contents = contents
 	# Address tag on the shelf edge.
-	L.box(holder, "papers_tag", Vector3(-21.11, 0.98, PART_Z), Vector3(0.02, 0.16, 0.42), m.paper, false)
-	var tag := _label(holder, Vector3(-21.125, 0.98, PART_Z), -PI * 0.5, "TULL, B.", Color("2a1e1a"), 20, 0.0026)
+	L.box(holder, "papers_tag", Vector3(-21.16, 0.98, PART_Z), Vector3(0.02, 0.16, 0.42), m.paper, false)
+	var tag := _label(holder, Vector3(-21.175, 0.98, PART_Z), -PI * 0.5, "TULL, B.", Color("2a1e1a"), 20, 0.0026)
 	tag.outline_size = 0
 	# Store lamp, off until the lane opens.
 	L.cylinder(holder, "papers_store_cord", Vector3(STORE_LAMP.x, 2.44, STORE_LAMP.z), 0.015, 0.32, m.iron, false, 6)

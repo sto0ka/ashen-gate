@@ -258,13 +258,14 @@ static func _make_mats(game) -> Dictionary:
 	coal.metallic = 0.15
 
 	var steel: StandardMaterial3D = gm.iron.duplicate()
-	steel.albedo_color = Color("6b7178")
-	steel.roughness = 0.52
-	steel.metallic = 0.85
+	steel.albedo_color = Color("98a0a6")
+	steel.roughness = 0.6
+	steel.metallic = 0.45
 
 	var iron_dark: StandardMaterial3D = gm.iron.duplicate()
-	iron_dark.albedo_color = Color("474e55")
-	iron_dark.roughness = 0.62
+	iron_dark.albedo_color = Color("7f868c")
+	iron_dark.roughness = 0.58
+	iron_dark.metallic = 0.4
 
 	var brass_lit := StandardMaterial3D.new()
 	brass_lit.albedo_color = BRASS_HOT

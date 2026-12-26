@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Blossoms = preload("res://scripts/chapters/orchard_blossoms.gd")
+const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 
 ## Chapter V finale: the Heart of the Orchard. The Mother Tree stands on the
 ## stage of a drowned amphitheatre. The Choir learned Caelen's voice from the
@@ -138,14 +139,11 @@ static func _mat(color: Color, emit := Color.BLACK, energy := 0.0, alpha := 1.0,
 
 
 static func _materials(room: Dictionary) -> void:
-	room.bark = _mat(Color("2b211d"), Color("3a1d4d"), .15)
+	room.bark = Dressing.bark(Color("a79aa6"), Color("0d0713"))
 	room.heartwood = _mat(Color("4a3626"), Color("ffb36b"), .35)
-	room.leaf = _mat(Color("9f8bff"), Color("7b5cff"), .52)
-	room.leaf_gold = _mat(Color("ffd9a0"), Color("ffb25a"), 1.0)
-	room.leaf_bloom = _mat(Color("f1e8ff"), Color("d9c4ff"), 1.1)
-	for foliage in [room.leaf, room.leaf_gold, room.leaf_bloom]:
-		foliage.cull_mode = BaseMaterial3D.CULL_DISABLED
-		foliage.vertex_color_use_as_albedo = true
+	room.leaf = Dressing.Foliage.material(Color("a596ee"), Color("2c2258"), .07, .16)
+	room.leaf_gold = Dressing.Foliage.material(Color("ffd08c"), Color("6b3a1c"), .07, .30)
+	room.leaf_bloom = Dressing.Foliage.material(Color("f1e8ff"), Color("6d5a94"), .07, .34)
 	room.leaf_ash = _mat(Color("4b4552"), Color("2b2338"), .3, .5)
 	room.fruit = _mat(Color("d6c8ff"), VIOLET, 2.2)
 	room.fruit_amber = _mat(Color("ffd9a6"), AMBER, 2.6)
@@ -267,7 +265,14 @@ static func _dead_tree(root: Node3D, room: Dictionary, base: Vector3, seed_value
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 700 + seed_value
 	var top := base + Vector3(rng.randf_range(-.4, .4), 3.2, rng.randf_range(-.4, .4))
-	_limb(root, "orchard_trunk", base, top, .32, .18, room.bark, 6)
+	var snag := MeshInstance3D.new()
+	snag.name = "orchard_snag"
+	snag.mesh = Dressing.Foliage.snag(seed_value % 4)
+	snag.material_override = room.bark
+	snag.position = base - Vector3.UP * .05
+	snag.rotation.y = seed_value * 1.9
+	snag.scale = Vector3(7.4, 5.6, 7.4)
+	root.add_child(snag)
 	var trunk := StaticBody3D.new()
 	trunk.name = "orchard_trunk_body"
 	var col := CollisionShape3D.new()
@@ -281,8 +286,10 @@ static func _dead_tree(root: Node3D, room: Dictionary, base: Vector3, seed_value
 	for j in 3:
 		var a := rng.randf_range(0, TAU)
 		var tip := top + Vector3(cos(a) * 1.4, rng.randf_range(.4, 1.1), sin(a) * 1.4)
-		_limb(root, "orchard_branch", top, tip, .14, .04, room.bark, 5)
 		if j == 0:
+			var bough := Dressing.begin()
+			Dressing.limb(bough, [base.lerp(top, .72), top.lerp(tip, .45) + Vector3.UP * .1, tip], [.13, .08, .03], 6)
+			Dressing.add(root, "orchard_branch", bough, room.bark)
 			L.hanging_chain(root, tip, tip + Vector3.DOWN * .7, .015, room.bark)
 			_sphere(root, "withered_voice", tip + Vector3.DOWN * .85, .12, room.leaf_ash)
 
@@ -317,10 +324,11 @@ static func _tiers(game, root: Node3D, st: Dictionary, room: Dictionary, m: Dict
 		var h := 1.0 if i < 3 else 1.5
 		var seat := CENTER + Vector3(cos(a) * r, h, sin(a) * r)
 		if graft == "free":
-			var body := _limb(root, "patient", seat, seat + Vector3.UP * .85, .22, .16, room.ilse_glow, 6)
-			var head := _sphere(root, "patient_head", seat + Vector3.UP * 1.05, .17, room.ilse_glow)
-			room.patients.append(head)
+			var body := Dressing.shade(root, ["ward_a", "ward_b", "ward_c"][i % 3], Color("d7c2ff"), 1.24 + .04 * (i % 4))
 			body.name = "patient_%d" % i
+			body.position = seat - Vector3.UP * .45
+			body.rotation.y = atan2(-cos(a), -sin(a))
+			room.patients.append(body)
 		else:
 			L.box(root, "empty_sheet", seat + Vector3.UP * .06, Vector3(.6, .06, .8), m.ash, false)
 	_label(root, GALLERY + Vector3(1.2, 1.4, 0), -PI * .5, "THE PATIENTS' GALLERY", ILSE_COL, 30)
@@ -341,10 +349,18 @@ static func _mother_tree(game, root: Node3D, st: Dictionary, room: Dictionary) -
 	var pts: Array[Vector3] = []
 	for i in 9:
 		pts.append(CENTER + Vector3(sin(i * .7) * .45, i * 1.5, cos(i * .55) * .35))
-	for i in 8:
-		var r0 := lerpf(2.6, .95, i / 8.0)
-		var r1 := lerpf(2.6, .95, (i + 1) / 8.0)
-		_limb(tree, "trunk", pts[i], pts[i + 1], r0, r1, room.bark, 14)
+	var line := []
+	var girth := []
+	for i in 33:
+		var t := i / 4.0
+		var k := mini(int(t), 7)
+		line.append(pts[k].cubic_interpolate(pts[k + 1], pts[maxi(k - 1, 0)], pts[mini(k + 2, 8)], t - k))
+		girth.append(lerpf(2.6, .95, i / 32.0))
+	var stem := Dressing.begin()
+	Dressing.trunk(stem, line, girth, 10, .2, 1.5, 80)
+	Dressing.add(tree, "trunk", stem, room.bark)
+	var wood := Dressing.begin()
+	room.wood = wood
 	var trunk_body := StaticBody3D.new()
 	trunk_body.name = "trunk_body"
 	var col := CollisionShape3D.new()
@@ -362,8 +378,9 @@ static func _mother_tree(game, root: Node3D, st: Dictionary, room: Dictionary) -
 		var start := CENTER + dir * 1.9 + Vector3.UP * 1.4
 		var mid := CENTER + dir * 3.6 + Vector3.UP * .45
 		var tip := CENTER + dir * (5.0 + (i % 3)) + Vector3.UP * .05
-		_limb(tree, "buttress", start, mid, .7, .42, room.bark, 8)
-		_limb(tree, "buttress", mid, tip, .42, .1, room.bark, 6)
+		var veer := dir.cross(Vector3.UP) * (.55 if i % 2 else -.45)
+		Dressing.limb(wood, [start, mid, (mid + tip) * .5 + veer - Vector3.UP * .08, tip + veer * 1.6 - Vector3.UP * .1], [.72, .44, .26, .05], 10, 4)
+		Dressing.limb(wood, [mid, mid + dir * .9 - veer * 1.3 - Vector3.UP * .22, mid + dir * 2.1 - veer * 2.6 - Vector3.UP * .42], [.3, .18, .04], 7)
 	# Branches, leaf-clouds and voice-fruit, grown from a fixed seed.
 	room.leaves = []
 	room.fruits = []
@@ -374,6 +391,8 @@ static func _mother_tree(game, root: Node3D, st: Dictionary, room: Dictionary) -
 		var start: Vector3 = pts[5 + i % 3]
 		var dir := Vector3(cos(a), rng.randf_range(.35, .7), sin(a)).normalized()
 		_branch(tree, room, rng, start, dir, 5.2, .75, 3)
+	Dressing.add(tree, "branches", wood, room.bark)
+	room.erase("wood")
 	if _graft(st) == "keep":
 		# Rooted voices hang heavy: a second crop of fruit low on the limbs.
 		for i in 10:
@@ -385,7 +404,9 @@ static func _mother_tree(game, root: Node3D, st: Dictionary, room: Dictionary) -
 	room.heart = L.box(tree, "heart_seam", CENTER + Vector3(0, 2.2, 2.25), Vector3(.5, 3.4, .25), game.mats.portal, false)
 	room.heart_glow = game._light(CENTER + Vector3(0, 2.4, 3.4), VIOLET, 2.0, 7.0)
 	room.heart_label = _label(tree, CENTER + Vector3(0, 4.6, 2.7), 0, "THE MOTHER TREE", VIOLET, 48)
-	room.ilse_shade = _limb(tree, "ilse_in_the_heart", CENTER + Vector3(0, .6, 2.35), CENTER + Vector3(0, 2.3, 2.35), .32, .2, room.ilse_glow, 8)
+	room.ilse_shade = Dressing.shade(tree, "ilse_whole", Color("d7c2ff"), 1.74)
+	room.ilse_shade.name = "ilse_in_the_heart"
+	room.ilse_shade.position = CENTER + Vector3(0, .5, 2.42)
 	room.ilse_shade.visible = false
 	# Caelen's mark has grown into the bark at the west of the heart.
 	var socket := L.box(tree, "caelen_socket", CAELEN_ROOT + Vector3(0, 1.3, -.95), Vector3(1.0, 1.0, .2), game.mats.brass, false)
@@ -400,11 +421,13 @@ static func _branch(parent: Node3D, room: Dictionary, rng: RandomNumberGenerator
 	var tip := start + dir * length
 	tip.x = clampf(tip.x, -13.5, 13.5)
 	tip.z = clampf(tip.z, -62.0, -38.0)
-	_limb(parent, "branch", start, tip, radius, radius * .62, room.bark, 7)
+	var sag := Vector3.DOWN * length * .05 + dir.cross(Vector3.UP) * length * (.06 if depth % 2 else -.06)
+	Dressing.limb(room.wood, [start - dir * radius * .4, start + (tip - start) * .5 + sag, tip + dir * .05], [radius, radius * .78, radius * (.60 if depth > 1 else .2)], 9 if depth > 1 else 6)
 	if depth <= 1:
 		var crown_radius := rng.randf_range(1.3, 2.0)
 		var cloud := Blossoms.spray(parent, crown_radius, crown_radius * .7, tip.x)
 		cloud.name = "leaf_cloud"
+		cloud.scale *= 1.3
 		cloud.position = tip + Vector3.UP * .4
 		cloud.material_override = room.leaf
 		cloud.set_meta("full_scale", cloud.scale)
@@ -424,7 +447,15 @@ static func _knots(game, root: Node3D, st: Dictionary, room: Dictionary) -> void
 	for i in KNOT_NAMES.size():
 		var pos := knot_pos(i)
 		var out := (pos - CENTER).normalized()
-		_limb(root, "knot_root", CENTER + out * 2.2 + Vector3.UP * 1.0, pos + Vector3.UP * .55, .55, .4, room.bark, 8)
+		var feed := Dressing.begin()
+		var from := CENTER + out * 2.0 + Vector3.UP * 1.0
+		var to := pos + Vector3.UP * .55
+		var bow := out.cross(Vector3.UP) * .35
+		Dressing.limb(feed, [from, from.lerp(to, .4) + bow - Vector3.UP * .35, from.lerp(to, .75) - bow - Vector3.UP * .1, to], [.62, .46, .40, .5], 10, 4)
+		for k in 4:
+			var way := out.rotated(Vector3.UP, -1.35 + k * .9)
+			Dressing.limb(feed, [to + Vector3.UP * .1, to + way * .8 - Vector3.UP * .2, to + way * 1.55 - Vector3.UP * .56], [.34, .2, .04], 7)
+		Dressing.add(root, "knot_root", feed, room.bark)
 		var bulb := _sphere(root, "knot", pos + Vector3.UP * .7, .78, room.bark, .9)
 		var mouth_mat := _mat(Color("3b2f55"), VIOLET, .6)
 		var mouth := L.box(root, "knot_mouth", pos + Vector3.UP * .78 + out * .72, Vector3(.7, .16, .1), mouth_mat, false)
@@ -465,18 +496,10 @@ static func _ilse(game, root: Node3D, st: Dictionary, room: Dictionary) -> void:
 	ilse.name = "ilse"
 	root.add_child(ilse)
 	room.ilse = ilse
-	room.ilse_parts = []
-	var iron: Material = game.mats.iron
-	for side in [-1, 1]:
-		var mat: Material = iron if side < 0 else room.ilse_glow
-		var parts := [
-			L.box(ilse, "skirt", Vector3(side * .13, .5, 0), Vector3(.26, 1.0, .42), mat, false),
-			L.box(ilse, "bodice", Vector3(side * .11, 1.25, 0), Vector3(.22, .55, .3), mat, false),
-			L.box(ilse, "arm", Vector3(side * .3, 1.2, 0), Vector3(.1, .6, .12), mat, false),
-		]
-		room.ilse_parts.append_array(parts)
-	room.ilse_head = _sphere(ilse, "head", Vector3(0, 1.72, 0), .16, room.ilse_glow)
-	L.box(ilse, "hair", Vector3(0, 1.62, .09), Vector3(.3, .42, .1), room.ilse_cloth, false)
+	room.ilse_half = Dressing.Cast.paint(ilse, "ilse", 1.74)
+	room.ilse_whole = Dressing.Cast.paint(ilse, "ilse_whole", 1.74)
+	if is_instance_valid(room.ilse_whole):
+		room.ilse_whole.visible = false
 	room.ilse_lamp = L.cylinder(ilse, "ilse_lamp", Vector3(.38, .95, -.1), .1, .26, game.mats.flame, false, 8)
 	room.ilse_lamp.visible = _barge_dark(game)
 	room.ilse_light = game._light(Vector3.ZERO, ILSE_COL, 1.6, 5.0)
@@ -634,9 +657,9 @@ static func _apply_outcome(game, st: Dictionary, room: Dictionary, instant := fa
 		room.heart_label.text = "THE MOTHER TREE  •  IT SPEAKS AS CAELEN"
 		room.heart_label.modulate = AMBER
 		room.heart_glow.light_color = AMBER
-		for part: Node3D in room.ilse_parts:
-			part.get_child(0).material_override = room.ilse_cloth
-		room.ilse_head.material_override = room.ilse_warm
+		if is_instance_valid(room.ilse_whole):
+			room.ilse_half.visible = false
+			room.ilse_whole.visible = true
 		room.ilse_light.light_color = AMBER
 	else:
 		room.ilse.visible = false
@@ -735,7 +758,7 @@ static func _animate(game, st: Dictionary, room: Dictionary, delta: float, phase
 	room.heart_glow.light_energy = lerpf(room.heart_glow.light_energy, (4.5 if not str(_sv(st, "heart_echo", "")).is_empty() else 2.0) * pulse, minf(1.0, delta * 4))
 	var ring := 1.0 + .12 * sin(t * 4.0) if _alive(game, [ECHO_ID]) else 1.0
 	room.stone_ring.scale = Vector3(ring, 1, ring)
-	for head: MeshInstance3D in room.patients:
+	for head: Node3D in room.patients:
 		head.scale = Vector3.ONE * (1.0 + (sin(t * 2.0 + head.position.x) * .06 if singing else 0.0))
 	if room.ilse.visible:
 		var target := Rehearsal.ilse_target(room, _ilse_target(st))
@@ -747,7 +770,6 @@ static func _animate(game, st: Dictionary, room: Dictionary, delta: float, phase
 		look.y = room.ilse.position.y
 		if look.distance_to(room.ilse.position) > .2:
 			room.ilse.look_at(look, Vector3.UP)
-		room.ilse_head.position.y = 1.72 + sin(t * 1.3) * .02
 	if not str(_sv(st, "heart_choice", "")).is_empty() and room.bloom < 1.0:
 		room.bloom = minf(1.0, room.bloom + delta * .25)
 	var grow := lerpf(.55, 1.0, room.bloom) if not str(_sv(st, "heart_choice", "")).is_empty() else 1.0

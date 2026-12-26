@@ -1052,7 +1052,18 @@ static func _build_distant_vista(container: Node3D, rng: RandomNumberGenerator) 
 	sil_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 
 	_spawn_multimesh(container, "vista_grove_trunks", _vista_trunk_mesh, sil_mat, trunk_frames, trunk_colors, [], false)
-	_spawn_multimesh(container, "vista_grove_crowns", _vista_crown_mesh, sil_mat, crown_frames, crown_colors, [], false)
+	# Leafy crowns, darker and redder near the wall, blue with distance.
+	var groves := [[], [], []]
+	for i in crown_frames.size():
+		var away := crown_frames[i].origin - Vector3(0, 0, -12.5)
+		var ring := 0 if i % 3 == 0 else 1
+		groves[2 if away.length() > 104.0 else ring].append(crown_frames[i].scaled_local(Vector3(2.7, 2.5, 2.7)))
+	var looks := [["9a4a2c", "2a1512"], ["7b6a34", "1d2016"], ["47606a", "17242c"]]
+	for i in 3:
+		var frames: Array[Transform3D] = []
+		frames.assign(groves[i])
+		if not frames.is_empty():
+			_spawn_multimesh(container, "vista_grove_crowns", load("res://scripts/foliage.gd").crown(48), load("res://scripts/foliage.gd").material(Color(looks[i][0]), Color(looks[i][1]), 0.0), frames, [], [], false)
 
 
 static func _vista_box_radius(angle: float) -> float:
@@ -1515,7 +1526,7 @@ static func _make_bark_material() -> StandardMaterial3D:
 	mat.albedo_texture = _bark_tex
 	mat.normal_enabled = true
 	mat.normal_texture = _bark_nrm
-	mat.normal_scale = 1.75
+	mat.normal_scale = 1.3
 	mat.vertex_color_use_as_albedo = true
 	mat.roughness = 0.88
 	mat.metallic = 0.04
@@ -1523,26 +1534,30 @@ static func _make_bark_material() -> StandardMaterial3D:
 
 
 static func _make_bark_texture() -> ImageTexture:
-	# Seamless 256x256 deeply furrowed ancient orchard bark with subtle twilight lichen.
-	var w := 256
-	var h := 256
-	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
+	# Long upright plates between deep furrows, with a little lichen. Tiles both ways.
+	var plates := FastNoiseLite.new()
+	plates.seed = 41
+	plates.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	plates.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	plates.fractal_octaves = 3
+	plates.frequency = 0.026
+	var cut := plates.get_seamless_image(256, 56)
+	cut.resize(256, 256, Image.INTERPOLATE_CUBIC)
+	var speck := FastNoiseLite.new()
+	speck.seed = 7
+	speck.frequency = 0.05
+	var fine := speck.get_seamless_image(256, 256)
+	var img := Image.create(256, 256, false, Image.FORMAT_RGB8)
 	var deep := Color("1c1310")
 	var mid := Color("493228")
 	var ridge := Color("705242")
 	var lichen := Color("33524d")
-	for y in h:
-		var ty := TAU * float(y) / float(h)
-		for x in w:
-			var tx := TAU * float(x) / float(w)
-			var warp := sin(ty * 2.0 + sin(tx * 3.0)) * 0.48 + cos(ty * 5.0 - tx * 2.0) * 0.20
-			var furrow := sin(tx * 7.0 + warp * 2.8) * 0.55 + sin(tx * 15.0 + warp * 4.2 + ty * 2.0) * 0.28 + cos(tx * 29.0 - ty * 3.0) * 0.14
-			var grain := sin(ty * 19.0 + tx * 3.0) * 0.08 + cos(ty * 37.0 - tx * 11.0) * 0.06
-			var v := clampf(0.5 + furrow * 0.44 + grain, 0.0, 1.0)
-			var col := deep.lerp(mid, smoothstep_f(0.18, 0.55, v)).lerp(ridge, smoothstep_f(0.58, 0.92, v))
-			var moss := smoothstep_f(0.72, 0.94, sin(tx * 4.0 + ty * 3.0) * cos(tx * 6.0 - ty * 5.0) * 0.5 + 0.5)
-			col = col.lerp(lichen, moss * 0.26 * smoothstep_f(0.45, 0.85, v))
-			img.set_pixel(x, y, col)
+	for y in 256:
+		for x in 256:
+			var f := fine.get_pixel(x, y).r
+			var v := clampf(1.12 - cut.get_pixel(x, y).r * 1.05 + (f - 0.5) * 0.5, 0.0, 1.0)
+			var col := deep.lerp(mid, smoothstep_f(0.12, 0.46, v)).lerp(ridge, smoothstep_f(0.5, 0.95, v))
+			img.set_pixel(x, y, col.lerp(lichen, smoothstep_f(0.60, 0.78, f) * 0.35 * v))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 

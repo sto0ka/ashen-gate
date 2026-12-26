@@ -794,7 +794,7 @@ static func _build_yesterday(root: Node3D, rt: Dictionary) -> void:
 	L.box(rt.door, "lock_plate", Vector3(0.0, 0.0, 0.32), Vector3(0.5, 0.5, 0.04), m.brass, false)
 	var open := L.box(root, "study_door_open", Vector3(-STUDY_DOOR + 0.15, 2.0, -36.2), Vector3(0.12, 4.0, 3.6), m.wood, false)
 	rt.door_open = open
-	L.box(root, "tapestry", BOX_USE + Vector3(0, 2.0, -1.65), Vector3(2.6, 2.8, 0.06), m.cloth, false)
+	L.box(root, "tapestry", BOX_USE + Vector3(0, 2.0, -1.65), Vector3(2.6, 2.8, 0.06), preload("res://scripts/chapters/iron_dressing.gd").weave(0, Vector2(1.3, 1.4), "35506a", "4a2329"), false)
 	L.box(root, "desk", MASTER + Vector3(0, 0.4, 1.8), Vector3(2.6, 0.8, 1.1), m.wood)
 	var master := Node3D.new()
 	master.name = "master_varrow"
@@ -802,6 +802,7 @@ static func _build_yesterday(root: Node3D, rt: Dictionary) -> void:
 	root.add_child(master)
 	L.cylinder(master, "coat", Vector3(0, 0.75, 0), 0.32, 1.5, m.coat, false, 10)
 	L.cylinder(master, "head", Vector3(0, 1.72, 0), 0.17, 0.32, m.skin, false, 10)
+	preload("res://scripts/cast.gd").swap(master, "master_varrow", 1.92)
 	rt.master = master
 	rt.clock_glow = _omni(root, CLOCK + Vector3(0, 3.0, 1.0), BRASS, 1.2, 4.0)
 	_label(root, CLOCK + Vector3(0, 4.0, 0.4), 0.0, "THE HOUSE CLOCK", BRASS)
@@ -813,9 +814,9 @@ static func _build_today(root: Node3D, rt: Dictionary) -> void:
 		L.box(root, "burnt_rafter", Vector3(0, WALL_H + 0.1, -18.5 - i * 4.5), Vector3(27.0, 0.3, 0.3), m.burnt, false)
 	for i in 4:
 		L.box(root, "broken_window", Vector3(-13.37, 3.4, -20.5 - i * 6.0), Vector3(0.04, 2.6, 1.6), m.moon_pane, false)
-	_omni(root, Vector3(0, 6.0, -26.0), MOON, 1.3, 14.0)
-	_omni(root, Vector3(0, 6.0, -43.0), MOON, 1.1, 11.0)
-	_omni(root, Vector3(-1.0, 0.6, -37.0), EMBER, 0.8, 4.0)
+	_omni(root, Vector3(0, 6.0, -26.0), MOON, 2.6, 17.0)
+	_omni(root, Vector3(0, 6.0, -43.0), MOON, 2.0, 13.0)
+	_omni(root, Vector3(-1.0, 3.1, -38.0), EMBER, 0.8, 4.0)
 	# Beams in the study doorway, a fallen rafter in the gallery, rubble.
 	var beams := _box_of(root, "doorway_beams", BEAMS_BOX, m.burnt)
 	L.box(beams, "embers", Vector3(0, 1.25, 0), Vector3(3.6, 0.1, 2.4), m.ember, false)
@@ -826,7 +827,7 @@ static func _build_today(root: Node3D, rt: Dictionary) -> void:
 	for i in 10:
 		var y := 0.55 + i * 0.12
 		L.box(root, "height_mark", Vector3(13.38, y, -30.0), Vector3(0.02, 0.02, 0.5), m.pencil, false)
-	_label(root, Vector3(13.36, 1.95, -30.0), -PI * 0.5, "C.", Color("e8e0d0"), 40)
+	_label(root, Vector3(13.22, 1.95, -30.0), -PI * 0.5, "C.", Color("e8e0d0"), 40)
 	# The strongbox the fire uncovered.
 	var sb := L.box(root, "strongbox", BOX_USE + Vector3(0, 1.0, -1.55), Vector3(1.0, 0.8, 0.5), m.iron, false)
 	L.box(sb, "box_lock", Vector3(0, 0, 0.26), Vector3(0.2, 0.2, 0.03), m.brass, false)
@@ -868,7 +869,12 @@ static func _dress_rooms(root: Node3D, rt: Dictionary, gm: Dictionary) -> void:
 				L.cylinder(past,"cap",pos+Vector3.UP*y,.36,.12,gm.copper,false,8)
 			_omni(past,pos,SUN,1.35,7.5)
 			L.box(ash,"glass",Vector3(pos.x,.04,z),Vector3(.54,.08,.32),m.ember,false).rotation.y = z
-	L.box(past,"runner",Vector3(0,.01,-27.2),Vector3(3,.02,20.9),m.cloth,false)
+	const Iron = preload("res://scripts/chapters/iron_dressing.gd")
+	L.box(past,"runner",Vector3(0,.01,-27.2),Vector3(3,.02,20.9),Iron.weave(0,Vector2(1.5,10.45),"274552","3b1d22"),false)
+	# What the fire left of it, in two lengths.
+	var singed := Iron.weave(0,Vector2(1.5,10.45),"1d2a30","1f1416","5c4c35")
+	L.box(ash,"runner",Vector3(0,.01,-20.4),Vector3(3,.02,6.4),singed,false)
+	L.box(ash,"runner",Vector3(.1,.011,-31.4),Vector3(2.9,.02,4.2),singed,false).rotation.y=.05
 	# The clock carries the same hour divisions as the gate above the drive.
 	var face := CLOCK + Vector3(0,3,.40)
 	L.cylinder(root,"dial",face,.485,.04,m.burnt,false,32).rotation.x=PI/2
@@ -885,10 +891,12 @@ static func _dress_rooms(root: Node3D, rt: Dictionary, gm: Dictionary) -> void:
 			L.box(past,"ledger",Vector3(12.32,.49+j*.75,-31.83+i*.172),Vector3(.09,.53-(i%4)*.04,.144),cover,false)
 			L.box(past,"date",Vector3(12.26,.55+j*.75,-31.83+i*.172),Vector3(.035,.033,.134),gm.brass,false)
 	L.box(past,"letter",MASTER+Vector3(0,.815,1.83),Vector3(.62,.024,.41),m.skin,false).rotation.y=.18
-	for side: int in [-1,1]:
-		L.cylinder(rt.master,"glass",Vector3(.08*side,1.74,.157),.064,.042,gm.brass,false,12).rotation.x=PI/2
-		L.cylinder(rt.master,"lens",Vector3(.08*side,1.74,.182),.048,.015,m.burnt,false,12).rotation.x=PI/2
-		L.cylinder(rt.master,"arm",Vector3(.337*side,1.24,.19),.112,.66,m.coat,false,10).rotation.x=-.65
-		L.cylinder(rt.master,"hand",Vector3(.337*side,.99,.409),.085,.13,m.skin,false,8)
-	L.cylinder(rt.master,"collar",Vector3(0,1.51,0),.277,.134,gm.timber,false,12)
-	L.cylinder(rt.master,"hair",Vector3(0,1.88,-.025),.195,.112,m.ash,false,12)
+	# The plain figure needs these; the painting has its own.
+	if not preload("res://scripts/cast.gd").has("master_varrow"):
+		for side: int in [-1,1]:
+			L.cylinder(rt.master,"glass",Vector3(.08*side,1.74,.157),.064,.042,gm.brass,false,12).rotation.x=PI/2
+			L.cylinder(rt.master,"lens",Vector3(.08*side,1.74,.182),.048,.015,m.burnt,false,12).rotation.x=PI/2
+			L.cylinder(rt.master,"arm",Vector3(.337*side,1.24,.19),.112,.66,m.coat,false,10).rotation.x=-.65
+			L.cylinder(rt.master,"hand",Vector3(.337*side,.99,.409),.085,.13,m.skin,false,8)
+		L.cylinder(rt.master,"collar",Vector3(0,1.51,0),.277,.134,gm.timber,false,12)
+		L.cylinder(rt.master,"hair",Vector3(0,1.88,-.025),.195,.112,m.ash,false,12)

@@ -1134,11 +1134,23 @@ static func _mat(color: Color, glow := 0.0, alpha := 1.0, metal := 0.0, rough :=
 	return m
 
 
-static func _beam_mat(color: Color, glow: float, alpha: float) -> StandardMaterial3D:
-	var b := _mat(color, glow, alpha)
-	b.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	b.no_depth_test = false
+static func _beam_mat(color: Color, alpha: float) -> ShaderMaterial:
+	var b := ShaderMaterial.new()
+	b.shader = preload("res://shaders/glass_beam.gdshader")
+	b.set_shader_parameter("beam", Color(color, alpha))
+	b.set_shader_parameter("pool", false)
 	return b
+
+
+static func _tinted(gm: Dictionary, key: String, hex: String, rough: float) -> Material:
+	var src = gm.get(key)
+	if src is StandardMaterial3D:
+		var d: StandardMaterial3D = src.duplicate()
+		d.albedo_color = Color(hex)
+		d.roughness = rough
+		d.remove_meta(&"surface_kind")
+		return d
+	return _mat(Color(hex), 0.0, 1.0, 0.0, rough)
 
 
 static func _make_mats(game) -> Dictionary:
@@ -1150,13 +1162,13 @@ static func _make_mats(game) -> Dictionary:
 		"iron": gm.get("iron", _mat(Color("5d6670"), 0.0, 1.0, 0.6, 0.5)),
 		"brass": gm.get("brass", _mat(Color("c9a35d"), 0.0, 1.0, 0.7, 0.35)),
 		"copper": gm.get("copper", _mat(Color("529e8a"))),
-		"wet_stone": _mat(Color("3b3d44"), 0.0, 1.0, 0.25, 0.12),
-		"brick": _mat(Color("5a3a3d"), 0.0, 1.0, 0.0, 0.55),
-		"tile": _mat(Color("e8f4f2"), 0.0, 1.0, 0.0, 0.18),
-		"tile_dark": _mat(Color("9fb7b4"), 0.0, 1.0, 0.0, 0.25),
-		"plaster": _mat(Color("d9e7e4"), 0.0, 1.0, 0.0, 0.6),
+		"wet_stone": _tinted(gm, "dark", "5c6070", 0.28),
+		"brick": _tinted(gm, "dark", "8b6369", 0.62),
+		"tile": _tinted(gm, "floor", "a7bbb7", 0.28),
+		"tile_dark": _tinted(gm, "floor", "6e8280", 0.32),
+		"plaster": _tinted(gm, "stone", "b0bebb", 0.74),
 		"glass": _mat(Color("b8f3ff"), 0.25, 0.22, 0.2, 0.05),
-		"puddle": _mat(Color("161a22"), 0.0, 0.85, 0.6, 0.02),
+		"puddle": _mat(Color("18202c"), 0.0, 0.46, 0.55, 0.04),
 		"velvet": _mat(Color("4a1838"), 0.0, 1.0, 0.0, 0.9),
 		"linen": _mat(Color("eef2ef")),
 		"paper": _mat(Color("d8ccb0")),
@@ -1179,10 +1191,10 @@ static func _make_mats(game) -> Dictionary:
 		"dead": _mat(Color("2a2d33"), 0.0, 1.0, 0.3, 0.6),
 		"lens_head": _mat(Color("2c2124"), 0.0, 1.0, 0.6, 0.3),
 		"lens_eye": _mat(LENS_COL, 4.0),
-		"lens_beam": _beam_mat(LENS_COL, 1.6, 0.13),
-		"lens_hot": _beam_mat(Color("ff2020"), 3.2, 0.3),
-		"loop_beam": _beam_mat(LOOP_COL, 1.2, 0.1),
-		"idle_beam": _beam_mat(Color("704040"), 0.4, 0.05),
+		"lens_beam": _beam_mat(LENS_COL, 0.3),
+		"lens_hot": _beam_mat(Color("ff2020"), 0.75),
+		"loop_beam": _beam_mat(LOOP_COL, 0.22),
+		"idle_beam": _beam_mat(Color("704040"), 0.2),
 		"junction": _mat(Color("3d4652"), 0.0, 1.0, 0.7, 0.4),
 	}
 
@@ -1516,7 +1528,7 @@ static func _build_passage(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.box(root, "booth_roof", Vector3(-52.7, ph + 0.1, 4.3), Vector3(2.8, 0.2, 3.8), m.dark, false)
 	L.box(root, "booth_curtain", Vector3(-51.4, 2.6, 5.4), Vector3(0.05, 0.8, 1.2), m.velvet, false)
 	_door(root, rt, "mirror", Vector3(-54.0, 0.0, 3.5), 1.6, "z", 1.4, m.glass, m.brass)
-	L.box(root, "mirror_frame", Vector3(-53.85, 2.65, 4.3), Vector3(0.1, 0.12, 1.8), m.brass, false)
+	L.box(root, "mirror_frame", Vector3(-53.83, 2.65, 4.3), Vector3(0.1, 0.12, 1.8), m.brass, false)
 	_neon(root, rt, "booth_halo", Vector3(-51.35, 3.2, 4.3), Vector3(0.05, 0.05, 2.8), m.neon_gold)
 	_label(root, Vector3(-51.25, 3.55, 4.3), PI * 0.5, "CONFESSIONS  •  HALF A CROWN", NEON_GOLD, 40)
 	_label(root, Vector3(-51.3, 1.4, 2.3), PI * 0.5, "knock like family", Color("e8e3d2"), 36)
@@ -1659,6 +1671,7 @@ static func _build_people(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	else:
 		_figure(root, "eye_seller", WENNA, PI, m.coat_grey, m.skin, m.glass_hand)
 	# A few patients waiting in the bright room, a smoker in the yard.
-	_figure(root, "patient", Vector3(-38.9, 0.2, -22.6), -PI * 0.5, m.coat_grey, m.skin)
-	_figure(root, "patient", Vector3(-38.9, 0.2, -19.8), -PI * 0.5, m.coat_brown, m.skin, m.glass_hand)
+	var cast := preload("res://scripts/cast.gd")
+	cast.swap(_figure(root, "patient", Vector3(-39.85, 0, -22.6), -PI * 0.5, m.coat_grey, m.skin), "patient_a", 1.8)
+	cast.swap(_figure(root, "patient", Vector3(-39.85, 0, -19.8), -PI * 0.5, m.coat_brown, m.skin, m.glass_hand), "patient_b", 1.76)
 	_figure(root, "yard_smoker", Vector3(-42.0, 0.0, -3.8), PI, m.coat_grey, m.skin)

@@ -49,6 +49,7 @@ static func build(game, st: Dictionary):
 	for part in PARTS.values():
 		part.build(game,root,st)
 	TrialCut.build(game,root,st)
+	preload("res://scripts/chapters/house_dressing.gd").build(game,root,rt.past,rt.ash)
 	for flag in LABELS:
 		rt[flag] = st[flag]
 	_apply_hour(game,st,rt)

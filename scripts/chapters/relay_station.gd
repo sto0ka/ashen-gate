@@ -9,17 +9,23 @@ const JADE := Color("6de1d3")
 
 static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 	var m: Dictionary = game.mats
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color("256866")
-	paint.roughness = .47
-	paint.metallic = .36
+	var paint: StandardMaterial3D = m.stone.duplicate()
+	paint.remove_meta(&"surface_kind")
+	paint.albedo_color = Color("47968e")
+	paint.roughness = 0.56
+	paint.metallic = 0.22
+	paint.uv1_triplanar = true
+	paint.uv1_world_triplanar = false
+	paint.uv1_scale = Vector3.ONE * 0.42
 	r.lit = StandardMaterial3D.new()
-	r.lit.albedo_color = Color("ffe5be")
+	r.lit.albedo_color = Color("ffe0b2")
 	r.lit.emission_enabled = true
-	r.lit.emission = Color("ffab53")
-	r.lit.emission_energy_multiplier = 3
+	r.lit.emission = Color("ffaa52")
+	r.lit.emission_energy_multiplier = 2.0
 	r.jade = r.lit.duplicate()
+	r.jade.albedo_color = Color("b5efe8")
 	r.jade.emission = JADE
+	r.jade.emission_energy_multiplier = 1.85
 	r.paint = paint
 	# Retaining courses of the shaft below the surrounding aqueducts.
 	for side in [-1, 1]:
@@ -64,26 +70,55 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 	Sign.sign(root, Vector3(0, 3.12, 46.1), "01   •   DISPATCH")
 	Sign.sign(root, Vector3(5.8, 3.12, 52), "03   •   OUTFALL")
 	Sign.sign(root, Vector3(52, 3.12, 56.85), "03   •   OUTBOUND")
+	var st_iron: Array[Transform3D] = []
+	var st_brass: Array[Transform3D] = []
+	var st_cyl_brass: Array[Transform3D] = []
+	var st_cyl_lit: Array[Transform3D] = []
+	var st_cyl_paint: Array[Transform3D] = []
+	var st_jade_box: Array[Transform3D] = []
 	for z in [79.1, 47.6, 54.8]:
 		L.vaulted_rib(root, Vector3(0, 4, z), 11.6, 3.1, m.iron, m.brass)
-		L.box(root, "station_lamp", Vector3(0, 4.35, z), Vector3(2.6, .12, .24), r.lit, false)
+		# Framed iron chandelier bar with 3 brass bell shades & warm globes (replaces bare glowing box).
+		st_iron.append(Transform3D(Basis.from_scale(Vector3(2.8, .16, .30)), Vector3(0, 4.44, z)))
+		for lx: float in [-0.95, 0.0, 0.95]:
+			st_cyl_brass.append(Transform3D(Basis.from_scale(Vector3(.38, .10, .38)), Vector3(lx, 4.30, z)))
+			st_cyl_lit.append(Transform3D(Basis.from_scale(Vector3(.22, .24, .22)), Vector3(lx, 4.14, z)))
 		game._light(Vector3(0, 4, z), Color("ffd59a"), 3.2, 9)
 		for x in [-5.6, 5.6]:
 			L.cylinder(root, "post", Vector3(x, 2, z), .22, 4, paint, true)
 	for i in 12:
 		var z := 3.5 + i * 3.7
 		for side in [-1, 1]:
-			L.cylinder(root, "pier", Vector3(52 + 3.92 * side, 1.25, z), .17, 5, paint)
-			L.box(root, "footlight", Vector3(52 + 3.76 * side, .7, z), Vector3(.22, .24, .5), r.jade, false)
+			st_cyl_paint.append(Transform3D(Basis.from_scale(Vector3(.34, 5.0, .34)), Vector3(52 + 3.92 * side, 1.25, z)))
+			# Caged bulkhead footlight (dark iron housing + louver bar + batched jade lens).
+			var fx: float = 52.0 + 3.74 * float(side)
+			st_iron.append(Transform3D(Basis.from_scale(Vector3(.26, .30, .58)), Vector3(fx + side * .04, .7, z)))
+			st_iron.append(Transform3D(Basis.from_scale(Vector3(.24, .05, .54)), Vector3(fx - side * .04, .7, z)))
+			st_jade_box.append(Transform3D(Basis.from_scale(Vector3(.16, .18, .44)), Vector3(fx - side * .02, .7, z)))
 		if i % 3 == 0:
 			L.vaulted_rib(root, Vector3(52, 3.8, z), 8, 3, paint, m.brass)
 			game._light(Vector3(52, 4, z), JADE, 2.4, 9)
-		L.box(root, "sleeper", Vector3(52, .015, z), Vector3(7.8, .03, .14), m.brass, false)
-	# Trunk line to the incoming shift. Each pulse travels in the direction of delivery.
+		st_brass.append(Transform3D(Basis.from_scale(Vector3(7.8, .03, .14)), Vector3(52, .015, z)))
+	# Trunk line to the incoming shift (ends at z=2.04, 4 cm clear of relay_south_lintel's z=2.0 face).
 	for x in [50, 51, 53, 54]:
-		L.box(root, "voice_main", Vector3(x, 5.5, 24), Vector3(.43, .43, 44), paint, false)
+		L.box(root, "voice_main", Vector3(x, 5.5, 24.02), Vector3(.43, .43, 43.96), paint, false)
 		for i in 8:
-			L.box(root, "ferrule", Vector3(x, 5.5, 4 + i * 5.5), Vector3(.53, .53, .24), m.brass, false)
+			st_brass.append(Transform3D(Basis.from_scale(Vector3(.53, .53, .24)), Vector3(x, 5.5, 4 + i * 5.5)))
+	var st_box := BoxMesh.new()
+	var st_cyl := CylinderMesh.new()
+	st_cyl.top_radius = 0.5
+	st_cyl.bottom_radius = 0.5
+	st_cyl.height = 1.0
+	st_cyl.radial_segments = 8
+	L.instances(root, "station_iron_trim", st_box, m.iron, st_iron).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "station_brass_trim", st_box, m.brass, st_brass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "station_jade_lamps", st_box, r.jade, st_jade_box).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "station_lamp_shades", st_cyl, m.brass, st_cyl_brass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "station_lamp_globes", st_cyl, r.lit, st_cyl_lit).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pier_paint: StandardMaterial3D = paint.duplicate()
+	pier_paint.uv1_triplanar = false
+	pier_paint.normal_enabled = false
+	L.instances(root, "station_walk_piers", st_cyl, pier_paint, st_cyl_paint).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	r.packet = L.box(root, "reply", Vector3(53, 5.17, 4), Vector3(.47, .32, 2), r.lit, false)
 	r.packet.visible = false
 	r.reply_time = 0.0
@@ -216,32 +251,64 @@ static func step(game, r: Dictionary, delta: float):
 # Pools of light mark the workstations even when the overhead shift lamps go red.
 static func work_lights(game, root: Node3D, r: Dictionary):
 	var m: Dictionary = game.mats
+	var shift_iron: Array[Transform3D] = []
+	var shift_brass: Array[Transform3D] = []
+	var shift_lit: Array[Transform3D] = []
+	var shift_jade: Array[Transform3D] = []
+	var shift_drop: Array[Transform3D] = []
+	var shift_shade: Array[Transform3D] = []
 	for z in [15, 23, 31]:
-		L.box(root, "sorting_rail", Vector3(0, 5.84, z), Vector3(31, .28, .25), m.iron, false)
+		shift_iron.append(Transform3D(Basis.from_scale(Vector3(31, .28, .25)), Vector3(0, 5.84, z)))
 		for side in [-1, 1]:
-			L.box(root, "bracket", Vector3(side * 13, 4.95, z), Vector3(5, .24, .23), m.brass, false).rotation.z = (
-				-side * .42
-			)
+			shift_brass.append(Transform3D(Basis(Vector3.BACK, -side * .42) * Basis.from_scale(Vector3(5, .24, .23)), Vector3(side * 13, 4.95, z)))
 			for x in [3, 10]:
 				var base := Vector3(side * x, 4.15, z)
-				L.cylinder(root, "drop", base + Vector3.UP * .85, .045, 1.7, m.iron, false)
-				L.cylinder(root, "shade", base, .48, .18, m.brass, false)
-				L.cylinder(
-					root, "diffuser", base - Vector3.UP * .15, .32, .18, r.jade if x == 10 else r.lit, false
-				)
+				shift_drop.append(Transform3D(Basis.from_scale(Vector3(.09, 1.7, .09)), base + Vector3.UP * .85))
+				shift_shade.append(Transform3D(Basis.from_scale(Vector3(.96, .18, .96)), base))
+				var d := Transform3D(Basis.from_scale(Vector3(.64, .18, .64)), base - Vector3.UP * .15)
+				if x == 10:
+					shift_jade.append(d)
+				else:
+					shift_lit.append(d)
 				game._light(base - Vector3.UP * .42, JADE if x == 10 else Color("ffab54"), 5, 8)
+	var line_iron: Array[Transform3D] = []
+	var line_brass: Array[Transform3D] = []
+	var line_chain: Array[Transform3D] = []
+	var line_opal: Array[Transform3D] = []
+	var line_jade: Array[Transform3D] = []
 	for x in [36, 44, 60, 68]:
-		L.box(root, "service_beam", Vector3(x, 8.36, -22), Vector3(.38, .58, 48), m.iron, false)
+		line_iron.append(Transform3D(Basis.from_scale(Vector3(.38, .58, 48)), Vector3(x, 8.36, -22)))
 		for z in [-38, -23, -9]:
 			var base := Vector3(x, 4.85, z)
 			for side in [-1, 1]:
-				L.cylinder(root, "chain", base + Vector3(0, 1.7, side * .95), .035, 3.4, m.brass, false)
-			L.box(root, "task_lamp", base, Vector3(.56, .25, 2.6), m.iron, false)
-			L.box(root, "opal", base - Vector3.UP * .14, Vector3(.39, .1, 2.45), r.lit, false)
+				line_chain.append(Transform3D(Basis.from_scale(Vector3(.07, 3.4, .07)), base + Vector3(0, 1.7, side * .95)))
+				line_brass.append(Transform3D(Basis.from_scale(Vector3(.64, .28, .12)), base + Vector3(0, -0.02, side * 1.32)))
+			# Enamelled iron trough shade with cross louvers & caged cylindrical lamp tube.
+			line_iron.append(Transform3D(Basis.from_scale(Vector3(.62, .22, 2.66)), base + Vector3.UP * .02))
+			for rib in [-0.75, 0.0, 0.75]:
+				line_iron.append(Transform3D(Basis.from_scale(Vector3(.48, .12, .06)), base + Vector3(0, -0.15, rib)))
+			line_opal.append(Transform3D(Basis(Vector3.RIGHT, PI * 0.5) * Basis.from_scale(Vector3(.22, 2.38, .22)), base - Vector3.UP * .13))
 			game._light(base - Vector3.UP * .36, Color("ffba75"), 7, 10)
 	for side in [-1, 1]:
 		for z in [-37, -11]:
 			var base := Vector3(52 + side * 3, 0, z)
-			L.box(root, "muster_inlay", base + Vector3.UP * .015, Vector3(.13, .025, 17), m.brass, false)
+			line_brass.append(Transform3D(Basis.from_scale(Vector3(.13, .025, 17)), base + Vector3.UP * .015))
 			for i in range(-8, 9, 2):
-				L.box(root, "inlay_stud", base + Vector3(0, .035, i), Vector3(.16, .035, .22), r.jade, false)
+				line_jade.append(Transform3D(Basis.from_scale(Vector3(.16, .035, .22)), base + Vector3(0, .035, i)))
+	var blk := BoxMesh.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.5
+	cyl.bottom_radius = 0.5
+	cyl.height = 1.0
+	cyl.radial_segments = 8
+	L.instances(root, "shift_lamp_rails", blk, m.iron, shift_iron).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "shift_lamp_brackets", blk, m.brass, shift_brass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "shift_lamp_drops", cyl, m.iron, shift_drop).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "shift_lamp_shades", cyl, m.brass, shift_shade).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "shift_lamp_lit", cyl, r.lit, shift_lit).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "shift_lamp_jade", cyl, r.jade, shift_jade).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "line_lamp_housings", blk, m.iron, line_iron).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "line_lamp_brass", blk, m.brass, line_brass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "line_lamp_chains", cyl, m.brass, line_chain).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "line_lamp_tubes", cyl, r.lit, line_opal).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(root, "line_inlay_studs", blk, r.jade, line_jade).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

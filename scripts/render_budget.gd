@@ -57,7 +57,7 @@ static func configure_shadows(viewport: Viewport, upscale: bool) -> void:
 	RenderingServer.directional_shadow_atlas_set_size(2048 if upscale else 4096, false)
 
 
-static func finish_chapter(level: Node3D, chapter: String) -> void:
+static func finish_chapter(level: Node3D, _chapter: String) -> void:
 	# Instances hold their own references once the build finishes.
 	_boxes.clear()
 	_rounds.clear()
@@ -80,14 +80,3 @@ static func finish_chapter(level: Node3D, chapter: String) -> void:
 				continue
 			sphere.radial_segments = 24
 			sphere.rings = 12
-
-	if chapter == "ch8_reach":
-		for batch: MultiMeshInstance3D in level.find_children("*", "MultiMeshInstance3D", true, false):
-			var grass := batch.multimesh
-			if grass and grass.instance_count > 50000 and grass.mesh is CylinderMesh:
-				# The marsh draws six stalks per tuft. The tips and buried bases need no caps.
-				var blade := grass.mesh as CylinderMesh
-				blade.cap_top = false
-				blade.cap_bottom = false
-				blade.top_radius = 0.0
-				batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

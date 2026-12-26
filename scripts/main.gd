@@ -418,7 +418,13 @@ func _ward(pos: Vector3, ward_id: String) -> void:
 	if _state().get("wards", []).has(ward_id):
 		return
 	var ward := LevelBuilder.box(level_root, "warding_crystal_" + ward_id, pos + Vector3(0, 1.25, 0), Vector3(0.8, 1.45, 0.8), mats.portal, true, LAYER_TARGET) as StaticBody3D
-	LevelBuilder.cylinder(ward, "ward_crown", Vector3(0, 0.85, 0), 0.54, 0.18, mats.brass, false, 8)
+	var cut := ward.get_child(0) as MeshInstance3D
+	cut.mesh = LevelBuilder.Bells.crystal(Vector3(0.8, 1.45, 0.8))
+	var glint := ShaderMaterial.new()
+	glint.shader = preload("res://shaders/ward_crystal.gdshader")
+	cut.material_override = glint
+	# Four claws hold the crystal to its plinth.
+	LevelBuilder.cylinder(ward, "ward_crown", Vector3(0, -0.6, 0), 0.62, 0.14, mats.brass, false, 8)
 	LevelBuilder.cylinder(level_root, "ward_plinth", pos + Vector3(0, 0.35, 0), 0.85, 0.7, mats.dark, true, 8)
 	_light(pos + Vector3(0, 1.6, 0), Color("b75bd7"), 2.0, 5.5)
 	ward.set_meta("ward", true)
@@ -817,20 +823,8 @@ func _pickup(pos: Vector3, kind: String, item_id: String) -> void:
 	var node := Node3D.new()
 	node.position = pos
 	level_root.add_child(node)
-	if kind == "mana" or kind == "green":
-		var crystal := MeshInstance3D.new()
-		var gem := SphereMesh.new()
-		gem.radius = 0.28
-		gem.height = 0.64
-		gem.radial_segments = 4
-		gem.rings = 2
-		crystal.mesh = gem
-		crystal.rotation.z = 0.22
-		crystal.material_override = mats.mana if kind == "mana" else mats.acid
-		node.add_child(crystal)
-	elif kind == "flask":
-		LevelBuilder.cylinder(node, "healing_flask", Vector3.ZERO, 0.19, 0.44, mats.blood)
-		LevelBuilder.cylinder(node, "flask_neck", Vector3(0, 0.26, 0), 0.1, 0.13, mats.brass)
+	if kind in ["mana", "green", "flask"]:
+		preload("res://scripts/supplies.gd").build(node, kind, mats)
 	elif kind == "iron_lever":
 		LevelBuilder.cylinder(node, "lever_shaft", Vector3.ZERO, 0.09, 0.85, mats.iron)
 		LevelBuilder.box(node, "lever_grip", Vector3(0, 0.4, 0), Vector3(0.35, 0.16, 0.16), mats.brass, false)
@@ -2292,6 +2286,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 		Atmosphere.apply_grade(world_env, Atmosphere.profile(chapter_id), moon)
 	Echoes.build(self)
 	story_director.finish_chapter_build()
+	preload("res://scripts/stonework.gd").dress(level_root, chapter_id, mats)
 	preload("res://scripts/surfaces.gd").dress_boxes(level_root)
 	preload("res://scripts/render_budget.gd").finish_chapter(level_root, chapter_id)
 	if is_instance_valid(map_overlay):

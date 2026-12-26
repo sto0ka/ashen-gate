@@ -184,6 +184,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	_step_puzzle_counterweight(game, st, rt, dt)
 	_step_puzzle_brake(game, st, rt)
 	_step_anomaly(game, st, rt, dt, norm_phase, p)
+	_paint_anomaly(rt)
 	if int(game.hp) > 0:
 		_step_entry_beat(game, st, p)
 
@@ -280,13 +281,13 @@ static func runtime(game) -> Dictionary:
 static func _make_mats(game) -> Dictionary:
 	var gm: Dictionary = game.mats
 	var rust: StandardMaterial3D = gm.iron.duplicate()
-	rust.albedo_color = Color("86472c")
+	rust.albedo_color = Color("b9694a")
 	rust.metallic = 0.66
 	rust.roughness = 0.64
 
 	var rust_dark: StandardMaterial3D = gm.iron.duplicate()
-	rust_dark.albedo_color = Color("3c3837")
-	rust_dark.metallic = 0.78
+	rust_dark.albedo_color = Color("8d817a")
+	rust_dark.metallic = 0.52
 	rust_dark.roughness = 0.56
 
 	var wet_stone: StandardMaterial3D = gm.dark.duplicate()
@@ -452,6 +453,8 @@ static func _build_puddles_and_approach(game, holder: Node3D, m: Dictionary, rt:
 	L.cylinder(shed, "shed_pipe", Vector3(19.6, 1.7, 5.9), 0.26, 3.3, m.rust, true, 10)
 	var wheel_v := L.cylinder(shed, "shed_valve_ring", Vector3(20.0, 1.55, 5.9), 0.34, 0.08, m.brass, false, 12)
 	wheel_v.rotation.z = PI * 0.5
+	var stem := L.cylinder(shed, "shed_valve_stem", Vector3(19.92, 1.55, 5.9), 0.05, 0.3, m.iron, false, 8)
+	stem.rotation.z = PI * 0.5
 	_add_sway_lantern(shed, rt, Vector3(21.8, 2.75, 5.9), m, 2.0, 8.0)
 	_sign(shed, Vector3(21.8, 3.05, 8.48), "VALVE SHELTER", AMBER)
 
@@ -535,7 +538,7 @@ static func _build_pump_house(game, holder: Node3D, m: Dictionary, rt: Dictionar
 	L.box(house, "parapet_e_n", Vector3(45.94, py, -12.35), Vector3(0.32, 0.76, 1.1), m.brick, true)
 
 	# Wheel Inspection Overhang extending slightly west from the roof beside the Brake Pawl
-	L.box(house, "brake_overhang", Vector3(36.75, ROOF_Y - 0.14, -7.2), Vector3(1.1, 0.28, 2.2), m.rust_dark, true)
+	_lift(L.box(house, "brake_overhang", Vector3(36.75, ROOF_Y - 0.14, -7.2), Vector3(1.1, 0.28, 2.2), m.rust_dark, true), 0.012)
 	L.box(house, "brake_overhang_rail_s", Vector3(36.75, ROOF_Y + 0.42, -6.18), Vector3(1.0, 0.84, 0.12), m.rust, true)
 	L.box(house, "brake_overhang_rail_n", Vector3(36.75, ROOF_Y + 0.42, -8.22), Vector3(1.0, 0.84, 0.12), m.rust, true)
 
@@ -578,7 +581,7 @@ static func _build_pump_house(game, holder: Node3D, m: Dictionary, rt: Dictionar
 	# Resonance Governor Pedestal & Tuning Reed Casing at REED_POS
 	L.cylinder(house, "reed_plinth", REED_POS + Vector3(0, 0.45, 0), 0.96, 0.9, m.wet_stone, true, 12)
 	L.cylinder(house, "reed_collar", REED_POS + Vector3(0, 0.96, 0), 0.72, 0.16, m.brass, false, 12)
-	_sign(house, REED_POS + Vector3(0, 2.35, 0), "RESONANCE GOVERNOR", REED_CYAN)
+	_sign(house, REED_POS + Vector3(0, 2.35, 0.2), "RESONANCE GOVERNOR", REED_CYAN)
 
 	var reed_node := Node3D.new()
 	reed_node.name = "TuningReed"
@@ -823,7 +826,7 @@ static func _build_elevated_routes_and_cistern(
 	rt.weights.append(w2)
 
 	# 3. North Iron Pipe Catwalk (y = 3.6, z = -15.2, x = 26.3..42.5) + NE Descent Stair
-	L.box(holder, "north_catwalk_deck", Vector3(34.4, MID_Y - 0.14, -15.2), Vector3(16.2, 0.28, 2.2), m.rust_dark, true)
+	_lift(L.box(holder, "north_catwalk_deck", Vector3(34.4, MID_Y - 0.14, -15.2), Vector3(16.2, 0.28, 2.2), m.rust_dark, true), 0.012, 0.02)
 	L.box(holder, "north_catwalk_rail_s", Vector3(34.4, MID_Y + 0.48, -14.18), Vector3(16.0, 0.96, 0.16), m.rust, true)
 	L.box(holder, "north_catwalk_rail_n_w", Vector3(33.3, MID_Y + 0.48, -16.22), Vector3(13.8, 0.96, 0.16), m.rust, true)
 	for cx: float in [30.0, 35.5, 40.5]:
@@ -844,7 +847,7 @@ static func _build_elevated_routes_and_cistern(
 	L.box(holder, "east_landing_top_rail_n", Vector3(46.8, ROOF_Y + 0.48, -11.72), Vector3(2.6, 0.96, 0.18), m.rust_dark, true)
 
 	# 5. High Aqueduct Pipe-Bridge (y = 5.925, z = -12.0, x = 25.4..37.3) -> Cistern Crown Loft
-	L.box(holder, "pipe_bridge_deck", Vector3(31.35, ROOF_Y - 0.12, -12.0), Vector3(12.0, 0.24, 2.0), m.wood, true)
+	_lift(L.box(holder, "pipe_bridge_deck", Vector3(31.35, ROOF_Y - 0.12, -12.0), Vector3(12.0, 0.24, 2.0), m.wood, true), 0.012, 0.02)
 	L.box(holder, "pipe_bridge_rail_n", Vector3(31.35, ROOF_Y + 0.44, -12.94), Vector3(11.6, 0.88, 0.14), m.rust, true)
 	L.box(holder, "pipe_bridge_rail_s", Vector3(31.35, ROOF_Y + 0.44, -11.06), Vector3(11.6, 0.88, 0.14), m.rust, true)
 	var pipe_hi := L.cylinder(holder, "bridge_under_pipe", Vector3(31.35, ROOF_Y - 0.52, -12.0), 0.32, 12.2, m.rust, false, 10)
@@ -862,6 +865,10 @@ static func _build_elevated_routes_and_cistern(
 	# Sloped corrugated tin lean-to overhead for atmosphere
 	var lean_to := L.box(holder, "loft_lean_to", Vector3(21.2, ROOF_Y + 2.55, -13.1), Vector3(3.8, 0.16, 4.3), m.rust, false)
 	lean_to.rotation.z = 0.12
+	for px: float in [19.42, 22.98]:
+		for pz: float in [-14.95, -11.25]:
+			var under := ROOF_Y + 2.47 + (px - 21.2) * 0.12
+			L.box(holder, "loft_post", Vector3(px, (ROOF_Y + 1.1 + under) * 0.5, pz), Vector3(0.12, under - ROOF_Y - 1.1, 0.12), m.wood, false)
 
 	# Rotten Timber Barricade guarding the Stash Alcove
 	if not st.broken.has(STASH_BAR_ID):
@@ -915,6 +922,8 @@ static func _build_anomaly(holder: Node3D, m: Dictionary, rt: Dictionary) -> voi
 	rt.anomaly_ring_in = ring_inner
 	rt.anomaly_ring_out = ring_outer
 	rt.anomaly_core = core
+	# The state still drives the plain materials. These read their colour from them.
+	rt.anomaly_looks = [_mire(ring_inner, ANOMALY_TRIGGER_R, 0.0, 1.0), _mire(ring_outer, ANOMALY_ENEMY_R, 0.0, 0.5), _mire(core, 0.72, 2.4, 1.0)]
 
 	# 8 hovering rusted iron fragments & bog stones orbiting lazily in midair
 	for i in 8:
@@ -934,6 +943,23 @@ static func _build_anomaly(holder: Node3D, m: Dictionary, rt: Dictionary) -> voi
 
 	var al := _light(anom, Vector3(0, 1.5, 0), ANOMALY_IDLE_COL, 1.8, 9.5)
 	rt.anomaly_light = al
+
+
+static func _mire(body: Node3D, radius: float, tall: float, spin: float) -> ShaderMaterial:
+	var look := ShaderMaterial.new()
+	look.shader = preload("res://shaders/reach_mire.gdshader")
+	look.set_shader_parameter("radius", radius)
+	look.set_shader_parameter("tall", tall)
+	look.set_shader_parameter("spin", spin)
+	(body.get_child(0) as MeshInstance3D).material_override = look
+	return look
+
+
+static func _paint_anomaly(rt: Dictionary) -> void:
+	var looks: Array = rt.get("anomaly_looks", [])
+	for i in looks.size():
+		var source: StandardMaterial3D = rt.mats.anomaly_ring if i == 0 else rt.mats.anomaly_core
+		looks[i].set_shader_parameter("tint", source.albedo_color)
 
 
 # =============================================================================
@@ -1493,6 +1519,13 @@ static func _light(parent: Node3D, pos: Vector3, col: Color, energy: float, reac
 	l.shadow_enabled = false
 	parent.add_child(l)
 	return l
+
+
+## Two decks that meet at one height flicker. This raises the drawn deck a hair and leaves the walk surface alone.
+static func _lift(deck: Node3D, up: float, trim := 0.0) -> void:
+	var look := deck.get_child(0) as MeshInstance3D
+	look.position.y += up
+	look.scale.z = 1.0 - trim
 
 
 static func _sign(parent: Node3D, pos: Vector3, words: String, col: Color) -> Label3D:

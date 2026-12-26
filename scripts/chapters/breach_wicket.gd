@@ -668,6 +668,7 @@ static func _add_figure(parent: Node3D, prefix: String, pos: Vector3, m: Diction
 		l.omni_range = 3.2
 		l.position = Vector3(0.46, 0.95, -0.22)
 		fig.add_child(l)
+	preload("res://scripts/cast.gd").swap(fig, "straggler_" + ("c" if prefix.begins_with("helper") else prefix.right(1)), 1.78)
 	return fig
 
 

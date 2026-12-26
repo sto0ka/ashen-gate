@@ -7,6 +7,7 @@ const Hospital = preload("res://scripts/chapters/orchard_hospital.gd")
 const Mill = preload("res://scripts/chapters/orchard_mill.gd")
 const Heart = preload("res://scripts/chapters/orchard_heart.gd")
 const Echo = preload("res://scripts/chapters/orchard_echo.gd")
+const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 const PARTS = [Canopy, Hospital, Mill, Heart, Echo]
 const PERIOD := 22.0
 const NORTH := Vector3(0, 0, -16)
@@ -171,7 +172,7 @@ static func _garden(game, root: Node3D, o: Dictionary) -> void:
 	L.slab(root, "nursery_bed", Rect2(-66, -68, 132, 110), -3.4, m.basalt)
 	L.box(root, "nursery_pool", Vector3(0, -1.8, -12), Vector3(131, .12, 109), m.water, false)
 	L.archway(root, "door_back", Vector3(0, 0, 36.9), 7, 6, 1, m.dark, m.brass)
-	L.box(root, "door_mirror", Vector3(0, 3, 37.4), Vector3(7, 6, .24), m.portal)
+	L.veil(L.box(root, "door_mirror", Vector3(0, 3, 37.4), Vector3(7, 6, .24), m.portal))
 	Sign.sign(root, Vector3(0, 4, 36.2), "THE LOCKYARD")
 	for z in [-66, 40]:
 		L.box(root, "orchard_end", Vector3(0, 0, z), Vector3(130, 14, 2), m.basalt)
@@ -215,7 +216,7 @@ static func _garden(game, root: Node3D, o: Dictionary) -> void:
 	L.vaulted_rib(root, Vector3(0, 1.96, 4), 9.2, .88, m.dark, m.brass)
 	L.add_alchemical_font(game, Vector3(-4, 0, 10.5))
 	L.slab(root, "bell_walk", Rect2(-13.2, 2.6, 26.4, 2.9), 3, m.timber, .32)
-	for z in [2.65, 5.45]:
+	for z in [2.66, 5.44]:
 		L.box(root, "gilt_edge", Vector3(0, 2.84, z), Vector3(26.6, .13, .1), m.brass, false)
 	L.vaulted_rib(root, NORTH + Vector3(0, 4, 1), 7, 3.4, m.dark, m.copper)
 	L.archway(root, "mother_arch", NORTH, 7, 7.2, 1.3, m.stone, m.brass)
@@ -503,7 +504,7 @@ static func _ornament(root: Node3D, m: Dictionary, o: Dictionary) -> void:
 	# A carpet of windblown leaves collects by the orchard verge.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 414
-	for mat in [m.clay, m.brass, m.moss]:
+	for mat in [Dressing.leaf_paint("8c3d22"), Dressing.leaf_paint("a87434"), Dressing.leaf_paint("5d5a2c")]:
 		var leaves: Array[Transform3D] = []
 		for i in 440:
 			var x := rng.randf_range(-7.6, 7.6)
@@ -515,11 +516,11 @@ static func _ornament(root: Node3D, m: Dictionary, o: Dictionary) -> void:
 			)
 			leaves.append(
 				Transform3D(
-					rot.scaled_local(Vector3(.12, .016, .22) * rng.randf_range(.4, 1.25)),
+					rot.scaled_local(Vector3(.22, .12, .27) * rng.randf_range(.5, 1.2)),
 					Vector3(x, rng.randf_range(.014, .04), z)
 				)
 			)
-		L.instances(root, "fallen_leaves", BoxMesh.new(), mat, leaves)
+		L.instances(root, "fallen_leaves", Dressing.leaf(), mat, leaves)
 
 
 # Both coils sit on the windbreaks. The first stores the sound until

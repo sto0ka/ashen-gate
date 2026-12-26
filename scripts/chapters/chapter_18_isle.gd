@@ -67,6 +67,7 @@ static func build(game,st: Dictionary):
 	_groves(game,root,rt)
 	for part in PARTS.values():
 		part.build(game,root,st)
+	preload("res://scripts/chapters/isle_dressing.gd").build(game,root)
 	for key in MILESTONES:
 		rt[key] = st[key]
 	_sync(game,st)
@@ -309,20 +310,20 @@ static func _groves(game,root,rt):
 				var basis := Basis(Vector3.UP,rng.randf()*TAU)*Basis(Vector3.RIGHT,rng.randf_range(-.35,.35))
 				var scale := rng.randf_range(.36,1.27)
 				var tint := clampi(roundi(1+offset.y*2+rng.randfn()*.55),0,2)
-				leaves[tint].append(Transform3D(basis.scaled_local(Vector3(scale,.36*scale,scale)),tip+offset))
+				if j%5==0:
+					var spread := .72+scale*.52
+					leaves[tint].append(Transform3D(basis.scaled_local(Vector3(spread,.52*spread,spread)),tip+offset))
+	const Foliage = preload("res://scripts/foliage.gd")
 	for i in 3:
-		var tuft := SphereMesh.new()
-		tuft.radial_segments = 6
-		tuft.rings = 2
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = tuft
+		mm.mesh = Foliage.crown(26)
 		mm.instance_count = leaves[i].size()
 		for j in leaves[i].size():
 			mm.set_instance_transform(j,leaves[i][j])
 		var layer := MultiMeshInstance3D.new()
 		layer.multimesh = mm
-		layer.material_override = game._material(colors[i])
+		layer.material_override = Foliage.material(colors[i],colors[i].darkened(.62),.06)
 		root.add_child(layer)
 	rt.paper.emission_energy_multiplier = .37
 

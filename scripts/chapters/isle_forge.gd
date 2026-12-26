@@ -49,6 +49,7 @@ extends RefCounted
 ## references live in level_root metadata under META_KEY.
 
 const L = preload("res://scripts/level_builder.gd")
+const Foliage = preload("res://scripts/foliage.gd")
 
 const CHAPTER := "ch18_isle"
 const META_KEY := &"isle_forge"
@@ -819,18 +820,19 @@ static func _mat(color: Color, glow := 0.0, alpha := 1.0, metal := 0.0, rough :=
 
 
 static func _make_mats(game) -> Dictionary:
+	const Dressing = preload("res://scripts/chapters/isle_dressing.gd")
 	var gm: Dictionary = game.mats if game != null and game.get("mats") is Dictionary else {}
 	return {
 		"floor": gm.get("floor", _mat(Color("454950"), 0.0, 1.0, 0.0, 0.88)),
-		"wall": gm.get("basalt", _mat(Color("2c2f36"), 0.0, 1.0, 0.0, 0.88)),
+		"wall": gm.get("dark", _mat(Color("2c2f36"), 0.0, 1.0, 0.0, 0.88)),
 		"stone": gm.get("stone", _mat(STONE_C, 0.0, 1.0, 0.0, 0.86)),
 		"moss": _mat(MOSS_C, 0.0, 1.0, 0.0, 0.92),
-		"timber": _mat(TIMBER_C, 0.0, 1.0, 0.05, 0.76),
+		"timber": Dressing.tinted(gm.timber, Color("8a7468")) if gm.has("timber") else _mat(TIMBER_C, 0.0, 1.0, 0.05, 0.76),
 		"lacquer": _mat(LACQUER_C, 0.0, 1.0, 0.12, 0.42),
-		"slate": _mat(SLATE_C, 0.0, 1.0, 0.14, 0.72),
-		"maple_a": _mat(MAPLE_A, 0.0, 1.0, 0.0, 0.68),
-		"maple_b": _mat(MAPLE_B, 0.0, 1.0, 0.0, 0.65),
-		"maple_c": _mat(MAPLE_C, 0.0, 1.0, 0.0, 0.72),
+		"slate": Dressing.tinted(gm.basalt, Color("a3b0bd")) if gm.has("basalt") else _mat(SLATE_C, 0.0, 1.0, 0.14, 0.72),
+		"maple_a": Foliage.material(MAPLE_A.lightened(.12), MAPLE_A.darkened(.55), .07),
+		"maple_b": Foliage.material(MAPLE_B.lightened(.12), MAPLE_B.darkened(.55), .07),
+		"maple_c": Foliage.material(MAPLE_C.lightened(.12), MAPLE_C.darkened(.55), .07),
 		"iron": gm.get("iron", _mat(IRON_C, 0.0, 1.0, 0.82, 0.40)),
 		"bronze": gm.get("brass", _mat(BRONZE_C, 0.0, 1.0, 0.78, 0.36)),
 		"lantern": _mat(LANTERN_C, 1.9),
@@ -922,11 +924,19 @@ static func _maple_tree(parent: Node3D, rt: Dictionary, base: Vector3, scale_h :
 			var cy := by + float(k) * 0.35 * scale_h
 			var cw := rng.randf_range(1.25, 1.75) * scale_h
 			var cd := rng.randf_range(1.15, 1.65) * scale_h
-			var pad := L.box(parent, "maple_leaf_%d_%d_%d" % [seed_val, i, k], Vector3(cx, cy, cz), Vector3(cw, 0.28 * scale_h, cd), canopy_mats[(i + k) % 3], false)
-			pad.rotation = Vector3(rng.randf_range(-0.14, 0.14), rng.randf() * TAU, rng.randf_range(-0.14, 0.14))
-	# Crown pad on top.
-	var crown := L.box(parent, "maple_crown_%d" % seed_val, Vector3(clampf(base.x, X_MIN + 1.6, X_MAX - 1.6), base.y + h + 0.32 * scale_h, clampf(base.z, Z_MIN + 1.6, Z_MAX - 1.6)), Vector3(1.8 * scale_h, 0.32 * scale_h, 1.6 * scale_h), m.maple_a, false)
-	crown.rotation.y = rng.randf() * PI
+			_leaf_crown(parent, "maple_leaf_%d_%d_%d" % [seed_val, i, k], Vector3(cx, cy, cz), Vector3(cw * .72, .62 * scale_h, cd * .72), rng.randf() * TAU, canopy_mats[(i + k) % 3])
+	_leaf_crown(parent, "maple_crown_%d" % seed_val, Vector3(clampf(base.x, X_MIN + 1.6, X_MAX - 1.6), base.y + h + 0.42 * scale_h, clampf(base.z, Z_MIN + 1.6, Z_MAX - 1.6)), Vector3(1.25, .72, 1.15) * scale_h, rng.randf() * PI, m.maple_a)
+
+
+static func _leaf_crown(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, yaw: float, leaf: Material) -> void:
+	var crown := MeshInstance3D.new()
+	crown.name = node_name
+	crown.mesh = Foliage.crown(40)
+	crown.material_override = leaf
+	crown.scale = size
+	crown.rotation.y = yaw
+	crown.position = pos
+	parent.add_child(crown)
 
 
 static func _wind_banner(parent: Node3D, rt: Dictionary, pos: Vector3, height := 1.4) -> void:
@@ -1246,7 +1256,7 @@ static func _build_north_overlook(holder: Node3D, rt: Dictionary) -> void:
 	var gate_h := 4.0
 	L.box(holder, "shortcut_wall_n", Vector3(SHORTCUT_X, TIER2_Y + gate_h * 0.5, -22.85), Vector3(0.5, gate_h, 5.3), m.timber, true)
 	L.box(holder, "shortcut_wall_s", Vector3(SHORTCUT_X, TIER2_Y + gate_h * 0.5, -13.65), Vector3(0.5, gate_h, 6.3), m.timber, true)
-	L.box(holder, "shortcut_lintel", Vector3(SHORTCUT_X, TIER2_Y + gate_h - 0.35, SHORTCUT_Z), Vector3(0.65, 0.7, SHORTCUT_HALF * 2.0 + 0.6), m.lacquer, true)
+	L.box(holder, "shortcut_lintel", Vector3(SHORTCUT_X, TIER2_Y + gate_h - 0.36, SHORTCUT_Z), Vector3(0.65, 0.68, SHORTCUT_HALF * 2.0 + 0.6), m.lacquer, true)
 	# Side jamb walls along x 30.5..31.8 seal the landing so player cannot slip around the closed gate.
 	L.box(holder, "shortcut_jamb_n", Vector3(31.15, TIER2_Y + gate_h * 0.5, SHORTCUT_Z - SHORTCUT_HALF - 0.2), Vector3(1.5, gate_h, 0.4), m.timber, true)
 	L.box(holder, "shortcut_jamb_s", Vector3(31.15, TIER2_Y + gate_h * 0.5, SHORTCUT_Z + SHORTCUT_HALF + 0.2), Vector3(1.5, gate_h, 0.4), m.timber, true)
@@ -1276,7 +1286,7 @@ static func _build_north_overlook(holder: Node3D, rt: Dictionary) -> void:
 	# South cliff parapets framing the Suspended Bridge north landing (x 38.0..41.2 open).
 	L.box(holder, "t2n_parapet_sw", Vector3(34.25, TIER2_Y + 0.5, -10.72), Vector3(7.5, 1.0, 0.36), m.timber, true)
 	L.box(holder, "t2n_parapet_se", Vector3(42.5, TIER2_Y + 0.5, -10.72), Vector3(2.6, 1.0, 0.36), m.timber, true)
-	L.box(holder, "t2n_cap_sw", Vector3(34.25, TIER2_Y + 1.04, -10.72), Vector3(7.6, 0.1, 0.44), m.lacquer, false)
+	L.box(holder, "t2n_cap_sw", Vector3(34.25, TIER2_Y + 1.04, -10.72), Vector3(7.6, 0.1, 0.40), m.lacquer, false)
 
 	# North Gale-Louver (Route A Part 2) facing south across the gorge.
 	_build_louver(holder, rt, "n", LOUVER_N_POS, PI, PackedVector3Array([
@@ -1327,7 +1337,7 @@ static func _build_forge_shrine(holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "shrine_rail_wn", Vector3(44.0, SHRINE_Y + 0.5, -24.65), Vector3(0.36, 1.0, 1.7), m.timber, true)
 	L.box(holder, "shrine_rail_ws", Vector3(44.0, SHRINE_Y + 0.5, -15.15), Vector3(0.36, 1.0, 9.3), m.timber, true)
 	L.box(holder, "shrine_rail_s", Vector3(49.65, SHRINE_Y + 0.55, -10.72), Vector3(11.5, 1.1, 0.36), m.timber, true)
-	L.box(holder, "shrine_rail_cap", Vector3(49.65, SHRINE_Y + 1.14, -10.72), Vector3(11.6, 0.1, 0.44), m.lacquer, false)
+	L.box(holder, "shrine_rail_cap", Vector3(49.65, SHRINE_Y + 1.14, -10.72), Vector3(11.6, 0.1, 0.40), m.lacquer, false)
 
 	# Towering Black-Timber Swordsmith Mountain Shrine Pavilion (visual roof eaves non-solid for clean headroom).
 	var col_xs := [44.6, 54.6]
@@ -1406,9 +1416,12 @@ static func _build_forge_shrine(holder: Node3D, rt: Dictionary) -> void:
 	L.box(blade, "blade_steel", Vector3(0.0, 0.42, 0.0), Vector3(0.045, 0.84, 0.16), m.blade, false)
 	var fracture := L.box(blade, "blade_fracture", Vector3(0.0, 0.84, 0.02), Vector3(0.05, 0.14, 0.14), m.ember, false)
 	fracture.rotation.x = 0.48
-	rt.blade_light = _omni(holder, BLADE_POS + Vector3(0.0, 2.0, 0.0), BLADE_C, 1.8, 10.0)
-	L.focus_light(holder, BLADE_POS + Vector3(-2.6, 5.4, 0.0), BLADE_POS + Vector3(0.0, 1.1, 0.0), LANTERN_C, 3.8, 28.0, 0.22)
-	rt.blade_label = _label(holder, BLADE_POS + Vector3(0.0, 2.75, 0.0), -PI * 0.5, "CRUCIBLE CLAMP", BLADE_C, 28)
+	# Slightly west of the hearth glow so the two lights don't stack.
+	rt.blade_light = _omni(holder, BLADE_POS + Vector3(-0.6, 2.0, 0.0), BLADE_C, 1.8, 10.0)
+	# Under the gable eaves, clear of the slate, falling on the anvil.
+	L.focus_light(holder, BLADE_POS + Vector3(-2.6, 5.0, 0.0), BLADE_POS + Vector3(0.0, 1.1, 0.0), LANTERN_C, 3.8, 28.0, 0.22)
+	# Between the clamp and the hanging hammer head.
+	rt.blade_label = _label(holder, BLADE_POS + Vector3(0.0, 2.40, 0.0), -PI * 0.5, "CRUCIBLE CLAMP", BLADE_C, 28)
 
 	# Route B: Forging Drop-Hammer suspended over the Crucible, Rafter Gallery Stair 4, Winch & Shootable Tension Pin.
 	L.hanging_chain(holder, BLADE_POS + Vector3(0.0, 4.3, -0.45), BLADE_POS + Vector3(0.0, 2.9, -0.45), 0.07, m.iron)

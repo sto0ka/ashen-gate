@@ -153,7 +153,10 @@ static func _make_materials(game, m: Dictionary) -> void:
 	m.iron.roughness = 0.45
 	m.skin = game._material(Color("b2967e"))
 	m.grass = game._material(Color("55704a"))
-	m.sand = game._material(Color("726447"))
+	m.sand = ShaderMaterial.new()
+	m.sand.shader = preload("res://shaders/isle_sand.gdshader")
+	m.sand.set_shader_parameter("low", Color("4a4c30"))
+	m.sand.set_shader_parameter("high", Color("948a60"))
 	m.scarlet = game._material(SCARLET)
 	m.warn = game._material(Color(1.0, 0.36, 0.12, 0.55), true)
 	m.warn.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -182,7 +185,7 @@ static func _build_perimeter(game, root: Node3D, m: Dictionary) -> void:
 	var wall_h := 4.6
 	var th := 0.6
 	for side in [-1, 1]:
-		L.box(root, "witness_wall_ew", Vector3(side * (MEADOW_MAX_X - th * .5), wall_h * .5, (MEADOW_MIN_Z + MEADOW_MAX_Z) * .5), Vector3(th, wall_h, MEADOW_MAX_Z - MEADOW_MIN_Z), m.basalt, true)
+		L.box(root, "witness_wall_ew", Vector3(side * (MEADOW_MAX_X - th * .5), wall_h * .5, (MEADOW_MIN_Z + MEADOW_MAX_Z) * .5), Vector3(th, wall_h, MEADOW_MAX_Z - MEADOW_MIN_Z), m.dark, true)
 	# Keep the sea visible through the gaps without leaving the cliff edge open.
 	L.box(root, "witness_sea_wall", Vector3(0, .72, MEADOW_MIN_Z + .3), Vector3(2 * MEADOW_MAX_X, 1.44, th), m.basalt)
 	for i in 7:
@@ -191,7 +194,7 @@ static func _build_perimeter(game, root: Node3D, m: Dictionary) -> void:
 	var south_span := (MEADOW_MAX_X - GATE_HALF) * 0.5
 	for side in [-1, 1]:
 		var cx: float = float(side) * (GATE_HALF + south_span)
-		L.box(root, "witness_wall_s", Vector3(cx, wall_h * 0.5, SOUTH_WALL_Z - th * .5), Vector3(south_span * 2.0, wall_h, th), m.basalt, true)
+		L.box(root, "witness_wall_s", Vector3(cx, wall_h * 0.5, SOUTH_WALL_Z - th * .5), Vector3(south_span * 2.0, wall_h, th), m.dark, true)
 	for side in [-1, 1]:
 		L.box(root, "witness_gate_post", Vector3(side * (GATE_HALF + 0.3), 1.5, SOUTH_WALL_Z), Vector3(0.7, 3.0, 0.9), m.stone, true)
 

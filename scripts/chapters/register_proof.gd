@@ -237,8 +237,8 @@ static func _build_occupied(game, root: Node3D, m: Dictionary, refs: Dictionary,
 	var cloth: StandardMaterial3D = game._material(SCARF, false)
 	L.box(root, "berth_scarf", pos + Vector3(1.2, 1.35, 1.24), Vector3(0.05, 1.0, 0.24), cloth, false)
 	for z: float in [-0.55, -0.3]:
-		L.box(root, "berth_boot", pos + Vector3(1.4, 0.16, z), Vector3(0.34, 0.12, 0.14), m.dark, false)
-		L.box(root, "berth_boot_leg", pos + Vector3(1.28, 0.32, z), Vector3(0.14, 0.3, 0.14), m.dark, false)
+		L.box(root, "berth_boot", pos + Vector3(1.4, 0.06, z), Vector3(0.34, 0.12, 0.14), m.dark, false)
+		L.box(root, "berth_boot_leg", pos + Vector3(1.28, 0.22, z), Vector3(0.14, 0.3, 0.14), m.dark, false)
 	L.cylinder(root, "berth_mug", pos + Vector3(1.36, 0.1, 0.4), 0.08, 0.18, m.brass, false, 10)
 
 

@@ -77,19 +77,8 @@ static func _shell(game, root: Node3D, m: Dictionary) -> void:
 		L.box(root, "workshop_wall", Vector3(x, 2, -33.5), Vector3(.5, 4, 5), m.dark)
 		L.box(root, "workshop_lintel", Vector3(x, 3.6, -29.5), Vector3(.5, .8, 3), m.dark)
 		L.box(root, "workshop_wall", Vector3(side * 11, 2, -36), Vector3(10, 4, .5), m.dark)
-		L.box(root, "workshop_roof", Vector3(side * 11, 4.1, -29), Vector3(10, .25, 14), m.timber)
+		L.box(root, "workshop_roof", Vector3(side * 10.875, 4.1, -29.125), Vector3(9.75, .25, 13.75), m.timber)
 		game._light(Vector3(side * 11, 3.2, -29.5), AMBER if side < 0 else BLUE, 1.4, 8.0)
-	# The black ocean hangs overhead and does not collide.
-	var ocean := L.box(root, "black_ocean", Vector3(0, 15, -43), Vector3(60, .2, 70), m.water, false)
-	var ocean_mat := StandardMaterial3D.new()
-	ocean_mat.albedo_color = Color("05060b")
-	ocean_mat.emission_enabled = true
-	ocean_mat.emission = Color("120b24")
-	ocean_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ocean.get_child(0).material_override = ocean_mat
-	for i in 6:
-		var drip := L.cylinder(root, "ocean_tendril", Vector3(-12 + i * 4.8, 12.6, -30 - (i % 3) * 10), .12, 4.6, m.portal, false, 6)
-		drip.rotation.z = .15 * (i % 2 * 2 - 1)
 
 
 static func _workshop(game, root: Node3D, st: Dictionary, room: Dictionary, m: Dictionary) -> void:
@@ -101,6 +90,7 @@ static func _workshop(game, root: Node3D, st: Dictionary, room: Dictionary, m: D
 	room.plaque = _label(root, Vector3(-11, 3.1, -22.65), 0, "MASTER CAELEN  •  KEY-AND-FORK", AMBER, 34)
 	room.plaque.rotation.y = PI
 	var drum := L.cylinder(root, "test_ward_drum", DRUM + Vector3(0, 1.0, -1.6), .55, 1.3, m.copper, true, 14)
+	L.box(root, "test_ward_drum_cradle", Vector3(DRUM.x, .22, DRUM.z - 1.6), Vector3(.9, .44, .34), m.timber, false)
 	drum.rotation.z = PI * .5
 	for i in 12:
 		var pin := L.box(drum, "pin", Vector3(cos(i * .52) * .56, (i - 6) * .09, sin(i * .52) * .56), Vector3(.06, .05, .06), m.brass, false)
@@ -127,7 +117,7 @@ static func _yard(game, root: Node3D, st: Dictionary, room: Dictionary, m: Dicti
 		game._light(Vector3(c.x, 3.1, c.y), BLUE, 5, 7)
 		for side in [-1, 1]:
 			L.box(root, "shelter_trim", Vector3(c.x, 3.68, c.y + side * 2), Vector3(4.1, .12, .12), m.brass, false)
-			L.box(root, "shelter_sill", Vector3(c.x, .02, c.y + side * 2), Vector3(4, .035, .08), m.mana, false)
+			L.cylinder(root, "shelter_sill", Vector3(c.x, .034, c.y + side * 2), .022, 3.85, m.mana, false, 6).rotation.z = PI * .5
 		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
 			var p: Vector2 = c + corner * (r.size * .5 - Vector2(.2, .2))
 			L.box(root, "lock_arch_post", Vector3(p.x, 1.8, p.y), Vector3(.3, 3.6, .3), m.iron)
@@ -137,10 +127,11 @@ static func _yard(game, root: Node3D, st: Dictionary, room: Dictionary, m: Dicti
 	for i in 3:
 		var base: Vector3 = TUMBLERS[i]
 		L.cylinder(root, "tumbler_socket", base + Vector3(0, .4, 0), .9, .8, m.dark, true, 16)
-		var pin := L.cylinder(root, "tumbler_pin", base + Vector3(0, 2.6, 0), .35, 2.6, m.brass, false, 10)
+		var pin := L.cylinder(root, "tumbler_pin", base + Vector3(0, 2.6, 0), .35, 3.6, m.brass, false, 10)
+		pin.set_meta("tumbler_pin", true)
 		game._light(base + Vector3(.4, 2.4, 1.1), AMBER, 4.2, 6.5)
 		room.pins.append(pin)
-		_label(root, base + Vector3(0, 4.6, 0), 0, TUMBLER_NAMES[i], AMBER, 44)
+		_label(root, base + Vector3(0, 4.98, 0), 0, TUMBLER_NAMES[i], AMBER, 44)
 		if i < set:
 			pin.position.y = 1.2
 			pin.get_child(0).material_override = m.mana
@@ -157,8 +148,8 @@ static func _yard(game, root: Node3D, st: Dictionary, room: Dictionary, m: Dicti
 static func _great_lock(game, root: Node3D, room: Dictionary, m: Dictionary) -> void:
 	game._light(Vector3(0, 5, -60.8), VIOLET, 6, 11)
 	var face := L.box(root, "great_lock_face", Vector3(0, 4, -63.2), Vector3(12, 8, .5), m.iron, false)
-	L.box(face, "keyhole_bow", Vector3(0, .9, .3), Vector3(1.4, 1.4, .1), m.portal, false).rotation.z = PI * .25
-	L.box(face, "keyhole_bit", Vector3(0, -.6, .3), Vector3(.6, 2.2, .1), m.portal, false)
+	L.veil(L.box(face, "keyhole_bow", Vector3(0, .9, .29), Vector3(1.18, 1.18, .08), m.portal, false)).rotation.z = PI * .25
+	L.veil(L.box(face, "keyhole_bit", Vector3(0, -.55, .29), Vector3(.56, 2.0, .08), m.portal, false))
 	L.box(root, "key_bed", KEY_BED + Vector3(0, .45, -1.2), Vector3(3.2, .9, 1.2), m.basalt)
 	var plate := L.box(root, "makers_mark_plate", MARK_PLATE + Vector3(0, 1.6, -.9), Vector3(1.1, 1.1, .12), m.brass, false)
 	room.mark = _label(plate, Vector3(0, 0, .07), 0, "KEY ✕ FORK", Color("2a1c0c"), 40)

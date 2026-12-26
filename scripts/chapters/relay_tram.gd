@@ -42,8 +42,10 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 		# Extend a recovery grate under both stops and the whole span.
 		L.slab(track, "service_net", Rect2(-3.4, -length - 3, 6.8, length + 6), -3.4, m.iron)
 		L.slab(car, "carriage", Rect2(-2.75, -3, 5.5, 6), 0, m.timber, .32)
+		var planks: Array[Transform3D] = []
 		for i in 13:
-			L.box(car, "plank", Vector3(0, .012, -2.82 + i * .47), Vector3(5.3, .024, .029), m.brass, false)
+			planks.append(Transform3D(Basis.from_scale(Vector3(5.3, .024, .029)), Vector3(0, .012, -2.82 + i * .47)))
+		L.instances(car, "car_planks", BoxMesh.new(), m.brass, planks).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for side in [-1, 1]:
 			L.box(
 				track,
@@ -101,13 +103,34 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 			)
 			L.box(barrier, "stop_stripe", Vector3(0, .76, 0), Vector3(7.96, .05, .2), m.brass, false)
 			rt.barriers.append(barrier)
+		var tr_iron: Array[Transform3D] = []
+		var tr_brass: Array[Transform3D] = []
+		var tr_gantry: Array[Transform3D] = []
+		var tr_pilot: Array[Transform3D] = []
 		for i in range(0, int(length) + 5, 5):
 			var z := 2.0 - i
-			L.box(track, "sleeper", Vector3(0, -.7, z), Vector3(7, .24, .42), m.iron, false)
+			tr_iron.append(Transform3D(Basis.from_scale(Vector3(7, .24, .42)), Vector3(0, -.7, z)))
 			for side in [-1, 1]:
-				L.cylinder(track, "gantry", Vector3(side * 3.5, .8, z), .18, 8.8, m.iron)
-				L.box(track, "pilot", Vector3(side * 3.5, 1.5, z), Vector3(.41, .35, .41), r.lit, false)
-			L.box(track, "head_wire", Vector3(0, 5.2, z), Vector3(7.6, .26, .32), m.iron, false)
+				var gx: float = float(side) * 3.5
+				tr_gantry.append(Transform3D(Basis.from_scale(Vector3(.36, 8.8, .36)), Vector3(gx, .8, z)))
+				# Framed brass & iron gantry lantern (replaces bare glowing pilot box).
+				tr_brass.append(Transform3D(Basis.from_scale(Vector3(.46, .08, .46)), Vector3(gx, 1.72, z)))
+				tr_brass.append(Transform3D(Basis.from_scale(Vector3(.46, .08, .46)), Vector3(gx, 1.28, z)))
+				for cx: float in [-.19, .19]:
+					for cz: float in [-.19, .19]:
+						tr_iron.append(Transform3D(Basis.from_scale(Vector3(.045, .42, .045)), Vector3(gx + cx, 1.5, z + cz)))
+				tr_pilot.append(Transform3D(Basis.from_scale(Vector3(.30, .36, .30)), Vector3(gx, 1.5, z)))
+			tr_iron.append(Transform3D(Basis.from_scale(Vector3(7.6, .26, .32)), Vector3(0, 5.2, z)))
+		var tbox := BoxMesh.new()
+		var tcyl := CylinderMesh.new()
+		tcyl.top_radius = 0.5
+		tcyl.bottom_radius = 0.5
+		tcyl.height = 1.0
+		tcyl.radial_segments = 8
+		L.instances(track, "track_iron", tbox, m.iron, tr_iron).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		L.instances(track, "track_brass", tbox, m.brass, tr_brass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		L.instances(track, "track_gantries", tcyl, m.iron, tr_gantry).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		L.instances(track, "track_pilots", tcyl, r.lit, tr_pilot).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		rt.board = Sign.sign(car, Vector3(0, 2.68, -2.77), "")
 		_sync(rt, st)
 

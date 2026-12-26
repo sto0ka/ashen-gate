@@ -6,7 +6,7 @@ const C = preload("res://scripts/chapters/house_court.gd")
 const BOX := Vector3(-4.3,0,-7.4)
 
 
-static func _walker(root: Node3D, m: Dictionary, coat: Material, scale: float) -> Dictionary:
+static func _walker(root: Node3D, m: Dictionary, coat: Material, scale: float, who: String) -> Dictionary:
 	var body := Node3D.new()
 	root.add_child(body)
 	body.scale = Vector3.ONE*scale
@@ -34,6 +34,7 @@ static func _walker(root: Node3D, m: Dictionary, coat: Material, scale: float) -
 		L.box(hip,"sole",Vector3(0,-.61,.036),Vector3(.19,.1,.31),m.iron,false)
 		L.cylinder(body,"sleeve",Vector3(side*.25,1.21,.19),.095,.54,coat,false).rotation.x=-1.08
 		legs.append(hip)
+	preload("res://scripts/cast.gd").swap(body, who, 1.8)
 	return {"body":body,"legs":legs}
 
 
@@ -44,12 +45,12 @@ static func build(game,root: Node3D,rt: Dictionary):
 	# and the north-side crates. Their flight resumes from the checkpoint.
 	rt.witnesses = []
 	for colour in ["874c33","645578","47706a","977640"]:
-		var witness := _walker(root,m,game._material(Color(colour)),.87 if rt.witnesses.size()==1 else 1.)
+		var witness := _walker(root,m,game._material(Color(colour)),.87 if rt.witnesses.size()==1 else 1.,["refugee_a","traveller_child","refugee_b","refugee_c"][rt.witnesses.size()])
 		witness.body.visible = false
 		rt.witnesses.append(witness)
 	rt.walkers = []
 	for i in 3:
-		var walker := _walker(root,m,game._material([Color("8b4340"),Color("457070"),Color("cd9147")][i]),.76 if i==2 else 1.)
+		var walker := _walker(root,m,game._material([Color("8b4340"),Color("457070"),Color("cd9147")][i]),.76 if i==2 else 1.,["traveller_b","traveller_a","idris"][i])
 		rt.walkers.append(walker)
 	for side in [-1,1]:
 		var door := Vector3(side*11.43,1.62,-7.4)

@@ -5,6 +5,7 @@ const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
 const Ferry = preload("res://scripts/chapters/isle_ferry.gd")
 const Road = preload("res://scripts/chapters/briar_road.gd")
+const Dressing = preload("res://scripts/chapters/briar_dressing.gd")
 const PARTS := {
 	"keep":preload("res://scripts/chapters/briar_keep.gd"),
 	"barrow":preload("res://scripts/chapters/briar_barrow.gd"),
@@ -61,16 +62,15 @@ static func build(game,st: Dictionary):
 			for y in [.3,h-.4]:
 				L.cylinder(root,"band",p+Vector3.UP*y,.82,.25,m.brass)
 			L.cone(root,"spire",p+Vector3.UP*(h+1.8),.94,.04,3.6,m.basalt,8)
-			L.box(root,"pennon",p+Vector3(.77*side,h-1.75,0),Vector3(.94,3.2,.08),m.copper,false)
 			C._lamp(root,p+Vector3(-side,2,.5),Color("ffa861"),5.)
 		var arch := L.vaulted_rib(root,Vector3(side*13,3,0),8,4,m.stone,m.brass)
 		arch.rotation.y = PI/2
 		S.sign_at(root,Vector3(side*12.9,5,0),"HILL KEEP" if side<0 else "WIND BARROWS",-side*PI/2,.009)
 	L.vaulted_rib(root,Vector3(0,6,-16),8.5,4.5,m.stone,m.brass)
 	# A screen conceals the ashes from the approach.
-	L.staircase(root,"processional",Vector3(-10,0,35),Vector3(-10,3.4,27),4,m.stone,m.brass)
+	L.staircase(root,"processional",Vector3(-10,0,35),Vector3(-10,3.4,27),4,m.stone,m.iron)
 	L.slab(root,"wayside_roof",Rect2(-12,17,4,10),3.4,m.stone,.48)
-	L.staircase(root,"return_steps",Vector3(-10,3.4,17),Vector3(-10,0,9),4,m.stone,m.brass)
+	L.staircase(root,"return_steps",Vector3(-10,3.4,17),Vector3(-10,0,9),4,m.stone,m.iron)
 	for z in [17.5,26.5]:
 		L.box(root,"arch_foot",Vector3(-10,1.46,z),Vector3(4,2.92,.8),m.stone)
 	L.box(root,"screen",Vector3(-8.35,1.46,23.55),Vector3(.6,2.92,6.1),m.stone)
@@ -103,6 +103,7 @@ static func build(game,st: Dictionary):
 	Ferry.build(game,false)
 	for part in PARTS.values():
 		part.build(game,root,st)
+	Dressing.build(game,root)
 	for key in MILESTONES:
 		rt[key] = st[key]
 	_sync(game,st)
@@ -214,11 +215,11 @@ static func status(st: Dictionary) -> String:
 static func _verges(game,root: Node3D):
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1742
-	var brass: Material = game.mats.brass
 	var stone: Material = game.mats.basalt
 	var grass: Array[Transform3D] = []
 	var petals: Array[Transform3D] = []
 	var markers: Array[Transform3D] = []
+	var cords: Array[Transform3D] = []
 	for side in [-1,1]:
 		for j in 1000:
 			var z := rng.randf_range(-15.7,38.)
@@ -231,7 +232,7 @@ static func _verges(game,root: Node3D):
 				var turn := Basis(Vector3.UP,rng.randf()*TAU)*Basis(Vector3.RIGHT,rng.randf_range(.09,.74))
 				grass.append(Transform3D(turn.scaled_local(Vector3(.035,h,.019)),p+turn.y*h*.42))
 			if j%6==0:
-				petals.append(Transform3D(Basis().scaled(Vector3(.09,.068,.085)),p+Vector3.UP*h))
+				petals.append(Transform3D(Basis(Vector3(1,.3,0).normalized(),.3).rotated(Vector3.UP,float(j)).scaled_local(Vector3.ONE*(.13+.05*(j%3))),p+Vector3.UP*h))
 		for i in 15:
 			var z := rng.randf_range(-13.,32.)
 			if absf(z)<6 or absf(z-15)<3 or (side<0 and absf(z-28)<2):
@@ -239,11 +240,10 @@ static func _verges(game,root: Node3D):
 			var h := rng.randf_range(.5,1.3)
 			var lean := Basis(Vector3.FORWARD,rng.randf_range(-.38,.38))
 			var p := Vector3(side*rng.randf_range(5.4,7.1),0,z)
-			markers.append(Transform3D(lean.scaled_local(Vector3(.42,h,.24)),p+lean.y*h*.42))
-			markers.append(Transform3D(lean.scaled_local(Vector3(.6,.1,.34)),p+lean.y*h*.91))
+			markers.append(Transform3D(lean.scaled_local(Vector3(.62,h,.2)),p+lean.y*h*.42))
 		for z in [-12,-6,6,12,20,28,40]:
 			L.box(root,"buttress",Vector3(side*13,2.35,z),Vector3(.84,4.7,1.12),stone,false)
-			L.box(root,"cap",Vector3(side*13,4.72,z),Vector3(1.03,.16,1.34),brass,false)
+			L.box(root,"cap",Vector3(side*13,4.72,z),Vector3(1.03,.16,1.34),game.mats.stone,false)
 			L.cone(root,"finial",Vector3(side*13,5.8,z),.56,.06,2.,stone,4)
 		for z in [24]:
 			# Long, swept curtains of thorn hanging between towers.
@@ -251,20 +251,23 @@ static func _verges(game,root: Node3D):
 				var u := i/69.
 				var p := Vector3(side*8,5.4-1.47*sin(PI*u),z-8+16*u)
 				var b := Basis(Vector3.RIGHT,.29*cos(PI*u))
-				markers.append(Transform3D(b.scaled_local(Vector3(.09,.09,.29)),p))
+				cords.append(Transform3D(b.scaled_local(Vector3(.09,.09,.29)),p))
 				var length := rng.randf_range(.03,1.8)
 				for j in int(length*8):
 					var leaf := Basis(Vector3.FORWARD,.7 if j%2 else -.7)
 					grass.append(Transform3D(leaf.scaled_local(Vector3(.084,.21,.071)),p+Vector3.DOWN*.125*j))
 	_batch(root,grass,game._material(Color("534326")),"dried_grass")
-	_batch(root,petals,game._material(Color("cf7f33"),true),"asphodel")
-	_batch(root,markers,stone,"grave_stones")
+	_batch(root,petals,Dressing.blossom_paint(),"asphodel",Dressing.blossom())
+	var slate: StandardMaterial3D = game.mats.stone.duplicate()
+	slate.vertex_color_use_as_albedo = true
+	_batch(root,markers,slate,"grave_stones",Dressing.headstone())
+	_batch(root,cords,game.mats.timber,"thorn_cords")
 
 
-static func _batch(root: Node3D,poses: Array[Transform3D],mat: Material,title: String):
+static func _batch(root: Node3D,poses: Array[Transform3D],mat: Material,title: String,mesh: Mesh=null):
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = BoxMesh.new()
+	batch.mesh = mesh if mesh else BoxMesh.new()
 	batch.instance_count = poses.size()
 	for i in poses.size():
 		batch.set_instance_transform(i,poses[i])

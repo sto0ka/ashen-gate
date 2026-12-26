@@ -846,7 +846,8 @@ static func _build_south_corner(
 
 	# Projecting wrought-iron street-edge gaslamps (strictly |x| >= 13.9) with soft fog halos
 	for lz: float in [20.5, 27.5, 34.8]:
-		_add_gaslamp_bracket(sec, halo_sec, Vector3(side * 14.3, 6.4, lz), -side)
+		# Narrow enough that the mist stops short of the street's own wall.
+		_add_gaslamp_bracket(sec, halo_sec, Vector3(side * 14.3, 6.4, lz), -side, 1.5)
 
 	# Pale weathered vertical edict banners hanging from corner tenement gables (outside |x| >= 14.2)
 	_add_banner(fabric_sec, Vector3(side * 14.5, 19.5, 22.8), 1.9, 8.8, PI * 0.5 * side, Color(0.86, 0.87, 0.89, rng.randf()))
@@ -890,7 +891,7 @@ static func _build_north_corner(
 
 	# Gas streetlamps flanking the north finale approach (strictly |x| >= 18.1)
 	for lz: float in [-21.5, -31.5, -42.5]:
-		_add_gaslamp_bracket(sec, halo_sec, Vector3(side * 18.4, 7.2, lz), -side)
+		_add_gaslamp_bracket(sec, halo_sec, Vector3(side * 18.4, 7.2, lz), -side, 1.5)
 
 	# Long pale tattered banners snapping from the watch-blocks
 	_add_banner(fabric_sec, Vector3(side * 18.6, 25.5, -26.0), 2.1, 10.8, PI * 0.5 * side, Color(0.86, 0.87, 0.90, rng.randf()))
@@ -1317,14 +1318,14 @@ static func _add_roof_pylon(sec: Dictionary, base_pos: Vector3, height: float) -
 	_sec_box(sec, base_pos + Vector3(0.0, height + 0.3, 0.0), Vector3(0.38, 0.45, 0.38), Vector3.ZERO, COL_BEACON, MAT_GLASS, EM_BEACON)
 
 
-static func _add_gaslamp_bracket(sec: Dictionary, halo_sec: Dictionary, wall_pos: Vector3, dir_x: float) -> void:
+static func _add_gaslamp_bracket(sec: Dictionary, halo_sec: Dictionary, wall_pos: Vector3, dir_x: float, spread := 3.1) -> void:
 	# Wrought-iron bracket projecting max 0.55m outward from corner wall, with warm gas globe & fog cone!
 	var lamp_pos := wall_pos + Vector3(dir_x * 0.48, 0.35, 0.0)
 	_sec_box(sec, wall_pos + Vector3(dir_x * 0.24, 0.0, 0.0), Vector3(0.55, 0.14, 0.14), Vector3.ZERO, COL_IRON, MAT_IRON, EM_NONE)
 	_sec_box(sec, lamp_pos + Vector3(0.0, 0.42, 0.0), Vector3(0.54, 0.14, 0.54), Vector3.ZERO, COL_IRON_DARK, MAT_IRON, EM_NONE)
 	_sec_box(sec, lamp_pos, Vector3(0.38, 0.56, 0.38), Vector3.ZERO, COL_GAS, MAT_GLASS, EM_GASLAMP)
 	# Warm downward light-through-fog cone halo (watch_beams.gdshader mode 0.78)
-	_sec_beam_cone(halo_sec, lamp_pos + Vector3(0.0, 0.12, 0.0), Vector3(dir_x * 0.14, -0.99, 0.0).normalized(), 0.28, 3.1, 8.2, 10, Color(1.00, 0.72, 0.34, 0.78))
+	_sec_beam_cone(halo_sec, lamp_pos + Vector3(0.0, 0.12, 0.0), Vector3(dir_x * 0.14 * (spread - 1.5) / 1.6, -0.99, 0.0).normalized(), 0.28, spread, 8.2, 10, Color(1.00, 0.72, 0.34, 0.78))
 
 
 static func _add_smoke_plume(smoke_sec: Dictionary, mouth_pos: Vector3, radius: float, height: float, seed_v: float) -> void:

@@ -392,7 +392,7 @@ static func _build_shell(holder: Node3D, m: Dictionary) -> void:
 	var cx := (X_MIN + X_MAX) * 0.5
 	var t := 0.6
 	L.slab(holder, "workshop_floor", Rect2(X_MIN, Z_MIN, X_MAX - X_MIN, Z_MAX - Z_MIN), FLOOR_Y, m.floor)
-	L.box(holder, "workshop_roof", Vector3(cx, ROOF_Y, 0.0), Vector3(X_MAX - X_MIN, 0.7, Z_MAX - Z_MIN), m.dark, true)
+	L.box(holder, "workshop_roof", Vector3(cx, ROOF_Y, 0.0), Vector3(X_MAX - X_MIN - 0.04, 0.7, Z_MAX - Z_MIN - 0.04), m.dark, true)
 
 	# Outer walls — inner faces land exactly on the footprint boundary.
 	L.box(holder, "wall_north", Vector3(cx, 4.0, Z_MAX - t * 0.5), Vector3(X_MAX - X_MIN, 8.0, t), m.stone, true)
@@ -404,8 +404,9 @@ static func _build_shell(holder: Node3D, m: Dictionary) -> void:
 	L.box(holder, "wall_east_n", Vector3(ex, 4.0, 9.5), Vector3(t, 8.0, 13.0), m.stone, true)
 	L.box(holder, "wall_east_s", Vector3(ex, 4.0, -9.5), Vector3(t, 8.0, 13.0), m.stone, true)
 	L.box(holder, "wall_east_header", Vector3(ex, 6.2, 0.0), Vector3(t, 3.6, 6.0), m.stone, true)
-	L.box(holder, "wall_east_lintel", Vector3(ex + 0.05, 3.75, 0.0), Vector3(t + 0.1, 0.26, 6.6), m.brass, false)
-	_sign(holder, Vector3(ex + 0.7, 4.9, 0.0), "HOROLOGIST'S WORKSHOP", AMBER)
+	L.box(holder, "wall_east_lintel", Vector3(ex + 0.07, 3.75, 0.0), Vector3(t + 0.06, 0.26, 6.6), m.brass, false)
+	# Below the wing arch's keystone, readable from the court.
+	_sign(holder, Vector3(-12.4, 4.6, 0.0), "HOROLOGIST'S WORKSHOP", AMBER)
 	_light(holder, Vector3(cx, 7.0, 0.0), Color("9ac8d8"), 1.4, 20.0)
 
 
@@ -808,7 +809,6 @@ static func _build_train(root: Node3D, m: Dictionary, rt: Dictionary):
 			L.box(rt.live,"furnace",Vector3(x,3.75,side*15.32),Vector3(5.5,4.8,.1),m.brass_lit,false)
 			for n in range(-2,3):
 				L.box(root,"vent",Vector3(x+n*1.12,3.75,side*15.18),Vector3(.16,5.1,.21),m.iron,false)
-			L.box(rt.burnt,"scorch",p+Vector3(0,.01,1),Vector3(3,.02,4),m.char_timber,false)
 			_light(rt.live,p+Vector3.UP*4,AMBER,2.,8.)
 			_light(rt.burnt,p+Vector3.UP*2,EMBER,.9,6.)
 		L.box(root,"girder",Vector3(x,7.,0),Vector3(.48,.53,30.7),m.iron,false)

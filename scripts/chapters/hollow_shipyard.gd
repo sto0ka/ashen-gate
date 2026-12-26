@@ -323,7 +323,7 @@ static func _build_gantries_and_arcade(game, root: Node3D, m: Dictionary) -> voi
 		L.cylinder(root, "arcade_cap", Vector3(ax, 3.18, -11.15), 0.34, 0.22, m.brass, false, 10)
 	game._light(Vector3(31.0, 2.7, -13.2), AMBER, 1.8, 9.0)
 	game._light(Vector3(43.0, 2.7, -13.2), TEAL, 1.8, 9.0)
-	_sign(root, Vector3(26.0, 2.85, -11.05), 0.0, "SHELTERED NORTH ARCADE", TEAL, m)
+	_sign(root, Vector3(26.0, 2.85, -10.91), 0.0, "SHELTERED NORTH ARCADE", TEAL, m)
 
 	# Twin elevated Gantries (North & South, y = 3.2) for reaching both Tension Shackles.
 	for side: float in [-1.0, 1.0]:
@@ -430,7 +430,7 @@ static func _build_ships(game, root: Node3D, m: Dictionary, yard: Dictionary, la
 	root.add_child(ship)
 
 	# Stepped timber hull & iron ram-prow (length ~13.6m along X, beam ~4.0m along Z).
-	L.box(ship, "keel_spine", Vector3(0.0, -1.05, 0.0), Vector3(11.4, 0.48, 1.25), m.iron, false)
+	L.box(ship, "keel_spine", Vector3(0.0, -1.05, 0.0), Vector3(11.2, 0.48, 1.25), m.iron, false)
 	L.box(ship, "lower_hull", Vector3(-0.3, -0.45, 0.0), Vector3(10.8, 0.95, 2.75), m.timber, false)
 	L.box(ship, "upper_hull", Vector3(-0.4, 0.35, 0.0), Vector3(11.6, 0.95, 3.75), m.timber, false)
 	# Tapered prow & forged iron battering beak (+X).
@@ -456,7 +456,6 @@ static func _build_ships(game, root: Node3D, m: Dictionary, yard: Dictionary, la
 			L.cylinder(ship, "belfry_post", Vector3(sx, 2.05, sz), 0.11, 2.2, m.iron, false, 8)
 	L.box(ship, "belfry_cap", Vector3(0.0, 3.15, 0.0), Vector3(2.4, 0.28, 2.2), m.brass, false)
 	L.cone(ship, "vessel_bell", Vector3(0.0, 2.25, 0.0), 0.56, 0.24, 0.88, m.brass, 12)
-	L.cylinder(ship, "vessel_bell_lip", Vector3(0.0, 1.82, 0.0), 0.62, 0.14, m.copper, false, 12)
 
 	# Bow & stern hanging lantern glows.
 	var bow_glow := OmniLight3D.new()
@@ -566,8 +565,9 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, yard: Dictionar
 		var crate := L.add_pushable_block(game, starts[i], cid, Vector3(1.12, 1.08, 1.12), m.copper)
 		crate.set_meta("interact_hint", "IRON BALLAST CRATE  •  PUSH OR GRASP [G] ONTO SCALE PAN")
 		L.cylinder(crate, "lift_ring", Vector3(0.0, 0.62, 0.0), 0.18, 0.24, m.brass, false, 12)
-		for sz: float in [-0.57, 0.57]:
-			L.box(crate, "ballast_glyph", Vector3(0.0, 0.0, sz), Vector3(0.46, 0.46, 0.04), m.mana, false).rotation.z = PI * 0.25
+		for sz: float in [-0.585, 0.585]:
+			L.box(crate, "ballast_plate", Vector3(0.0, 0.0, sz), Vector3(0.52, 0.52, 0.04), m.brass, false).rotation.z = PI * 0.25
+			L.cylinder(crate, "ballast_glyph", Vector3(0.0, 0.0, sz + signf(sz) * 0.02), 0.14, 0.03, m.mana, false, 8).rotation.x = PI * 0.5
 		yard.crates.append(crate)
 
 	# Solution B: Twin Tension Shackles on North & South Gantries + Diagonal Tension Chains.
@@ -581,8 +581,9 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, yard: Dictionar
 		var side: float = spec.side
 		var sid: String = spec.id
 		# Fixed iron bollard housing on the gantry edge.
-		L.box(root, "shackle_housing_%d" % i, sp + Vector3(0.0, -0.55, side * 0.55), Vector3(1.15, 1.25, 0.42), m.iron, false)
-		L.box(root, "shackle_cap_%d" % i, sp + Vector3(0.0, 0.72, side * 0.35), Vector3(1.25, 0.16, 0.55), m.brass, false)
+		L.box(root, "shackle_arm_%d" % i, Vector3(sp.x, 3.5, side * 5.25), Vector3(1.0, 0.6, 1.2), m.iron, false)
+		L.box(root, "shackle_housing_%d" % i, sp + Vector3(0.0, -0.55, side * 0.65), Vector3(1.15, 1.25, 0.42), m.iron, false)
+		L.box(root, "shackle_cap_%d" % i, sp + Vector3(0.0, 0.635, side * 0.35), Vector3(1.25, 0.16, 0.55), m.brass, false)
 		_sign(
 			root,
 			sp + Vector3(0.0, 1.25, side * 0.55),
@@ -608,7 +609,7 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, yard: Dictionar
 			shackle.set_meta("loot", "none")
 			shackle.set_meta("interact_hint", "RED TENSION SHACKLE  •  SMASH [1/2/3/4] TO SEVER")
 			for s_rot: float in [-1.0, 1.0]:
-				L.box(shackle, "caution_x", Vector3(0.0, 0.0, side * 0.23), Vector3(0.11, 0.96, 0.05), m.ember, false).rotation.z = s_rot * 0.55
+				L.box(shackle, "caution_x", Vector3(0.0, 0.0, side * 0.23), Vector3(0.11, 0.96, 0.05), m.brass, false).rotation.z = s_rot * 0.55
 			yard.shackles.append(shackle)
 		else:
 			yard.shackles.append(null)
@@ -638,7 +639,6 @@ static func _build_vault_and_payoff(
 	L.box(shrine, "belfry_yoke", Vector3(0.0, 3.52, 0.0), Vector3(0.45, 0.34, 2.75), m.brass, false)
 	L.hanging_chain(shrine, Vector3(0.0, 3.4, 0.0), Vector3(0.0, 2.55, 0.0), 0.07, m.iron)
 	L.cone(shrine, "slip_bell_body", Vector3(0.0, 2.08, 0.0), 0.62, 0.25, 0.95, m.brass, 14)
-	L.cylinder(shrine, "slip_bell_lip", Vector3(0.0, 1.62, 0.0), 0.68, 0.14, m.copper, false, 14)
 	L.box(shrine, "ledger_lectern", Vector3(-0.95, 0.55, 0.0), Vector3(0.55, 1.1, 0.85), m.dark, false)
 	L.box(shrine, "ledger_plate", Vector3(-0.95, 1.14, 0.0), Vector3(0.42, 0.06, 0.68), m.brass, false)
 

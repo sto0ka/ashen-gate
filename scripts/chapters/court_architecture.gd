@@ -138,7 +138,7 @@ static func _hero_drowned_tenements(game, root: Node3D, m: Dictionary) -> void:
 			for wz: float in [-1.6, 1.6]:
 				L.box(house, "window_frame", Vector3(face_x, wy, wz), Vector3(0.14, 1.45, 1.02), m.timber, false)
 				if lit and (idx + int(wz)) % 2 == 0:
-					L.box(house, "window_pane", Vector3(face_x + (0.04 if pos.x < 0 else -0.04), wy, wz), Vector3(0.06, 1.18, 0.74), m.ember, false)
+					L.box(house, "window_pane", Vector3(face_x + (0.06 if pos.x < 0 else -0.06), wy, wz), Vector3(0.06, 1.18, 0.74), m.ember, false)
 		# Flooded wooden wharf pilings beside the base.
 		for pz: float in [-2.4, 0.0, 2.4]:
 			L.cylinder(house, "wharf_piling", Vector3(face_x * 1.18, -7.2, pz), 0.22, 13.8, m.timber, false, 8)
@@ -322,12 +322,12 @@ static func _skyline_guildhouse(root: Node3D, node_name: String, base_pos: Vecto
 		for wz: float in [-sz.z * 0.24, sz.z * 0.24]:
 			L.box(g, "frame", Vector3(fx, sz.y * 0.56, wz), Vector3(0.14, 1.5, 1.0), m.timber, false)
 			if lit:
-				L.box(g, "glow", Vector3(fx + face_dir_x * 0.04, sz.y * 0.56, wz), Vector3(0.06, 1.2, 0.72), m.ember, false)
+				L.box(g, "glow", Vector3(fx + face_dir_x * 0.06, sz.y * 0.56, wz), Vector3(0.06, 1.2, 0.72), m.ember, false)
 	else:
 		for wx: float in [-1.5, 1.5]:
 			L.box(g, "frame", Vector3(wx, sz.y * 0.52, -sz.z * 0.5 - 0.08), Vector3(1.0, 1.45, 0.14), m.timber, false)
 			if lit:
-				L.box(g, "glow", Vector3(wx, sz.y * 0.52, -sz.z * 0.5 - 0.12), Vector3(0.72, 1.15, 0.06), m.ember, false)
+				L.box(g, "glow", Vector3(wx, sz.y * 0.52, -sz.z * 0.5 - 0.14), Vector3(0.72, 1.15, 0.06), m.ember, false)
 
 
 # =============================================================================

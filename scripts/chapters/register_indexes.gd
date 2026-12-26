@@ -605,8 +605,8 @@ static func _build_south_furnace(game, root: Node3D, m: Dictionary, idx: Diction
 	idx["type_block_2"] = _build_moving_type_block(root, "type_block_2", Vector3(TYPE_BLOCK_2_X_MIN, -0.20, TYPE_BLOCK_2_Z), "R", m)
 
 	# Engraved Brass Platen Shortcut along the South Wall (x = 40..66, z = 16.4..21.6)!
-	L.slab(root, "platen_abutment_w", Rect2(39.8, 16.2, 2.6, 5.4), 0.0, m.stone, 2.2)
-	L.slab(root, "platen_abutment_e", Rect2(63.6, 16.2, 2.6, 5.4), 0.0, m.stone, 2.2)
+	L.slab(root, "platen_abutment_w", Rect2(40.0, 16.2, 2.4, 5.4), 0.0, m.stone, 2.2)
+	L.slab(root, "platen_abutment_e", Rect2(63.6, 16.2, 2.4, 5.4), 0.0, m.stone, 2.2)
 	game._pickup(Vector3(65.0, 0.65, 19.6), "green", "index_south_green")
 	game._pickup(Vector3(65.0, 0.65, 17.4), "mana", "index_south_mana")
 
@@ -695,7 +695,7 @@ static func _build_north_balconies_and_patrol(
 	_rail(root, Vector3(53.8, BALCONY_Y, -10.6), Vector3(66.0, BALCONY_Y, -10.6), m)
 
 	# Proofreaders' desks, lamps, Name-Vessel racks, speaking tubes, erratum note & supplies.
-	for dx: float in [44.2, 57.5, 62.4]:
+	for dx: float in [46.2, 57.5, 62.4]:
 		L.box(root, "proof_desk", Vector3(dx, BALCONY_Y + 0.5, -14.7), Vector3(1.8, 1.0, 0.9), m.dark, true)
 		L.box(root, "proof_blotter", Vector3(dx, BALCONY_Y + 1.03, -14.7), Vector3(1.5, 0.05, 0.65), m.brass, false)
 	L.hanging_chain_lamp(game, root, Vector3(45.5, BALCONY_Y + 3.4, -13.0), 2.8, EMBER_GOLD, 2.8, 11.0)
@@ -955,6 +955,7 @@ static func _build_governor_hall(game, root: Node3D, m: Dictionary, idx: Diction
 		piston.name = "gov_piston_%d" % i
 		piston.position = Vector3(77.0, 3.2, side * 4.4)
 		root.add_child(piston)
+		L.cylinder(root, "gov_piston_base_%d" % i, Vector3(77.0, 0.625, side * 4.4), 0.72, 1.25, m.basalt, false, 10)
 		L.cylinder(piston, "p_rod", Vector3.ZERO, 0.22, 3.4, m.iron, false, 10)
 		L.box(piston, "p_head", Vector3(0.0, -1.6, 0.0), Vector3(1.1, 0.7, 1.1), m.copper, false)
 		idx.pistons.append(piston)
@@ -1682,7 +1683,7 @@ static func _build_chute(parent: Node3D, pos: Vector3, yaw: float, m: Dictionary
 	chute.position = pos
 	chute.rotation.y = yaw
 	parent.add_child(chute)
-	L.box(chute, "chute_throat", Vector3(0.0, 2.2, 0.0), Vector3(2.4, 3.6, 1.3), m.dark, false)
+	L.box(chute, "chute_throat", Vector3(0.0, 2.2, 0.0), Vector3(2.4, 3.5, 1.3), m.dark, false)
 	L.box(chute, "chute_rim", Vector3(0.0, 0.45, 0.65), Vector3(2.6, 0.25, 0.35), m.brass, false)
 	L.box(chute, "chute_glow", Vector3(0.0, 2.2, 0.62), Vector3(1.8, 2.8, 0.1), m.ember, false)
 

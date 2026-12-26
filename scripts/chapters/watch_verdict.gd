@@ -51,6 +51,7 @@ extends RefCounted
 ## is JSON-safe, prefixed verdict_, read with defaults; runtime refs live in the
 ## build root's metadata.
 
+const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 
@@ -913,9 +914,9 @@ static func _build_shell(root: Node3D, rt: Dictionary) -> void:
 				L.box(root, "verdict_window_bar", Vector3(side * (X_MAX - 0.45), 7.4, wz + bz), Vector3(0.05, 2.4, 0.05), m.iron, false)
 			L.box(root, "verdict_window_arch", Vector3(side * (X_MAX - 0.47), 8.72, wz), Vector3(0.12, 0.24, 1.5), m.stone, false)
 	# Cold moonlight through the clerestory, warm lamplight below.
-	_omni(root, Vector3(-11.0, 7.0, -28.0), Color("8aa4d8"), 0.9, 13.0)
-	_omni(root, Vector3(11.0, 7.0, -40.0), Color("8aa4d8"), 0.9, 13.0)
-	_omni(root, Vector3(0.0, 3.6, -20.5), Color("ffcf90"), 0.9, 9.0)
+	_omni(root, Vector3(-11.0, 7.0, -28.0), Color("8aa4d8"), 1.7, 14.0)
+	_omni(root, Vector3(11.0, 7.0, -40.0), Color("8aa4d8"), 1.7, 14.0)
+	_omni(root, Vector3(0.0, 4.8, -23.4), Color("ffcf90"), 2.4, 13.0)
 
 
 static func _lamp_post(root: Node3D, rt: Dictionary, at: Vector3, face_x: float) -> void:
@@ -951,14 +952,15 @@ static func _build_gallery(root: Node3D, rt: Dictionary) -> void:
 		for side: float in [-1.0, 1.0]:
 			var cx := side * 5.4
 			L.box(root, "verdict_pew_seat", Vector3(cx, 0.45, bz), Vector3(5.2, 0.12, 0.6), m.wood)
-			L.box(root, "verdict_pew_back", Vector3(cx, 0.95, bz - 0.32), Vector3(5.2, 0.9, 0.1), m.dark_wood, false)
-			L.box(root, "verdict_pew_rail", Vector3(cx, 1.42, bz - 0.32), Vector3(5.3, 0.06, 0.14), m.brass, false)
+			L.box(root, "verdict_pew_back", Vector3(cx, 0.95, bz + 0.32), Vector3(5.2, 0.9, 0.1), m.dark_wood, false)
+			L.box(root, "verdict_pew_rail", Vector3(cx, 1.42, bz + 0.32), Vector3(5.3, 0.06, 0.14), m.brass, false)
 			for ex: float in [-2.6, 2.6]:
 				L.box(root, "verdict_pew_end", Vector3(cx + ex, 0.6, bz - 0.05), Vector3(0.1, 1.2, 0.75), m.dark_wood, false)
 			for k in 3:
 				if (k + row) % 2 == 0:
 					var nx := cx + (float(k) - 1.0) * 1.6
-					_figure(root, "neighbour", Vector3(nx, 0.0, bz - 0.05), 1.25, m.nightshirt if (k + row) % 4 == 0 else m.coat, m, Vector3(nx, 0, bz - 10.0))
+					var neighbour := _figure(root, "neighbour", Vector3(nx, 0.0, bz - 0.05), 1.25, m.nightshirt if (k + row) % 4 == 0 else m.coat, m, Vector3(nx, 0, bz - 10.0))
+					Cast.swap(neighbour, "neighbour_a" if (k + row) % 4 == 0 else "neighbour_b", 1.3)
 		row += 1
 	# Lamp-posts down both aisles, each with its eye.
 	for lz: float in [-19.0, -25.5, -39.5]:
@@ -1179,18 +1181,22 @@ static func _build_people(root: Node3D, rt: Dictionary) -> void:
 	var dc := DOCK_BOX.get_center()
 	rt.orla = _figure(root, "Orla", Vector3(dc.x + 0.6, 0.16, dc.z - 0.6), 1.55, m.lampcoat, m, DOCK_USE)
 	rt.joss = _figure(root, "Joss", Vector3(dc.x - 0.4, 0.16, dc.z + 1.2), 1.35, m.boy, m, DOCK_USE)
-	_figure(root, "DockGuard", Vector3(DOCK_BOX.end.x + 0.8, 0.0, DOCK_BOX.position.z - 0.9), 1.9, m.watch, m, ENTRY)
+	Cast.swap(_figure(root, "DockGuard", Vector3(DOCK_BOX.end.x + 0.8, 0.0, DOCK_BOX.position.z - 0.9), 1.9, m.watch, m, ENTRY), "watch_guard", 2.35)
 	# Freed, they stand in the aisle with their ward.
 	rt.orla_free = _figure(root, "OrlaFree", Vector3(-1.6, 0.0, -29.2), 1.55, m.lampcoat, m, ENTRY)
 	rt.joss_free = _figure(root, "JossFree", Vector3(-2.3, 0.0, -29.0), 1.35, m.boy, m, ENTRY)
 	rt.rusk = _figure(root, "Rusk", RUSK, 1.85, m.watch, m, RUSK_USE)
-	_figure(root, "Clerk", Vector3(3.6, 0.0, -43.6), 1.6, m.coat, m, Vector3(0, 0, -36))
+	Cast.swap(_figure(root, "Clerk", Vector3(3.6, 0.0, -43.6), 1.6, m.coat, m, Vector3(0, 0, -36)), "court_clerk", 1.66)
 	for side: float in [-1.0, 1.0]:
 		var g := _figure(root, "BenchGuard", Vector3(side * 6.5, DAIS_BOX.end.y, -46.0), 1.9, m.watch, m, ENTRY)
 		L.cylinder(g, "pike", Vector3(0.35, 1.3, 0.1), 0.03, 2.6, m.iron)
+		Cast.swap(g, "watch_guard", 2.35)
 	var patrol := _figure(root, "SweepPatrol", Vector3(-9.6, 0, -20), 1.9, m.watch, m, Vector3(-9.6, 0, -40))
 	L.cylinder(patrol, "lantern_pole", Vector3(0.35, 1.5, 0.2), 0.03, 3.0, m.iron)
 	_sphere(patrol, "lantern", Vector3(0.35, 3.0, 0.4), 0.16, m.sweep)
+	Cast.swap(patrol, "watch_patrol", 1.96, ["lantern"])
 	rt.patrol = patrol
+	for name_and_look: Array in [[rt.orla, "orla", 1.62], [rt.orla_free, "orla", 1.62], [rt.joss, "joss", 1.38], [rt.joss_free, "joss", 1.38], [rt.rusk, "rusk", 1.9]]:
+		Cast.swap(name_and_look[0], name_and_look[1], name_and_look[2])
 	rt.mark_dock = L.box(root, "mark_dock", DOCK_USE + Vector3(-0.4, 2.6, 0), Vector3(0.14, 0.14, 0.14), m.marker, false)
 	rt.mark_rusk = L.box(root, "mark_rusk", RUSK + Vector3(0, 2.5, 0), Vector3(0.14, 0.14, 0.14), m.marker, false)

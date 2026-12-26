@@ -11,8 +11,10 @@ static func build(game,root: Node3D,st: Dictionary):
 	var rt := {"lights":[],"time":0.0}
 	root.set_meta("sleeper",rt)
 	var m: Dictionary = game.mats
-	var blue : Material = game._material(Color("193458"))
-	var velvet : Material = game._material(Color("843a37"))
+	const Dressing = preload("res://scripts/chapters/iron_dressing.gd")
+	var blue := Dressing.weave(1,Vector2.ONE,"22384f","131c2b")
+	var wine := Dressing.weave(1,Vector2.ONE,"5e2625","2a1518")
+	var velvet := Dressing.weave(0,Vector2(1.5,17),"5a1d20","161c30")
 	var gold : Material = game._material(Color("ffb553"),true)
 	var glass := StandardMaterial3D.new()
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -36,7 +38,7 @@ static func build(game,root: Node3D,st: Dictionary):
 				L.box(root,"cap",Vector3(side*5.71,y,z),Vector3(.42,.14,.44),m.brass,false)
 		for z in [6,11,20,24]:
 			L.box(root,"bench",Vector3(side*4,.32,z),Vector3(3.44,.64,.95),m.timber)
-			L.box(root,"quilt",Vector3(side*4,.7,z),Vector3(3.46,.16,.98),blue if z%2==0 else velvet,false)
+			L.box(root,"quilt",Vector3(side*4,.7,z),Vector3(3.46,.16,.98),blue if z%2==0 else wine,false)
 			L.box(root,"back",Vector3(side*4,1.03,z-.5),Vector3(3.45,1.35,.17),m.timber)
 			for j in 6:
 				L.box(root,"stitch",Vector3(side*(2.5+j*.54),.79,z),Vector3(.025,.015,.98),m.brass,false)

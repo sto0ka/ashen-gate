@@ -26,6 +26,7 @@ extends RefCounted
 ## Runtime nodes live only in root metadata under META_KEY with no cycles.
 
 const L = preload("res://scripts/level_builder.gd")
+const Dressing = preload("res://scripts/chapters/iron_dressing.gd")
 const Trim = preload("res://scripts/chapters/cathedral_crossing.gd")
 
 const CHAPTER := "ch13_iron"
@@ -367,6 +368,9 @@ static func _make_mats(game) -> Dictionary:
 	frost_pane.emission_energy_multiplier = 0.45
 	frost_pane.cull_mode = BaseMaterial3D.CULL_DISABLED
 
+	var frost_look := ShaderMaterial.new()
+	frost_look.shader = preload("res://shaders/iron_frost.gdshader")
+
 	var rime := StandardMaterial3D.new()
 	rime.albedo_color = Color("d8eeff")
 	rime.roughness = 0.2
@@ -374,12 +378,13 @@ static func _make_mats(game) -> Dictionary:
 	rime.emission = Color("96c8f2")
 	rime.emission_energy_multiplier = 0.5
 
-	var breath := StandardMaterial3D.new()
-	breath.albedo_color = Color(0.88, 0.95, 1.0, 0.42)
-	breath.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	breath.roughness = 0.95
-	breath.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var breath := ShaderMaterial.new()
+	breath.shader = preload("res://shaders/iron_breath.gdshader")
 
+	var curtain_cloth := StandardMaterial3D.new()
+	curtain_cloth.albedo_color = Color("5e282d")
+	curtain_cloth.roughness = 0.95
+	curtain_cloth.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var curtain := StandardMaterial3D.new()
 	curtain.albedo_color = Color("5e282d")
 	curtain.roughness = 0.92
@@ -439,9 +444,11 @@ static func _make_mats(game) -> Dictionary:
 		"timber": gm.get("timber", _solid(Color("7a5b44"), 0.0, 0.85)),
 		"dark": gm.get("dark", _solid(Color("22242a"), 0.0, 0.8)),
 		"frost_pane": frost_pane,
+		"frost_look": frost_look,
 		"rime": rime,
 		"breath": breath,
 		"curtain": curtain,
+		"curtain_cloth": curtain_cloth,
 		"red_handle": red_handle,
 		"dial_face": dial_face,
 		"engine_lamp": engine_lamp,
@@ -544,7 +551,8 @@ static func _build_valve(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	# Clear plaque and live route readout facing down the sleeper car (+Z), clear of pipes.
 	_label(holder, Vector3(p.x, 2.86, 1.48), 0.0, "STEAM DIVERTER", BRASS, 34, 0.0046)
 	rt.valve_status = _label(holder, Vector3(p.x, 2.56, 1.48), 0.0, "TO ENGINE", AMBER, 28, 0.0044)
-	_label(holder, Vector3(p.x - 0.58, 1.98, 1.48), 0.0, "ENGINE", STEAM, 22, 0.0038)
+	# Sits in front of the lever grip's sweep at full left (grip front z 1.55).
+	_label(holder, Vector3(p.x - 0.58, 1.98, 1.60), 0.0, "ENGINE", STEAM, 22, 0.0038)
 	_label(holder, Vector3(p.x + 0.62, 1.38, 1.48), 0.0, "SLEEPER", AMBER, 22, 0.0038)
 
 	# Valve steam hiss particles (triggered when switched with steam up).
@@ -593,6 +601,7 @@ static func _build_frost_and_curtains(holder: Node3D, m: Dictionary, rt: Diction
 		var px := side * 5.64
 		for z: float in [4.0, 12.0, 20.0, 28.0]:
 			var pane := L.box(holder, "frost_pane", Vector3(px, 1.95, z), Vector3(0.03, 1.8, 7.6), m.frost_pane, false)
+			(pane.get_child(0) as MeshInstance3D).material_override = m.frost_look
 			rt.frost_panes.append(pane)
 		# Sculpted rime-ice crystals protruding inward along the sills and mullions (shape change, not only hue).
 		for i in 8:
@@ -613,6 +622,10 @@ static func _build_frost_and_curtains(holder: Node3D, m: Dictionary, rt: Diction
 		L.cylinder(holder, "curtain_post_out_" + str(spec.id), Vector3(side * 5.64, 1.2, cz), 0.032, 2.4, m.brass, false, 8)
 		var inner_panel := L.box(holder, "curtain_in_" + str(spec.id), Vector3(side * 3.18, 1.44, cz), Vector3(1.62, 1.82, 0.06), m.curtain, false)
 		var outer_panel := L.box(holder, "curtain_out_" + str(spec.id), Vector3(side * 4.82, 1.44, cz), Vector3(1.62, 1.82, 0.06), m.curtain, false)
+		for panel: Node3D in [inner_panel, outer_panel]:
+			var cloth := panel.get_child(0) as MeshInstance3D
+			cloth.mesh = Dressing.pleats(Vector2(1.62, 1.82))
+			cloth.material_override = m.curtain_cloth
 		rt.curtains.append({
 			"id": str(spec.id),
 			"side": side,
@@ -673,6 +686,8 @@ static func _build_passengers(holder: Node3D, m: Dictionary, rt: Dictionary, war
 		# Visible cold breath puff in front of the face (shown only when cold).
 		var breath := _sphere(body, "breath", Vector3(0.0, face_y - 0.02, 0.24), 0.09, m.breath)
 		breath.scale = Vector3(1.1, 0.75, 1.4)
+
+		preload("res://scripts/cast.gd").swap(body, str(spec.id), h * 1.04, ["breath"])
 
 		var start_t := 0.0 if warm else total_len
 		var actor := {
@@ -1046,6 +1061,7 @@ static func _sync_all(game, st: Dictionary, rt: Dictionary, _dt: float) -> void:
 	var frost_mat: StandardMaterial3D = m.frost_pane
 	frost_mat.albedo_color.a = frost_alpha
 	frost_mat.emission_energy_multiplier = (1.0 - warm_lvl) * 0.22
+	(m.frost_look as ShaderMaterial).set_shader_parameter("cover", 1.0 - warm_lvl)
 	for pane_v: Variant in rt.frost_panes:
 		if is_instance_valid(pane_v):
 			(pane_v as Node3D).visible = frost_alpha > 0.02

@@ -352,8 +352,10 @@ static func _plain(color: Color, metallic := 0.0, rough := 0.7) -> StandardMater
 static func _make_mats() -> Dictionary:
 	var fill := _glow(COLOR_MOLTEN, 1.2, 0.16, true)
 	fill.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var beacon := _glow(COLOR_BRASS, 1.6, 0.22, true)
-	beacon.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var beacon := ShaderMaterial.new()
+	beacon.shader = preload("res://shaders/glass_beam.gdshader")
+	beacon.set_shader_parameter("beam", Color(COLOR_BRASS, .6))
+	beacon.set_shader_parameter("pool", false)
 	return {
 		"brass": _plain(Color("c9a15a"), 0.85, 0.32),
 		"iron": _plain(Color("3b3d42"), 0.7, 0.5),

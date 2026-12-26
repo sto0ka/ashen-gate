@@ -500,7 +500,8 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "east_north", Vector3(X_MAX - 0.25, WALL_H * 0.5, -(DOOR_HALF + leaf_z * 0.5)), Vector3(0.5, WALL_H, leaf_z), m.wall)
 	L.box(holder, "east_south", Vector3(X_MAX - 0.25, WALL_H * 0.5, DOOR_HALF + leaf_z * 0.5), Vector3(0.5, WALL_H, leaf_z), m.wall)
 	L.box(holder, "east_lintel", Vector3(X_MAX - 0.25, (DOOR_H + WALL_H) * 0.5, 0.0), Vector3(0.5, WALL_H - DOOR_H, DOOR_HALF * 2.0), m.wall)
-	_label(holder, Vector3(X_MAX - 0.55, DOOR_H + 0.7, 0.0), PI * 0.5, "THE FLESHWORKS  •  WEST LUNG", BIOLUME, 38)
+	# Faces into the hall, just clear of the centre rib post at the doorway.
+	_label(holder, Vector3(X_MAX - 0.95, DOOR_H + 0.7, 0.0), -PI * 0.5, "THE FLESHWORKS  •  WEST LUNG", BIOLUME, 38)
 
 	# Roof.
 	L.box(holder, "lung_roof", Vector3(cx, WALL_H + 0.25, cz), Vector3(xl, 0.5, zl), m.dark)

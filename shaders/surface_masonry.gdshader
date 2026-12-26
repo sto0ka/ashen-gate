@@ -37,6 +37,13 @@ void vertex() {
 	float half_height = dot(extent, abs(vec3(MODEL_MATRIX[0].y, MODEL_MATRIX[1].y, MODEL_MATRIX[2].y)));
 	vertical = vec2(p.y - MODEL_MATRIX[3].y, half_height);
 	patterned = float(max(limits.x, limits.y) > 0.96 && min(limits.x, limits.y) > 0.25 && n.y > -0.65);
+#ifdef WHOLE
+	// One mesh for a whole building: no box to take edges from, so lay stones everywhere.
+	patterned = 1.0;
+	face = vec2(0.0);
+	limits = vec2(10.0);
+	vertical = vec2(p.y, 0.0);
+#endif
 }
 
 void fragment() {
@@ -73,6 +80,9 @@ void fragment() {
 	float bottom = vertical.x + vertical.y;
 	float damp = (1.0 - smoothstep(0.0, 0.38 + dirt * 0.85, bottom)) * (1.0 - paving);
 	float soot = (1.0 - smoothstep(0.0, 0.28, vertical.y - vertical.x)) * (1.0 - paving);
+#ifdef WHOLE
+	soot = 0.0;
+#endif
 	float moss = damp * smoothstep(0.55, 0.83, stain.b + wear.a * 0.28) * (brick ? 0.0 : 1.0);
 	rock *= 1.16 - dirt * 0.28 - damp * 0.27 - soot * 0.14;
 	rock *= mix(vec3(1.0), vec3(0.72, 0.86, 0.52), moss);

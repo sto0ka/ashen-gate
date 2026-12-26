@@ -31,6 +31,10 @@ uniform vec2 weapon_uv = vec2(0.25, 0.45);
 uniform float ground_lift = 0.0;
 uniform float surface_yaw = 0.0;
 uniform float speaking : hint_range(0.0, 1.0) = 0.0;
+// Townsfolk breathe on their own; ghosts wear a wash of light and thin out at the hem.
+uniform float self_idle = 0.0;
+uniform vec4 wash : source_color = vec4(1.0, 1.0, 1.0, 0.0);
+uniform float ghost : hint_range(0.0, 1.0) = 0.0;
 
 // Inverse deformation samples the painted art from the position that moved into this pixel.
 vec2 pose_uv(vec2 uv) {
@@ -49,7 +53,7 @@ vec2 pose_uv(vec2 uv) {
 
 	float hips = smoothstep(0.25, 0.47, rel_v) * (1.0 - smoothstep(0.52, 0.69, rel_v));
 	float chest = smoothstep(0.08, 0.28, rel_v) * (1.0 - smoothstep(0.43, 0.74, rel_v));
-	float breath = sin(idle_time * 2.4) * 0.014 * (1.0 - walk_speed);
+	float breath = sin((idle_time + TIME * self_idle) * 2.4) * 0.014 * (1.0 - walk_speed);
 	float voice = speaking * (0.55 * sin(idle_time * 10.0) + 0.45 * sin(idle_time * 15.0));
 	float run_shear = step_wave * walk_speed * walk_speed * 0.018;
 	vec2 trunk = vec2(-step_wave * 0.034 * hips * walk_speed - (rel_u * (breath + voice * 0.009) + run_shear) * chest,
@@ -92,7 +96,7 @@ void vertex() {
 	float torso = max(0.0, 1.0 - spine * spine * 1.45);
 	float thickness = textureLod(volume_tex, sample_uv, 0.0).r;
 	float contact = 1.0 - smoothstep(.74, 1.0, local.y);
-	float breathing = sin(idle_time * 2.4) * .004 * (1.0 - walk_speed);
+	float breathing = sin((idle_time + TIME * self_idle) * 2.4) * .004 * (1.0 - walk_speed);
 	float step_depth = sin(walk_phase) * walk_speed * .043 *
 		smoothstep(.53, .86, local.y) * smoothstep(.0, .13, abs(spine)) * sign(spine);
 	VERTEX.z += body_height * ((torso * (.059 + breathing) + .042 * thickness - .025) * contact + step_depth);
@@ -119,6 +123,12 @@ void fragment() {
 	}
 	vec4 texel = texture(albedo_tex, uv);
 	ALPHA = texel.a;
+	if (ghost > 0.0) {
+		float drop = (uv.y - bounds_v_min) / max(bounds_v_max - bounds_v_min, .001);
+		float weave = fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(.06711056, .00583715))));
+		float seen = 1.0 - ghost * (.28 + .72 * smoothstep(.45, 1.0, drop));
+		ALPHA *= step(weave, seen);
+	}
 	ALPHA_SCISSOR_THRESHOLD = alpha_scissor;
 	if (!IN_SHADOW_PASS) {
 		vec3 plane_normal = normalize(NORMAL);
@@ -139,6 +149,9 @@ void fragment() {
 		vec3 glow = mix(texel.rgb / max(peak, 0.001), emissive_tint, emissive_tint_weight);
 		vec3 emission = glow * luminous * 3.2;
 		vec3 color = texel.rgb;
+		float light = dot(texel.rgb, vec3(.3, .59, .11));
+		color = mix(color, wash.rgb * light * 1.5, wash.a);
+		emission = mix(emission, wash.rgb * light, wash.a * max(ghost, .15));
 		float rim = 0.0;
 		if (max(frost_amount, max(burn_amount, windup_glow)) > 0.0) {
 			vec2 texel_size = 2.0 / vec2(textureSize(albedo_tex, 0));

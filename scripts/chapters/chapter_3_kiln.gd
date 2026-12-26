@@ -20,6 +20,7 @@ extends RefCounted
 ## Public entry points for main.gd: default_state(), build(), sync_visual_state(),
 ## spawn_meltdown_encounter(), pull_hoist_lever() and turn_great_gate().
 
+const Dressing = preload("res://scripts/chapters/kiln_dressing.gd")
 const Post = preload("res://scripts/chapters/blind_post.gd")
 const Vigil = preload("res://scripts/hesk_vigil.gd")
 const L = preload("res://scripts/level_builder.gd")
@@ -221,6 +222,7 @@ static func build(game, st: Dictionary) -> void:
 	_hollow_beyond(game, root, st)
 	Post.build(game, root, root.get_meta("hollow_beyond"))
 	Impressions.build(game, root)
+	Dressing.build(game, root)
 	_seraphina(game, root, st, sd)
 	L.add_far_landmarks(game, root, Vector3(0, 60.0, 143.6), {"keep": false, "bell": false})
 	if st.gauntlet_triggered:
@@ -386,6 +388,12 @@ static func _glow(color: Color, energy: float, albedo: Color = Color(0, 0, 0, 0)
 	return m
 
 
+static func _shaded(shader: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/%s.gdshader" % shader)
+	return m
+
+
 static func _translucent(color: Color, alpha: float, emission: Color, energy: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(color.r, color.g, color.b, alpha)
@@ -403,13 +411,13 @@ static func _kiln_mats(game, root: Node3D) -> Dictionary:
 	if root.has_meta("kiln_mats"):
 		return root.get_meta("kiln_mats")
 	var mats := {
-		"soul": _glow(Color("cdb8ff"), 1.6, Color("e9e0ff")),
-		"soul_channel": _glow(Color("c9b2ff"), 2.2, Color("d8ccff")),
+		"soul": _glow(Color("a184ff"), 1.0, Color("6f5cb0")),
+		"soul_channel": _glow(Color("a184ff"), 1.1, Color("7a68bd")),
 		"hot_vessel": _glow(Color("ff6a20"), 3.0, Color("ff8a3a")),
 		"name_ash": _glow(Color("b9a2ff"), 0.45, Color("2c2628")),
-		"ash_stream": _translucent(Color("9a9296"), 0.55, Color("b9a2ff"), 0.6),
-		"ice_shell": _translucent(Color("bdf4ff"), 0.42, Color("7fd8ff"), 0.35),
-		"rime": _translucent(Color("dff7ff"), 0.28, Color("9fe6ff"), 0.12),
+		"ash_stream": _shaded("kiln_ash_fall"),
+		"ice_shell": _shaded("kiln_ice"),
+		"rime": _shaded("kiln_rime"),
 		"bell_bronze": _bronze(),
 		"bell_crack": _glow(Color("b47cff"), 3.2),
 		"gold": _glow(GOLD_LIGHT, 0.4, Color("8a6a2a")),
@@ -908,7 +916,7 @@ static func _crucible_hall(game, root: Node3D, st: Dictionary) -> void:
 			L.pier_trim(root, Vector3(x,0,z), .48, 6.4, game.mats)
 			L.cylinder(root, "crucible_pier", Vector3(x, 3.2, z), 0.48, 6.4, game.mats.basalt, true, 12)
 			L.box(root, "gantry_bearing", Vector3(x, 6.75, z), Vector3(1.14, 0.76, 0.98), game.mats.iron, false)
-			game._torch(Vector3(x * 0.96, 5.5, z))
+			game._torch(Vector3(signf(x) * 6.0, 5.5, z))
 	for z: float in [9, -14]:
 		L.hanging_chain_lamp(game, root, Vector3(0, 4.95, z), 1.55, FURNACE_LIGHT, 4.75, 11.5)
 	for x: float in [-4.0, 4.0]:
@@ -1049,42 +1057,21 @@ static func _embedded_bell(game, root: Node3D, sd: Object) -> void:
 	root.add_child(bell)
 	var waist := MeshInstance3D.new()
 	waist.name = "bell_waist"
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 1.4
-	cyl.bottom_radius = 2.8
-	cyl.height = 4.4
-	cyl.radial_segments = 28
-	waist.mesh = cyl
+	waist.mesh = L.Bells.mesh(2.9, 4.9, false)
 	waist.material_override = _km(root, "bell_bronze")
-	waist.position.y = 2.2
+	waist.position.y = 2.45
 	bell.add_child(waist)
-	var lip := MeshInstance3D.new()
-	var torus := TorusMesh.new()
-	torus.inner_radius = 2.6
-	torus.outer_radius = 3.0
-	torus.rings = 32
-	lip.mesh = torus
-	lip.material_override = _km(root, "bell_bronze")
-	lip.position.y = 0.2
-	bell.add_child(lip)
-	var crown := MeshInstance3D.new()
-	var dome := SphereMesh.new()
-	dome.radius = 1.42
-	dome.height = 1.2
-	dome.is_hemisphere = true
-	crown.mesh = dome
-	crown.material_override = _km(root, "bell_bronze")
-	crown.position.y = 4.38
-	bell.add_child(crown)
 	L.box(bell, "bell_canon", Vector3(0, 5.1, 0), Vector3(0.5, 0.7, 0.5), game.mats.iron, false)
 	var crack := Node3D.new()
 	crack.name = "bell_crack"
 	bell.add_child(crack)
 	var crack_mat := _km(root, "bell_crack")
-	var pts: Array[Vector3] = [Vector3(0.2, 4.6, 1.3), Vector3(-0.3, 3.5, 1.65), Vector3(0.25, 2.4, 2.05), Vector3(-0.2, 1.3, 2.45), Vector3(0.3, 0.3, 2.8)]
+	var pts: Array[Vector3] = [Vector3(0.2, 4.1, 0), Vector3(-0.3, 3.3, 0), Vector3(0.25, 2.4, 0), Vector3(-0.2, 1.5, 0), Vector3(0.1, .9, 0), Vector3(0.3, 0.3, 0)]
+	for i in pts.size():
+		pts[i].z = sqrt(pow(2.9 * L.Bells.radius_at(pts[i].y / 4.9), 2) - pts[i].x * pts[i].x)
 	for i in range(1, pts.size()):
 		_beam(crack, "bell_crack_seam", pts[i - 1], pts[i], 0.05, crack_mat, 6)
-	_beam(crack, "bell_crack_branch", pts[2], Vector3(1.1, 1.6, 2.2), 0.035, crack_mat, 6)
+	_beam(crack, "bell_crack_branch", pts[2], Vector3(1.05, 1.7, 1.45), 0.035, crack_mat, 6)
 	_omni(bell, Vector3(0, 2.4, 3.2), Color("b47cff"), 1.6, 7.0)
 	var shape := CollisionShape3D.new()
 	var cs := CylinderShape3D.new()
@@ -1456,7 +1443,8 @@ static func _wake_smeltery(game, root: Node3D, st: Dictionary, fx: bool) -> void
 # =============================================================================
 
 static func _foundry_conduits(game, root: Node3D, st: Dictionary) -> void:
-	var bronze: Material = game._material(Color("9e6941"), true)
+	var bronze: StandardMaterial3D = game._material(Color("9e6941"), true)
+	bronze.emission_energy_multiplier = 0.4
 	var cyan: Material = game._material(AQUEDUCT_LIGHT, true)
 	var amber: Material = game._material(FURNACE_LIGHT, true)
 	var pump_route := PackedVector3Array([
@@ -1577,7 +1565,7 @@ static func _great_gate(game, root: Node3D, st: Dictionary) -> void:
 		right.position.x = 8.5
 		left.collision_layer = 0
 		right.collision_layer = 0
-	var backstop := L.box(root, "ashen_threshold_backstop", Vector3(0, 4.7, -42.65), Vector3(14.0, 9.4, 0.55), game.mats.portal)
+	var backstop := L.veil(L.box(root, "ashen_threshold_backstop", Vector3(0, 4.7, -42.65), Vector3(14.0, 9.4, 0.55), game.mats.portal))
 	_hide_mesh(backstop)
 	if sd != null:
 		sd.call("register_arrival", "kiln_from_quay", _marker(root, "kiln_from_quay", Vector3(0, .08, -39.7), PI))
@@ -1596,7 +1584,7 @@ static func _tympanum(game, root: Node3D, sd: Object) -> void:
 	for x: float in [-12.0, 12.0]:
 		L.box(root, "tympanum_pier", Vector3(x, 17.2, -38.9), Vector3(1.2, 14.0, 1.6), game.mats.basalt, false)
 	var art: Texture2D = load("res://art/choir_relief.png") as Texture2D
-	var mural := L.add_wall_mural(game, root, "hollow_choir_relief", Transform3D(Basis.IDENTITY, Vector3(0, 15.6, -38.95)), Vector2(13.6, 10.2), art, null, {
+	var mural := L.add_wall_mural(game, root, "hollow_choir_relief", Transform3D(Basis.IDENTITY, Vector3(0, 15.6, -38.97)), Vector2(13.6, 10.2), art, null, {
 		"title": "THE HOLLOW CHOIR",
 		"writing": "Over the Gate the King's face is carved with its mouth open. The field around it is not ornament: it is names, three thousand and eleven of them, cut in rows too small to read from the floor.",
 		"glow": 0.22, "light_color": Color("d9c6ff"), "light_energy": 2.4,

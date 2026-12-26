@@ -574,7 +574,7 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "north_wall", Vector3(cx, WALL_H * 0.5, Z_MAX - 0.25), Vector3(xl, WALL_H, 0.5), m.wall)
 	L.box(holder, "south_wall", Vector3(cx, WALL_H * 0.5, Z_MIN + 0.25), Vector3(xl, WALL_H, 0.5), m.wall)
 	L.box(holder, "east_wall", Vector3(X_MAX - 0.25, WALL_H * 0.5, 0.0), Vector3(0.5, WALL_H, zl), m.wall)
-	L.slab(holder, "arsenal_roof", Rect2(X_MIN, Z_MIN, xl, zl), WALL_H, m.dark, 0.4)
+	L.slab(holder, "arsenal_roof", Rect2(X_MIN + 0.02, Z_MIN + 0.02, xl - 0.04, zl - 0.04), WALL_H, m.dark, 0.4)
 	_label(holder, Vector3(wx + 0.3, DOOR_H + 0.8, 0.0), PI * 0.5, "THE CURFEW ARSENAL", WATCH, 40)
 	# Gothic ribs across the vault and gaslight sconces.
 	for z: float in [-12.0, -6.0, 0.0, 6.0, 12.0]:
@@ -583,7 +583,7 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 			L.cylinder(holder, "rib_post", Vector3(cx + side * (xl * 0.5 - 0.6), WALL_H * 0.5, z), 0.26, WALL_H, m.stone)
 	for lz: float in [-11.0, 0.0, 11.0]:
 		for lx: float in [16.0, 40.0]:
-			_omni(holder, Vector3(lx, 6.0, lz), GAS, 1.6, 12.0)
+			_omni(holder, Vector3(lx, 5.6, lz), GAS, 3.0, 14.0)
 
 
 static func _build_depot(holder: Node3D, rt: Dictionary) -> void:
@@ -651,7 +651,7 @@ static func _build_depot(holder: Node3D, rt: Dictionary) -> void:
 static func _build_gantry(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	# The south gantry: a guarded stair from the yard up to the depot roof.
-	L.staircase(holder, "arsenal_gantry", GANTRY_START, GANTRY_END, 2.2, m.dark, m.brass)
+	L.staircase(holder, "arsenal_gantry", GANTRY_START, GANTRY_END, 2.2, m.dark, m.iron)
 	L.box(holder, "gantry_sign", Vector3(24.0, 1.2, 14.8), Vector3(0.1, 0.8, 1.6), m.iron, false)
 	_label(holder, Vector3(23.0, 1.4, 14.6), PI, "TO THE ROOF", WATCH, 26)
 	# Roof walkway rails so the high route reads as a deliberate path.

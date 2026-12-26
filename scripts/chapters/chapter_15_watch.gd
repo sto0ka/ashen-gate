@@ -1,6 +1,7 @@
 extends RefCounted
 const Road = preload("res://scripts/chapters/expedition_road.gd")
 const Lift = preload("res://scripts/chapters/watch_lift.gd")
+const Dressing = preload("res://scripts/chapters/watch_dressing.gd")
 const Square = preload("res://scripts/chapters/watch_square.gd")
 const PARTS := {
 	"vista":preload("res://scripts/chapters/watch_vista.gd"),
@@ -38,6 +39,7 @@ static func build(game,st: Dictionary):
 	Road.build(game,false)
 	for part in PARTS.values():
 		part.build(game,root,st)
+	Dressing.build(game,root)
 	var checked := {}
 	for key in CHECKS:
 		checked[key] = st[key]

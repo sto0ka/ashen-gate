@@ -46,8 +46,9 @@ static func _walker(game, root: Node3D, r: Dictionary, index: int) -> Dictionary
 		Terrain.beam(upper, Vector3(.21 * side, 1.34, 0), Vector3(.325 * side, .964, .079), .085, cloth)
 		Terrain.beam(upper, Vector3(.325 * side, .964, .079), Vector3(.398 * side, .88, .21), .072, m.timber)
 	var lamp := Node3D.new()
+	lamp.name = "hand_lamp"
 	upper.add_child(lamp)
-	lamp.position = Vector3(.398, .88, .21)
+	lamp.position = Vector3(.3, .9, .16)
 	L.cylinder(lamp, "bail", Vector3.DOWN * .102, .017, .22, m.brass)
 	L.cylinder(lamp, "lamp", Vector3.DOWN * .265, .074, .17, r.amber)
 	for y in [.18, .36]:
@@ -56,6 +57,7 @@ static func _walker(game, root: Node3D, r: Dictionary, index: int) -> Dictionary
 		var light: OmniLight3D = game._light(Vector3.ZERO, Color("ffb146"), 1.4, 3.5)
 		light.reparent(lamp, false)
 		light.position = Vector3.DOWN * .25
+	preload("res://scripts/cast.gd").swap(person, ["refugee_a", "refugee_b", "refugee_c", "traveller_child", "idris", "traveller_a"][index], 1.76, ["hand_lamp"])
 	var small := index in [3, 4]
 	person.scale = Vector3.ONE * (.71 if small else 1. - .03 * (index % 3))
 	return {"person": person, "legs": legs, "upper": upper, "lamp": lamp}

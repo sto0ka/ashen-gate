@@ -11,6 +11,7 @@ extends RefCounted
 ##   line_blankets  Dot's capsule has been opened
 ## Read only, from Dispatch: drill_helped (Dot pulled the red dump), drill_taught.
 
+const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 
 const GROUP := "relay_voices"
@@ -141,6 +142,8 @@ static func build(root: Node3D, m: Dictionary, rt: Dictionary, st: Dictionary, p
 	# Dispatch's own tube, on the wall west of the Outfall.
 	L.add_speaking_tube(root, "dispatch", DISPATCH + Vector3.UP * 0.9, PI, m.brass, m.iron)
 	L.box(root, "dispatch_shelf", DISPATCH + Vector3(-1.0, 0.8, -0.3), Vector3(1.1, 0.1, 0.6), m.timber, false)
+	for lx: float in [-1.46, -0.54]:
+		L.box(root, "dispatch_shelf_leg", DISPATCH + Vector3(lx, 0.38, -0.3), Vector3(0.08, 0.76, 0.50), m.iron, false)
 	_label(root, DISPATCH + Vector3(0, 3.1, -0.1), PI, "DISPATCH", DOT_COL, 48)
 	var capsule := L.cylinder(root, "dispatch_capsule", DISPATCH + Vector3(-1.0, 1.05, -0.3), 0.2, 0.9, m.brass, false, 12)
 	capsule.rotation.z = PI * 0.5
@@ -245,17 +248,31 @@ static func dress(fig: Node3D, id: String, i: int, st: Dictionary) -> Dictionary
 				L.box(fig, "boot", Vector3(x, 0.09, 0.08), Vector3(0.16, 0.18, 0.34), _glow(Color("2a1c14"), 0.0), false)
 		"Crewe":
 			L.box(fig, "ledger", Vector3(-0.2, tall * 0.6, 0.27), Vector3(0.3, 0.38, 0.07), _glow(Color("8a2f2a"), 0.0), false)
-	var shawl := L.cone(fig, "blanket_shawl", Vector3(0, lift + tall - 0.52, 0), cap.radius + 0.16, 0.17, 0.5, _glow(BLANKET, 0.0), 12)
+	var shawl: Node3D = L.cone(fig, "blanket_shawl", Vector3(0, lift + tall - 0.52, 0), cap.radius + 0.16, 0.17, 0.5, _glow(BLANKET, 0.0), 12)
 	shawl.visible = bool(st.get("line_blankets", false))
 	var lamp := MeshInstance3D.new()
 	var bulb := SphereMesh.new()
-	bulb.radius = 0.08
-	bulb.height = 0.16
+	bulb.radius = 0.05
+	bulb.height = 0.13
 	lamp.mesh = bulb
 	lamp.name = "hand_lamp"
+	var tin := _glow(Color("4a3a26"), 0.0)
+	L.cylinder(lamp, "lamp_foot", Vector3.DOWN * .075, .062, .025, tin, false, 8)
+	L.cone(lamp, "lamp_hood", Vector3.UP * .085, .068, .02, .05, tin, 8)
+	L.cylinder(lamp, "lamp_bail", Vector3.UP * .15, .008, .09, tin, false, 6)
+	for a in 4:
+		L.cylinder(lamp, "lamp_wire", Vector3(.055, 0, 0).rotated(Vector3.UP, TAU * (a + .5) / 4.0), .006, .15, tin, false, 4)
 	lamp.material_override = _glow(WELL_COL, 2.0)
-	lamp.position = Vector3(cap.radius + 0.1, lift + tall * 0.6, 0.1)
+	lamp.position = Vector3(tall * 0.17, lift + tall * 0.6, 0.1)
 	fig.add_child(lamp)
+	var painted: String = {"sorters": ["marrit", "osk", "refugee_a", "refugee_c", "refugee_b"], "runners": ["tam", "jory", "bess"],
+		"clerks": ["crewe", "lisk", "refugee_c", "refugee_b"]}[id][i]
+	if Cast.swap(fig, painted, tall * (.86 if painted == "marrit" else 1.0), ["trolley", "blanket_shawl", "hand_lamp"], {"lift": lift}) != null:
+		# A painted coat takes no cape: the blanket is rolled across the shoulders instead.
+		shawl.free()
+		shawl = L.cylinder(fig, "blanket_shawl", Vector3(0, lift + tall * .79, -.1), .075, tall * .36, _glow(BLANKET.darkened(.45), 0.0), false, 12)
+		shawl.rotation = Vector3(0, 0, PI * .5 - .12)
+		shawl.visible = bool(st.get("line_blankets", false))
 	return {"lamp": lamp, "tall": tall, "lift": lift, "shawl": shawl}
 
 

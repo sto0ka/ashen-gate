@@ -327,12 +327,9 @@ static func _build_materials(game) -> Dictionary:
 
 	# Signature yellow hoist chain material linking all stations.
 	var chain_mat := StandardMaterial3D.new()
-	chain_mat.albedo_color = YELLOW
-	chain_mat.metallic = 0.56
-	chain_mat.roughness = 0.34
-	chain_mat.emission_enabled = true
-	chain_mat.emission = Color("d89a14")
-	chain_mat.emission_energy_multiplier = 0.35
+	chain_mat.albedo_color = Color("cfa23a")
+	chain_mat.metallic = 0.62
+	chain_mat.roughness = 0.36
 	out["yellow_chain"] = chain_mat
 
 	# Translucent brine-ice ramp material for Frost solution.
@@ -454,8 +451,8 @@ static func _set_assembly_solid(node: Node, solid: bool) -> void:
 static func _build_shell(root: Node3D, mats: Dictionary) -> void:
 	# Floors: Room 1 + West Quay (-60..-43.5), Room 2 Sump (-44..-31 at y -1.6), Room 3 (-31.5..-20).
 	L.slab(root, "stores_west_floor", Rect2(-60.0, 20.0, 16.5, 18.0), 0.0, mats.floor, 0.7)
-	L.slab(root, "stores_sump_floor", Rect2(-44.0, 20.0, 13.0, 18.0), SUMP_Y, mats.basalt, 0.6)
-	L.slab(root, "stores_east_floor", Rect2(-31.5, 20.0, 11.5, 18.0), 0.0, mats.floor, 0.7)
+	L.slab(root, "stores_sump_floor", Rect2(-44.0, 20.45, 13.0, 17.1), SUMP_Y, mats.basalt, 0.6)
+	L.slab(root, "stores_east_floor", Rect2(-31.5, 20.45, 11.05, 17.1), 0.0, mats.floor, 0.7)
 
 	# Sump retaining walls below west quay and east threshold so no slab undersides show.
 	L.box(root, "stores_west_quay_face", Vector3(-43.75, -0.8, 29.0), Vector3(0.5, 1.6, 17.6), mats.basalt)
@@ -471,7 +468,7 @@ static func _build_shell(root: Node3D, mats: Dictionary) -> void:
 	L.box(root, "stores_wall_south", Vector3(-40.0, 2.4, 37.75), Vector3(40.0, 8.8, 0.5), mats.dark)
 
 	# Enclosed roof slab (y 6.2..6.8, strictly below hollow_skyline overhead roofs).
-	L.box(root, "stores_roof", Vector3(-40.0, 6.5, 29.0), Vector3(40.0, 0.6, 18.0), mats.basalt)
+	L.box(root, "stores_roof", Vector3(-40.0, 6.5, 29.0), Vector3(39.5, 0.6, 17.5), mats.basalt)
 
 	# Interior timber & iron roof rafters plus wall pilasters.
 	for rx: float in [-56.0, -51.5, -47.0, -42.5, -37.5, -32.5, -27.5, -23.0]:
@@ -579,7 +576,7 @@ static func _build_weigh_house(game, root: Node3D, mats: Dictionary, room: Dicti
 	# Loud Force Lever at FORCE = (-48.4, 0.0, 33.4).
 	var force_lever := L.lever(root, "stores_force_lever", FORCE, mats.blood, mats.brass, "[ E ] FORCE GANGWAY  •  LOUD")
 	force_lever.rotation.y = -PI * 0.5
-	L.box(force_lever, "force_warning_stripe", Vector3(0.0, 0.55, 0.37), Vector3(0.55, 0.22, 0.04), mats.ember, false)
+	L.box(force_lever, "force_warning_stripe", Vector3(0.0, 0.55, 0.37), Vector3(0.55, 0.22, 0.04), mats.brass, false)
 	room["force_arm"] = force_lever.get_meta("lever_arm")
 	room["force_label"] = _sign(root, FORCE + Vector3(0.0, 2.15, 0.0), -PI * 0.5, "FORCE GANGWAY  ·  LOUD", CRIMSON, mats.iron, 30)
 
@@ -838,7 +835,6 @@ static func _build_bell_winch(_game, root: Node3D, mats: Dictionary, room: Dicti
 	L.box(station, "winch_yoke", Vector3(0.0, 3.35, 0.0), Vector3(1.85, 0.24, 0.42), mats.brass, false)
 	L.hanging_chain(station, Vector3(0.0, 3.25, 0.0), Vector3(0.0, 2.68, 0.0), 0.06, mats.yellow_chain)
 	L.cone(station, "winch_bell", Vector3(0.0, 2.35, 0.0), 0.48, 0.20, 0.72, mats.brass, 14)
-	L.cylinder(station, "winch_bell_lip", Vector3(0.0, 1.98, 0.0), 0.52, 0.10, mats.copper, false, 14)
 	var drum := _drum(station, Vector3(0.0, 1.12, 0.0), 0.68, mats)
 	drum.rotation.y = PI * 0.5
 	room["winch_drum"] = drum

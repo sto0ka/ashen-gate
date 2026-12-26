@@ -16,6 +16,7 @@ const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const SaveSystem = preload("res://scripts/save_system.gd")
 const TorinRhyme = preload("res://scripts/torin_rhyme.gd")
 const MendersLine = preload("res://scripts/menders_line.gd")
+const BodyShape = preload("res://scripts/body_shape.gd")
 
 signal sequence_started(seq_id: String)
 signal beat_applied(seq_id: String, beat_id: String)
@@ -3046,40 +3047,21 @@ static func add_fallen_guard(parent: Node3D, pose: Transform3D, variant: String,
 	var skin := _mat(mats, "clay", Color("8c6a55"))
 	match variant:
 		"acolyte_scorched":
-			cloth = _mat(mats, "ash", Color("3a3430"))
+			cloth = _mat({}, "", Color("3a3430"))
 			skin = cloth
 		"collared_skeleton":
-			cloth = _mat(mats, "ash", Color("6f6a60"))
+			cloth = _mat({}, "", Color("6b5f52"))
 			skin = _mat(mats, "stone", Color("d8d0bc"))
 		"frozen_worker":
-			cloth = _mat(mats, "ice", Color("9ef3ff"))
-			armor = _mat(mats, "ice", Color("9ef3ff"))
+			cloth = _mat({}, "", Color("4d6172"))
+			armor = _mat({}, "", Color("6f8899"))
+			skin = _mat({}, "", Color("a9c3cf"))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(variant) ^ hash(str(pose.origin))
 	var body := Node3D.new()
 	body.name = "body"
 	root.add_child(body)
-	if variant == "seated":
-		_part(body, "pelvis", _box_mesh(Vector3(0.42, 0.22, 0.34)), cloth, Vector3(0, 0.14, 0))
-		_part(body, "torso", _box_mesh(Vector3(0.46, 0.6, 0.26)), armor, Vector3(0, 0.52, -0.06), Vector3(-0.22, 0, 0))
-		var head := SphereMesh.new()
-		head.radius = 0.13
-		head.height = 0.27
-		_part(body, "head", head, skin, Vector3(0.05, 0.92, -0.02), Vector3(0.5, 0.2, 0.35))
-		for side: float in [-1.0, 1.0]:
-			_part(body, "thigh", _box_mesh(Vector3(0.15, 0.14, 0.46)), cloth, Vector3(0.12 * side, 0.1, 0.26))
-			_part(body, "shin", _box_mesh(Vector3(0.13, 0.42, 0.13)), cloth, Vector3(0.12 * side, 0.1, 0.5), Vector3(1.3, 0, 0))
-			_part(body, "arm", _box_mesh(Vector3(0.11, 0.48, 0.11)), armor, Vector3(0.3 * side, 0.36, 0.02), Vector3(0.4, 0, 0.15 * side))
-	else:
-		_part(body, "torso", _box_mesh(Vector3(0.48, 0.24, 0.66)), armor, Vector3(0, 0.13, 0), Vector3(0, rng.randf_range(-0.2, 0.2), 0))
-		_part(body, "pelvis", _box_mesh(Vector3(0.4, 0.2, 0.3)), cloth, Vector3(0, 0.11, 0.46))
-		var head := SphereMesh.new()
-		head.radius = 0.13
-		head.height = 0.27
-		_part(body, "head", head, skin, Vector3(0.04, 0.13, -0.44))
-		for side: float in [-1.0, 1.0]:
-			_part(body, "leg", _box_mesh(Vector3(0.15, 0.15, 0.86)), cloth, Vector3(0.13 * side, 0.08, 1.0), Vector3(0, 0.12 * side + rng.randf_range(-0.15, 0.15), 0))
-			_part(body, "arm", _box_mesh(Vector3(0.11, 0.11, 0.56)), armor, Vector3(0.36 * side, 0.08, -0.12), Vector3(0, 0.6 * side + rng.randf_range(-0.3, 0.3), 0))
+	BodyShape.dress(body, variant in ["seated", "artificer"], pose.origin.y, variant == "frozen_worker", rng, cloth, armor, skin)
 	if variant == "collared_skeleton":
 		var torus := TorusMesh.new()
 		torus.inner_radius = 0.12
@@ -3093,8 +3075,7 @@ static func add_fallen_guard(parent: Node3D, pose: Transform3D, variant: String,
 		root.add_child(weapon)
 		weapon.position = Vector3(rng.randf_range(0.55, 0.85), 0.04, rng.randf_range(-0.4, 0.2))
 		weapon.rotation.y = rng.randf_range(-PI, PI)
-		_part(weapon, "haft", _box_mesh(Vector3(0.05, 0.05, 1.5)), _mat(mats, "timber", Color("6b5a48")), Vector3.ZERO)
-		_part(weapon, "blade", _box_mesh(Vector3(0.32, 0.03, 0.26)), armor, Vector3(0, 0, -0.78))
+		BodyShape.spear(weapon, _mat(mats, "timber", Color("6b5a48")), armor)
 	return root
 
 

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Blossoms = preload("res://scripts/chapters/orchard_blossoms.gd")
+const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 const Bedside = preload("res://scripts/chapters/orchard_bedside.gd")
 
 ## Chapter V, the Orchard of Voices: the Grafting Hospital (west wing).
@@ -92,20 +93,14 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 
 
 static func _mats() -> Dictionary:
-	var bark := StandardMaterial3D.new()
-	bark.albedo_color = Color("3b302c")
-	bark.roughness = .95
-	var blossom := StandardMaterial3D.new()
-	blossom.albedo_color = BLOSSOM
-	blossom.emission_enabled = true
-	blossom.emission = Color("b77ee8")
-	blossom.emission_energy_multiplier = 1.1
-	var withered := StandardMaterial3D.new()
-	withered.albedo_color = Color("6b6258")
-	withered.roughness = 1.0
-	for foliage in [blossom, withered]:
-		foliage.cull_mode = BaseMaterial3D.CULL_DISABLED
-		foliage.vertex_color_use_as_albedo = true
+	var bark := Dressing.bark(Color("b3a79f"))
+	var blossom := Dressing.Foliage.material(Color("d9b4ea"), Color("4a2f63"), .05, .16)
+	var withered := Dressing.Foliage.material(Color("7b6f60"), Color("2c2722"), .03)
+	var voice := StandardMaterial3D.new()
+	voice.albedo_color = BLOSSOM
+	voice.emission_enabled = true
+	voice.emission = Color("b77ee8")
+	voice.emission_energy_multiplier = 1.1
 	var ilse := StandardMaterial3D.new()
 	ilse.albedo_color = Color(ILSE_TINT, .55)
 	ilse.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -125,9 +120,9 @@ static func _mats() -> Dictionary:
 	lattice.emission = Color("7a3f9a")
 	lattice.emission_energy_multiplier = .5
 	var linen := StandardMaterial3D.new()
-	linen.albedo_color = Color("ddd3c4")
+	linen.albedo_color = Color("b5aa97")
 	linen.roughness = .9
-	return {"bark": bark, "blossom": blossom, "withered": withered, "ilse": ilse, "sap": sap, "lattice": lattice, "linen": linen}
+	return {"bark": bark, "blossom": blossom, "withered": withered, "voice": voice, "ilse": ilse, "sap": sap, "lattice": lattice, "linen": linen}
 
 
 static func _shell(game, root: Node3D, m: Dictionary, room: Dictionary) -> void:
@@ -155,6 +150,7 @@ static func _shell(game, root: Node3D, m: Dictionary, room: Dictionary) -> void:
 	room.lights.append(moon)
 	room.lights.append(game._light(Vector3(-24, 3, 0), AMBER, 1.6, 9))
 	room.lights.append(game._light(Vector3(-54, 4.5, 0), Color("d8e6ff"), 1.8, 10))
+	Dressing.ward(root, m)
 	_petals(root)
 
 
@@ -243,10 +239,8 @@ static func _galleries(game, root: Node3D, m: Dictionary, room: Dictionary) -> v
 	L.cylinder(root, "sapling_pot", SAPLING + Vector3(0, .25, .45), .3, .5, m.clay, true, 10)
 	L.cylinder(root, "sapling_stem", SAPLING + Vector3(0, .9, .45), .04, .9, room.mats.bark, false, 6)
 	var bud := MeshInstance3D.new()
-	var sphere := SphereMesh.new()
-	sphere.radius = .22
-	sphere.height = .36
-	bud.mesh = sphere
+	bud.mesh = Dressing.Foliage.crown(24)
+	bud.scale = Vector3(.3, .26, .3)
 	bud.material_override = room.mats.blossom
 	bud.position = SAPLING + Vector3(0, 1.42, .45)
 	root.add_child(bud)
@@ -282,6 +276,14 @@ static func _patient(root: Node3D, bed: int, m: Dictionary, room: Dictionary) ->
 	glow.omni_range = 2.5
 	glow.position = Vector3(0, .5, 0)
 	body.add_child(glow)
+	Dressing.hide(torso)
+	for part in body.get_children():
+		if str(part.name) == "head":
+			Dressing.hide(part)
+	for part in root.get_children():
+		if part is Node3D and (part as Node3D).position.is_equal_approx(cot_pos + Vector3.UP * .3) or part is Node3D and (part as Node3D).position.is_equal_approx(cot_pos + Vector3.UP * .63):
+			Dressing.hide(part)
+	Dressing.bed(root, body, cot_pos, side, m, room.mats.linen)
 	# Root into the cot: the graft line comes in at the head.
 	var root_vis := L.cylinder(root, "cot_root", cot_pos + Vector3(0, .35, side * 1.15), .1, .7, room.mats.bark, false, 6)
 	root_vis.rotation.x = .4 * side
@@ -299,11 +301,12 @@ static func _tree(game, root: Node3D, id: String, m: Dictionary, room: Dictionar
 	holder.name = "graft_tree_" + id
 	holder.position = pos
 	root.add_child(holder)
-	L.cylinder(holder, "trunk", Vector3.UP * 2.0, .5, 4.0, room.mats.bark, true, 10)
-	for i in 4:
-		var limb := L.cylinder(holder, "limb", Vector3(0, 3.6 + i * .3, 0), .14, 2.6, room.mats.bark, false, 6)
-		limb.rotation = Vector3(.7, float(i) * 1.6 + id.unicode_at(0), 0)
-		limb.position += Vector3(sin(float(i) * 1.6), 0, cos(float(i) * 1.6)) * .7
+	Dressing.hide(L.cylinder(holder, "trunk", Vector3.UP * 2.0, .5, 4.0, room.mats.bark, true, 10))
+	var tips := []
+	for i in 5:
+		var a := float(i) * TAU / 5.0 + float(id.unicode_at(0))
+		tips.append(Vector3(cos(a) * 1.6, 5.2 + float(i % 3) * .4, sin(a) * 1.6))
+	Dressing.grafted(holder, room.mats.bark, 4.2, .5, tips, id.unicode_at(0))
 	for i in 3:
 		L.cylinder(holder, "graft_band", Vector3.UP * (1.1 + i * .55), .53, .1, m.brass, false, 12)
 	var canopy: Array = []
@@ -321,11 +324,12 @@ static func _tree(game, root: Node3D, id: String, m: Dictionary, room: Dictionar
 	glow.omni_range = 7.0
 	glow.position = Vector3.UP * 4.6
 	holder.add_child(glow)
-	var whisper := _label(holder, Vector3.UP * 3.2, 0, spec[3], Color(BLOSSOM, .75), 30)
-	whisper.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	# The graft dial on the aisle side, and the sap line it steers.
 	var stand: Vector3 = spec[1]
 	var face := signf(stand.z - pos.z)
+	# Keep the whisper in front of the trunk, on the dial side.
+	var whisper := _label(holder, Vector3(0, 3.2, face * 1.64), 0, spec[3], Color(BLOSSOM, .75), 30)
+	whisper.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	# The graft dial on the aisle side, and the sap line it steers.
 	L.box(root, "dial_post", stand + Vector3(0, .5, -face * .35), Vector3(.3, 1.0, .3), m.iron)
 	var wheel := L.cylinder(root, "graft_dial", stand + Vector3(0, 1.1, -face * .35), .32, .08, m.brass, false, 16)
 	wheel.rotation.x = PI * .5
@@ -355,17 +359,18 @@ static func _seal(game, root: Node3D, m: Dictionary, room: Dictionary) -> void:
 	for i in 7:
 		var r := L.cylinder(knot, "knot_root", Vector3(.45, -1.0 + i * .32, -1.6 + i * .5), .12, 3.0, room.mats.bark, false, 6)
 		r.rotation = Vector3(.9 + i * .3, 0, .4)
+	Dressing.knot(knot, room.mats.bark)
 	var heartbeat := MeshInstance3D.new()
 	var core := SphereMesh.new()
 	core.radius = .28
 	core.height = .5
 	heartbeat.mesh = core
-	heartbeat.material_override = room.mats.blossom
+	heartbeat.material_override = room.mats.voice
 	heartbeat.position = Vector3(.5, .4, 0)
 	knot.add_child(heartbeat)
 	knot.set_meta("interact_hint", "ROOT KNOT  •  IT IS LISTENING")
 	room.knot = knot
-	room.knot_label = _label(root, SEAL + Vector3(.7, 2.55, 0), PI * .5, "", ASH, 26)
+	room.knot_label = _label(root, SEAL + Vector3(1.17, 2.55, 0), PI * .5, "", ASH, 26)
 	# The quiet-bell the surgeons rang to hush the ward.
 	L.cylinder(root, "bell_post", BELL + Vector3.UP * 1.1, .07, 2.2, m.iron, true, 8)
 	L.box(root, "bell_arm", BELL + Vector3(0, 2.2, -.3), Vector3(.08, .08, .7), m.iron, false)
@@ -392,7 +397,12 @@ static func _theatre(game, root: Node3D, m: Dictionary, room: Dictionary) -> voi
 	tree.name = "witness_tree"
 	tree.position = WITNESS
 	root.add_child(tree)
-	L.cylinder(tree, "witness_trunk", Vector3.UP * 2.6, .85, 5.2, room.mats.bark, true, 12)
+	Dressing.hide(L.cylinder(tree, "witness_trunk", Vector3.UP * 2.6, .85, 5.2, room.mats.bark, true, 12))
+	var tips := []
+	for i in 7:
+		var a := float(i) * TAU / 7.0
+		tips.append(Vector3(cos(a) * 2.2, 6.3 + float(i % 2) * .6, sin(a) * 2.2))
+	Dressing.grafted(tree, room.mats.bark, 5.2, .84, tips, 212)
 	var crown: Array = []
 	for i in 7:
 		var radius := 1.9
@@ -427,6 +437,7 @@ static func _theatre(game, root: Node3D, m: Dictionary, room: Dictionary) -> voi
 	L.box(surgeon, "ash_apron", Vector3(0, .95, .2), Vector3(.5, .9, .04), room.mats.linen, false)
 	var arm := L.cylinder(surgeon, "ash_arm", Vector3(0, 1.3, .35), .06, .6, m.ash, false, 6)
 	arm.rotation.x = PI * .4
+	Dressing.surgeon(surgeon)
 	room.surgeon = surgeon
 	# Tiered observation benches against the west wall.
 	for i in 3:
@@ -448,22 +459,7 @@ static func _ilse(game, root: Node3D, room: Dictionary) -> Node3D:
 	var ilse := Node3D.new()
 	ilse.name = "ilse_vant"
 	root.add_child(ilse)
-	var body := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = .24
-	capsule.height = 1.5
-	body.mesh = capsule
-	body.material_override = room.mats.ilse
-	body.position = Vector3.UP * .78
-	ilse.add_child(body)
-	var head := MeshInstance3D.new()
-	var s := SphereMesh.new()
-	s.radius = .15
-	s.height = .3
-	head.mesh = s
-	head.material_override = room.mats.ilse
-	head.position = Vector3.UP * 1.68
-	ilse.add_child(head)
+	var body := Dressing.shade(ilse, "ilse_whole", ILSE_TINT, 1.7)
 	var light := OmniLight3D.new()
 	light.light_color = ILSE_TINT
 	light.light_energy = 1.1
@@ -899,8 +895,8 @@ static func _animate(game, st: Dictionary, room: Dictionary, phase: String, now:
 		elif phase == "chorus":
 			e *= .75
 		light.light_energy = e
-	var body: MeshInstance3D = room.ilse_body
-	body.position.y = .78 + sin(now * 1.4) * .04
+	var body: Node3D = room.ilse_body
+	body.position.y = .03 + sin(now * 1.4) * .02
 
 
 # --- Interaction ------------------------------------------------------------

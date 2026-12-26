@@ -32,12 +32,24 @@ static func build(game, root: Node3D, st: Dictionary):
 	r.pink = Art.glow(PINK, 3.4)
 	r.cyan = Art.glow(CYAN, 2.9)
 	r.gold = Art.glow(Color("ffb144"), 2.6)
+	var win_pink := ShaderMaterial.new()
+	win_pink.shader = preload("res://shaders/lit_window.gdshader")
+	win_pink.set_shader_parameter("glow", Color("ff5ca8"))
+	win_pink.set_shader_parameter("strength", 1.5)
+	win_pink.set_shader_parameter("leaded", true)
+	var win_cyan := ShaderMaterial.new()
+	win_cyan.shader = preload("res://shaders/lit_window.gdshader")
+	win_cyan.set_shader_parameter("glow", Color("5ad8ff"))
+	win_cyan.set_shader_parameter("strength", 1.45)
+	win_cyan.set_shader_parameter("leaded", true)
 	r.box = L.box(root, "toll_box", Vector3(0, 4.52, 9), Vector3(.85, 1.04, .65), m.brass, false)
 	L.box(r.box, "slot", Vector3(0, .2, .34), Vector3(.66, .12, .04), r.pink, false)
 	r.box.visible = not st.get("cache", false)
 	Sign.sign(r.box, Vector3.UP * 1.06, "NIGHT TOLLS")
 	L.box(root, "glass_walk", Vector3(0, 3.8, 9), Vector3(26, .4, 3.4), m.iron)
 	L.box(root, "fascia", Vector3(0, 3.82, 10.73), Vector3(26, .1, .08), r.cyan, false)
+	var buttresses: Array[Transform3D] = []
+	var eaves: Array[Transform3D] = []
 	for side in [-1, 1]:
 		exchange(game, root, r, side)
 		var neon: Material = r.pink if side < 0 else r.cyan
@@ -47,19 +59,7 @@ static func build(game, root: Node3D, st: Dictionary):
 		L.box(root, "endwall", Vector3(0, 7, z), Vector3(120, 14, .4), m.basalt)
 		for i in 19:
 			var p := Vector3(side * 59.5, 0, -55 + i * 5.5)
-			L.box(root, "buttress", p + Vector3.UP * 6, Vector3(.7, 12, .7), m.iron, false)
-			for h in [3, 8, 12]:
-				L.box(
-					root,
-					"window",
-					p + Vector3(0, h, 2.75),
-					Vector3(.15, .48, 3.9),
-					r.gold if i % 4 == 0 else neon,
-					false
-				)
-				L.box(
-					root, "window", Vector3(i * 6 - 54, h, z - side * .26), Vector3(4, .24, .1), neon, false
-				)
+			buttresses.append(Transform3D(Basis.from_scale(Vector3(.7, 12, .7)), p + Vector3.UP * 6))
 		L.staircase(
 			root, "toll_stairs", Vector3(side * 11, 0, 18), Vector3(side * 11, 4, 10.7), 3.2, m.iron, m.brass
 		)
@@ -80,14 +80,14 @@ static func build(game, root: Node3D, st: Dictionary):
 			var height := float(12 + ((i + side + 3) % 3) * 5)
 			L.box(root, "counting_house", p + Vector3.UP * height * .5, Vector3(6, height, 6.85), m.basalt)
 			for h in range(5, int(height), 3):
-				L.box(root, "eave", p + Vector3(-side * .45, h, 0), Vector3(6.8, .24, 6.95), m.iron, false)
+				eaves.append(Transform3D(Basis.from_scale(Vector3(6.8, .24, 6.95)), p + Vector3(-side * .45, h, 0)))
 				for k in range(-2, 3):
 					L.box(
 						root,
 						"lit_pane",
 						p + Vector3(-side * 3.04, h + 1.23, k * 1.2),
 						Vector3(.14, 1.84, .73),
-						neon if (k + i + h) % 4 == 0 else m.iron,
+						(win_pink if side < 0 else win_cyan) if (k + i + h) % 4 == 0 else m.iron,
 						false
 					)
 			L.box(root, "shutter", p + Vector3(-side * 3.08, 1.4, 0), Vector3(.19, 2.8, 6.2), m.iron, false)
@@ -140,9 +140,11 @@ static func build(game, root: Node3D, st: Dictionary):
 		for i in 4:
 			var p := Vector3(side * 16, 0, 25.5 + i * 6.7)
 			L.box(root, "tenement", p + Vector3.UP * 6, Vector3(6, 12, 6.5), m.stone)
-			L.box(root, "lightwell", p + Vector3(0, 7, 3.3), Vector3(3, 7, .1), neon, false)
+			L.box(root, "lightwell", p + Vector3(0, 7, 3.3), Vector3(3, 7, .1), win_pink if side < 0 else win_cyan, false)
 		for zz in [23, 32, 39]:
 			Art.beam(root, Vector3(0, 7, zz), Vector3(side * 5.6, 9, zz), .055, m.iron)
+	L.instances(root, "canyon_buttresses", BoxMesh.new(), m.iron, buttresses)
+	L.instances(root, "counting_eaves", BoxMesh.new(), m.iron, eaves)
 	var public_road: bool = game.level_states.get("ch8_reach", {}).get("station_choice", "") == "open"
 	r.walkers = []
 	for i in 6 if public_road else 2:

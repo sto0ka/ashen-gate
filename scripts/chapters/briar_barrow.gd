@@ -1039,17 +1039,17 @@ static func _build_crypt(holder: Node3D, rt: Dictionary) -> void:
 	# Hole A stairwell walls (below ground y -3.5..0 AND above-ground safety parapets y 0..1.1).
 	L.box(holder, "hole_a_wall_n", Vector3(23.5, -1.2, 14.55), Vector3(9.4, 4.6, 0.5), m.wall, true)
 	L.box(holder, "hole_a_wall_s", Vector3(23.5, -1.2, 18.45), Vector3(9.4, 4.6, 0.5), m.wall, true)
-	L.box(holder, "hole_a_parapet_e", Vector3(28.25, 0.55, 16.5), Vector3(0.5, 1.1, 4.4), m.stone, true)
+	L.box(holder, "hole_a_parapet_e", Vector3(28.25, 0.54, 16.5), Vector3(0.5, 1.08, 4.36), m.stone, true)
 	L.box(holder, "hole_a_seal_w", Vector3(18.75, -2.0, 16.5), Vector3(0.5, 3.0, 4.4), m.wall, true)
 	# Seal dead space south of Hole A below ground (x 27.75, z 18.2..21.8, y -3.5..0).
-	L.box(holder, "crypt_west_wing", Vector3(27.75, -1.75, 20.0), Vector3(0.5, 3.5, 3.6), m.wall, true)
+	L.box(holder, "crypt_west_wing", Vector3(27.75, -1.76, 20.0), Vector3(0.5, 3.48, 3.6), m.wall, true)
 
 	# Subterranean Root-Vault floor (x 27.0..59.5, z 14.6..21.5, top at y -3.2).
 	L.slab(holder, "crypt_floor", Rect2(27.0, 14.6, 32.5, 6.9), CRYPT_Y, m.dark, 0.6)
 
 	# North subterranean crypt wall along z 14.55 (leaving x 52.8..56.2 open for SE Inner Crypt Stair).
-	L.box(holder, "crypt_north_w", Vector3(40.4, -1.75, 14.55), Vector3(24.8, 3.5, 0.5), m.wall, true)
-	L.box(holder, "crypt_north_e", Vector3(58.0, -1.75, 14.55), Vector3(3.6, 3.5, 0.5), m.wall, true)
+	L.box(holder, "crypt_north_w", Vector3(40.4, -1.76, 14.55), Vector3(24.8, 3.48, 0.5), m.wall, true)
+	L.box(holder, "crypt_north_e", Vector3(58.0, -1.76, 14.55), Vector3(3.6, 3.48, 0.5), m.wall, true)
 
 	# Guarded SE Inner Crypt Stair climbing north from y -3.2 to y 0 through Hole B (x 52.8..56.2, z 6..14.8).
 	L.staircase(holder, "barrow_crypt_exit_stair", CRYPT_EXIT_A, CRYPT_EXIT_B, 2.6, m.stone, m.moss)

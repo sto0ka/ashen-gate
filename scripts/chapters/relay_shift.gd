@@ -987,7 +987,7 @@ static func _make_mats(game) -> Dictionary:
 		"timber": m.get("timber"),
 		"tile": _mat(Color("4a3f37")),
 		"paper": _mat(Color("efe4c8")),
-		"red": _mat(Color("b2261c"), true, 0.4),
+		"red": _mat(Color("c4281e"), false),
 		"glass": _mat(Color("fff1d0"), true, 0.9),
 		"pit": _mat(Color("1b1714")),
 		"skin": _mat(Color("d7a98a")),
@@ -1065,7 +1065,7 @@ static func _build_room(game, h: Node3D, rt: Dictionary) -> void:
 		rt.tubes.append(tube)
 	_sign(h, Vector3(0, 4.6, Z_MAX - 0.62), PI, "RELAY DISPATCH  ·  CITY SPEAKING-TUBE BOARD", AMBER, 44)
 	_sign(h, Vector3(0, 4.6, Z_MIN + 0.62), 0.0, "NORTH LEADS  ·  TRUNK GALLERY", AMBER, 40)
-	_sign(h, Vector3(X_MAX - 0.64, 3.4, 22), -PI * 0.5, "A VOICE ANSWERED IS A CITY KEPT", CREAM, 34)
+	_sign(h, Vector3(X_MAX - 0.64, 3.4, 25.0), -PI * 0.5, "A VOICE ANSWERED IS A CITY KEPT", CREAM, 34)
 
 
 static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
@@ -1073,9 +1073,27 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	# Time clock on a pillar facing the south door.
 	L.box(h, "clock_pillar", CLOCK + Vector3(0, 1.6, -0.3), Vector3(0.7, 3.2, 0.5), m.timber)
 	L.box(h, "clock_body", CLOCK + Vector3(0, 1.45, 0.02), Vector3(0.6, 0.8, 0.22), m.brass, false)
+	var bezel := MeshInstance3D.new()
+	bezel.name = "clock_bezel"
+	var btorus := TorusMesh.new()
+	btorus.inner_radius = 0.21
+	btorus.outer_radius = 0.26
+	btorus.rings = 16
+	btorus.ring_segments = 6
+	bezel.mesh = btorus
+	bezel.position = CLOCK + Vector3(0, 1.62, 0.145)
+	bezel.rotation.x = PI * 0.5
+	bezel.material_override = m.iron
+	h.add_child(bezel)
 	var face := L.cylinder(h, "clock_face", CLOCK + Vector3(0, 1.62, 0.14), 0.22, 0.03, m.paper, false, 16)
 	face.rotation.x = PI * 0.5
+	L.box(h, "clock_hand_h", CLOCK + Vector3(0.05, 1.66, 0.165), Vector3(0.11, 0.022, 0.014), m.dark, false).rotation.z = 0.45
+	L.box(h, "clock_hand_m", CLOCK + Vector3(-0.02, 1.70, 0.168), Vector3(0.018, 0.16, 0.014), m.dark, false).rotation.z = 0.22
+	L.box(h, "clock_slot", CLOCK + Vector3(0, 1.18, 0.135), Vector3(0.28, 0.05, 0.04), m.iron, false)
 	L.box(h, "card_rack", CLOCK + Vector3(0.62, 1.3, 0.02), Vector3(0.4, 0.9, 0.1), m.iron, false)
+	# Twin iron brackets anchoring the card rack solidly to clock_pillar (fixes floating prop).
+	for by: float in [1.02, 1.58]:
+		L.box(h, "card_rack_bracket", CLOCK + Vector3(0.44, by, -0.06), Vector3(0.32, 0.07, 0.24), m.iron, false)
 	rt.tags.card = _sign(h, CLOCK + Vector3(0, 2.35, 0.2), 0.0, "TIME CLOCK\nPUNCH IN", CREAM, 26)
 	# Foreman's desk and his own tube.
 	L.box(h, "quill_desk", QUILL_DESK + Vector3(0, 0.45, 0), Vector3(2.6, 0.9, 1.1), m.timber)
@@ -1113,12 +1131,12 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	L.box(carrier, "carrier_slip", Vector3(0, 0.13, 0), Vector3(0.18, 0.02, 0.3), m.paper, false)
 	rt.hopper_carrier = carrier
 	_sign(h, HOPPER + Vector3(0.36, 2.2, 0), -PI * 0.5, "INCOMING CARRIERS", AMBER, 28)
-	# West routing board.
-	L.box(h, "board_back", Vector3(X_MIN + 0.66, 2.2, 23.5), Vector3(0.08, 2.8, 13.5), m.timber, false)
+	# West routing board (set 2 cm behind speaking-tube wall plates at x=-15.30 to avoid z-fighting).
+	L.box(h, "board_back", Vector3(X_MIN + 0.64, 2.2, 23.5), Vector3(0.08, 2.8, 13.5), m.timber, false)
 	for key: String in BOARD:
 		var pos: Vector3 = BOARD[key].pos
 		_sign(h, Vector3(X_MIN + 1.02, 2.7, pos.z), PI * 0.5, BOARD[key].name, CREAM, 26)
-	_sign(h, Vector3(X_MIN + 0.72, 2.7, 17.2), PI * 0.5, "TRUNK RETURN", ALARM, 26)
+	_sign(h, Vector3(X_MIN + 1.02, 2.7, 17.2), PI * 0.5, "TRUNK RETURN", ALARM, 26)
 	# Dot's switch desk.
 	L.box(h, "switch_desk", DOT_POS + Vector3(-0.2, 0.45, -1.1), Vector3(3.0, 0.9, 0.9), m.timber)
 	L.box(h, "plug_board", DOT_POS + Vector3(-0.2, 1.35, -1.5), Vector3(2.8, 0.9, 0.1), m.iron, false)
@@ -1215,6 +1233,8 @@ static func _build_trunk(game, h: Node3D, rt: Dictionary) -> void:
 		L.box(h, "well_wall", WELL + Vector3(0, -1.2, s * 1.25), Vector3(2.5, 2.4, 0.1), m.pit)
 	for i in 6:
 		L.box(h, "ladder_rung", WELL + Vector3(0, -2.1 + i * 0.38, 1.12), Vector3(0.6, 0.05, 0.05), m.iron, false)
+	for lx: float in [-0.30, 0.30]:
+		L.box(h, "ladder_stile", WELL + Vector3(lx, -1.20, 1.12), Vector3(0.06, 2.40, 0.07), m.iron, false)
 	_lamp(h, WELL + Vector3(0, -1.6, 0), C_NELL, 0.9, 3.5)
 	# The lid is solid; it is also the grate the player walks over once open.
 	var grate := L.box(h, "well_grate", WELL + Vector3(0, -0.03, 0), Vector3(2.4, 0.06, 2.4), m.iron) as StaticBody3D
@@ -1239,10 +1259,10 @@ static func _build_trunk(game, h: Node3D, rt: Dictionary) -> void:
 
 static func _build_people(h: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
-	rt.people.quill = _person(h, "ABNER QUILL · FOREMAN", Color("3c3f52"), m.skin, {"hat": Color("27272e"), "vest": Color("6b4b2a")})
-	rt.people.dot = _person(h, "DOT FERRANCE · SWITCH", Color("7a3448"), m.skin2, {"hair": Color("2a1712"), "headset": true})
-	rt.people.otto = _person(h, "OTTO BRISK · PRESSURE", Color("2f5a4e"), m.skin, {"apron": Color("6d5a44"), "hair": Color("b9b2a6")})
-	rt.people.nell = _person(h, "NELL HASKETT · SIGNAL FITTER", Color("6a4f2c"), m.skin2, {"cap": Color("c58a2c"), "lamp": true})
+	rt.people.quill = _person(h, "ABNER QUILL · FOREMAN", Color("3c3f52"), m.skin, {"who": "quill", "tall": 1.94, "hat": Color("27272e"), "vest": Color("6b4b2a")})
+	rt.people.dot = _person(h, "DOT FERRANCE · SWITCH", Color("7a3448"), m.skin2, {"who": "dot", "tall": 1.72, "hair": Color("2a1712"), "headset": true})
+	rt.people.otto = _person(h, "OTTO BRISK · PRESSURE", Color("2f5a4e"), m.skin, {"who": "otto", "tall": 1.86, "apron": Color("6d5a44"), "hair": Color("b9b2a6")})
+	rt.people.nell = _person(h, "NELL HASKETT · SIGNAL FITTER", Color("6a4f2c"), m.skin2, {"who": "nell", "tall": 1.74, "cap": Color("c58a2c"), "lamp": true})
 	rt.people.dot.rotation.y = PI
 	rt.people.otto.rotation.y = PI * 0.5
 
@@ -1280,6 +1300,7 @@ static func _person(h: Node3D, tag_text: String, coat: Color, skin: Material, ex
 		light.light_energy = 0.7
 		light.omni_range = 3.0
 		who.add_child(light)
+	preload("res://scripts/cast.gd").swap(who, str(extra.who), float(extra.tall))
 	var tag := Label3D.new()
 	tag.text = tag_text
 	tag.position = Vector3(0, 2.25, 0)

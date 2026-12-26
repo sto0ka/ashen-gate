@@ -106,8 +106,6 @@ static func _hall(game, root: Node3D, m: Dictionary) -> void:
 	for z: float in [-12, -7, 7, 12]:
 		for x: float in [-31, -28.5, -26]:
 			L.cylinder(root, "queue_post", Vector3(x, .5, z), .08, 1, m.brass, false, 8)
-		var rope := L.box(root, "queue_rope", Vector3(-28.5, .92, z), Vector3(5, .05, .05), m.blood, false)
-		rope.rotation.z = .02
 	for z: float in [-13.8, 13.8]:
 		L.box(root, "bench", Vector3(-28, .45, z), Vector3(8, .14, .7), m.timber)
 	var seats := [Vector3(-31, 0, -13.6), Vector3(-29.4, 0, -13.6), Vector3(-26.3, 0, 13.6),
@@ -132,6 +130,7 @@ static func _hall(game, root: Node3D, m: Dictionary) -> void:
 static func _hollow_figure(root: Node3D, pos: Vector3, i: int, m: Dictionary) -> void:
 	var body := Node3D.new()
 	body.name = "hollow_queuer"
+	body.set_meta("queuer", i)
 	body.position = pos
 	body.rotation.y = float(i) * 1.7
 	root.add_child(body)
@@ -146,8 +145,8 @@ static func _hollow_figure(root: Node3D, pos: Vector3, i: int, m: Dictionary) ->
 	whisper.text = words[i % words.size()]
 	whisper.position = Vector3.UP * (torso_y + 1.0)
 	whisper.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	whisper.font_size = 30
-	whisper.pixel_size = .004
+	whisper.font_size = 24
+	whisper.pixel_size = .0022
 	whisper.modulate = Color(ASH, .7)
 	whisper.outline_size = 6
 	body.add_child(whisper)
@@ -162,11 +161,9 @@ static func _counter(game, root: Node3D, m: Dictionary) -> void:
 		for dz: float in [-1, 0, 1]:
 			L.box(root, "screen_bar", Vector3(-33.9, 2.6, z + dz), Vector3(.16, 3, .06), m.brass, false)
 	L.box(root, "barrier_header", Vector3(-34, 5.5, 0), Vector3(.4, 3, 4), m.dark)
-	var boom := L.box(root, "customs_boom", Vector3(-34, 3.3, -1.6), Vector3(.14, 2.6, .14), m.blood, false)
-	boom.rotation.x = -.35
 	L.cylinder(root, "stamp_rack", Vector3(-33.2, 1.2, 4.6), .18, .2, m.brass, false, 10)
 	for i in 3:
-		L.cylinder(root, "stamp", Vector3(-33.2 + (i - 1) * .2, 1.25, 3.2), .05, .2, m.iron, false, 8)
+		L.cylinder(root, "stamp", Vector3(-33.75, 1.2, 3.2 + (i - 1) * .22), .05, .2, m.iron, false, 8)
 	_sign(root, Vector3(-33.3, 4.15, 0), PI * .5, "PRESENT YOUR ENTRY", AMBER, m.iron)
 	_sign(root, Vector3(-34.7, 4.15, 0), -PI * .5, "INSPECTION HALL", AMBER, m.iron)
 	game._inscription(Vector3(-38, 0, 4.4), "CHALK ON THE FLOOR",
@@ -218,7 +215,7 @@ static func _offices(game, root: Node3D, m: Dictionary, room: Dictionary) -> voi
 			"crown_ledger": Vector3(-33.5, 1.13, -3.6),
 		}[id]
 		var folder := L.box(root, "docket_" + id, top, Vector3(.42, .05, .3), m.clay if id != "crown_ledger" else m.blood, false)
-		L.box(folder, "docket_tie", Vector3(0, .03, 0), Vector3(.44, .01, .04), m.ember, false)
+		L.box(folder, "docket_tie", Vector3(0, .03, 0), Vector3(.44, .01, .04), m.brass, false)
 		room.dockets[id] = folder
 
 
@@ -281,18 +278,10 @@ static func _cage(game, root: Node3D, m: Dictionary, room: Dictionary) -> void:
 
 
 static func _sky_sea(game, root: Node3D, m: Dictionary) -> Node3D:
-	# The inverted ward: rooftops hang down from a ceiling of black water.
+	# The inverted ward: rooftops hang down under the quay's overhead sea.
 	var sky := Node3D.new()
 	sky.name = "sky_sea"
 	root.add_child(sky)
-	var sea := MeshInstance3D.new()
-	var plane := BoxMesh.new()
-	plane.size = Vector3(44, .2, 38)
-	sea.mesh = plane
-	sea.position = Vector3(-41, 19, 0)
-	sea.material_override = m.water
-	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sky.add_child(sea)
 	var roofs := [Vector3(-54, 0, -10), Vector3(-45, 0, 9), Vector3(-36, 0, -6), Vector3(-28, 0, 11), Vector3(-50, 0, 2), Vector3(-30, 0, -12)]
 	for i in roofs.size():
 		var base: Vector3 = roofs[i] + Vector3.UP * 18.9

@@ -5,6 +5,7 @@ const Pipe = preload("res://scripts/chapters/flesh_pipe.gd")
 const Hall = preload("res://scripts/chapters/flesh_hall.gd")
 const Core = preload("res://scripts/chapters/flesh_core.gd")
 const Mark = preload("res://scripts/chapters/flesh_mark.gd")
+const Dressing = preload("res://scripts/chapters/flesh_dressing.gd")
 const PARTS := {
 	"lung":preload("res://scripts/chapters/flesh_lung.gd"),
 	"loom":preload("res://scripts/chapters/flesh_loom.gd"),
@@ -46,6 +47,7 @@ static func build(game,st: Dictionary):
 	for part in PARTS.values():
 		part.build(game,root,st)
 	Mark.build(game,root,st)
+	Dressing.build(game,root)
 	for key in CHECKS:
 		rt[key] = st[key]
 

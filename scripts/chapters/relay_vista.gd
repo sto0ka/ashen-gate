@@ -364,6 +364,21 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	var capsule_routes: Array[Dictionary] = []
 	var kinetic := {}
 
+	# Mist closes the shaft below the lowest piers; without it the sky showed under the city.
+	var mist := MeshInstance3D.new()
+	mist.name = "vista_mist_floor"
+	var disc := PlaneMesh.new()
+	disc.size = Vector2(900, 900)
+	mist.mesh = disc
+	mist.position.y = -33.0
+	mist.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var murk := StandardMaterial3D.new()
+	murk.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	murk.disable_fog = true
+	murk.albedo_color = Color(0.010, 0.034, 0.046).linear_to_srgb()
+	mist.material_override = murk
+	container.add_child(mist)
+
 	# 1. Special Vista Island (x 20..43, z 12..46): Exchange IV Pneumatic Centerpiece.
 	_build_vista_island(container, zones.island, hero_mat, capsule_routes, kinetic, rng)
 

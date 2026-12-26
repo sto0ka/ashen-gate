@@ -31,7 +31,7 @@ static func build(game,root: Node3D,st: Dictionary):
 		L.slab(root,"west_paving",Rect2(-12,span.x,4,span.y-span.x),0,m.floor)
 	L.slab(root,"storm_bed",Rect2(-12,5,4,23),-3.2,m.basalt)
 	for x in [-11.85,-8.15]:
-		L.box(root,"culvert_side",Vector3(x,-1.84,16.5),Vector3(.3,3.68,23),m.stone)
+		L.box(root,"culvert_side",Vector3(x,-1.85,16.5),Vector3(.3,3.66,23),m.stone)
 	for z in [5.1,27.9]:
 		L.box(root,"end",Vector3(-10,-1.95,z),Vector3(4,3.5,.2),m.stone)
 	L.staircase(root,"taproom_steps",Vector3(-10,0,27.9),Vector3(-10,-3.2,22),3.68,m.dark,m.copper)
@@ -45,7 +45,7 @@ static func build(game,root: Node3D,st: Dictionary):
 	for side in [-1,1]:
 		L.box(root,"terrace",Vector3(side*11.85,5,-9.75),Vector3(.3,10,12.5),m.basalt)
 		L.box(root,"terrace",Vector3(side*11.85,4.6,20.75),Vector3(.3,9.2,34.5),m.basalt)
-		L.box(root,"court",Vector3(side*7.75,6,-15.8),Vector3(8.5,12,.4),m.stone)
+		L.box(root,"court",Vector3(side*7.73,6,-15.8),Vector3(8.5,12,.4),m.stone)
 		L.box(root,"barricade",Vector3(side*7,1.88,15.5),Vector3(10,3.76,.55),m.stone)
 		for z in [-13,-8,6,11,18,23,28,33,36]:
 			var base := Vector3(side*11.6,0,z)
@@ -74,7 +74,7 @@ static func build(game,root: Node3D,st: Dictionary):
 		S.sign_at(root,Vector3(x-side*.14,4.3,0),"LAMPLIGHTERS" if side<0 else "CURFEW ARSENAL",-side*PI/2,.009)
 		for z in [-3.35,3.35]:
 			L.cylinder(root,"arch",Vector3(x,2,z),.16,4,m.copper,false)
-	L.box(root,"south",Vector3(0,5,37.85),Vector3(24,10,.3),m.stone)
+	L.box(root,"south",Vector3(0,5,37.85),Vector3(23.96,10,.3),m.stone)
 	L.box(root,"lintel",Vector3(0,6,14),Vector3(8.8,.52,1.15),m.iron,false)
 	L.box(root,"lintel",Vector3(0,6,-13),Vector3(8.8,.52,1.15),m.iron,false)
 	S.sign_at(root,Vector3(0,6,14.6),"TOLL STREET   •   CURFEW",0,.007)
@@ -89,9 +89,9 @@ static func build(game,root: Node3D,st: Dictionary):
 	rt.guard.position = GUARD
 	L.box(root,"booth",GUARD+Vector3(1.32,1,0),Vector3(1,2,1.2),m.timber)
 	# Roof route with accessible landings at both ends.
-	L.staircase(root,"rooftop_south",Vector3(9,0,31),Vector3(9,4,22.13),3.25,m.dark,m.brass)
+	L.staircase(root,"rooftop_south",Vector3(9,0,31),Vector3(9,4,22.13),3.25,m.dark,m.iron)
 	L.slab(root,"roof",Rect2(6.5,10,5.5,12),4,m.basalt,.36)
-	L.staircase(root,"rooftop_north",Vector3(9,4,9.87),Vector3(9,0,4.9),3.25,m.dark,m.brass)
+	L.staircase(root,"rooftop_north",Vector3(9,4,9.87),Vector3(9,0,4.9),3.25,m.dark,m.iron)
 	L.box(root,"roof_rail",Vector3(6.68,4.54,16),Vector3(.18,1.08,12),m.timber)
 	L.box(root,"roof_hut",Vector3(10.83,5.5,19.9),Vector3(1.56,3,2),m.stone)
 	C._lamp(root,Vector3(9,6,15),Color("78aaff"),7)
@@ -142,7 +142,10 @@ static func _build_tributes(game,root: Node3D,rt: Dictionary):
 	for i in 4:
 		var p := Vector3(11.28,5.1,17.8-i*1.3)
 		L.box(root,"digit",p,Vector3(.72,2.2,1.1),m.iron)
-		S.sign_at(root,p+Vector3.LEFT*.39,"0415"[i],-PI/2,.012)
+		var lp := p+Vector3.LEFT*.39
+		if i == 1:
+			lp.z = 16.15  # clear of the case lid standing in front of this plate
+		S.sign_at(root,lp,"0415"[i],-PI/2,.012)
 	for side in [-1,1]:
 		var at := SAFE+Vector3(0,1.21,.18*side)
 		L.cylinder(root,"lens",at,.148,.035,m.dark,false,16).rotation.z=PI/2

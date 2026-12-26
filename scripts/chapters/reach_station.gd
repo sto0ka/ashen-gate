@@ -998,7 +998,7 @@ static func _build_room(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 		rt[spec[0] + "_glow"] = glow.get_child(0)
 		_label(root, base + Vector3(0, 1.75, 0.2), 0.0, spec[3], spec[2], 34)
 		knob.name = "key_knob"
-	_label(root, CONSOLE + Vector3(0, 1.45, 0.62), 0.0, "THE ROAD  •  ONE KEY", STATIC_COL, 26)
+	_label(root, CONSOLE + Vector3(0, 1.45, 0.66), 0.0, "THE ROAD  •  ONE KEY", STATIC_COL, 26)
 	_omni(root, rt, Vector3(0, ROOM_ROOF - 0.6, -49.0), LAMP, 1.6, 10.0)
 	L.cylinder(root, "room_lamp", Vector3(0, ROOM_ROOF - 0.5, -49.0), 0.22, 0.3, m.lamp)
 	# A map of the Reach pinned on the console end, and a chair.

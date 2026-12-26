@@ -495,7 +495,7 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "keep_east_north", Vector3(X_MAX - 0.25, WALL_H * 0.5, -(DOOR_HALF + leaf_z * 0.5)), Vector3(0.5, WALL_H, leaf_z), m.wall)
 	L.box(holder, "keep_east_south", Vector3(X_MAX - 0.25, WALL_H * 0.5, DOOR_HALF + leaf_z * 0.5), Vector3(0.5, WALL_H, leaf_z), m.wall)
 	L.box(holder, "keep_east_lintel", Vector3(X_MAX - 0.25, (DOOR_H + WALL_H) * 0.5, 0.0), Vector3(0.5, WALL_H - DOOR_H, DOOR_HALF * 2.0), m.wall)
-	_label(holder, Vector3(X_MAX - 0.55, DOOR_H + 0.7, 0.0), PI * 0.5, "THE CROWN OF BRIARS  •  WEST", BRIAR, 32)
+	_label(holder, Vector3(X_MAX - 0.55, DOOR_H + 0.7, 0.0), -PI * 0.5, "THE CROWN OF BRIARS  •  WEST", BRIAR, 32)
 
 
 static func _build_court(holder: Node3D, rt: Dictionary) -> void:
@@ -518,16 +518,16 @@ static func _build_court(holder: Node3D, rt: Dictionary) -> void:
 static func _build_ramparts(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	# South switchback: two flights around a mid landing.
-	L.staircase(holder, "keep_stair_s1", STAIR_S1_A, STAIR_S1_B, 2.0, m.iron, m.brass)
+	L.staircase(holder, "keep_stair_s1", STAIR_S1_A, STAIR_S1_B, 2.0, m.iron, m.iron)
 	L.slab(holder, "keep_mid_landing", Rect2(-36.0, 3.0, 2.0, 5.0), MID_Y, m.timber, 0.4)
-	L.staircase(holder, "keep_stair_s2", STAIR_S2_A, STAIR_S2_B, 2.0, m.iron, m.brass)
+	L.staircase(holder, "keep_stair_s2", STAIR_S2_A, STAIR_S2_B, 2.0, m.iron, m.iron)
 
 	# The wall-walk: an L of south and west walks around the crown.
 	L.slab(holder, "keep_south_walk", Rect2(-55.0, 6.0, 9.0, 2.0), RAM_Y, m.stone, 0.4)
 	L.slab(holder, "keep_west_walk", Rect2(-55.0, -6.0, 2.0, 12.0), RAM_Y, m.stone, 0.4)
 
 	# The crown stair, up from the west walk onto the crown's south edge.
-	L.staircase(holder, "keep_stair_crown", STAIR_C_A, STAIR_C_B, 2.0, m.iron, m.brass)
+	L.staircase(holder, "keep_stair_crown", STAIR_C_A, STAIR_C_B, 2.0, m.iron, m.iron)
 
 	# Crenellation merlons along the outer edge of the wall-walk.
 	for x in range(-53, -47, 3):
@@ -543,7 +543,7 @@ static func _build_crown(holder: Node3D, rt: Dictionary) -> void:
 	L.slab(holder, "keep_crown_platform", Rect2(-58.0, -18.0, 7.0, 6.0), CROWN_Y, m.stone, 0.5)
 	for cx: float in [-56.0, -53.0]:
 		for cz: float in [-16.0, -14.0]:
-			L.cylinder(holder, "keep_crown_pillar", Vector3(cx, CROWN_Y * 0.5, cz), 0.4, CROWN_Y, m.moss, false, 10)
+			L.cylinder(holder, "keep_crown_pillar", Vector3(cx, CROWN_Y * 0.5 - 0.02, cz), 0.4, CROWN_Y - 0.04, m.moss, false, 10)
 
 	# The Iron Thorn pedestal.
 	L.cylinder(holder, "keep_thorn_pedestal", IRON_THORN + Vector3(0, 0.35, 0), 0.55, 0.7, m.dark, true, 12)
@@ -568,9 +568,9 @@ static func _build_postern(holder: Node3D, rt: Dictionary) -> void:
 	# Two eastward flights down from the crown's east edge to the court; the
 	# crown-side mouth is gated. Descending east means the player boards the
 	# stair from its top end (along the axis), so the guardrails never block.
-	L.staircase(holder, "keep_stair_p1", STAIR_P1_A, STAIR_P1_B, 2.0, m.iron, m.brass)
-	L.slab(holder, "keep_postern_landing", Rect2(-43.8, -17.0, 1.8, 2.0), RAM_Y, m.timber, 0.4)
-	L.staircase(holder, "keep_stair_p2", STAIR_P2_A, STAIR_P2_B, 2.0, m.iron, m.brass)
+	L.staircase(holder, "keep_stair_p1", STAIR_P1_A, STAIR_P1_B, 2.0, m.iron, m.iron)
+	L.slab(holder, "keep_postern_landing", Rect2(-43.8, -16.98, 1.8, 1.96), RAM_Y, m.timber, 0.4)
+	L.staircase(holder, "keep_stair_p2", STAIR_P2_A, STAIR_P2_B, 2.0, m.iron, m.iron)
 
 	# The portcullis across the crown-side mouth of the postern.
 	var gate := L.box(holder, "keep_postern_gate", POSTERN_GATE + Vector3.UP * 1.5, Vector3(0.5, 3.0, 3.0), m.iron)

@@ -36,6 +36,9 @@ extends RefCounted
 ## defaults; runtime refs live in level_root meta &"cathedral_quarter".
 
 const L = preload("res://scripts/level_builder.gd")
+const Dressing = preload("res://scripts/chapters/cathedral_dressing.gd")
+const Foliage = preload("res://scripts/foliage.gd")
+const Iron = preload("res://scripts/chapters/iron_dressing.gd")
 const Slit = preload("res://scripts/chapters/cathedral_slit.gd")
 
 const CHAPTER := "ch11_cathedral"
@@ -659,7 +662,10 @@ static func _make_mats(game) -> Dictionary:
 		"brass": gm.get("brass", _mat(Color("c99858"))),
 		"copper": gm.get("copper", _mat(Color("529e8a"))),
 		"basalt": gm.get("basalt", _mat(Color("66595d"))),
-		"wet": _mat(Color("2e3b42"), 0.0, 1.0, 0.3, 0.12),
+		"wet": Dressing.seabed(gm.floor, "7f9296", 0.3),
+		"weed": Dressing.weed_material("2f7d52"),
+		"reef": Dressing.weed_material("c4584c"),
+		"linen": Iron.weave(1, Vector2.ONE, "93a19a", "6f8580", "b7b89f"),
 		"glass": _mat(GLASS_COL, 0.2, 0.24, 0.2, 0.05),
 		"sea": _mat(SEA_COL, 0.1, 0.42, 0.0, 0.1),
 		"kelp": _mat(KELP_COL),
@@ -760,6 +766,7 @@ static func _figure(parent: Node3D, node_name: String, pos: Vector3, yaw: float,
 	_sphere(head,"cap",Vector3(0,.147,-.039),.17,coat).scale.y = .68
 	if node_name in ["fenn","old_salt"]:
 		_sphere(head,"beard",Vector3(0,-.121,.046),.122,hair).scale.y = 1.16
+	preload("res://scripts/cast.gd").swap(f, node_name, 1.9)
 	return f
 
 
@@ -831,7 +838,7 @@ static func _build_shell(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:
 static func _build_plaza(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	# Brazier.
 	L.cylinder(parent, "brazier_bowl", BRAZIER + Vector3(0, 0.7, 0), 0.7, 0.5, m.iron, true, 10)
-	L.cylinder(parent, "brazier_coal", BRAZIER + Vector3(0, 0.85, 0), 0.5, 0.2, m.coral, false, 10)
+	L.cylinder(parent, "brazier_coal", BRAZIER + Vector3(0, 0.87, 0), 0.5, 0.2, m.coral, false, 10)
 	_omni(parent, rt, BRAZIER + Vector3(0, 1.6, 0), LAMP_COL, 2.4, 8.0)
 	# Notice board.
 	L.box(parent, "board_post", BOARD + Vector3(0, 0.5, 0), Vector3(0.1, 1.0, 0.1), m.timber, false)
@@ -845,13 +852,16 @@ static func _build_plaza(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	for i in 3:
 		var cpos := Vector3(27 + i * 1.4, 0, -8.5)
 		L.cylinder(parent, "coral_pot", cpos, 0.4, 0.5, m.dark, true, 8)
-		L.cone(parent, "coral_frond", cpos + Vector3(0, 0.6, 0), 0.05, 0.32, 0.7, m.coral, 6)
+		var frond := L.cone(parent, "coral_frond", cpos + Vector3(0, 0.6, 0), 0.05, 0.32, 0.7, m.coral, 6)
+		Dressing.reshape(frond, Foliage.snag(i), Vector3(1.7, 1.0, 1.7), m.reef)
+		(frond.get_child(0) as Node3D).position.y = -0.36
 	# Laundry line.
 	for x in [26.0, 29.0, 32.0]:
 		L.cylinder(parent, "line_post", Vector3(x, 1.3, 6.0), 0.05, 2.6, m.timber, false, 6)
 	L.box(parent, "line_rope", Vector3(29, 2.6, 6.0), Vector3(6.4, 0.03, 0.03), m.salt, false)
 	for k in 4:
-		L.box(parent, "line_cloth", Vector3(26.6 + k * 1.6, 2.2, 6.0), Vector3(0.9, 0.9, 0.05), m.plaster, false)
+		var cloth := L.box(parent, "line_cloth", Vector3(26.6 + k * 1.6, 2.2, 6.0), Vector3(0.9, 0.9, 0.05), m.plaster, false)
+		Dressing.reshape(cloth, Iron.pleats(Vector2(0.95, 0.9 + 0.25 * (k % 2)), 2), Vector3.ONE, m.linen)
 
 
 static func _build_houses(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:
@@ -887,15 +897,17 @@ static func _build_houses(parent: Node3D, m: Dictionary, rt: Dictionary) -> void
 			var doorz: float = hz - row * 3.57
 			_omni(parent, rt, Vector3(hx, 2.2, doorz), LAMP_COL, 0.8, 4.0)
 			# Kelp garden beside each door.
-			L.cone(parent, "kelp", Vector3(hx + 2.0, 0.5, doorz), 0.04, 0.3, 0.9, m.kelp, 5)
-			L.cone(parent, "kelp", Vector3(hx + 2.3, 0.6, doorz + 0.2), 0.04, 0.26, 1.1, m.kelp, 5)
+			for plant: Array in [[Vector3(hx + 2.0, 0.5, doorz), 0.95], [Vector3(hx + 2.3, 0.6, doorz + 0.2), 1.2]]:
+				var kelp := L.cone(parent, "kelp", plant[0], 0.04, 0.3, 0.9, m.kelp, 5)
+				# Rooted weed grows up, so the hanging bunch is stood on its head.
+				Dressing.reshape(kelp, Dressing.weed(), Vector3(0.5, -plant[1], 0.5), m.weed)
 
 
 static func _build_walkways(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	# North walkway (y WALK_Y), reached by a stair from the plaza.
 	L.slab(parent, "north_walk", Rect2(24, -16, 32, 3.2), WALK_Y, m.timber, 0.25)
 	for x in [24.0, 33.0, 42.0, 51.0]:
-		L.box(parent, "walk_pier", Vector3(x, WALK_Y * 0.5, -14.4), Vector3(0.4, WALK_Y, 0.4), m.iron, true)
+		L.box(parent, "walk_pier", Vector3(x, WALK_Y * 0.5 - 0.01, -14.4), Vector3(0.4, WALK_Y - 0.02, 0.4), m.iron, true)
 	for z in [-16.0, -12.9]:
 		L.box(parent, "walk_rail", Vector3(40, WALK_Y + 0.9, z), Vector3(33, 0.1, 0.1), m.iron, false)
 	L.staircase(parent, "stair_up", STAIR_FOOT, STAIR_TOP, 2.0, m.stone, m.iron)
@@ -962,7 +974,7 @@ static func _build_niche_and_duct(parent: Node3D, m: Dictionary, rt: Dictionary)
 	_wall_x(parent, m.stone, 13.5, 22.0, 26.0, [[23.0, 24.5]], 2.5, 1.5)
 	_wall_z(parent, m.stone, 22.0, 13.5, 17.0, [], 2.5, 2.5)
 	_wall_z(parent, m.stone, 26.0, 13.5, 14.5, [], 2.5, 2.5)
-	L.slab(parent, "niche_ceiling", Rect2(22.0, 13.5, 4.0, 3.5), 2.5, m.dark, 0.2)
+	L.slab(parent, "niche_ceiling", Rect2(22.0, 13.5, 4.0, 3.5), 2.49, m.dark, 0.2)
 	# The low gap into the niche, sealed by a thin panel the crate keeps shut.
 	var seal := L.box(parent, "niche_seal", Vector3(23.75, 0.75, 13.5), Vector3(1.5, 1.5, 0.3), m.timber, true)
 	rt.niche_seal = seal
@@ -975,7 +987,7 @@ static func _build_niche_and_duct(parent: Node3D, m: Dictionary, rt: Dictionary)
 	# from the niche east to the open south aisle, where the scuttle into the
 	# lockhouse (low gap in its south wall) waits a few steps north.
 	L.slab(parent, "duct_ceiling", Rect2(26.0, 14.5, 21.0, 2.0), 1.5, m.wet, 0.2)
-	L.box(parent, "duct_wall", Vector3(36.5, 0.75, 14.5), Vector3(21.0, 1.5, 0.3), m.stone, true)
+	L.box(parent, "duct_wall", Vector3(36.5, 0.74, 14.5), Vector3(21.0, 1.48, 0.3), m.stone, true)
 	_label(parent, NICHE_RELIC + Vector3(0, 0.15, -0.9), 0, "BREATH DUCT  •  EAST", Color("9be8e0"), 26)
 
 

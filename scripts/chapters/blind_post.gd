@@ -86,6 +86,7 @@ static func build(game, root: Node3D, vista: Node3D) -> void:
 		L.cylinder(root, "inkwell", DESK + Vector3(dx, 1.11, 0), .14, .22, m.brass, false)
 		L.cylinder(root, "pen", DESK + Vector3(dx, 1.28, 0), .025, .42, m.timber, false).rotation.z = dx * .32
 	for x in [-14.5, -7.5]:
+		L.box(root, "pigeonhole_base", Vector3(x, .23, 33.1), Vector3(2.8, .46, .7), m.timber, false)
 		for y in [.5, 1.2, 1.9, 2.6]:
 			L.box(root, "pigeonhole", Vector3(x, y, 33.1), Vector3(2.8, .09, .7), m.timber, false)
 			for col in 5:
@@ -94,7 +95,7 @@ static func build(game, root: Node3D, vista: Node3D) -> void:
 				if col < 4 and y < 2.6:
 					L.cylinder(root, "roll", slot + Vector3(.25, -.16, -.1), .11, .74, m.stone, false).rotation.x = PI * .5
 	L.add_speaking_tube(root, "tanners_row", RECEIVER, -PI * .5, m.brass, m.iron)
-	_label(root, RECEIVER + Vector3(-.16, 1.5, 0), -PI * .5, "TANNER’S ROW", BLUE)
+	_label(root, RECEIVER + Vector3(-.22, 1.5, 0), -PI * .5, "TANNER’S ROW", BLUE)
 	L.box(root, "seal_plate", DESK + Vector3(0, 1.88, .56), Vector3(2.6, .48, .12), m.iron, false)
 	var signature := _label(root, DESK + Vector3(0, 1.88, .45), PI, "", GOLD)
 	for x in [-15, -11, -7]:

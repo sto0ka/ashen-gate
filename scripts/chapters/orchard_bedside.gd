@@ -63,10 +63,10 @@ static func build(game, root: Node3D, st: Dictionary, room: Dictionary) -> void:
 	var strap := L.box(root, "marlow_strap", HAND_BOUND, Vector3(.17, .08, .06), leather, false)
 	# The answering tree takes the colour of the sap light in his chest, so it stands
 	# out behind the nearer one even when seen from the cot.
-	var lit: StandardMaterial3D = room.mats.blossom.duplicate()
-	lit.albedo_color = Color("9ff0c8")
-	lit.emission = Color("9ff0c8")
-	lit.emission_energy_multiplier = 2.4
+	var lit: ShaderMaterial = room.mats.blossom.duplicate()
+	lit.set_shader_parameter("leaf", Color("9ff0c8"))
+	lit.set_shader_parameter("shade", Color("2f6b58"))
+	lit.set_shader_parameter("glow", 1.3)
 	room.bedside = {"lit": lit, "raft": floats[3], "arm": arm, "hand": hand, "strap": strap,
 		"act": "", "t": 0.0, "beats": 0, "answers": 0, "shake": 0.0}
 	_pose(st, room.bedside)

@@ -5,6 +5,7 @@ const Bonaval = preload("res://scripts/chapters/bonaval.gd")
 const Crossing = preload("res://scripts/chapters/porters_crossing.gd")
 const Stillhouse = preload("res://scripts/chapters/stillhouse.gd")
 const Vigil = preload("res://scripts/hesk_vigil.gd")
+const Dressing = preload("res://scripts/chapters/tower_dressing.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Meshes = preload("res://scripts/meshes_3d.gd")
 const Visuals = preload("res://scripts/visuals.gd")
@@ -75,6 +76,7 @@ static func build(game, st: Dictionary) -> void:
 	Crossing.build(game, root, st)
 	Bonaval.build(game, root, st)
 	FalseBell.build(game, root, st)
+	Dressing.build(game, root)
 	# Keep the eastern skyline outside Bonaval's apses and singers' walk.
 	var skyline := L.add_far_landmarks(game, root, Vector3(0, 0, 77), {"keep": false, "bell": false})
 	skyline.get_node("upper_city").position.x += 18.0
@@ -159,8 +161,8 @@ static func _clockwork_gallery(game, root: Node3D, st: Dictionary) -> void:
 	for x: float in [-31.5, -24, -19]:
 		var rib := L.vaulted_rib(root, Vector3(x, 4.8, 1), 19.5, 4.2, game.mats.stone, game.mats.brass)
 		rib.rotation.y = PI * 0.5
-	L.box(root, "gear_vault_divider_north", Vector3(-28.2, 2.8, -5.45), Vector3(1.0, 5.6, 9.1), game.mats.dark)
-	L.box(root, "gear_vault_divider_south", Vector3(-28.2, 2.8, 6.95), Vector3(1.0, 5.6, 10.1), game.mats.dark)
+	L.box(root, "gear_vault_divider_north", Vector3(-28.2, 2.8, -6.0), Vector3(1.0, 5.6, 8.0), game.mats.dark)
+	L.box(root, "gear_vault_divider_south", Vector3(-28.2, 2.8, 7.5), Vector3(1.0, 5.6, 9.0), game.mats.dark)
 	L.box(root, "gear_aperture_crown", Vector3(-28.2, 5.55, 0.5), Vector3(1, 2.1, 5.0), game.mats.stone)
 	if not st.wards.has("ward_1"):
 		game._ward(Vector3(-31.1, 0, 0.5), "ward_1")
@@ -172,6 +174,7 @@ static func _clockwork_gallery(game, root: Node3D, st: Dictionary) -> void:
 				var angle := TAU * float(i) / 12.0
 				var tooth := L.box(gear, "gear_tooth", Vector3(cos(angle) * 2.34, 0, sin(angle) * 2.34), Vector3(0.42, 0.77, 0.5), game.mats.brass, false)
 				tooth.rotation.y = -angle
+			Dressing.gear(gear, game.mats)
 			game.tower_gear = gear
 			var pipe := L.cylinder(root, "leaking_steam_pipe", Vector3(-24.6, 1.6, -3.25), 0.42, 2.8, game.mats.copper, true, 12, L.LAYER_TARGET)
 			pipe.set_meta("steam_pipe", true)
@@ -262,8 +265,10 @@ static func _pendulum_foundry(game, root: Node3D, st: Dictionary) -> void:
 	L.add_explosive_cask(game, Vector3(25.9, 0, 5.8), "tower_cask_foundry")
 
 static func _add_foundry_fissures(game, wall: StaticBody3D) -> void:
-	var amber: Material = game._material(BRONZE_LIGHT, true)
-	var violet: Material = game._material(VIOLET_LIGHT, true)
+	var amber: StandardMaterial3D = game._material(BRONZE_LIGHT, true)
+	var violet: StandardMaterial3D = game._material(VIOLET_LIGHT, true)
+	amber.emission_energy_multiplier = 1.3
+	violet.emission_energy_multiplier = 1.0
 	var branches: Array[PackedVector2Array] = [
 		PackedVector2Array([Vector2(-1.9, 1.95), Vector2(-1.2, 0.75), Vector2(-0.43, 0.48), Vector2(-0.2, -0.31), Vector2(0.49, -0.88), Vector2(0.68, -2.06)]),
 		PackedVector2Array([Vector2(-0.43, 0.48), Vector2(0.23, 0.97), Vector2(1.23, 1.12), Vector2(1.85, 1.89)]),
@@ -279,6 +284,7 @@ static func _add_foundry_fissures(game, wall: StaticBody3D) -> void:
 			var delta := end - start
 			var seam := L.box(wall, "glowing_fissure", Vector3(-0.365, mid.y, mid.x), Vector3(0.028, 0.065 if i == 0 else 0.036, delta.length() + 0.035), amber if i == 0 else violet, false)
 			seam.rotation.x = -delta.angle()
+	Dressing.bricks(wall, branches)
 
 static func _counterweight_lift(game, root: Node3D, st: Dictionary) -> void:
 	var size := Vector3(8.4, 0.44, 6.8)
@@ -310,7 +316,7 @@ static func _counterweight_lift(game, root: Node3D, st: Dictionary) -> void:
 		Vector3(-20, 0, -7.2), Vector3(-20, 0, 2.4), Vector3(-13.9, 0, 2.4),
 		Vector3(-13.9, 0, 8.65), Vector3(-6.2, 0, 8.65), Vector3(-6.2, 0, -2.86), Vector3(-3.35, 0, -2.86),
 	])
-	var conduit := L.add_floor_conduit(root, route, game._material(Color("9e6941"), true), game._material(CYAN_LIGHT, true), 0.26)
+	var conduit := L.add_floor_conduit(root, route, Dressing.cold_seam(game), game._material(CYAN_LIGHT, true), 0.26)
 	root.set_meta("floor_conduits", {"lift_power": conduit})
 	L.watch_puzzle(conduit, func() -> void: L.set_floor_conduit_powered(conduit, st.lift_powered))
 	L.focus_light(root, Vector3(-4.85, 4.3, -3.42), Vector3(-3.35, 0.95, -2.86), BRONZE_LIGHT, 3.7, 26.0)
@@ -336,7 +342,7 @@ static func _choir_loft(game, root: Node3D, st: Dictionary) -> void:
 		L.box(root, "choir_side_wall", Vector3(x, 10.85, -19.2), Vector3(1.0, 10.7, 18.3), game.mats.dark)
 		for z: float in [-22.5, -15.2]:
 			game._stained_glass(Vector3(x * 0.959, 10.5, z), x < 0)
-			game._torch(Vector3(x * 0.92, 8.3, z))
+			game._torch(Vector3(x * 0.92, 8.3, -24.1 if x < 0.0 and z < -20.0 else z))
 		var window_light := CYAN_LIGHT if x < 0 else VIOLET_LIGHT
 		var shaft_z := -15.2 if x < 0 else -22.5
 		Visuals.spawn_godray(root, Vector3(x * 0.675, 8.1, shaft_z), Vector3(0, 0, -signf(x) * 63), 2.6, 10.2, Color(window_light, 0.26))
@@ -363,6 +369,7 @@ static func _choir_loft(game, root: Node3D, st: Dictionary) -> void:
 		for z: float in [-22.35, -17.45]:
 			L.box(root, "ward3_niche_wall", Vector3(-14.15, 7.95, z), Vector3(3.2, 3.9, 0.6), game.mats.dark)
 		var shutter := L.box(root, "ward3_shutter", Vector3(-12.55, 7.9, -19.9), Vector3(0.5, 3.8, 4.8), game.mats.iron) as StaticBody3D
+		Dressing.lattice(shutter, game.mats)
 		game.ward3_shutter = shutter
 		shutter.set_meta("interact_hint", "TITHE CHIME FRAME — YOUR MASTER’S MARK")
 		var names: Array[String] = ["CRESCENT", "CROWN", "SKULL"]
@@ -370,10 +377,11 @@ static func _choir_loft(game, root: Node3D, st: Dictionary) -> void:
 		var metals: Array[Material] = [game.mats.mana, game.mats.brass, game.mats.portal]
 		var bell_lights: Array[Color] = [CYAN_LIGHT, BRONZE_LIGHT, VIOLET_LIGHT]
 		var bell_routes: Array[Node3D] = []
-		var brass_wire: Material = game._material(Color("9e6941"), true)
+		var brass_wire: Material = Dressing.cold_seam(game)
 		for i in names.size():
 			var pos := Vector3(-10.2, 8.5 + 0.4 * i, -23 + 3 * i)
 			var bell := L.cylinder(root, "harmonic_bell_" + names[i].to_lower(), pos, 0.48, 0.9, metals[i], true, 12, L.LAYER_TARGET)
+			Dressing.chime(bell, bell_lights[i])
 			bell.set_meta("harmonic_bell", true)
 			bell.set_meta("bell_idx", i)
 			bell.set_meta("bell_name", names[i])
@@ -458,7 +466,6 @@ static func _belfry(game, root: Node3D) -> void:
 			stump.rotation.z = -0.16
 			L.hanging_chain(root, p1 + Vector3.UP * 3.9, p1.lerp(center, 0.075) + Vector3.UP * 0.65, 0.14, game.mats.iron)
 		else:
-			L.cone(root, "belfry_pinnacle", p1 + Vector3.UP * 4.6, 0.68, 0.12, 3.2, game.mats.stone)
 			var outer_face := (p1 - center).normalized()
 			L.hanging_chain(root, p1 + outer_face * 0.32 + Vector3.UP * 4.4, p1 + outer_face * 0.9 + Vector3.UP * 0.1, 0.14, game.mats.iron)
 	for x: float in [-7, 7]:
@@ -566,12 +573,13 @@ static func _moon_clock(game, root: Node3D, st: Dictionary) -> void:
 	dial.add_child(hand)
 	L.box(hand, "minute_hand", Vector3(0, 0.26, 0.85), Vector3(0.075, 0.055, 1.7), game.mats.copper, false)
 	L.box(dial, "hour_hand", Vector3(-0.5, 0.25, 0), Vector3(1, 0.055, 0.105), game.mats.brass, false)
+	L.box(dial, "clock_hand_spindle", Vector3(0, 0.2, 0), Vector3(0.14, 0.24, 0.14), game.mats.copper, false)
 	root.set_meta("moon_clock_hand", hand)
 	game._inscription(Vector3(-32.8, 0, 3.4), "THE MOON-CLOCK", "The Keep’s escapement, by Master C., Guild of Wards. It keeps the bell’s hours. Its hands have stayed at the Third Bell.")
 
 static func _pell_workbench(game, root: Node3D) -> void:
 	var director_script: Script = load("res://scripts/story_director.gd")
-	director_script.add_fallen_guard(root, Transform3D(Basis.from_euler(Vector3(0, 0.75, PI * 0.47)), Vector3(-23.58, 0.91, -7.62)), "artificer", game.mats)
+	director_script.add_fallen_guard(root, Transform3D(Basis(Vector3.UP, 0.12), Vector3(-22.95, 0.0, -6.22)), "artificer", game.mats)
 	for i in 3:
 		var angle := 0.38 + float(i) * 1.16
 		var pos := Vector3(-22.5 + cos(angle) * 2.4, 0, -7.2 + sin(angle) * 2.4)
@@ -597,8 +605,8 @@ static func _foundry_tableaux(game, root: Node3D) -> void:
 	root.add_child(sister)
 	L.cone(sister, "sister_bell_body", Vector3.ZERO, 2.0, 0.89, 3.4, game.mats.brass, 20)
 	L.cylinder(sister, "sister_bell_lip", Vector3(0, -1.62, 0), 2.16, 0.26, game.mats.brass, false, 20)
-	var fissure := L.add_fissure(sister, Vector3(0.25, 0, -1.52), PI, Vector2(0.52, 3.2), BRONZE_LIGHT)
-	fissure.rotation.x = -0.27
+	var fissure := L.add_fissure(sister, Vector3(0.2, 0.2, -1.36), PI, Vector2(0.46, 2.4), BRONZE_LIGHT)
+	fissure.rotation.x = -0.146
 	L.cone(sister, "split_clay_mold_a", Vector3(1.85, -0.64, 0.2), 0.73, 0.47, 2.25, game.mats.clay, 7).rotation.z = 0.33
 	L.cone(sister, "split_clay_mold_b", Vector3(-1.7, -1.0, -1.0), 0.86, 0.32, 1.55, game.mats.clay, 6).rotation.z = -0.4
 	L.cylinder(sister, "sister_bell_footprint", Vector3(0, -1.02, 0), 1.6, 1.56, game.mats.iron, true, 14).get_child(0).hide()
@@ -677,6 +685,9 @@ static func _name_spiral(root: Node3D) -> void:
 		var angle := t * TAU * 8.2
 		var radius := lerpf(0.24, 2.52, t)
 		var pos := center + Vector3(cos(angle), 0, sin(angle)) * radius
+		# Skip the stretch hidden under the vigil altar and the choir stalls.
+		if (absf(pos.x - 6.8) < 0.95 and absf(pos.z + 24.0) < 0.55) or (pos.x > 7.9 and pos.z > -21.05 and pos.z < -20.15):
+			continue
 		var line := _label(root, pos, names[i % names.size()], Color(0.77, 0.72, 0.62, 0.64), lerpf(0.00048, 0.00102, t))
 		line.rotation = Vector3(-PI * 0.5, 0, PI * 0.5 - angle)
 	var signature := _label(root, center + Vector3.UP * 0.003, "MALCOR\nMALC\nMALK—", Color("d3bba0"), 0.00125)
@@ -685,7 +696,7 @@ static func _name_spiral(root: Node3D) -> void:
 static func _belfry_shaft(game, root: Node3D) -> void:
 	# The arena slabs surround a six-metre square opening. The return stair runs
 	# along its west wall, outside the central drop sensor.
-	var floorboards := L.slab(root, "belfry_floorboards", Rect2(-3.02, -45.02, 6.04, 6.04), 9.5, game.mats.timber, 0.36)
+	var floorboards := L.slab(root, "belfry_floorboards", Rect2(-3.0, -45.0, 6.0, 6.0), 9.5, game.mats.timber, 0.36)
 	game.belfry_floorboards = floorboards
 	for i in 8:
 		var x := -2.67 + float(i) * 0.76

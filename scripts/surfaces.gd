@@ -82,6 +82,20 @@ static func dress_boxes(level: Node) -> void:
 		mesh.material_override = shared[mat]
 
 
+## The same stones on a mesh that is a whole building, seen from both sides.
+static func whole(kind: String, tint: Color, scale := 0.32) -> ShaderMaterial:
+	if _maps.is_empty():
+		_bake()
+	var shader := Shader.new()
+	shader.code = MASONRY.code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;\n#define WHOLE")
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	for spec: Array in [["courses", _courses[kind]], ["flags", _courses.floor], ["weather", _weather], ["rubble", kind == "dark"], ["brick", kind == "clay"],
+			["tint", tint], ["base_map", _maps[kind].albedo], ["relief", _maps[kind].normal], ["scale_uv", scale], ["rough", .8], ["metal", 0.0]]:
+		mat.set_shader_parameter(spec[0], spec[1])
+	return mat
+
+
 static func _noise(seed_value: int, frequency: float, size: int) -> Image:
 	var noise := FastNoiseLite.new()
 	noise.seed = seed_value

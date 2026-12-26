@@ -1,6 +1,7 @@
 extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
+const Dressing = preload("res://scripts/chapters/monastery_dressing.gd")
 const AMBER = Color("ffc47b")
 const BLUE = Color("8bdeff")
 const EXIT = Vector3(0, 0, 29)
@@ -129,6 +130,7 @@ static func build(game, st: Dictionary) -> void:
 		mat = mat.duplicate()
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		church.set_surface_override_material(i, mat)
+	Dressing.stone(church)
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var soup := church.mesh.create_trimesh_shape()
@@ -138,8 +140,11 @@ static func build(game, st: Dictionary) -> void:
 	church.add_child(body)
 	_spiral(game, root)
 	# An orchard wall follows the playable boundary. The cloister sits north of the nave.
-	var soil: StandardMaterial3D = m.floor.duplicate()
-	soil.albedo_color = Color("74734a")
+	var soil := Dressing.turf()
+	var needles := Dressing.Foliage.material(Color("41543a"), Color("121d17"), .02)
+	var slope: StandardMaterial3D = m.stone.duplicate()
+	slope.albedo_color = Color("5d6656")
+	slope.uv1_scale = Vector3.ONE * .06
 	L.slab(root, "orchard", Rect2(-39, -37, 69, 71), -.035, soil)
 	for x in [-37, 28]:
 		L.box(root, "precinct", Vector3(x, 2, -1.5), Vector3(1, 5, 68), m.dark)
@@ -148,10 +153,7 @@ static func build(game, st: Dictionary) -> void:
 	for i in 36:
 		var a := TAU * i / 36
 		var h := 11 + 8 * sin(a * 5) + 6 * cos(a * 9)
-		var ridge := L.cylinder(
-			root, "valley", Vector3(-5 + 61 * cos(a), h * .5 - 4, 59 * sin(a)), 15, h + 17, m.basalt, false, 7
-		)
-		ridge.rotation = Vector3(.55 * cos(a * 3), a, .38 * sin(a * 7))
+		Dressing.hill(root, Vector3(-5 + 68 * cos(a), h * .5 - 4, 66 * sin(a)), h + 17, slope)
 	L.box(root, "valley_floor", Vector3(0, -2, 0), Vector3(180, 1, 180), soil, false)
 	L.box(root, "pilgrim_way", Vector3(0, -.05, 21.55), Vector3(3.3, .06, 14.9), m.stone, false)
 	for x in [-2.3, 2.3]:
@@ -161,28 +163,16 @@ static func build(game, st: Dictionary) -> void:
 			L.cylinder(root, "cap", Vector3(x, 1.76, z), .3, .12, m.brass)
 			game._light(Vector3(x, 1.6, z), AMBER, 2, 4)
 	# The raised presbytery needs a walkable approach to its side chapels.
-	var incline := L.box(root, "altar_ramp", Vector3(3.56, .08, 0), Vector3(1.86, .19, 4.4), m.stone)
+	var incline := L.box(root, "altar_ramp", Vector3(3.56, .08, 0), Vector3(1.86, .19, 4.4), Dressing.Surfaces.whole("floor", Color("b5a590"), .30))
 	incline.rotation.z = .195
 
+	var bark: StandardMaterial3D = m.dark.duplicate()
+	bark.albedo_color = Color("6b5443")
 	for x in [-32, 22]:
 		for z in range(-28, 30, 7):
 			var p := Vector3(x + sin(z) * 1.3, 0, z)
-			L.cylinder(root, "cypress", p + Vector3.UP * 1.8, .24, 3.6, m.timber, true)
-			var tree := CylinderMesh.new()
-			tree.top_radius = .06
-			tree.bottom_radius = 1.34
-			tree.height = 7 + cos(z) * 1.5
-			var crown := MeshInstance3D.new()
-			crown.mesh = tree
-			crown.material_override = soil
-			crown.position = p + Vector3.UP * 5
-			root.add_child(crown)
-			for j in 7:
-				var bough := crown.duplicate() as MeshInstance3D
-				bough.scale = Vector3(.52, .72, .52)
-				bough.position += Vector3(.89 * cos(j * 2.4), sin(j) * .8, .89 * sin(j * 2.4))
-				bough.rotation.z = .12 * cos(j * 2.4)
-				root.add_child(bough)
+			L.cylinder(root, "cypress", p + Vector3.UP * 1.8, .19, 3.6, bark, true)
+			Dressing.cypress(root, p, 7 + cos(z) * 1.5, needles)
 	gateway(game, root, false)
 	for p in [
 		Vector3(0, 5, 16),
@@ -218,12 +208,11 @@ static func build(game, st: Dictionary) -> void:
 	for i in 3:
 		var pos: Vector3 = BELLS[i]
 		L.cylinder(root, "bell_stand", pos + Vector3.UP * .42, .43, .84, m.dark, true)
-		L.cylinder(root, "bell", pos + Vector3.UP * 1.2, .3, .73, m.brass)
-		L.cylinder(root, "bell_lip", pos + Vector3.UP * .9, .43, .12, m.brass)
 		_label(root, pos + Vector3.UP * 1.96, NAMES[i])
 		game._light(pos + Vector3.UP * 2.4, AMBER, 2, 4)
 	game._pickup(Vector3(9, .9, 0), "flask", "monastery_altar")
 	game._pickup(Vector3(-21, .6, -24), "mana", "monastery_garden")
+	Dressing.build(game, root)
 	if st.answered:
 		_gift(game)
 	(

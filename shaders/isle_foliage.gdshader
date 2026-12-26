@@ -19,6 +19,7 @@ uniform float u_time = 0.0;
 uniform float u_gust = 0.0;
 uniform float u_wind_dist = 0.0;
 uniform float u_done = 0.0;
+uniform sampler2D u_sprig : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec3 u_sun_dir = vec3(0.32, 0.28, -0.905);
 
 varying vec4 v_custom;
@@ -78,15 +79,28 @@ void fragment() {
 	float species = v_custom.x;
 	float tint = v_custom.w;
 
-	// Painterly scalloped leaf-frond cluster cutout so every bough edge reads as rich maple/ginkgo foliage!
+	// Every bough is a scatter of sprigs, thinning towards a ragged edge.
 	vec2 d = (v_uv - vec2(0.5)) * 2.0;
 	float r = length(d);
-	float ang = atan(d.y, d.x);
 	float lobe_n = vnoise(v_uv * 7.5 + vec2(v_custom.y * 17.0, tint * 11.0));
 	float fine_n = vnoise(v_uv * 18.0 + vec2(tint * 23.0, v_custom.y * 13.0));
-	float edge_rad = 0.82 + 0.16 * sin(ang * 5.0 + v_custom.y * 12.0) + (lobe_n - 0.5) * 0.34;
-	float leaf_mask = (1.0 - smoothstep(edge_rad - 0.14, edge_rad + 0.05, r)) * (0.72 + 0.45 * fine_n);
-	if (leaf_mask < 0.38) {
+	float leaf_mask = 0.0;
+	float vein = 1.0;
+	for (int layer = 0; layer < 2 && leaf_mask < 0.9; layer++) {
+		vec2 g = v_uv * (layer == 0 ? 3.0 : 3.7) + vec2(v_custom.y * 5.0 + float(layer) * 0.47, tint * 3.0 + float(layer) * 0.31);
+		vec2 cell = floor(g);
+		float turn = hash21(cell + float(layer) * 9.0) * 6.2831853;
+		vec2 q = fract(g) - 0.5;
+		q = mat2(vec2(cos(turn), sin(turn)), vec2(-sin(turn), cos(turn))) * q * 1.12 + 0.5;
+		vec4 sprig = textureLod(u_sprig, q, clamp(log2(length(v_world_pos - CAMERA_POSITION_WORLD) * 0.16), 0.0, 3.0));
+		float inside = step(0.0, min(min(q.x, q.y), min(1.0 - q.x, 1.0 - q.y)));
+		if (sprig.a * inside > leaf_mask) {
+			leaf_mask = sprig.a * inside;
+			vein = sprig.r;
+		}
+	}
+	leaf_mask *= 1.0 - smoothstep(0.62 + lobe_n * 0.36, 0.80 + lobe_n * 0.36, r);
+	if (leaf_mask < 0.34) {
 		discard;
 	}
 
@@ -109,7 +123,7 @@ void fragment() {
 
 	float dapple = smoothstep(0.24, 0.78, lobe_n * 0.55 + fine_n * 0.45);
 	vec3 leaf_col = mix(deep_col, bright_col, clamp(dapple * 0.75 + v_crown_ao * 0.45 - 0.15, 0.0, 1.0));
-	leaf_col *= mix(0.66, 1.08, v_crown_ao);
+	leaf_col *= mix(0.66, 1.08, v_crown_ao) * mix(0.55, 1.12, vein);
 
 	// Analytical honey sunlight + translucent subsurface glow when backlit!
 	vec3 wn = normalize(v_world_nrm);

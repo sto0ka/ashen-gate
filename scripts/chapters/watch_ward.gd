@@ -659,7 +659,7 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "east_north", Vector3(X_MAX - 0.25, WALL_H * 0.5, -(DOOR_HALF + leaf_z * 0.5)), Vector3(0.5, WALL_H, leaf_z), m.wall)
 	L.box(holder, "east_south", Vector3(X_MAX - 0.25, WALL_H * 0.5, DOOR_HALF + leaf_z * 0.5), Vector3(0.5, WALL_H, leaf_z), m.wall)
 	L.box(holder, "east_lintel", Vector3(X_MAX - 0.25, (DOOR_H + WALL_H) * 0.5, 0.0), Vector3(0.5, WALL_H - DOOR_H, DOOR_HALF * 2.0), m.wall)
-	_label(holder, Vector3(X_MAX - 0.55, DOOR_H + 0.7, 0.0), PI * 0.5, "THE CITY THAT WATCHES  •  WEST WARD", WATCH, 34)
+	_label(holder, Vector3(X_MAX - 0.55, DOOR_H + 0.7, 0.0), -PI * 0.5, "THE CITY THAT WATCHES  •  WEST WARD", WATCH, 34)
 
 
 static func _build_terraces(holder: Node3D, rt: Dictionary) -> void:
@@ -667,7 +667,7 @@ static func _build_terraces(holder: Node3D, rt: Dictionary) -> void:
 	# Two dense rows of gabled tenements frame the lane (z -3..3 open between;
 	# the south terrace leaves a 1.5 m gap at z 3..4.5 for the fire escape).
 	L.box(holder, "north_terrace", Vector3(-33.0, 2.6, -9.75), Vector3(42.0, 5.2, 12.5), m.brick)
-	L.box(holder, "south_terrace", Vector3(-33.0, 2.7, 10.25), Vector3(42.0, 5.4, 11.5), m.brick)
+	L.box(holder, "south_terrace", Vector3(-33.0, 2.68, 10.25), Vector3(42.0, 5.36, 11.5), m.brick)
 
 	# Occupied windows are shuttered along the Watch's line of sight.
 	for side: float in [-1.0, 1.0]:
@@ -746,20 +746,21 @@ static func _build_globe(holder: Node3D, rt: Dictionary) -> void:
 	sweep.shadow_enabled = false
 	globe.add_child(sweep)
 	rt.sweep = sweep
-	rt.globe_light = _omni(holder, GLOBE_TOP, EYE, 1.3, 8.0)
+	# Sits above the sweep spotlight so the two lights don't stack in one spot.
+	rt.globe_light = _omni(holder, GLOBE_TOP + Vector3(0, 0.6, 0), EYE, 1.3, 8.0)
 	rt.globe_label = _label(holder, Vector3(GLOBE_USE.x, 4.0, GLOBE_USE.z + 0.6), 0.0, "THE WATCH-GLOBE", WATCH, 30)
 
 
 static func _build_roof(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	# The switchback: two fire-escape stairs with a landing, then the rooftops.
-	L.staircase(holder, "stair_low", STAIR_LOW_A, STAIR_LOW_B, 1.65, m.iron, m.brass)
+	L.staircase(holder, "stair_low", STAIR_LOW_A, STAIR_LOW_B, 1.65, m.iron, m.iron)
 	L.slab(holder, "mid_landing", Rect2(-42, .88, 1.9, 3.53), MID_Y, m.timber, 0.32)
-	L.staircase(holder, "stair_high", STAIR_HIGH_A, STAIR_HIGH_B, 1.65, m.iron, m.brass)
+	L.staircase(holder, "stair_high", STAIR_HIGH_A, STAIR_HIGH_B, 1.65, m.iron, m.iron)
 	L.slab(holder, "top_landing", Rect2(-52, 2.7, 2, 1.8), ROOF_Y, m.timber, .32)
-	L.slab(holder, "roof_walk", Rect2(-52, 4.5, 36, 7.5), ROOF_Y, m.timber, .32)
+	L.slab(holder, "roof_walk", Rect2(-52, 4.52, 36, 7.48), ROOF_Y, m.timber, .32)
 	L.slab(holder, "escape_landing", Rect2(-25, 2, 2, 2.5), ROOF_Y, m.timber, .32)
-	L.staircase(holder, "fire_escape", FIRE_A, FIRE_B, 1.7, m.iron, m.brass)
+	L.staircase(holder, "fire_escape", FIRE_A, FIRE_B, 1.7, m.iron, m.iron)
 
 	# The winch that lowers the watch-awnings.
 	var winch := Node3D.new()
@@ -812,7 +813,7 @@ static func _build_props(game, holder: Node3D, rt: Dictionary, st: Dictionary) -
 	# Pickups for the road.
 	game._pickup(Vector3(-14.0, 0.6, 1.9), "mana", "ward_mana_0")
 	game._pickup(Vector3(-37.0, 0.6, -2.45), "green", "ward_green_0")
-	game._torch(Vector3(-14.0, 2.2, 4.36))
+	game._torch(Vector3(-14.0, 2.2, 4.1))
 
 
 static func _build_enemies(game, st: Dictionary, mode: String) -> void:

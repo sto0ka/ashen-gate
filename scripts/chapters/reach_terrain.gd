@@ -88,6 +88,8 @@ static func build(game, root: Node3D, r: Dictionary):
 		coal.rotation = Vector3(a * .4, a, .28)
 	game._light(Vector3(-3, 1, 40), Color("fc772e"), 5, 7)
 	L.box(root, "log", Vector3(-3, .86, 41.8), Vector3(2.3, .13, .64), m.timber)
+	for x: float in [-3.85, -2.15]:
+		L.cylinder(root, "log_foot", Vector3(x, .4, 41.8), .17, .8, m.timber, false, 8)
 	L.box(root, "book", Vector3(-3, .96, 41.8), Vector3(.62, .08, .43), m.brass, false)
 	Sign.sign(root, Vector3(-3, 1.68, 41.8), "THE WATCH FIRE")
 	game._pickup(Vector3(2, .65, 42), "flask", "reach_first")
@@ -96,6 +98,8 @@ static func build(game, root: Node3D, r: Dictionary):
 
 
 static func _growth(root: Node3D, rng: RandomNumberGenerator, m: Dictionary):
+	const Foliage = preload("res://scripts/foliage.gd")
+	var snags := {}
 	for i in 126:
 		var base := Vector3(rng.randf_range(-47, 47), -.3, rng.randf_range(-60, 50))
 		if absf(base.x) < 10 or (base.z < 23 and base.z > -32) or (base.z < -32 and absf(base.x) < 28):
@@ -103,48 +107,46 @@ static func _growth(root: Node3D, rng: RandomNumberGenerator, m: Dictionary):
 		if absf(base.x + 32) < 3 and absf(base.z - 24) < 5:
 			continue
 		var top := base + Vector3(rng.randf_range(-1, 1), rng.randf_range(5, 11), .4)
-		beam(root, base, top, .21, m.timber)
-		L.cylinder(root, "stump", base + Vector3.UP * 1.5, .22, 3, m.timber, true)
-		for j in 7:
-			var a := base.lerp(top, .34 + j * .09)
-			var b := a + Vector3(2.1 * sin(j * 4), 1.1, 1.6 * cos(j * 4))
-			beam(root, a, b, .077, m.timber)
-			beam(root, b, b + Vector3(.6, 1.28, .26), .036, m.timber)
-	var grass := MultiMesh.new()
-	grass.transform_format = MultiMesh.TRANSFORM_3D
-	grass.use_colors = true
-	var blade := CylinderMesh.new()
-	blade.radial_segments = 4
-	blade.rings = 0
-	blade.top_radius = .002
-	blade.bottom_radius = .036
-	blade.height = 1
-	var straw := StandardMaterial3D.new()
-	straw.vertex_color_use_as_albedo = true
-	straw.albedo_color = Color("8f843e")
-	straw.roughness = 1
-	blade.material = straw
-	grass.mesh = blade
-	grass.instance_count = 84000
-	for i in 14000:
+		var tall := base.distance_to(top) * 1.15
+		var shape := i % 4
+		if not snags.has(shape):
+			snags[shape] = [] as Array[Transform3D]
+		var lean := Basis(Quaternion(Vector3.UP, base.direction_to(top))) * Basis(Vector3.UP, i * 2.4)
+		snags[shape].append(Transform3D(lean.scaled(Vector3.ONE * tall), base + Vector3.UP * .3))
+		var trunk := L.cylinder(root, "stump", base + Vector3.UP * 1.5, .22, 3, m.timber, true)
+		trunk.get_child(0).visible = false
+	for shape: int in snags:
+		L.instances(root, "snags", Foliage.snag(shape), m.timber, snags[shape])
+	# Rough marsh grass in squares, so only the near ones are drawn.
+	var squares := {}
+	for i in 9000:
 		var x := rng.randf_range(-51, 51)
 		var z := rng.randf_range(-64, 54)
-		var height := rng.randf_range(.21, .83)
-		if (
+		var height := rng.randf_range(.3, .92)
+		var path := (
 			absf(x + 2 * sin(z * .124)) < 3
 			or absf(z - 10 + 3 * sin(x * .15)) < 3
 			or (x > 16 and z < 20 and z > -26)
 			or (z < -33 and absf(x) < 25)
-		):
-			height *= .12
-		for j in 6:
-			var b := Basis.from_euler(Vector3(rng.randf_range(.07, .36), j * 2.4, 0)).scaled(
-				Vector3(1, height, 1)
-			)
-			grass.set_instance_transform(
-				i * 6 + j, Transform3D(b, Vector3(x + .037 * sin(j), height * .36, z + .037 * cos(j)))
-			)
-			grass.set_instance_color(i * 6 + j, Color("656239").lerp(Color("b79a59"), rng.randf()))
-	var batch := MultiMeshInstance3D.new()
-	batch.multimesh = grass
-	root.add_child(batch)
+		)
+		if path:
+			# A few low blades between the ruts.
+			if i % 3:
+				continue
+			height *= .22
+		# It grows in drifts, with open mud between them.
+		elif sin(x * .31 + 2.0) * cos(z * .27) + sin(x * .11 - z * .14) * .6 < rng.randf_range(-1.1, .15):
+			continue
+		var square := Vector2i(floori(x / 17.0), floori(z / 17.0))
+		if not squares.has(square):
+			squares[square] = [] as Array[Transform3D]
+		var spread := .9 if path else rng.randf_range(1.0, 1.5)
+		squares[square].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(spread, height, spread)), Vector3(x, 0, z)))
+	var straw := Foliage.reed_material()
+	straw.set_shader_parameter("stalk", Color("30351d"))
+	straw.set_shader_parameter("blade", Color("8b8048"))
+	straw.set_shader_parameter("plume", Color("a08f68"))
+	for square: Vector2i in squares:
+		var batch := L.instances(root, "marsh_grass", Foliage.reed_clump(1, 9, 2), straw, squares[square])
+		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		batch.visibility_range_end = 48.0

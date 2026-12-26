@@ -2,7 +2,8 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
-const Leaves = preload("res://scripts/chapters/orchard_blossoms.gd")
+const Dressing = preload("res://scripts/chapters/register_dressing.gd")
+const Foliage = preload("res://scripts/foliage.gd")
 const Column = preload("res://scripts/chapters/register_column.gd")
 const TOP := Vector3(0, 12, 35)
 const BOTTOM := Vector3(0, 0, 35)
@@ -22,10 +23,8 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 	L.box(root, "garden_back", Vector3(0, 15, 59.8), Vector3(20, 6, .4), m.basalt)
 	L.archway(root, "root_stair", Vector3(0, 12, 57), 6, 5, 1, m.timber, m.brass)
 	Sign.sign(root, Vector3(0, 15.8, 56.3), "THE ORCHARD   •   RETURN")
-	var leaves := StandardMaterial3D.new()
-	leaves.albedo_color = Color("9ebcdc")
-	leaves.cull_mode = BaseMaterial3D.CULL_DISABLED
-	leaves.vertex_color_use_as_albedo = true
+	var leaves := Dressing.leaves()
+	var pear := Dressing.pear()
 	var paper := StandardMaterial3D.new()
 	paper.albedo_color = Color("f1d5a4")
 	var ink := StandardMaterial3D.new()
@@ -46,10 +45,21 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 					root, "bough", base + offset * .84 + Vector3.UP * 3.3, .13, 2.7, m.timber
 				)
 				bough.rotation = Vector3(0, -angle, -.76)
-				var spray := Leaves.spray(root, 2.2, 1.56, angle)
-				spray.position = base + offset * 1.55 + Vector3.UP * (4.35 + .32 * (j % 3))
+				var spray := MeshInstance3D.new()
+				spray.name = "pear_leaves"
+				spray.mesh = Foliage.crown()
 				spray.material_override = leaves
-				L.cylinder(root, "pear", base + offset * 1.65 + Vector3.UP * 3, .13, .36, m.portal)
+				spray.scale = Vector3(1.75, 1.35, 1.75)
+				spray.rotation.y = angle
+				spray.position = base + offset * 1.55 + Vector3.UP * (4.35 + .32 * (j % 3))
+				spray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				root.add_child(spray)
+				var fruit := MeshInstance3D.new()
+				fruit.name = "pear"
+				fruit.mesh = pear
+				fruit.material_override = game.mats.portal
+				fruit.position = base + offset * 1.65 + Vector3.UP * 2.8
+				root.add_child(fruit)
 			if i % 2 == 0:
 				game._light(base + Vector3.UP * 3, Color("72bcff"), 3, 8)
 		# Guide rods and the printing plates that fold out of the rider's way.
@@ -116,6 +126,7 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 	r.back = L.box(root, "back", Vector3(0, .99, 38.86), Vector3(8, 2, .2), m.iron)
 	r.sign = Sign.sign(lift, Vector3(0, 1.8, -2.8), "PULL THE PAGE")
 	r.light = game._light(Vector3(0, 4, 35), Color("ff521c"), 5, 12)
+	Dressing.build(game, root)
 	Column.build(game, root, st, r)
 	_sync(r, st)
 

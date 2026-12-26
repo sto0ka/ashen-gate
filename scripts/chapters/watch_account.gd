@@ -762,6 +762,7 @@ static func _build_witness(holder: Node3D, rt: Dictionary) -> void:
 		L.box(fig, "boot", Vector3(side * 0.11, 0.08, 0.05), Vector3(0.13, 0.16, 0.28), m.iron, false)
 	L.box(fig, "nose", Vector3(0.0, 1.38, 0.158), Vector3(0.022, 0.045, 0.028), m.skin, false)
 	L.box(fig, "mouth", Vector3(0.0, 1.327, 0.146), Vector3(0.048, 0.009, 0.012), m.ink, false)
+	preload("res://scripts/cast.gd").swap(fig, "maren", 1.6)
 
 	# Subtle chalk tally on the west wall behind her (the neighbours' count).
 	for i in 4:

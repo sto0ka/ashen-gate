@@ -306,6 +306,11 @@ static func _make_local_materials(game) -> Dictionary:
 	flask_brass.emission = SUPPLY_BRASS
 	flask_brass.emission_energy_multiplier = 1.15
 
+	var flask_glass := flask_brass.duplicate() as StandardMaterial3D
+	flask_glass.metallic = .55
+	flask_glass.emission_energy_multiplier = .28
+	flask_glass.albedo_color = Color("d9a53c")
+
 	var blue_gem := StandardMaterial3D.new()
 	blue_gem.albedo_color = SUPPLY_BLUE
 	blue_gem.roughness = 0.12
@@ -338,6 +343,7 @@ static func _make_local_materials(game) -> Dictionary:
 		"tooth_hot": tooth_hot,
 		"glass": glass,
 		"flask_brass": flask_brass,
+		"flask_glass": flask_glass,
 		"blue_gem": blue_gem,
 		"green_gem": green_gem,
 		"chute_idle": chute_lamp_idle,
@@ -402,7 +408,7 @@ static func _build_shell_and_portals(game, root: Node3D, m: Dictionary, data: Di
 		L.box(root, "stamp_target_frame_b", Vector3(side * 7.4, 0.22, -20.68), Vector3(4.9, 0.24, 0.26), m.brass, false)
 		_plaque(root, Vector3(side * 7.4, 6.55, -20.48), 0.0, "DEPARTED", FURNACE_EMBER, m)
 	L.box(root, "north_lintel", Vector3(0.0, 10.8, -21.5), Vector3(8.0, 6.4, 1.0), m.dark)
-	L.box(root, "north_crown", Vector3(0.0, 7.75, -21.2), Vector3(10.0, 0.65, 1.4), m.brass, false)
+	L.box(root, "north_crown", Vector3(0.0, 7.75, -21.2), Vector3(9.8, 0.65, 1.4), m.brass, false)
 	L.vaulted_rib(root, Vector3(0.0, 7.6, -20.8), 9.4, 3.8, m.basalt, m.brass)
 	_plaque(root, Vector3(0.0, 7.75, -20.38), 0.0, "THE WALKING PRESS  ·  NAVE", FURNACE_EMBER, m)
 
@@ -417,7 +423,7 @@ static func _build_shell_and_portals(game, root: Node3D, m: Dictionary, data: Di
 	game._light(Vector3(19.2, 4.2, 0.0), FURNACE_RED, 3.8, 13.0)
 
 	# --- WEST WALL (x = -21.5): panoramic iron-grate clerestory overlooking Industrial Hell Vista ---
-	L.box(root, "west_parapet", Vector3(-21.5, 1.15, 0.0), Vector3(1.0, 2.3, 44.0), m.basalt)
+	L.box(root, "west_parapet", Vector3(-21.5, 1.15, 0.0), Vector3(1.0, 2.3, 42.2), m.basalt)
 	L.box(root, "west_parapet_coping", Vector3(-21.35, 2.34, 0.0), Vector3(1.25, 0.16, 43.8), m.brass, false)
 	L.box(root, "west_upper_frieze", Vector3(-21.5, 12.9, 0.0), Vector3(1.0, 2.2, 44.0), m.dark)
 	# Transparent invisible solid barrier across west window openings so player cannot fall into vista.
@@ -666,7 +672,9 @@ static func _build_supply_train_and_bins(game, root: Node3D, st: Dictionary, m: 
 		)
 		# Physical riveted supply bin cradle (non-colliding low platform so movement never snags).
 		L.box(bin_root, "bin_base", Vector3(0.0, 0.14, 0.0), Vector3(1.05, 0.28, 1.05), m.iron, false)
-		L.box(bin_root, "bin_trim", Vector3(0.0, 0.29, 0.0), Vector3(1.12, 0.08, 1.12), accent, false)
+		L.box(bin_root, "bin_trim", Vector3(0.0, 0.29, 0.0), Vector3(1.12, 0.08, 1.12), m.brass, false)
+		for edge: Vector3 in [Vector3(0, .335, .5), Vector3(0, .335, -.5), Vector3(.5, .335, 0), Vector3(-.5, .335, 0)]:
+			L.box(bin_root, "bin_glow", edge, Vector3(.9 if edge.x == 0.0 else .035, .02, .9 if edge.z == 0.0 else .035), accent, false)
 
 		var pickup_vis := _build_supply_pickup_mesh(bin_root, kind, m, data.mats)
 		pickup_vis.position = Vector3(0.0, pos.y, 0.0)
@@ -710,24 +718,9 @@ static func _build_supply_pickup_mesh(parent: Node3D, kind: String, m: Dictionar
 	var holder := Node3D.new()
 	holder.name = "pickup_" + kind
 	parent.add_child(holder)
-	if kind == "flask":
-		# Distinct gleaming brass alembic flask (unmistakable against red furnace light).
-		L.cylinder(holder, "flask_body", Vector3.ZERO, 0.23, 0.46, lm.flask_brass, false, 8)
-		L.cone(holder, "flask_shoulder", Vector3(0.0, 0.31, 0.0), 0.23, 0.10, 0.18, lm.flask_brass, 8)
-		L.cylinder(holder, "flask_neck", Vector3(0.0, 0.44, 0.0), 0.09, 0.12, m.brass, false, 8)
-		L.cylinder(holder, "flask_collar", Vector3(0.0, 0.02, 0.0), 0.30, 0.06, m.brass, false, 12)
-	elif kind == "mana":
-		# Tall faceted electric-cyan double-pyramid crystal in an iron halo.
-		L.cone(holder, "mana_top", Vector3(0.0, 0.24, 0.0), 0.26, 0.02, 0.48, lm.blue_gem, 6)
-		L.cone(holder, "mana_bot", Vector3(0.0, -0.24, 0.0), 0.02, 0.26, 0.48, lm.blue_gem, 6)
-		L.cylinder(holder, "mana_ring", Vector3.ZERO, 0.34, 0.05, lm.blue_gem, false, 12)
-	else:
-		# Tall vivid emerald hexagonal spindle crystal with twin brass bands.
-		L.cylinder(holder, "green_prism", Vector3.ZERO, 0.20, 0.62, lm.green_gem, false, 6)
-		L.cone(holder, "green_cap_t", Vector3(0.0, 0.40, 0.0), 0.20, 0.02, 0.20, lm.green_gem, 6)
-		L.cone(holder, "green_cap_b", Vector3(0.0, -0.40, 0.0), 0.02, 0.20, 0.20, lm.green_gem, 6)
-		L.cylinder(holder, "green_band", Vector3(0.0, 0.16, 0.0), 0.27, 0.05, m.brass, false, 8)
-		L.cylinder(holder, "green_band_b", Vector3(0.0, -0.16, 0.0), 0.27, 0.05, m.brass, false, 8)
+	# A brass bottle, because red glass would vanish in the furnace light.
+	var look: Node3D = preload("res://scripts/supplies.gd").build(holder, kind, m, lm.flask_glass)
+	look.scale = Vector3.ONE * 1.25
 	return holder
 
 
@@ -825,7 +818,7 @@ static func _build_collector_chutes(game, root: Node3D, m: Dictionary, data: Dic
 		L.box(hatch_pivot, "chute_hatch", Vector3(0.0, -1.15, 0.0), Vector3(2.2, 2.3, 0.16), m.iron, false)
 
 		var lamp := L.cylinder(holder, "chute_beacon", Vector3(0.0, 4.15, 0.52), 0.22, 0.46, data.mats.chute_idle, false, 10)
-		var light: OmniLight3D = game._light(spec.pos + Vector3.UP * 3.8, FURNACE_RED, 0.8, 8.0)
+		var light: OmniLight3D = game._light(spec.pos + Basis(Vector3.UP, float(spec.yaw)) * Vector3(0.0, 2.8, 1.2), FURNACE_RED, 0.8, 8.0)
 
 		data.chutes.append({
 			"name": spec.name,

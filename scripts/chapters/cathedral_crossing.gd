@@ -114,7 +114,7 @@ static func build(game, root: Node3D, height: float, opened: bool) -> Dictionary
 			L.box(root,"south_glass",Vector3(edge*9,6.5,side*14),Vector3(10,13,.25),sea)
 			L.cylinder(root,"dome_pier",Vector3(12.9*side,6.5,edge*12.9),.76,13,m.stone,true)
 		L.box(root,"north_jamb",Vector3(side*3.74,2.5,-15.5),Vector3(.5,5,3),m.brass)
-		L.box(root,"north_post",Vector3(side*3.75,6.5,-14),Vector3(.5,13,.46),m.brass)
+		L.box(root,"north_post",Vector3(side*3.75,6.5,-14),Vector3(.46,13,.46),m.brass)
 		L.box(root,"window_head",Vector3(14*side,9,0),Vector3(.42,8,7),m.dark)
 		L.box(root,"high_light",Vector3(0,9,14*side),Vector3(8,8,.4),m.dark)
 		for z in [-10,-6,6,10]:

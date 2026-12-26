@@ -21,6 +21,7 @@ extends RefCounted
 ## South Cloister Shortcut returning to the West Bridge sheltered from Chorus gales.
 
 const L = preload("res://scripts/level_builder.gd")
+const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 const Resonator = preload("res://scripts/chapters/orchard_resonator.gd")
 
 const META_KEY := "orchard_mill"
@@ -375,25 +376,29 @@ static func _build_single_tree(
 	root.add_child(tree)
 
 	# Gnarled trunk & root buttresses (solid trunk core).
-	L.cylinder(tree, "trunk_lower", Vector3(0.0, 1.3 * sc, 0.0), 0.52 * sc, 2.6 * sc, m.timber, true, 10)
-	L.cylinder(tree, "trunk_upper", Vector3(0.0, 3.1 * sc, 0.0), 0.34 * sc, 1.9 * sc, m.timber, false, 9)
-	for r in 4:
-		var ang := float(r) * PI * 0.5 + 0.35
-		var root_bar := L.box(tree, "root_buttress_%d" % r, Vector3(cos(ang) * 0.55 * sc, 0.35 * sc, sin(ang) * 0.55 * sc), Vector3(0.8 * sc, 0.45 * sc, 0.28 * sc), m.dark, false)
-		root_bar.rotation.y = -ang
-		root_bar.rotation.z = -0.32
+	Dressing.hide(L.cylinder(tree, "trunk_lower", Vector3(0.0, 1.3 * sc, 0.0), 0.52 * sc, 2.6 * sc, m.timber, true, 10))
+	var tips := []
+	for b in 5:
+		var way := float(b) * TAU / 5.0 + 0.2
+		tips.append(Vector3(cos(way) * 1.95, 4.7, sin(way) * 1.95) * sc)
+	Dressing.grafted(tree, Dressing.bark(Color("b9a48f")), 3.9 * sc, 0.46 * sc, tips, int(pos.x * 10.0))
+	var russet: Material = Dressing.Foliage.material(Color("c98a45"), Color("4a2415"), 0.05)
 
 	# Spreading orchard boughs & glowing voice-blossom lanterns.
 	var blossom_mat: Material = m.mana if done else m.ember
 	for b in 5:
 		var ang := float(b) * TAU / 5.0 + 0.2
 		var dir := Vector3(cos(ang), 0.0, sin(ang))
-		var bough := L.cylinder(tree, "bough_%d" % b, dir * (1.05 * sc) + Vector3.UP * (3.75 * sc), 0.14 * sc, 2.2 * sc, m.timber, false, 7)
-		bough.rotation.y = -ang
-		bough.rotation.z = -1.02
 		# Canopy cluster + voice chime blossom.
 		var tip := dir * (1.85 * sc) + Vector3.UP * (4.35 * sc)
-		L.box(tree, "foliage_%d" % b, tip + Vector3.UP * 0.28, Vector3(1.4 * sc, 0.72 * sc, 1.4 * sc), m.moss, false).rotation.y = ang
+		var crown := MeshInstance3D.new()
+		crown.name = "foliage_%d" % b
+		crown.mesh = Dressing.Foliage.crown(48)
+		crown.material_override = russet
+		crown.position = tip + Vector3.UP * (0.55 + 0.25 * (b % 2))
+		crown.rotation.y = ang
+		crown.scale = Vector3(1.45, 1.05, 1.45) * sc
+		tree.add_child(crown)
 		var blossom := L.cylinder(tree, "voice_blossom_%d" % b, tip + Vector3.DOWN * 0.35, 0.13 * sc, 0.34 * sc, blossom_mat, false, 8)
 		mill.blossom_meshes.append(blossom.get_child(0))
 
@@ -552,6 +557,7 @@ static func _build_windmill(game, root: Node3D, m: Dictionary, mill: Dictionary,
 	L.box(root, "mill_throat_vault", Vector3(47.0, 6.0, 0.0), Vector3(5.2, 0.85, 12.8), m.dark)
 	var horn := L.cone(root, "voice_intake_horn", Vector3(44.2, 4.95, 0.0), 0.72, 1.65, 2.1, m.brass, 14)
 	horn.rotation.z = PI * 0.5
+	Dressing.horn(horn, m)
 	L.cylinder(root, "intake_collar", Vector3(45.25, 4.95, 0.0), 0.85, 0.25, m.copper, false, 14).rotation.z = PI * 0.5
 
 	# Octagonal Tapered Windmill Tower rising from y = 6.4 to y = 15.2!
@@ -593,7 +599,7 @@ static func _build_windmill(game, root: Node3D, m: Dictionary, mill: Dictionary,
 		hub.rotation = Vector3(0.38, 0.0, -0.11)
 	root.add_child(hub)
 	L.cylinder(hub, "windshaft", Vector3(1.6, 0.0, 0.0), 0.48, 3.4, m.iron, false, 12).rotation.z = PI * 0.5
-	L.cone(hub, "hub_nose", Vector3(-0.65, 0.0, 0.0), 0.68, 0.12, 1.3, m.brass, 12).rotation.z = PI * 0.5
+	Dressing.hub_nose(hub, m)
 
 	# 4 colossal 8.6m lattice sails (tips clear ground floor at y >= 3.6m!).
 	for s in 4:
@@ -772,7 +778,7 @@ static func _build_silo_and_payoff(
 	var loom_light: OmniLight3D = game._light(PAYOFF_POS + Vector3(-0.35, 2.35, 0.0), BLOSSOM_FREED if done else AMBER, 3.8 if done else 2.8, 12.5)
 	var loom_sign := _sign(
 		root,
-		PAYOFF_POS + Vector3(-0.35, 4.05, 0.0),
+		PAYOFF_POS + Vector3(-0.35, 5.06, 0.0),
 		-PI * 0.5,
 		"HEART-TREE VOICES FREED" if done else "HEART-TREE  ·  TUNING LOOM",
 		TEAL if done else AMBER,
@@ -783,7 +789,7 @@ static func _build_silo_and_payoff(
 
 	# Name-Vessel Racks storing harvested voices along the East Voice-Silo walls!
 	var vessel_names := PackedStringArray(["ILSE", "PIP", "TORIN", "BRAN", "MERA", "KEST"])
-	L.add_name_vessel_rack(root, Vector3(56.5, 0.0, -14.8), 0.0, 4, 8, m.iron, m.mana if done else m.ember, vessel_names)
+	L.add_name_vessel_rack(root, Vector3(60.8, 0.0, -12.6), -PI * 0.5, 4, 8, m.iron, m.mana if done else m.ember, vessel_names)
 	L.add_name_vessel_rack(root, Vector3(60.8, 0.0, -8.5), -PI * 0.5, 4, 6, m.iron, m.mana if done else m.ember, vessel_names)
 	L.add_name_vessel_rack(root, Vector3(60.8, 0.0, 8.5), -PI * 0.5, 4, 6, m.iron, m.mana if done else m.ember, vessel_names)
 

@@ -12,8 +12,27 @@ static func build(game, root, r):
 	var m: Dictionary = game.mats
 	r.windows = []
 	r.boards = []
+	var win_gold := ShaderMaterial.new()
+	win_gold.shader = preload("res://shaders/lit_window.gdshader")
+	win_gold.set_shader_parameter("glow", Color("ffaa4c"))
+	win_gold.set_shader_parameter("strength", 1.45)
+	win_gold.set_shader_parameter("leaded", true)
+	var win_pink := ShaderMaterial.new()
+	win_pink.shader = preload("res://shaders/lit_window.gdshader")
+	win_pink.set_shader_parameter("glow", Color("ff5ca8"))
+	win_pink.set_shader_parameter("strength", 1.4)
+	win_pink.set_shader_parameter("leaded", true)
+	var win_cyan := ShaderMaterial.new()
+	win_cyan.shader = preload("res://shaders/lit_window.gdshader")
+	win_cyan.set_shader_parameter("glow", Color("5ad8ff"))
+	win_cyan.set_shader_parameter("strength", 1.4)
+	win_cyan.set_shader_parameter("leaded", true)
+	var lintels: Array[Transform3D] = []
+	var sashes: Array[Transform3D] = []
+	var mullions: Array[Transform3D] = []
 	for side in [-1, 1]:
 		var neon: Material = r.pink if side < 0 else r.cyan
+		var win_side: Material = win_pink if side < 0 else win_cyan
 		var base := Vector3(35 * side, 0, 32)
 		for i in 6:
 			var p := Vector3((22.5 + i * 6.6) * side, 0, 41)
@@ -22,29 +41,22 @@ static func build(game, root, r):
 			L.box(root, "drain", p + Vector3(3.1, h * .5, -6.64), Vector3(.2, h, .22), m.copper, false)
 			for j in int(h / 3):
 				var floor_pos := p + Vector3(0, 1.68 + 3 * j, -6.57)
-				L.box(root, "lintel", floor_pos + Vector3.UP, Vector3(6.56, .12, .68), m.iron, false)
+				lintels.append(Transform3D(Basis.from_scale(Vector3(6.56, .12, .68)), floor_pos + Vector3.UP))
 				for k in [-1, 0, 1]:
 					var lit: bool = (i * 7 + j * 3 + k) % 5 == 0
 					var unit := floor_pos + Vector3(k * 1.76, 0, 0)
-					L.box(root, "sash", unit, Vector3(1.4, 1.6, .19), m.iron, false)
+					sashes.append(Transform3D(Basis.from_scale(Vector3(1.4, 1.6, .19)), unit))
 					if lit:
 						var pane := L.box(
 							root,
 							"night_shift",
 							unit + Vector3.FORWARD * .12,
 							Vector3(1.23, 1.42, .04),
-							r.gold if j % 2 else neon,
+							win_gold if j % 2 else win_side,
 							false
 						)
 						r.windows.append(pane)
-						L.box(
-							root,
-							"mullion",
-							unit + Vector3.FORWARD * .16,
-							Vector3(.06, 1.42, .05),
-							m.iron,
-							false
-						)
+						mullions.append(Transform3D(Basis.from_scale(Vector3(.06, 1.42, .05)), unit + Vector3.FORWARD * .16))
 		for i in [24, 48]:
 			var p := Vector3(side * i, 0, 26)
 			L.box(root, "cable_house", p + Vector3.UP * 3.5, Vector3(7, 7, 6), m.stone)
@@ -64,6 +76,9 @@ static func build(game, root, r):
 		)
 		for j in 6:
 			L.cylinder(root, "splice_band", base + Vector3(4, .7 + j * .52, -7), .42, .15, r.pink)
+	L.instances(root, "flat_lintels", BoxMesh.new(), m.iron, lintels)
+	L.instances(root, "flat_sashes", BoxMesh.new(), m.iron, sashes)
+	L.instances(root, "flat_mullions", BoxMesh.new(), m.iron, mullions)
 	Sign.sign(root, ANSWER + Vector3.UP * 2.4, "ROOM 41   •   NIGHT PORTER")
 	L.box(root, "parcel", ANSWER + Vector3.UP * .52, Vector3(.9, 1.04, .7), m.timber)
 	L.box(root, "slot", ANSWER + Vector3(0, .8, .36), Vector3(.68, .1, .05), r.gold, false)

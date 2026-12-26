@@ -92,7 +92,8 @@ static func _briar_coil(parent: Node3D,center: Vector3,radius: float,m: Dictiona
 	var coil: Node3D = S._ring(parent,center,radius,m.briar,.045)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	coil.rotation = Vector3(rng.randf_range(-.35,.35),rng.randf_range(0,TAU),rng.randf_range(-.35,.35))
+	# Near-level belts keep the carved words and the hand beneath them clear.
+	coil.rotation = Vector3(rng.randf_range(-.05,.05),rng.randf_range(0,TAU),rng.randf_range(-.05,.05))
 	for i in thorns:
 		var a := TAU*i/thorns+rng.randf_range(-.2,.2)
 		var out := Vector3(cos(a),0,sin(a))
@@ -139,6 +140,7 @@ static func _build_witness(game,root: Node3D,m: Dictionary,rt: Dictionary):
 	L.box(arm,"haft",Vector3(0,-.12,.46),Vector3(.035,.035,.3),m.timber,false)
 	L.box(arm,"mallet",Vector3(0,-.18,.6),Vector3(.13,.13,.2),m.timber,false)
 	L.box(body,"other_hand",Vector3(-.17,.05,.32),Vector3(.08,.08,.36),m.cloth,false)
+	preload("res://scripts/cast.gd").swap(fig, "stone_layer", 1.36)
 	rt.mallet = arm
 	# The road she is laying: a few finished stones, a gap, one in her hand.
 	for i in 5:
@@ -178,7 +180,7 @@ static func _build_waystone(game,root: Node3D,m: Dictionary,p: Vector3,word: Str
 	L.cone(stone,"cap",Vector3(0,1.98,0),.48,.06,.3,m.stone,4).rotation.y=PI*.25
 	var carved := S.sign_at(stone,Vector3(0,1.32,.205),word,0,.0042)
 	carved.modulate = Color("d8c7a8")
-	var hand := S.sign_at(stone,Vector3(0,1.02,.205),"who for?" if word=="HOLD" else "everything?",0,.0026)
+	var hand := S.sign_at(stone,Vector3(0,.93,.205),"who for?" if word=="HOLD" else "everything?",0,.0026)
 	hand.modulate = Color("9c8c78")
 	var dir := S.sign_at(stone,Vector3(0,2.45,0),way,0,.004)
 	dir.modulate = ROAD_GOLD

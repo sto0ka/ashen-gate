@@ -121,6 +121,7 @@ static func build(game, st: Dictionary) -> void:
 	_build_foundry(game, root, m, st)
 	_build_rampart(game, root, m, st)
 	preload("res://scripts/chapters/breach_watch.gd").build(game, root, m)
+	preload("res://scripts/chapters/breach_dressing.gd").build(game, root, m)
 	Wicket.build(game, root, st)
 	_sync_lever_feedback(root, st)
 
@@ -369,8 +370,8 @@ static func _build_foundry(game, root: Node3D, m: Dictionary, st: Dictionary) ->
 
 	# Central forge lighting, chains, Grasp prop, and sustain pickup.
 	L.focus_light(root, Vector3(0.0, 8.0, -14.0), Vector3(0.0, 0.0, -14.0), Color("ff7a3c"), 2.5, 62.0)
-	game._light(Vector3(-10.5, 1.5, -14.0), Color("ff6a28"), 1.7, 11.0)
-	game._light(Vector3(10.5, 1.5, -14.0), Color("ff6a28"), 1.7, 11.0)
+	game._light(Vector3(-10.5, 1.6, -14.0), Color("ff6a28"), 1.85, 11.5)
+	game._light(Vector3(10.5, 1.6, -14.0), Color("ff6a28"), 1.85, 11.5)
 	game._torch(Vector3(-6.8, 3.0, -25.4))
 	game._torch(Vector3(6.8, 3.0, -25.4))
 	L.hanging_chain(root, Vector3(0.0, 7.0, -12.0), Vector3(0.0, 2.6, -12.0), 0.08, m.iron)
@@ -447,7 +448,8 @@ static func _build_rampart(game, root: Node3D, m: Dictionary, st: Dictionary) ->
 	root.set_meta("capstone_zone_spot", zone_spot)
 	game._torch(Vector3(-5.6, 2.2, -30.0))
 	game._torch(Vector3(-5.6, 2.2, -46.0))
-	game._torch(Vector3(0.0, 2.2, -51.4))
+	game._torch(Vector3(-3.2, 2.2, -51.4))
+	game._torch(Vector3(3.2, 2.2, -51.4))
 	game._torch(Vector3(5.6, 2.2, -46.0))
 
 	L.add_trigger_volume(
@@ -470,14 +472,38 @@ static func _build_capstone_target_zone(root: Node3D, m: Dictionary) -> Node3D:
 	ring_mat.emission = Color("ff9e38")
 	ring_mat.emission_energy_multiplier = 1.6
 	zone.set_meta("ring_mat", ring_mat)
-	# Octagonal hazard ring at radius = CAPSTONE_KILL_RADIUS (3.2m).
+	# Octagonal hazard ring at radius = CAPSTONE_KILL_RADIUS (3.2m): single torus
+	# inlay framed by riveted dark-iron floor curb plates.
+	var glow_torus := TorusMesh.new()
+	glow_torus.inner_radius = CAPSTONE_KILL_RADIUS - 0.11
+	glow_torus.outer_radius = CAPSTONE_KILL_RADIUS + 0.11
+	glow_torus.rings = 8
+	glow_torus.ring_segments = 4
+	var glow_ring := MeshInstance3D.new()
+	glow_ring.name = "target_glow_ring"
+	glow_ring.mesh = glow_torus
+	glow_ring.position = Vector3(0.0, 0.026, 0.0)
+	glow_ring.rotation.y = PI / 8.0
+	glow_ring.scale = Vector3(1.0, 0.22, 1.0)
+	glow_ring.material_override = ring_mat
+	glow_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	zone.add_child(glow_ring)
 	var sides := 8
-	var seg_len := 2.0 * CAPSTONE_KILL_RADIUS * tan(PI / float(sides)) * 0.92
+	var curb_frames: Array[Transform3D] = []
+	var rivet_frames: Array[Transform3D] = []
 	for i in sides:
 		var ang := TAU * float(i) / float(sides)
-		var pos := Vector3(cos(ang) * CAPSTONE_KILL_RADIUS, 0.025, sin(ang) * CAPSTONE_KILL_RADIUS)
-		var seg := L.box(zone, "target_seg_%d" % i, pos, Vector3(0.24, 0.05, seg_len), ring_mat, false)
-		seg.rotation.y = -ang
+		var rot := Basis(Vector3.UP, -ang)
+		for rad: float in [CAPSTONE_KILL_RADIUS - 0.20, CAPSTONE_KILL_RADIUS + 0.20]:
+			var seg_len := 2.0 * rad * tan(PI / float(sides)) * 0.96
+			var pos := Vector3(cos(ang) * rad, 0.020, sin(ang) * rad)
+			curb_frames.append(Transform3D(rot * Basis.from_scale(Vector3(0.11, 0.040, seg_len)), pos))
+		var corner_ang := ang + PI / float(sides)
+		var cpos := Vector3(cos(corner_ang) * (CAPSTONE_KILL_RADIUS + 0.22), 0.032, sin(corner_ang) * (CAPSTONE_KILL_RADIUS + 0.22))
+		rivet_frames.append(Transform3D(Basis.from_scale(Vector3(0.18, 0.064, 0.18)), cpos))
+	var block := BoxMesh.new()
+	L.instances(zone, "target_curbs", block, m.iron, curb_frames).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.instances(zone, "target_rivets", block, m.brass, rivet_frames).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Center X crosshair bars slightly lower than the outer ring (no overlap).
 	L.box(zone, "target_cross_x", Vector3(0.0, 0.018, 0.0), Vector3(3.6, 0.036, 0.18), m.brass, false)
 	L.box(zone, "target_cross_z", Vector3(0.0, 0.022, 0.0), Vector3(0.18, 0.036, 3.6), m.brass, false)
@@ -485,10 +511,10 @@ static func _build_capstone_target_zone(root: Node3D, m: Dictionary) -> Node3D:
 
 
 static func _add_spike_run(game, root: Node3D, m: Dictionary, origin: Vector3, count: int, dir: Vector3, pitch: float, name: String) -> void:
-	# A run of inward-facing iron spikes. Kill detection is done in step()
-	# (a manual overlap check) rather than an Area3D signal, so enemy death /
-	# scene mutation never happens inside a physics callback.
+	# A run of inward-facing iron spikes bolted onto a wall-mounted timber and
+	# iron palisade rack grounded to the courtyard floor.
 	var inward_z_rot := -PI * 0.5 if origin.x < 0 else PI * 0.5
+	var side := -1.0 if origin.x < 0 else 1.0
 	for i in count:
 		var pos := origin + dir * (i * pitch)
 		var spike := L.cone(root, "%s_%d" % [name, i], pos + Vector3(0.0, 0.85, 0.0), 0.22, 0.0, 1.1, m.iron, 5)
@@ -496,6 +522,15 @@ static func _add_spike_run(game, root: Node3D, m: Dictionary, origin: Vector3, c
 		spike.set_meta("breach_spike", true)
 	var z_start := origin.z
 	var z_end := origin.z + dir.z * float(maxi(0, count - 1)) * pitch
+	var z_mid := (z_start + z_end) * 0.5
+	var z_len := absf(z_end - z_start) + 1.0
+	# Backing rail embeds 4 cm into the wall face (±14.0) and encloses spike bases (±13.95).
+	L.box(root, "%s_rail" % name, Vector3(side * 13.90, 0.85, z_mid), Vector3(0.28, 0.44, z_len), m.timber if m.has("timber") else m.dark, false)
+	L.box(root, "%s_strap" % name, Vector3(side * 13.75, 0.85, z_mid), Vector3(0.06, 0.14, z_len + 0.04), m.iron, false)
+	# Grounded iron stanchions anchoring the palisade rack to y = 0.0 (zero coplanar faces).
+	for i in range(0, count, 2):
+		var pz := origin.z + dir.z * (float(i) * pitch)
+		L.box(root, "%s_post_%d" % [name, i], Vector3(side * 13.84, 0.52, pz), Vector3(0.22, 1.04, 0.24), m.iron, false)
 	var zones: Array = root.get_meta("breach_spike_zones", [])
 	zones.append({"x": origin.x, "z0": minf(z_start, z_end) - 0.4, "z1": maxf(z_start, z_end) + 0.4})
 	root.set_meta("breach_spike_zones", zones)

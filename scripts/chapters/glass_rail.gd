@@ -443,14 +443,16 @@ static func runtime(game) -> Dictionary:
 static func _make_mats(game) -> Dictionary:
 	var gm: Dictionary = game.mats
 
-	var wet_basalt: StandardMaterial3D = gm.basalt.duplicate()
-	wet_basalt.albedo_color = Color("3a404c")
-	wet_basalt.metallic = 0.16
-	wet_basalt.roughness = 0.24
+	var wet_basalt: StandardMaterial3D = gm.dark.duplicate()
+	wet_basalt.albedo_color = Color("545c6e")
+	wet_basalt.metallic = 0.12
+	wet_basalt.roughness = 0.32
+	wet_basalt.remove_meta(&"surface_kind")
 
-	var wet_stone: StandardMaterial3D = gm.dark.duplicate()
-	wet_stone.albedo_color = Color("556170")
-	wet_stone.roughness = 0.30
+	var wet_stone: StandardMaterial3D = gm.stone.duplicate()
+	wet_stone.albedo_color = Color("747e8e")
+	wet_stone.roughness = 0.34
+	wet_stone.remove_meta(&"surface_kind")
 
 	var dark_iron: StandardMaterial3D = gm.iron.duplicate()
 	dark_iron.albedo_color = Color("2b323d")
@@ -462,9 +464,9 @@ static func _make_mats(game) -> Dictionary:
 	wet_timber.roughness = 0.60
 
 	var puddle := StandardMaterial3D.new()
-	puddle.albedo_color = Color(0.06, 0.13, 0.21, 0.80)
+	puddle.albedo_color = Color(0.06, 0.13, 0.21, 0.50)
 	puddle.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	puddle.metallic = 0.56
+	puddle.metallic = 0.52
 	puddle.roughness = 0.05
 
 	var glass_cyan := StandardMaterial3D.new()
@@ -570,10 +572,21 @@ static func _build_puddles_and_west_entry(game, holder: Node3D, m: Dictionary, r
 				"half": half,
 				"active": true,
 			})
-		# Animated concentric raindrop splash rings on puddle surface
+		# Animated concentric raindrop splash ripple rings on puddle surface
 		for ri in 2:
 			var rpos := pos + Vector3((ri * 2 - 1) * half.x * 0.35, 0.028, (1 - ri * 2) * half.y * 0.28)
-			var ring := L.cylinder(holder, "rain_ring_%s_%d" % [str(ps.id), ri], rpos, 0.42, 0.014, m.rain_ring, false, 14)
+			var ring := MeshInstance3D.new()
+			ring.name = "rain_ring_%s_%d" % [str(ps.id), ri]
+			var tm := TorusMesh.new()
+			tm.inner_radius = 0.36
+			tm.outer_radius = 0.42
+			tm.rings = 16
+			tm.ring_segments = 6
+			ring.mesh = tm
+			ring.position = rpos
+			ring.material_override = m.rain_ring
+			ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			holder.add_child(ring)
 			rt.rain_rings.append({"node": ring, "phase": float(ri) * 1.9 + pos.x * 0.17})
 
 	# 2. West Neon-Gothic Entry Arch at x = 20.2 framing open z = -4.6..4.6 (centered on z = 0)
@@ -633,6 +646,7 @@ static func _build_vesper_kiosk(holder: Node3D, m: Dictionary, rt: Dictionary) -
 	L.cone(vesper, "rain_hat", Vector3(0, 1.88, 0), 0.38, 0.06, 0.28, m.dark_iron, 8)
 	L.box(vesper, "goggles", Vector3(0, 1.68, 0.18), Vector3(0.26, 0.09, 0.06), m.neon_cyan, false)
 	L.box(vesper, "hand_lantern", Vector3(0.38, 1.08, 0.20), Vector3(0.16, 0.24, 0.16), m.gaslamp, false)
+	preload("res://scripts/cast.gd").swap(vesper, "vesper", 1.98)
 	rt.vesper = vesper
 
 
@@ -680,7 +694,7 @@ static func _build_south_concourse_and_stair(holder: Node3D, m: Dictionary, rt: 
 
 	# South Platform Call-Switch pedestal
 	L.box(conc, "south_switch_base", SOUTH_SWITCH_POS + Vector3(0, 0.55, 0), Vector3(0.68, 1.1, 0.68), m.dark_iron, true)
-	L.box(conc, "south_switch_face", SOUTH_SWITCH_POS + Vector3(0, 1.14, 0), Vector3(0.52, 0.14, 0.52), m.neon_cyan, false)
+	L.box(conc, "south_switch_face", SOUTH_SWITCH_POS + Vector3(0, 1.15, 0), Vector3(0.42, 0.08, 0.42), m.glass_cyan, false)
 	_sign(conc, SOUTH_SWITCH_POS + Vector3(0, 1.75, 0), "RAIL SWITCH", NEON_CYAN)
 
 	# Line IV Transit Schematic Board (lore & multi-route hint)
@@ -788,7 +802,7 @@ static func _build_viaduct_and_rail_car(holder: Node3D, m: Dictionary, rt: Dicti
 		L.cylinder(car, "car_lamp_dome", Vector3(0, 3.24, ez), 0.18, 0.26, m.gaslamp, false, 8)
 		var cl := _light(car, Vector3(0, 2.95, ez), GASLAMP_COL, 1.8, 6.5)
 		rt.gaslamps.append({"light": cl, "base": 1.8})
-		L.box(car, "headlight", Vector3(0, 0.52, ez + signf(ez) * 0.38), Vector3(1.2, 0.22, 0.10), m.neon_cyan, false)
+		L.box(car, "headlight", Vector3(0, 0.52, ez + signf(ez) * 0.38), Vector3(1.1, 0.18, 0.08), m.glass_cyan, false)
 
 	var car_beacon := _light(car, Vector3(0, 1.4, 0), NEON_CYAN, 2.2, 9.5)
 	rt.car_light = car_beacon
@@ -838,8 +852,8 @@ static func _build_north_terminus_and_reliquary(game, holder: Node3D, m: Diction
 	var ry := DECK_Y + 0.55
 	L.box(term, "term_rail_s_l", Vector3(34.6, ry, -15.92), Vector3(3.2, 1.1, 0.24), m.dark_iron, true)
 	L.box(term, "term_rail_s_r", Vector3(42.4, ry, -15.92), Vector3(3.2, 1.1, 0.24), m.dark_iron, true)
-	L.box(term, "term_rail_e_n", Vector3(43.88, ry, -21.8), Vector3(0.24, 1.1, 4.0), m.dark_iron, true)
-	L.box(term, "term_rail_w_n", Vector3(33.12, ry, -21.8), Vector3(0.24, 1.1, 4.0), m.dark_iron, true)
+	L.box(term, "term_rail_e_n", Vector3(43.87, ry, -21.8), Vector3(0.24, 1.1, 4.0), m.dark_iron, true)
+	L.box(term, "term_rail_w_n", Vector3(33.13, ry, -21.8), Vector3(0.24, 1.1, 4.0), m.dark_iron, true)
 
 	# Vaulted Terminus Station Roof & Spire (y = 9.4..13.5, solid roof over hall)
 	for px: float in [33.4, 43.6]:
@@ -860,7 +874,7 @@ static func _build_north_terminus_and_reliquary(game, holder: Node3D, m: Diction
 
 	# North Platform Rail Call-Switch
 	L.box(term, "north_switch_base", NORTH_SWITCH_POS + Vector3(0, 0.55, 0), Vector3(0.68, 1.1, 0.68), m.dark_iron, true)
-	L.box(term, "north_switch_face", NORTH_SWITCH_POS + Vector3(0, 1.14, 0), Vector3(0.52, 0.14, 0.52), m.neon_cyan, false)
+	L.box(term, "north_switch_face", NORTH_SWITCH_POS + Vector3(0, 1.15, 0), Vector3(0.42, 0.08, 0.42), m.glass_cyan, false)
 	_sign(term, NORTH_SWITCH_POS + Vector3(0, 1.75, 0), "RAIL SWITCH", NEON_CYAN)
 
 	# Transit Seal Reliquary at SEAL_POS
