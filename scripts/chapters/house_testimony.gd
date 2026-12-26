@@ -316,11 +316,12 @@ static func _defaults(st: Dictionary) -> void:
 	if not str(st.house_choice).is_empty():
 		st.house_done = true
 	# Later steps imply the earlier ones (a save can't skip the door).
+	# The strongbox can be opened before the clock is wound (the trial ward
+	# points to it early), so house_roll does not imply house_clock.
 	if bool(st.house_done):
-		st.house_roll = true
-	if bool(st.house_roll):
 		st.house_clock = true
-	if bool(st.house_clock):
+		st.house_roll = true
+	if bool(st.house_clock) or bool(st.house_roll):
 		st.house_door = true
 	if bool(st.house_door):
 		st.house_seen = true
@@ -521,7 +522,11 @@ static func _wind_clock(game, st: Dictionary, rt: Dictionary) -> void:
 	_say(game, rt, "MASTER VARROW", "You're late. Your hands are black. ...You're taller.", 4.4, MASTER_COL)
 	if _mute(game):
 		_say(game, rt, "MASTER VARROW", "Don't sign at me, I know. Let me look at you.", 3.8, MASTER_COL)
-	_say(game, rt, "MASTER VARROW", "There's a box in the wall behind the tapestry. It's there tomorrow. Today, I mean. Look in it today.", 5.0, MASTER_COL)
+	if bool(st.house_roll):
+		# The box was already opened today; do not send the player back to it.
+		_say(game, rt, "MASTER VARROW", "I'd have told you about the wall behind the tapestry. Then the fire came and saved me the trouble.", 5.0, MASTER_COL)
+	else:
+		_say(game, rt, "MASTER VARROW", "There's a box in the wall behind the tapestry. It's there tomorrow. Today, I mean. Look in it today.", 5.0, MASTER_COL)
 	_sync(st, rt)
 
 

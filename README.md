@@ -350,7 +350,7 @@ The House of Accounts stands north of the **Glass Walk**. You need two seals to 
 | --- | --- |
 | ![The clinic front under its neon sign](assets/gallery/glass-clinic.png) | ![Looking through the carriage towards the terminus](assets/gallery/glass-skyrail.png) |
 
-At the **Seal Market**, ask Marrow Kett about an appointment. The surgeon makes rounds, the roof has a skylight and even a watchful clerk has to deal with a broken sign. Finding the owner of the identity seal gives you another way to get it.
+At the **Seal Market**, ask Marrow Kett about an appointment. The surgeon makes rounds, the roof has a skylight and even a watchful clerk has to deal with a broken sign. Finding the owner of the identity seal gives you another way to get it. Afterwards, try your new papers at the two posts in Lamp Square. One is a machine and one is a woman with a lamp.
 
 At the **skyrail**, ride the carriage north to the transit seal. If the platform is too hot, follow the conduits to the shunts or climb the signal loft. The balcony above the western entrance has a shortcut back to the street.
 
@@ -439,7 +439,7 @@ Press **T**, your bound chapter tool key or the **right bumper** to change the h
 
 - **West · The horologist’s workshop.** Read the ledger and turn the regulator pins in the intact workshop. Or visit after the fire and move the fallen beam. Either route earns the brass escapement.
 - **East · The conservatory.** Plant a cutting in the light of the setting sun. Come back in the moonlight to see what survived. The stone landings on either side of the upper bridge are safe places to change the hour.
-- **North · The master’s rooms.** Bring the escapement and living key. Look at the same wall twice. Both decisions at the clock require confirmation. Press **F5** before deciding if you want to try the other ending.
+- **North · The master’s rooms.** Bring the escapement and living key. Look at the same wall twice, and leave something on the small workbench while you’re there. Both decisions at the clock require confirmation. Press **F5** before deciding if you want to try the other ending.
 
 | The glasshouse at sunset | The same view after the fire |
 | :---: | :---: |
@@ -549,7 +549,7 @@ Every twelve seconds, an amber ring travels across the basin. **Stand still when
 | :---: | :---: |
 | ![A view across the basin from the west platform](assets/gallery/expedition-lens.png) | ![The horn below the Listening Wall](assets/gallery/expedition-wall.png) |
 
-Beyond the wall, find Eda and hear what happened to the first column. The two northern signal posts offer different ways home. Use the same post twice within four seconds to confirm. The south road back to the city stays open throughout.
+Beyond the wall, find Eda and hear what happened to the first column. The brass sight on the table can find you shelter for the night, if you can watch what it does to her wrist. There’s an older way west of the towers. The two northern signal posts offer different ways home. Use the same post twice within four seconds to confirm. The south road back to the city stays open throughout.
 
 ![The suspended seed above the first column’s refuge](assets/gallery/expedition-city.png)
 

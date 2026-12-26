@@ -9,6 +9,13 @@ Leave guidance off for the first attempt and keep subtitles on. Everything here 
 3. Cut the false line. Look out of the south window. One distortion on the north road should be gone and three lamps lit. Reload and check again.
 4. On another save, answer the false line. The yard horn should warn you before anything arrives. Wenna and both final choices should still be there.
 
+## IX · The Glass Parish
+
+1. Finish the Mending House with a copy of the seal. In Lamp Square, show it to the clerk. When her hand goes to the bell, step back. She should let it go.
+2. Take the copy to the reader instead. It should open. Go in and open the parcel yourself.
+3. On another save, borrow Brannoc's real seal. Try the reader, step back, then let the clerk look at you. Did you hold still?
+4. Go back to Brannoc's bed after each. He should only know what could have reached him.
+
 ## X · The Breach
 
 1. Drop the portcullis, clear the yard and stand still. Someone should knock at the small barred door east of the arch. Did you hear it before you read the caption?
@@ -25,12 +32,27 @@ Leave guidance off for the first attempt and keep subtitles on. Everything here 
 4. Lure the executioner into the steam. It should stagger. The steam should never push or hurt you.
 5. Do the works first on one save and look at the two basin vents. They should stay cold.
 
+## XII · The House of Yesterday
+
+1. In yesterday, find the small workbench in the master's rooms. Hold **E** and cut the plate. Let go halfway once.
+2. Press **T** at the bench. Compare the burnt print with what you cut. What's different about it?
+3. Open the box in the wall before you wind the clock. The master should notice.
+4. Remember the shape. You may see it again.
+
 ## XIII · The Iron Pilgrimage
 
 1. Before you restore the steam, listen to the passengers at the grate in the sleeper.
 2. Restore the steam and turn the valve by the north door. The frost should clear, the curtains part and the passengers walk back to their berths. Turn it back halfway through.
 3. Speak to Sorrel in private. Put her story beside what you heard at the grate. Does it change what you want to do at the firebox?
 4. Compare the engine room with the valve each way. The gauge, the plumes and the rattling flap should change. Nothing there should hurt you.
+
+## XVI · The Black Expedition
+
+1. After you've met Eda, hold **E** at the survey sight and watch her wrist, not the map. When did you want to let go? Did you?
+2. Let go early. The shelter should fade and the line should stay where it stopped.
+3. Look for the other way west of the towers without using the map. Mark the old wall.
+4. Ask Eda about her wrist. Choose the wagons or the walk, then find her again at the south camp.
+5. On another save hold on to the end and visit the shelter.
 
 ## XVIII · The Isle of Two Blades
 

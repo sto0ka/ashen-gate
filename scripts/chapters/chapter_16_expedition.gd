@@ -2,6 +2,7 @@ extends RefCounted
 const Mile = preload("res://scripts/chapters/briar_road.gd")
 const Road = preload("res://scripts/chapters/expedition_road.gd")
 const Basin = preload("res://scripts/chapters/expedition_basin.gd")
+const Palm = preload("res://scripts/chapters/expedition_palm.gd")
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
@@ -19,7 +20,8 @@ const SECRET := Vector3(-23,0,17)
 
 static func default_state() -> Dictionary:
 	return {"survey":false,"decoded":false,"notes":0,"alarm":false,"rescued":false,
-		"expedition_done":false,"signal_choice":"","campfire":false,"cycle":0.0}
+		"expedition_done":false,"signal_choice":"","campfire":false,"cycle":0.0,
+		"palm_line":0.0,"palm_route":""}
 
 
 static func _post(root: Node3D,p: Vector3,m: Dictionary,title: String):
@@ -87,6 +89,7 @@ static func build(game,st: Dictionary):
 	if st.alarm:
 		_reinforce(game)
 	_pose(st,rt,0.)
+	Palm.build(game,root,st)
 
 
 static func _reinforce(game):
@@ -146,6 +149,7 @@ static func step(game,st: Dictionary,delta: float):
 			game._message("THE GLASS REPEATS YOUR FOOTSTEPS",1.8)
 	rt.previous_radius = offset
 	_pose(st,rt,delta)
+	Palm.step(game,st,delta)
 
 
 static func _save(game,id: String,title: String):
@@ -160,6 +164,9 @@ static func interact(game,use := false) -> String:
 	var road := Road.interact(game,use,true)
 	if road!="":
 		return road
+	var palm := Palm.interact(game,use)
+	if palm!="":
+		return palm
 	var st: Dictionary = game._state()
 	var rt: Dictionary = game.level_root.get_meta("expedition")
 	var p: Vector3 = game.player.position
@@ -212,7 +219,8 @@ static func interact(game,use := false) -> String:
 		return "[ E ] SOUND "+NAMES[i]
 	if st.notes!=3:
 		return ""
-	if p.distance_to(GUIDE)<2.4:
+	var palm_moved: bool = st.expedition_done and (float(st.get("palm_line",0.0))>0.001 or str(st.get("palm_route",""))!="")
+	if not palm_moved and p.distance_to(GUIDE)<2.4:
 		if use and not st.rescued:
 			st.rescued = true
 			game._story_event("survey_eda","THE FIRST COLUMN","Eda, signal hand, first column. She holds out her palm. There is a street plan growing under her skin. The builders left no bones because they became the roads. The City wants to cut a road through Eda and the other survivors. The west horn can call the wagons and get them home tonight. The east can burn the map. Then they must walk.","EDA  •  Ask us before you make us into a road.")
@@ -231,13 +239,16 @@ static func interact(game,use := false) -> String:
 				st.signal_choice = "road" if i==0 else "walk"
 				st.expedition_done = true
 				_pose(st,rt,0.)
+				Palm.step(game,st,0.)
 				var ending := "The wagons came at dusk. We brought everyone back. By morning the survey office had copied the lines from Eda's hands. Orders for a fort went out at noon." if i==0 else "I burned the bearings. Eda made me carry the cook's bad leg on my shoulder for the first mile. She laughed when I gestured at the fork. South, she said. Just south."
+				ending += Palm.ending_note(st,i)
 				game._story_event("signal_end","THE LONG WAY",ending+" At the last mile marker a knight in a rusted crown was waiting. Grass grew through the links of his mail.","THE LAST MILE  •  NORTH ROAD OPEN")
 				game._sound("iron_release")
 				_save(game,"signal_end","The long way")
 			else:
 				rt.armed = i
 				rt.timeout = 4.
+				Palm.on_choice_armed(game,st,i)
 		return "[ E ] "+("CONFIRM  •  " if confirm else "")+choice
 	return ""
 

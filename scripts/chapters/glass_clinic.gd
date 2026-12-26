@@ -56,6 +56,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Papers = preload("res://scripts/chapters/glass_checkpoint.gd")
 
 const CHAPTER := "ch9_glass"
 const META_KEY := &"glass_clinic"
@@ -897,7 +898,10 @@ static func _vault_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> St
 static func _brannoc_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
 	if bool(st.clinic_done):
 		if use:
-			if str(st.clinic_choice) == "lend":
+			var papers_line := Papers.brannoc_line(st)
+			if not papers_line.is_empty():
+				_say(game, rt, "BRANNOC TULL — COURIER", papers_line, 6.0, BRANNOC_COL)
+			elif str(st.clinic_choice) == "lend":
 				_say(game, rt, "BRANNOC TULL — COURIER", "Bring it back warm. I'll be here, learning to hold a cup with glass.", 3.6, BRANNOC_COL)
 			else:
 				_say(game, rt, "BRANNOC TULL — COURIER", "Still here? Vey says I'll ride again by spring. Good as new. Good as ever.", 3.6, BRANNOC_COL)

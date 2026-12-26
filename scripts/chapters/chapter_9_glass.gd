@@ -3,6 +3,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const Street = preload("res://scripts/chapters/glass_street.gd")
 const Windows = preload("res://scripts/chapters/glass_windows.gd")
+const Checkpoint = preload("res://scripts/chapters/glass_checkpoint.gd")
 const PARTS = {
 	"clinic": preload("res://scripts/chapters/glass_clinic.gd"),
 	"rail": preload("res://scripts/chapters/glass_rail.gd"),
@@ -20,7 +21,11 @@ const BREACH_REACH := 2.6
 
 
 static func default_state() -> Dictionary:
-	return {"clinic_done": false, "rail_done": false, "crown_done": false, "blackout": 0.0, "recharge": 0.0}
+	return {
+		"clinic_done": false, "rail_done": false, "crown_done": false,
+		"blackout": 0.0, "recharge": 0.0,
+		"papers_route": "", "papers_suspect": false, "papers_parcel": false,
+	}
 
 
 static func build(game, st: Dictionary):
@@ -83,6 +88,7 @@ static func build(game, st: Dictionary):
 	Windows.build(game, root, root.get_meta("parish"))
 	for part in PARTS.values():
 		part.build(game, root, st)
+	Checkpoint.build(game, root, st)
 	if not "parish_arrival" in game.story_flags:
 		(
 			game
@@ -170,6 +176,7 @@ static func step(game, st: Dictionary, delta: float):
 	Street.step(game, st, delta, mode)
 	for part in PARTS.values():
 		part.step(game, st, delta, mode)
+	Checkpoint.step(game, st, delta, mode)
 	record(game, st)
 	_sync_breach_gate(game, st)
 
@@ -239,6 +246,9 @@ static func interact(game, use := false) -> String:
 			if use:
 				record(game, st)
 			return answer
+	var papers: String = Checkpoint.interact(game, use)
+	if not papers.is_empty():
+		return papers
 	return ""
 
 
