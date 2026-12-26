@@ -401,7 +401,7 @@ static func _testimony(game, st: Dictionary, rt: Dictionary, w: String, first: b
 		"widow":
 			var hesk := _hesk(game)
 			if hesk == Hesk.PUBLIC:
-				_say(game, rt, "MARA HESK", "The Register struck my Pip out loud. Out loud. So I bought a ticket north to ask for him back.", 4.8, WITNESS_COL)
+				_say(game, rt, "MARA HESK", "The Register struck my Pip out loud. Out loud. So I bought a ticket north to ask for her back.", 4.8, WITNESS_COL)
 			elif hesk == Hesk.PRIVATE:
 				_say(game, rt, "THE MOTHER", "Our name's in a hand only Merrow reads. The Conductor couldn't read it. He let us on anyway.", 4.8, WITNESS_COL)
 			else:
@@ -410,7 +410,7 @@ static func _testimony(game, st: Dictionary, rt: Dictionary, w: String, first: b
 			if first:
 				var body := "A mother and her daughter in the front pew, tickets pinned to their coats the way you'd pin a name on a parcel. The families in the passenger car all came for the same reason: ride north and the debt is paid. Nobody told them how."
 				if hesk == Hesk.PUBLIC:
-					body += " She's a Hesk. The Register struck Pip's line out loud, and she heard it, and she came."
+					body += " She's a Hesk. I knew the little crescent on her palm. The rim of her vessel in the Kiln had the same dent. She caught me looking and closed her hand."
 				game._story_event("engine_widow", "THE MOTHER'S TESTIMONY", body, "THE FAMILIES  •  JOURNAL")
 				_caelen(game, rt, "It's alive. ...I'll find out what that means before you get there.",
 					"He crouched and put his ear to the deck with her. Then he looked at the firebox.")

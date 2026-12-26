@@ -386,6 +386,7 @@ func _run() -> void:
 	var s := _journal("verdict_seal")
 	_check(s.contains("Stand-Down") and s.contains("Signing what isn't yours") and s.contains("nobody to call it a signal"), "blind seal ending missing")
 	_check(s.contains("Mara Hesk") and s.contains("escapement"), "seal hesk/house lines missing")
+	_check(s.contains("her daughter"), "Mara is searching for the girl Anna named in the Kiln")
 	_check(_journal("verdict_north").contains("tore it"), "seal XVI seed missing")
 	_check(V.runtime(game).order.visible and not V.runtime(game).scroll.visible and V.runtime(game).ash_light.visible, "seal visuals wrong")
 	_check(V.runtime(game).dock_gate.rotation.y < -1.0, "dock gate should stand open")

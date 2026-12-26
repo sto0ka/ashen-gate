@@ -438,8 +438,8 @@ static func _hear_dock(game, st: Dictionary, rt: Dictionary) -> void:
 	_say(game, rt, "ORLA DACE", "Don't look at me like that, lockman. I'd do it again. The girl's called Ama. Lungs on her.", 4.6, ORLA_COL)
 	_say(game, rt, "JOSS", "She only did the lamps. I only held the ladder.", 3.4, JOSS_COL)
 	if hesk == Hesk.PUBLIC:
-		body += " At the end of the bench, Mara Hesk. She asked for her son out loud after the bell, in the street, and the City heard her. The board says DISTURBING THE CURFEW."
-		_say(game, rt, "MARA HESK", "I asked for my son out loud after the bell. That's all. That's what I did.", 4.4, HESK_COL)
+		body += " At the end of the bench, Mara Hesk. She asked for her daughter out loud after the bell, in the street, and the City heard her. The board says DISTURBING THE CURFEW."
+		_say(game, rt, "MARA HESK", "I asked for my daughter out loud after the bell. That's all. That's what I did.", 4.4, HESK_COL)
 	elif hesk == Hesk.PRIVATE:
 		body += " At the end of the bench a woman who has given her name to nobody. The clerk has chalked UNKNOWN and moved on."
 		_say(game, rt, "ORLA DACE", "That one won't give her name. Good for her.", 3.4, ORLA_COL)
@@ -484,7 +484,7 @@ static func _rusk(game, st: Dictionary, rt: Dictionary, first: bool) -> void:
 	_say(game, rt, "MAGISTRATE RUSK", "I don't hate her. I've known Orla Dace thirty years. She lit my street.", 4.2, WATCH_COL)
 	_say(game, rt, "MAGISTRATE RUSK", "The Expedition goes north at dawn and it needs hands. Find me a better law and I'll sign it.", 4.6, WATCH_COL)
 	if hesk == Hesk.PUBLIC:
-		_say(game, rt, "MAGISTRATE RUSK", "Mara Hesk shouts for her son every night. One night it's the Hollow that hears her.", 4.6, WATCH_COL)
+		_say(game, rt, "MAGISTRATE RUSK", "Mara Hesk shouts for her daughter every night. One night it's the Hollow that hears her.", 4.6, WATCH_COL)
 	if not first:
 		return
 	var body := "Assessor Rusk, who kept the sight lease at the foot of the eye-bank, is Magistrate of the Sweep now. He isn't cruel. That's the worst of it. He counts the dead, every night, in a ledger, and the ledger is why the City lives like this."
@@ -565,7 +565,7 @@ static func _complete(game, st: Dictionary, rt: Dictionary, choice: String) -> v
 		else:
 			body += " The eyes will go on watching. There's nobody at the other end of them now."
 		if hesk == Hesk.PUBLIC:
-			body += " Mara Hesk was first out of the dock. She went straight up the north road, asking every soldier she passed about her son."
+			body += " Mara Hesk was first out of the dock. She went straight up the north road, asking every soldier she passed about her daughter."
 		elif hesk == Hesk.PRIVATE:
 			body += " The woman with no name was gone before the clerk looked up."
 		_say(game, rt, "MAGISTRATE RUSK", "When the Hollow walks in through your open gate, you count them. I'm done counting.", 4.6, WATCH_COL)

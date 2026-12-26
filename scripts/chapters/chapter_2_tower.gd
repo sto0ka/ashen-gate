@@ -1,5 +1,6 @@
 extends RefCounted
 
+const FalseBell = preload("res://scripts/chapters/tower_false_bell.gd")
 const Bonaval = preload("res://scripts/chapters/bonaval.gd")
 const Crossing = preload("res://scripts/chapters/porters_crossing.gd")
 const Stillhouse = preload("res://scripts/chapters/stillhouse.gd")
@@ -73,6 +74,7 @@ static func build(game, st: Dictionary) -> void:
 	_belfry(game, root)
 	Crossing.build(game, root, st)
 	Bonaval.build(game, root, st)
+	FalseBell.build(game, root, st)
 	# Keep the eastern skyline outside Bonaval's apses and singers' walk.
 	var skyline := L.add_far_landmarks(game, root, Vector3(0, 0, 77), {"keep": false, "bell": false})
 	skyline.get_node("upper_city").position.x += 18.0
@@ -1041,8 +1043,8 @@ static func _spawn_lift_ambush(game, group: String) -> void:
 		game._enemy(Vector3(11.05, 3.75, -3.0), false, "tower_liftamb_aco_d", false, "acolyte")
 
 static func _spawn_choir(game) -> void:
-	game._enemy(Vector3(-1.5, 6, -26.75), true, "tower_choir_exec", false, "executioner")
-	game._enemy(Vector3(2.0, 6, -27.05), false, "tower_choir_stalker", false, "stalker")
+	game._enemy(Vector3(4.4, 6, -26.0), true, "tower_choir_exec", false, "executioner")
+	game._enemy(Vector3(-4.4, 6, -25.6), false, "tower_choir_stalker", false, "stalker")
 
 static func _spawn_warden(game) -> void:
 	if not is_instance_valid(game.boss):

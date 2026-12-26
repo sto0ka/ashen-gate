@@ -16,6 +16,7 @@ const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const CombatSystems = preload("res://scripts/combat_systems.gd")
 const EnemyAI = preload("res://scripts/enemy_ai.gd")
 const StoryDirector = preload("res://scripts/story_director.gd")
+const CourtTension = preload("res://scripts/chapters/court_tension.gd")
 const HeskVigil = preload("res://scripts/hesk_vigil.gd")
 const Survey = preload("res://scripts/survey.gd")
 const NavigationGuide = preload("res://scripts/navigation.gd")
@@ -1814,10 +1815,13 @@ func _physics_process(delta: float) -> void:
 	# Adaptive combat audio crossfade
 	if is_instance_valid(audio_3d):
 		var in_combat := false
-		for e in enemies:
-			if is_instance_valid(e) and e.global_position.distance_to(player.global_position) < 20.0:
-				in_combat = true
-				break
+		if chapter_id == "ch1_court":
+			in_combat = CourtTension.step(self, delta)
+		else:
+			for e in enemies:
+				if is_instance_valid(e) and e.global_position.distance_to(player.global_position) < 20.0:
+					in_combat = true
+					break
 		if chapter_id == "ch6_register":
 			var room: Dictionary = level_root.get_meta("register")
 			in_combat = not _state().press_done and player.position.z < 31 and (in_combat or room.combat > 0 or player.position.z < -32)
@@ -2107,6 +2111,7 @@ func _update_puzzles(delta: float) -> void:
 
 	# --- CHAPTER II: Cogwheel + Moving Lift Set-Piece + PinJoint Pendulum + Ward Beams ---
 	elif chapter_id == "ch2_tower":
+		ChapterTower.FalseBell.step(self, st, delta)
 		if is_instance_valid(tower_gear) and not st.get("gear_frozen", false):
 			tower_gear.rotation.x += delta * 2.2
 		if not moving_lift.is_empty():
@@ -2466,6 +2471,13 @@ func _refresh_aegis_hud() -> void:
 	labels.aegis.modulate = color
 	labels.aegis.text = caption
 
+func _act_one_interaction(use := false) -> String:
+	match chapter_id:
+		"ch1_court": return ChapterCourt.interact(self, use)
+		"ch2_tower": return ChapterTower.FalseBell.interact(self, use)
+		"ch3_kiln": return ChapterKiln.Impressions.interact(self, use)
+	return ""
+
 func _update_prompt() -> void:
 	labels.prompt.text = ""
 	if unpick_tumblers == 3 or _find_unpick_lock() != null:
@@ -2476,6 +2488,9 @@ func _update_prompt() -> void:
 		if is_instance_valid(font) and player.position.distance_to(font.position + Vector3(0, 1.0, 0)) < 2.6:
 			labels.prompt.text = "[ E ] REFILL FLASKS & MANA AT ALCHEMICAL FONT"
 			return
+	labels.prompt.text = _act_one_interaction()
+	if not labels.prompt.text.is_empty():
+		return
 	labels.prompt.text = Echoes.interact(self)
 	if not labels.prompt.text.is_empty():
 		return
@@ -3861,6 +3876,10 @@ func _use_target() -> void:
 			_refresh_hud_numbers()
 			narrative.show_style_banner("FLASKS & MANA RESTORED", Color("70d7df"))
 			return
+	if not _act_one_interaction().is_empty():
+		unpick_held = false
+		_act_one_interaction(true)
+		return
 	if not Echoes.interact(self, true).is_empty():
 		return
 	if chapter_id == "ch3_kiln" and ChapterKiln.can_speak_at_edge(self):

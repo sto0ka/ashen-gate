@@ -1,5 +1,7 @@
 # ASHEN GATE — ACT I: Master Story Script & Level Redesign Blueprint
 
+> **Staging update.** The script below records the earlier draft. In the playable opening Ware’s lantern is reachable from 7.9 to 18.4 seconds into the fracture. Torin gives directions five seconds into the camp scene. See the [Act I playtest](ACT_I_PLAYTEST.md) for the current branches.
+
 > **Playable additions.** See [The Stillhouse](../README.md#the-stillhouse), [The Blind Post](../README.md#the-blind-post) and [The Fourth Candle](../README.md#the-fourth-candle) for the optional routes added after this blueprint. None gates the main story.
 
 > **Scope.** Chapters I–III of Act I: *The Sunken Court*, *The Bell Tower*, *The Kiln of Ash*. The act ends on the cliffhanger into Chapter IV, *The Hollow Beyond*.

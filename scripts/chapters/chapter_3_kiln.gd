@@ -26,6 +26,7 @@ const L = preload("res://scripts/level_builder.gd")
 const SD = preload("res://scripts/story_director.gd")
 const Visuals = preload("res://scripts/visuals.gd")
 const Works = preload("res://scripts/chapters/kiln_works.gd")
+const Impressions = preload("res://scripts/chapters/kiln_impressions.gd")
 
 const CHAPTER_ID := "ch3_kiln"
 const RIM_Y := 6.0
@@ -219,6 +220,7 @@ static func build(game, st: Dictionary) -> void:
 	_great_gate(game, root, st)
 	_hollow_beyond(game, root, st)
 	Post.build(game, root, root.get_meta("hollow_beyond"))
+	Impressions.build(game, root)
 	_seraphina(game, root, st, sd)
 	L.add_far_landmarks(game, root, Vector3(0, 60.0, 143.6), {"keep": false, "bell": false})
 	if st.gauntlet_triggered:
@@ -2031,6 +2033,7 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 	# --- Z5 tempering & confession --------------------------------------------
 	var hesk := _hesk_planks_read(game)
 	var pause := 3.5 if hesk else 0.0
+	var unproven := func() -> bool: return not Impressions.found_first(game)
 	var temper_streams: Array = []
 	for id: String in ["rack_w1", "rack_w2", "rack_e1", "rack_e2"]:
 		temper_streams.append(_b("names_" + id, 2.2, "name_stream", "", {"from": id, "to": "key_spout", "duration": 2.0}))
@@ -2044,8 +2047,8 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 		_commit("cooling", 4.5, "kiln/temper_hot_key"),
 		_b("come_close", 5.0, "walk_to", ser, {"mark": "trough_west", "speed": "walk"}),
 		_v(5.0, "c3.ser.20", ser), _v(6.9, "c3.ser.21", ser), _v(11.4, "c3.ser.22", ser), _v(15.3, "c3.ser.23", ser),
-		_v(20.4, "c3.ser.24a", ser, {"flag": "read_tithe_roll"}), _v(20.45, "c3.ser.24b", ser, {"not_flag": "read_tithe_roll"}),
-		_v(23.8, "c3.ser.24c", ser, {"when": func() -> bool: return hesk}),
+		_v(20.4, "c3.ser.24a", ser, {"flag": "read_tithe_roll", "when": unproven}), _v(20.45, "c3.ser.24b", ser, {"not_flag": "read_tithe_roll", "when": unproven}),
+		_v(23.8, "c3.ser.24c", ser, {"when": func() -> bool: return hesk and unproven.call()}),
 		_v(23.8 + pause, "c3.ser.25", ser),
 		_v(29.1 + pause, "c3.ser.26a", ser, {"flag": "ilse_heard"}), _v(29.15 + pause, "c3.ser.26b", ser, {"not_flag": "ilse_heard"}),
 		_v(32.4 + pause, "c3.ser.27", ser), _v(36.9 + pause, "c3.ser.28", ser),
@@ -2054,6 +2057,8 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 			"body": "Seraphina compiled the Tithe Roll. She struck her sister Ilse from the first page and wrote in the Hesk family to keep the count. Ilse went down anyway and was hand-poured as a witness."}}),
 	]
 	temper_beats.append_array(temper_streams)
+	temper_beats.append_array(Impressions.confession_beats(game, hesk))
+	Impressions.register_story(sd)
 	sd.call("register_sequence", {"id": SEQ_TEMPER, "once": true, "deadline": 50.0,
 		"when": can_temper, "reconcile": temper_reconcile,
 		"beats": temper_beats})
@@ -2697,6 +2702,7 @@ static func _drive(game, root: Node3D, st: Dictionary, mem: Dictionary) -> void:
 		_mark_tithe_read(game, st)
 	if not bool(st.ilse_heard) and sd == null and game.story_flags.has("inscription_a_vessel,_half-poured"):
 		st.ilse_heard = true
+	Impressions.step(game, dt)
 	_cart_impacts(game)
 	_drive_ladle(game, root, st, mem, sd, now)
 	if _rose(mem, "colossus_dead", st):

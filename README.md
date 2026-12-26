@@ -94,6 +94,8 @@ Three connected chapters follow Caelen from the flooded Court to the Great Ashen
 
 ### Chapter I — The Sunken Court
 
+Listen to the chain before each toll. When Ware calls out, look at the lantern cradle on your side of the bar. What you do there can help you read the machinery in the Ossuary. When you come back with the crank, stop by Torin’s camp before heading to the gearbox.
+
 Meet Brother Torin and Archivist Seraphina at the Gatehouse. Raise the water in the **West Cistern** to ride the rafts, then listen for Keeper Avun in the **East Ossuary**. He hunts by sound. Hold **Ctrl** to move quietly and soften short landings. Try breaking an urn across a partition. Avun can follow a crash through an archway, leaving you a window to slip past. Give him room even when he’s distracted.
 
 For a view over the fighting, take the east stair above the fountain and follow the **Guild Aqueduct Walk** west to the Cistern. Cut a brazier’s chain to drop fire on the enemies below. On the lower route, the Tide-Lock Culvert has two ways past each gate. Listen for running water and look for brass fittings. Inside the Ossuary, a bell cord can draw Avun away.
@@ -113,6 +115,8 @@ Back at camp, listen for Torin to ask about a skipping rhyme. Approach his slate
 | ![East Ossuary](assets/ch1_east_ossuary.png) | ![Court of Seals](assets/ch1_basin_portcullis.png) |
 
 ### Chapter II — The Bell Tower
+
+Two bells keep different time in the Choir Loft. Watch their chains, then use **E** to wedge a clapper. The hunter follows the bell that still rings. You can move the wedge if the stairs get crowded.
 
 In the west gallery, watch the shield guard and listen for the hunter behind the Moon-Clock. A thrown object can draw the hunter away from the opening. Mana crystals and flasks stay where they are if you’re already full. [Combat playtest route](docs/THINKING_ENEMY.md)
 
@@ -175,6 +179,8 @@ The spiral stair has a separate entrance outside, just west of the south portal.
 ![View down the nave between the choir stalls toward the high altar](assets/gallery/monastery-west.png)
 
 ### Chapter III — The Kiln of Ash
+
+In the undercroft, stand beside the brass handprints and press **E** to slide one over the other. Step between them to take an impression. Bring it to Seraphina before the pour if you want to hear what she makes of it.
 
 From the aqueduct valve, watch the **Charging Bridge** lower. Climb the stokers’ stair and cross above the hall for a one-way descent into the Smeltery via the hopper. A hiss warns of the trip-hammer’s stroke. Time the ore cart between blows, freeze the governor for a few seconds, or follow the pipe to the steam main.
 

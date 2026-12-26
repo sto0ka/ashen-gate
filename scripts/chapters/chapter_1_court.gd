@@ -25,6 +25,9 @@ const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const Meshes3D = preload("res://scripts/meshes_3d.gd")
 const SD = preload("res://scripts/story_director.gd")
 const CourtArchitecture = preload("res://scripts/chapters/court_architecture.gd")
+const Ware = preload("res://scripts/chapters/court_ware.gd")
+const Seats = preload("res://scripts/chapters/court_seats.gd")
+const Promise = preload("res://scripts/chapters/court_promise.gd")
 const CourtRoutes = preload("res://scripts/chapters/court_routes.gd")
 
 const SEQ := "ch1_court/"
@@ -143,6 +146,7 @@ static func default_state() -> Dictionary:
 		"gate_open": false, "gatehouse_open": false, "has_lever": false, "lever_inserted": false,
 		"cage_dropped": false, "shortcut_open": false, "ambush_done": false, "cistern_raised": false,
 		# Act I script §3.9.
+		"ware_outcome": "unseen", "jammed_seat": 0, "camp_briefed": false,
 		"coldopen_done": false, "fractured": false, "outer_arch_collapsed": false,
 		"torin_stage": 0, "torin_mark": "wicket", "torin_hollowed": false,
 		"seraphina_mark": "gatehouse_grate",
@@ -159,9 +163,16 @@ static func default_state() -> Dictionary:
 	}
 
 
+# The route is known as soon as Torin gives directions, even if the player
+# leaves before his promise. Older saves only have the sequence marker.
+static func needs_camp(st: Dictionary) -> bool:
+	if st.get("camp_briefed", false) or st.get("has_lever", false) or st.get("lever_inserted", false) or int(st.get("siege_stage", 0)) > 0:
+		return false
+	return not _world(st).get("completed_sequences", {}).has(SEQ + "torin_camp")
+
+
 ## Live objective copy for the HUD; main.gd's `_objective()` should use it in ch1.
 static func objective_text(st: Dictionary) -> String:
-	var done: Dictionary = _world(st).get("completed_sequences", {})
 	if bool(st.get("gate_open", false)):
 		return "ENTER THE BELL KEEP" if bool(st.get("keep_doors_open", false)) else "CROSS THE BELL CAUSEWAY"
 	if int(st.get("siege_stage", 0)) > 0:
@@ -170,7 +181,7 @@ static func objective_text(st: Dictionary) -> String:
 		return "FOLLOW THE LANTERN TO THE GATEHOUSE"
 	if not bool(st.get("coldopen_done", false)):
 		return "SURVIVE THE BREACH"
-	if not done.has(SEQ + "torin_camp"):
+	if needs_camp(st):
 		return "FOLLOW TORIN TO THE CLOISTER CAMP"
 	if bool(st.get("lever_inserted", false)):
 		if not bool(st.get("cistern_raised", false)):
@@ -187,7 +198,7 @@ static func objective_target(st: Dictionary) -> Variant:
 		return Vector3(0, 0, -44)
 	if not bool(st.get("coldopen_done", false)):
 		return Vector3(0, 0, 33.6)
-	if not _world(st).get("completed_sequences", {}).has(SEQ + "torin_camp"):
+	if needs_camp(st):
 		return Vector3(6.2, 0, 25.6)
 	if not bool(st.get("has_lever", false)):
 		return Vector3(22, -0.7, -13.1)
@@ -352,6 +363,8 @@ static func build(game, st: Dictionary) -> void:
 	CourtArchitecture.build_all(game, root)
 	CourtRoutes.build_all(game, root, st, ctx)
 	_actors(game, root, st, ctx, d)
+	for scene in [Ware, Seats, Promise]:
+		scene.build(game, root, st, ctx)
 	if d != null:
 		_register_story(game, root, st, ctx, d, landmarks)
 	else:
@@ -1061,7 +1074,7 @@ static func _watchmens_rest(game, root: Node3D, st: Dictionary, ctx: Dictionary)
 		var helm := _sphere(holder, "watchman_helm", Vector3(0.0, 0.12, -0.55), 0.17, m.iron)
 		helm.scale = Vector3(1, 0.7, 1.1)
 		holder.set_meta("corpse", corpse)
-		if (i == 1 or i == 4) and bool(st.has_lever):
+		if (i == 1 or i == 4) and bool(st.has_lever) and not Seats.jammed(st, i + 1):
 			corpse.visible = false
 	# Halberds leaned together like an unlit campfire.
 	for k in 4:
@@ -1753,6 +1766,12 @@ static func _register_commits(game, st: Dictionary, ctx: Dictionary, d: SD) -> v
 	d.register_commit("court_checkpoint", func(p: Variant) -> void: _checkpoint(game, p))
 	d.register_commit("court_spawn", func(ids: Variant) -> void: _spawn_list(game, st, ids))
 	d.register_commit("court_fracture_begin", func() -> void: _on_fracture_begin(game, st, ctx))
+	d.register_commit("court_directions", func() -> void:
+		st.camp_briefed = true
+		_set_objective(game, objective_text(st))
+	)
+	d.register_commit("court_ware_offer", func() -> void: Ware.offer(game, st, ctx))
+	d.register_commit("court_ware_close", func() -> void: Ware.close(game, st, ctx))
 	d.register_commit("court_guard_run", func() -> void: _on_guard_run(ctx))
 	d.register_commit("court_bar_raised", func() -> void: _on_bar_raised(game, st, ctx))
 	d.register_commit("court_try_outer_collapse", func() -> void: ctx.collapse_wait = 0.0)
@@ -1767,6 +1786,10 @@ static func _register_commits(game, st: Dictionary, ctx: Dictionary, d: SD) -> v
 	d.register_commit("court_risen", func() -> void: _on_risen(game, st))
 	d.register_commit("court_cistern_left", func() -> void: _on_cistern_left(st, ctx))
 	d.register_commit("court_blackout_begin", func() -> void: _on_blackout_begin(game, st))
+	d.register_commit("court_seat_warning", func(seat: int) -> void:
+		if not Seats.jammed(st, seat):
+			game._sound_at("hollow_rise", WATCHMAN_SEATS[seat - 1], 0.9 if seat == 5 else 1.0)
+	)
 	d.register_commit("court_watchmen_rise", func() -> void: _on_watchmen_rise(game, st, ctx))
 	d.register_commit("court_siege_ratchet", func() -> void: _on_siege_ratchet(game, st, ctx, d))
 	d.register_commit("court_siege_stage", func(stage: Variant) -> void: _siege_stage(game, st, ctx, int(stage)))
@@ -1838,6 +1861,10 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 	var cistern_ready := func() -> bool: return bool(st.coldopen_done) and d.get_actor("seraphina_cistern") != null and not bool(_world(st).get("seraphina_cistern_left", false))
 	var fracture_reconcile := func() -> void: _reconcile_fracture(st, ctx)
 	var hollow_reconcile := func() -> void: _on_torin_hollowed_state(st)
+	var ware_is := func(outcome: String) -> bool: return str(st.get("ware_outcome", "unseen")) == outcome
+	var ware_passed := func() -> bool: return ware_is.call("passed")
+	var ware_braced := func() -> bool: return ware_is.call("braced")
+	var ware_waiting := func() -> bool: return not ware_passed.call() and not ware_braced.call()
 	# ---- Cold open: "The Night the Bell Cracked" -----------------------------
 	_seq(d, "coldopen_arrival", [
 		_b("lull_loop", 0.0, "chain", "", {"sequence": SEQ + "lull_loop"}),
@@ -1852,14 +1879,13 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 	_seq(d, "torin_hail", [
 		_a("look", 0.0, "look_at", "torin", {"at": "$player", "duration": 1.2}),
 		_a("raise", 0.1, "gesture", "torin", {"name": "lantern_raise", "duration": 1.4}),
-		_say("c1.tor.01", 0.2, "torin", "Hold there! Lantern up— show your face!", 2.6, "torin"),
-		_say("c1.tor.02", 2.9, "torin", "...Guild coat. Ward-iron at the belt.", 2.8, "torin"),
-		_say("c1.tor.03", 5.8, "torin", "You're him. The lock-smith. Gods, she said you'd come.", 3.4, "torin"),
-		_say("c1.tor.04", 9.3, "torin", "Brother Torin, Bell-Watch. What's left of it. In, quick-like.", 3.6, "torin"),
-		_a("limp_to_grate", 9.6, "walk_to", "torin", {"mark": "torin_grate", "speed": "limp"}),
-		_a("glance_back", 11.4, "look_at", "torin", {"at": "$player", "duration": 0.7}),
-		_say("c1.tor.05", 13.0, "torin", "She barred herself in the cell-house three nights back. Says the bell's ringing flat.", 4.4, "torin"),
-		_commit("torin_mark", 13.0, "court_torin_mark", "grate"),
+		_say("c1.tor.01", 0.2, "torin", "Hold there! Lantern up— show your face!", 2.2, "torin"),
+		_say("c1.tor.03", 2.6, "torin", "Guild coat. You're him. The lock-smith. Gods, she said you'd come.", 3.4, "torin"),
+		_say("c1.tor.04", 6.2, "torin", "Torin, Bell-Watch. What's left of it. In, quick-like.", 2.8, "torin"),
+		_a("limp_to_grate", 6.4, "walk_to", "torin", {"mark": "torin_grate", "speed": "limp"}),
+		_a("glance_back", 8.2, "look_at", "torin", {"at": "$player", "duration": 0.7}),
+		_say("c1.tor.05", 9.2, "torin", "Three nights she's barred herself in. Says the bell's ringing flat.", 3.4, "torin"),
+		_commit("torin_mark", 9.8, "court_torin_mark", "grate"),
 	], {"when": not_fractured})
 	_seq(d, "gatehouse_meeting", [
 		_b("lull_rephase", 0.0, "stop_loop", "", {"loop_id": "court_lull"}),
@@ -1868,9 +1894,14 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_say("c1.ser.01", 0.6, "seraphina", "Caelen.", 1.6, "seraphina"),
 		_say("c1.ser.02", 2.4, "seraphina", "Entry: the exile returns. Three days after the writ.", 3.2, "seraphina"),
 		_say("c1.ser.03", 5.8, "seraphina", "Don't. I know what you'd say.", 2.4, "seraphina"),
-		_say("c1.ser.04", 8.4, "seraphina", "Listen to the Lull. Count it with me.", 2.8, "seraphina"),
+		_say("c1.ser.04", 8.2, "seraphina", "Listen to the Lull. The chain, then the bell. Count with me.", 2.8, "seraphina"),
+		# The bar chain takes the strain before every honest toll. The third gives no such warning.
+		_b("chain_one", 11.0, "foley", "gatehouse_bar", {"sound": "chain_strain"}),
+		_b("chain_one_dust", 11.1, "dust", "", {"pos": Vector3(0, 3.7, 30.3), "dir": Vector3.DOWN, "kind": "stone"}),
 		_toll("lull_counted", 11.6, "lull", {"period": 8.0, "loop_id": "court_lull", "shake": false}),
 		_say("c1.ser.05", 11.7, "seraphina", "One...", 1.4, "seraphina"),
+		_b("chain_two", 19.0, "foley", "gatehouse_bar", {"sound": "chain_strain"}),
+		_b("chain_two_dust", 19.1, "dust", "", {"pos": Vector3(0, 3.7, 30.3), "dir": Vector3.DOWN, "kind": "stone"}),
 		_say("c1.ser.06", 19.6, "seraphina", "Two...", 1.4, "seraphina"),
 		_b("third_comes_early", 22.7, "chain", "", {"sequence": SEQ + "gatehouse_fracture"}),
 		_journal(1.0, "story_ch1_meeting", "THE ARCHIVIST BEHIND THE GRATE",
@@ -1881,6 +1912,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_toll("crack_toll", 0.0, "inverted", {"shake_amount": 0.06}),
 		_b("crack_2d", 0.02, "foley", "", {"sound": "bell_crack", "2d": true, "vol_db": -10.0}),
 		_commit("fracture_state", 0.05, "court_fracture_begin"),
+		_b("chain_late", 1.0, "foley", "gatehouse_bar", {"sound": "chain_strain", "pitch": 0.7}),
 		_b("wave", 0.35, "resonance", "court_north_wave_origin", {"radius": 60.0, "speed": 40.0, "strength": 0.10, "color": "b07cff"}),
 		_b("gutter", 1.55, "torch_group", "", {"group": "gatehouse", "scale": 0.15, "duration": 1.2, "flicker": 0.45}),
 		{"id": "fissure", "at": 1.55, "op": "fissure", "target": "inner_arch_z30", "optional": true,
@@ -1889,24 +1921,35 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_a("torin_clutch", 1.6, "gesture", "torin", {"name": "clutch_head", "duration": 1.2}),
 		_b("torin_motes", 1.6, "hollowing_motes", "", {"actor": "torin", "duration": 1.5, "target_dir": "bell_far"}),
 		_a("torin_stage_1", 1.62, "set_hollowing", "torin", {"stage": 1}),
-		_say("c1.ser.07", 1.9, "seraphina", "That's not the Lull.", 1.8, "seraphina"),
+		_say("c1.ser.07", 1.9, "seraphina", "The bell came first. That's not the Lull.", 1.8, "seraphina"),
 		_a("ser_step_back", 1.9, "walk_to", "seraphina", {"mark": "seraphina_step_back", "speed": "walk"}),
 		_say("c1.tor.06", 3.8, "torin", "Oh— what's my mother's... I had it. I had it just now.", 3.2, "torin"),
 		_a("torin_kneel", 3.1, "gesture", "torin", {"name": "kneel", "hold": true}),
 		_commit("guard_show", 6.0, "court_guard_run"),
 		_a("guard_run", 6.0, "walk_to", "bellwatch_guard", {"mark": "guard_bar", "speed": 5.2}),
-		_say("c1.ser.08", 7.1, "seraphina", "That was the Tithe toll. Inverted. It's calling the upper city.", 3.4, "seraphina"),
+		_say("c1.ser.08", 7.1, "seraphina", "The Tithe toll. Inverted.", 1.7, "seraphina"),
 		_b("guard_bangs_1", 7.9, "foley", "", {"sound": "hit", "pos": Vector3(0.8, 1.4, 29.9), "pitch": 0.7}),
+		_commit("ware_offer", 7.9, "court_ware_offer"),
 		_commit("chasers", 8.0, "court_spawn", COLDOPEN_IDS),
 		_b("guard_bangs_2", 9.1, "foley", "", {"sound": "hit", "pos": Vector3(0.8, 1.4, 29.9), "pitch": 0.62}),
+		_b("arch_groan", 8.6, "foley", "gatehouse_outer_arch", {"sound": "timber_groan"}),
+		_b("arch_grit", 8.7, "dust", "", {"pos": Vector3(1.6, 4.4, 36.8), "dir": Vector3.DOWN, "kind": "stone"}),
 		_bark("third_bell", 9.5, "—third bell—", Vector3(0, 1.6, 21.0)),
-		_say("c1.grd.01", 10.6, "guard", "Open the bar! It's taking names— it's TAKING—", 2.6, "bellwatch_guard"),
-		_say("c1.ser.09", 13.3, "seraphina", "If I lift it, they follow him in.", 2.4, "seraphina"),
+		_say("c1.grd.01", 8.9, "guard", "Open the bar! It's taking names— it's TAKING—", 2.2, "bellwatch_guard"),
+		# Ware asks for the lamp, never for a rescue: the arch over the way out is already going.
+		_say("c1.grd.02", 11.2, "guard", "That arch won't hold. Never mind me— the lamp! Take the lamp!", 2.7, "bellwatch_guard", {"when": ware_waiting}),
+		_say("c1.grd.02_passed", 11.2, "guard", "You have it? Good. Don't let it go out.", 2.4, "bellwatch_guard", {"when": ware_passed}),
+		_say("c1.grd.02_braced", 11.2, "guard", "The cradle's holding! Gods— it's holding!", 2.4, "bellwatch_guard", {"when": ware_braced}),
 		_a("ser_to_winch", 13.3, "walk_to", "seraphina", {"mark": "seraphina_winch", "speed": "walk"}),
+		_b("arch_groan_2", 13.4, "foley", "gatehouse_outer_arch", {"sound": "timber_groan", "pitch": 0.8}),
+		_b("arch_grit_2", 13.5, "dust", "", {"pos": Vector3(1.6, 4.4, 36.8), "dir": Vector3.DOWN, "kind": "stone"}),
+		_say("c1.ser.09", 14.0, "seraphina", "If I lift it, they follow him in.", 1.8, "seraphina"),
 		_a("torin_reach", 15.6, "gesture", "torin", {"name": "beckon", "duration": 1.0}),
 		_say("c1.tor.07", 15.8, "torin", "Archivist—!", 1.2, "torin"),
-		_say("c1.ser.10", 17.1, "seraphina", "...Damn the record.", 1.8, "seraphina"),
+		_say("c1.ser.10", 17.1, "seraphina", "...Damn the record.", 1.8, "seraphina", {"when": func() -> bool: return not ware_braced.call()}),
+		_say("c1.ser.10_braced", 17.1, "seraphina", "Your brace will take the weight. ...Damn the record.", 2.4, "seraphina", {"when": ware_braced}),
 		_a("ser_winch", 17.2, "gesture", "seraphina", {"name": "winch", "duration": 1.4}),
+		_commit("ware_close", 18.4, "court_ware_close"),
 		{"id": "lift_bar", "at": 18.6, "op": "move_body", "target": "gatehouse_bar", "optional": true,
 			"args": {"offset": Vector3(0, 4.5, 0), "duration": 0.8, "cue": "lift", "disable_collision": true, "commit": "court_bar_raised"}},
 		_a("guard_flee", 19.4, "walk_to", "bellwatch_guard", {"route": [Vector3(1.6, 0, 33.0)], "mark": "guard_fall", "speed": 5.2}),
@@ -1945,22 +1988,25 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_commit("objective", 13.7, "court_objective", "FOLLOW TORIN TO THE CLOISTER CAMP"),
 		_commit("checkpoint", 14.0, "court_checkpoint", ["court_gatehouse", "Gatehouse"]),
 		_a("torin_glance", 17.0, "look_at", "torin", {"at": "$player", "duration": 0.6}),
+		_say("c1.tor.08_passed", 17.0, "torin", "That's Ware's lamp. Keep it lit, would you?", 3.0, "torin", {"when": ware_passed}),
+		_say("c1.tor.08_braced", 17.0, "torin", "You held it for Ware. I saw. I'll try to keep that.", 3.2, "torin", {"when": ware_braced}),
 		_a("torin_sit", 20.4, "gesture", "torin", {"name": "sit", "hold": true}),
 	], {"deadline": 12.0})
 	# ---- Z2 Cloister -------------------------------------------------------
 	_seq(d, "torin_camp", [
 		_a("look", 0.0, "look_at", "torin", {"at": "$player", "duration": 1.0}),
 		_a("stage_2", 0.1, "set_hollowing", "torin", {"stage": 2}),
-		_say("c1.tor.09", 0.4, "torin", "Sit a moment? No. Guild men never do.", 3.0, "torin"),
-		_a("point_north", 3.5, "gesture", "torin", {"name": "beckon", "duration": 1.2}),
-		_say("c1.tor.10", 3.5, "torin", "Portcullis is the only road to the Keep. Gearbox wants its— the thing. The crank.", 5.0, "torin"),
-		_say("c1.tor.11", 8.6, "torin", "Captain hid the crank in the ossuary. After the third bell. So nobody could... so nobody.", 5.4, "torin"),
-		_say("c1.tor.12", 14.1, "torin", "And the seal-plates want weight. There's an arbalest on the cistern shrine. If the water hasn't— if they haven't...", 6.0, "torin"),
-		_say("c1.tor.13", 20.2, "torin", "I'll be at the gearbox when you've the crank. I'll be there. I'll remember.", 4.6, "torin"),
-		_commit("objective", 24.8, "court_objective", "FIND THE GEARBOX CRANK (OSSUARY) & THE ARBALEST (CISTERN)"),
-		_journal(24.8, "story_ch1_camp", "THE FALLEN CAMP",
+		_say("c1.tor.09", 0.4, "torin", "Sit a moment? No. Guild men never do.", 2.6, "torin"),
+		_a("point_north", 3.2, "gesture", "torin", {"name": "beckon", "duration": 1.2}),
+		_say("c1.tor.10", 3.2, "torin", "Gearbox wants its— the thing. The crank. Captain hid it in the ossuary.", 4.0, "torin"),
+		_commit("objective", 5.0, "court_directions"),
+		_journal(5.0, "story_ch1_camp", "THE FALLEN CAMP",
 			"Torin is losing his nouns. The crank for the portcullis gearbox is hidden in the east ossuary; the arbalest lies on the cistern shrine."),
-		_b("breach_follows", 27.3, "chain", "", {"sequence": SEQ + "cloister_breach"}),
+		_say("c1.tor.12", 7.4, "torin", "And weight for the plates. There's an arbalest on the cistern shrine.", 3.4, "torin"),
+		_a("promise_look", 12.0, "look_at", "torin", {"at": "$player", "duration": 1.2}),
+		_say("c1.tor.13", 12.4, "torin", "I'll be at the gearbox when you've the crank. I'll be there. I'll remember.", 4.4, "torin"),
+		# Nothing is asked of the player here. The promise gets eight quiet seconds before the glass goes.
+		_b("breach_follows", 24.8, "chain", "", {"sequence": SEQ + "cloister_breach"}),
 	], {"when": after_coldopen})
 	_seq(d, "cloister_breach", [
 		{"id": "look_window", "at": 0.0, "op": "await_look", "target": "cloister_breach_window_19", "optional": true, "args": {"cone_deg": 60.0, "timeout": 2.0, "timeout_cue": "glass_burst"}},
@@ -2024,15 +2070,15 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_b("snuff", 0.0, "torch_group", "", {"group": "east_crypt", "scale": 0.0, "duration": 0.08}),
 		_b("wayfinding", 0.0, "torch_group", "", {"group": "crypt_route", "scale": 0.55, "duration": 0.3}),
 		_bark("whisper", 0.3, "—none leave the court—", null, "watchman_seat_2"),
-		_b("stinger_2", 0.7, "foley", "watchman_seat_2", {"sound": "hollow_rise"}),
-		_b("stinger_5", 0.78, "foley", "watchman_seat_5", {"sound": "hollow_rise", "pitch": 0.9}),
+		_commit("stinger_2", 0.7, "court_seat_warning", 2),
+		_commit("stinger_5", 0.78, "court_seat_warning", 5),
 		_b("stinger_avun", 0.85, "foley", "", {"sound": "stalker", "pos": Vector3(25.5, 0.6, -10.0), "vol_db": -9.0}),
 		_commit("rise", 1.2, "court_watchmen_rise"),
 		_commit("reinforcements", 2.0, "court_spawn", ["court_ambush_exec"]),
 		_bark("back_on_quay", 2.05, "—back on the quay—", Vector3(26.5, 0.9, -5.0)),
 		_b("relight", 2.15, "torch_group", "", {"group": "east_crypt", "scale": 0.6, "duration": 3.0, "flicker": 0.5}),
 		_journal(2.2, "story_ch1_watchmen", "WATCHMEN'S REST",
-			"Six of the Bell-Watch sat down together around a lantern while the bell rang. The crank that would have opened the portcullis was hidden among them. Two of them stood up."),
+			"Six of the Bell-Watch sat down together around a lantern while the bell rang. The crank that would have opened the portcullis was hidden among them. I heard iron dragging on stone."),
 	])
 	_seq(d, "torin_relocates", [
 		_a("stand", 0.0, "gesture", "torin", {"name": "stand", "duration": 0.8}),
@@ -2260,6 +2306,8 @@ static func _on_blackout_begin(game, st: Dictionary) -> void:
 
 static func _on_watchmen_rise(game, st: Dictionary, ctx: Dictionary) -> void:
 	for seat: int in [2, 5]:
+		if Seats.jammed(st, seat):
+			continue
 		var holder: Variant = ctx.get("watchman_seat_%d" % seat)
 		if holder is Node3D and is_instance_valid(holder) and (holder as Node3D).has_meta("corpse"):
 			var corpse: Variant = (holder as Node3D).get_meta("corpse")
@@ -2366,6 +2414,14 @@ static func _open_portcullis(game, st: Dictionary, ctx: Dictionary) -> void:
 # =============================================================================
 
 ## Per-physics-frame chapter update; call from main.gd `_update_puzzles()` in ch1.
+static func interact(game, use := false) -> String:
+	for scene in [Ware, Seats, Promise]:
+		var prompt: String = scene.interact(game, use)
+		if not prompt.is_empty():
+			return prompt
+	return ""
+
+
 static func step(game, delta: float) -> void:
 	var root: Variant = game.get("level_root")
 	if not root is Node3D or not is_instance_valid(root) or not (root as Node3D).has_meta("court_ctx"):
@@ -2414,6 +2470,8 @@ static func _tick(game, st: Dictionary, ctx: Dictionary, delta: float) -> void:
 	_tick_winch(game, st, ctx, delta)
 	CourtRoutes.step(game, st, ctx, delta)
 	_tick_npcs(game, st, ctx)
+	for scene in [Ware, Seats, Promise]:
+		scene.step(game, st, ctx, delta)
 	var d := _director(game)
 	if d == null:
 		return
@@ -2709,6 +2767,10 @@ static func _wave_clear(game, ids: Array) -> bool:
 
 
 static func _spawn(game, st: Dictionary, id: String, emerge: bool = false) -> CharacterBody3D:
+	# Both the blackout and reload funnel through here. A pinned watchman
+	# stays seated, without a fabricated kill in the chapter's dead list.
+	if (id == "court_ambush_shr1" and Seats.jammed(st, 2)) or (id == "court_ambush_shr2" and Seats.jammed(st, 5)):
+		return null
 	if not SPAWNS.has(id) or (st.dead as Array).has(id) or _alive(game, id):
 		return null
 	var spec: Array = SPAWNS[id]

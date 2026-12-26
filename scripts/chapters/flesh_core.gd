@@ -490,7 +490,7 @@ static func _assessor(game, st: Dictionary, rt: Dictionary, first: bool) -> void
 	_say(game, rt, "ASSESSOR RUSK", "We doubled the lease. Order costs sight. Don't touch my cable.", 4.2, WATCH_COL)
 	var hesk := _hesk(game)
 	if hesk == Hesk.PUBLIC:
-		_say(game, rt, "ASSESSOR RUSK", "A Mara Hesk has been asking for her son out loud. She's on my list now.", 4.6, WATCH_COL)
+		_say(game, rt, "ASSESSOR RUSK", "A Mara Hesk has been asking for her daughter out loud. She's on my list now.", 4.6, WATCH_COL)
 	if not first:
 		return
 	var body := "The Assessor of the Watch keeps a desk at the foot of the eye-bank, with a ledger, a lamp and a soldier. The City That Watches buys its sight from the Core by the eye and the hour. Since the Hollow rose it has shut its gates and put itself under the Watch, and the Watch sees through these eyes: lamp-posts, doorframes, the backs of shop signs. The lease paid for the Tender's peace and for the hearts of the Line. Nobody asked the Core."

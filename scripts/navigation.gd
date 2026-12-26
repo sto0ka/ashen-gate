@@ -75,8 +75,7 @@ static func _go(text: String, target: Vector3) -> Dictionary:
 
 
 static func _court(game, st: Dictionary) -> Dictionary:
-	var needs_camp: bool = not st.story_world.completed_sequences.has("ch1_court/torin_camp") and not (st.has_lever or st.lever_inserted or st.siege_stage > 0)
-	if st.gate_open or not st.coldopen_done or needs_camp:
+	if st.gate_open or not st.coldopen_done or Court.needs_camp(st):
 		return _go(Court.objective_text(st), Court.objective_target(st))
 	if st.siege_stage > 0:
 		return _go("DEFEND TORIN AT THE GEARBOX", game.switch_node.global_position)
