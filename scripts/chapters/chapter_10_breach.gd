@@ -9,6 +9,7 @@ const L = preload("res://scripts/level_builder.gd")
 
 const ARRIVAL := Vector3(0.0, 0.1, 46.0)
 const Cathedral = preload("res://scripts/chapters/chapter_11_cathedral.gd")
+const Wicket = preload("res://scripts/chapters/breach_wicket.gd")
 const RETURN_EXIT := Vector3(0.0, 0.0, 52.0)
 
 # --- Sable Gate (lower ward, south) ---
@@ -50,6 +51,7 @@ static func default_state() -> Dictionary:
 		"drop_kills": 0,
 		"crush_kills": 0,
 		"ash_kills": 0,
+		"wicket_choice": "",
 	}
 
 
@@ -119,6 +121,7 @@ static func build(game, st: Dictionary) -> void:
 	_build_foundry(game, root, m, st)
 	_build_rampart(game, root, m, st)
 	preload("res://scripts/chapters/breach_watch.gd").build(game, root, m)
+	Wicket.build(game, root, st)
 	_sync_lever_feedback(root, st)
 
 	# Full-width district checkpoints so flanking lanes never bypass saves.
@@ -555,6 +558,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	_update_foundry_purge(game, st, delta)
 	_update_capstone(game, st, delta)
 	_sync_lever_feedback(game.level_root, st)
+	Wicket.step(game, st, delta)
 
 
 static func _complete(game, st: Dictionary, banner: String, kill_kind: String = "capstone") -> void:
@@ -767,7 +771,7 @@ static func _update_capstone(game, st: Dictionary, delta: float) -> void:
 				game._message("THE CAPSTONE MISSED   •   FROST [RMB] CAN HOLD HIM IN THE RING", 3.6)
 	else:
 		var was_hoisting: bool = cap.position.y < CAPSTONE_READY_Y
-		cap.position.y = move_toward(cap.position.y, CAPSTONE.y, delta * 12.0)
+		cap.position.y = move_toward(cap.position.y, CAPSTONE.y, delta * 12.0 * Wicket.hoist_multiplier(st))
 		if was_hoisting and cap.position.y >= CAPSTONE_READY_Y and not cap.get_meta("rehoist_notified", true):
 			cap.set_meta("rehoist_notified", true)
 			game._sound("lever", 1.25)
@@ -897,6 +901,9 @@ static func _lord_in_ring(game) -> bool:
 
 
 static func interact(game, use: bool = false) -> String:
+	var wicket_prompt: String = Wicket.interact(game, use)
+	if not wicket_prompt.is_empty():
+		return wicket_prompt
 	var st: Dictionary = game._state()
 	var p: Vector3 = game.player.position
 	if p.distance_to(Cathedral.BOARD) < 2.6:

@@ -5,6 +5,7 @@ const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
 const Procession = preload("res://scripts/chapters/reach_procession.gd")
 const Field = preload("res://scripts/chapters/reach_field.gd")
 const Terrain = preload("res://scripts/chapters/reach_terrain.gd")
+const EchoCall = preload("res://scripts/chapters/reach_echo_call.gd")
 const PARTS = {
 	"pump": preload("res://scripts/chapters/reach_pump.gd"),
 	"vista": preload("res://scripts/chapters/reach_vista.gd"),
@@ -40,6 +41,7 @@ static func default_state() -> Dictionary:
 		"reed_done": false,
 		"station_done": false,
 		"reach_home": false,
+		"caller_test": "",
 		"quiet": []
 	}
 
@@ -115,6 +117,7 @@ static func build(game, st: Dictionary):
 	Field.build(game, root, st, r)
 	for part in PARTS.values():
 		part.build(game, root, st)
+	EchoCall.build(game, root, st)
 	if not "reach_arrival" in game.story_flags:
 		(
 			game
@@ -185,6 +188,7 @@ static func step(game, st: Dictionary, delta: float):
 	Field.step(game, st, r, delta, sky)
 	for part in PARTS.values():
 		part.step(game, st, delta, sky)
+	EchoCall.step(game, st, delta, sky)
 	var after := [st.coil_done, st.reed_done, st.station_done]
 	if before != after:
 		checkpoint(game, st)
@@ -252,7 +256,7 @@ static func interact(game, use := false) -> String:
 			checkpoint(game, st)
 		if result != "":
 			return result
-	return ""
+	return EchoCall.interact(game, use)
 
 
 static func finish(game, st: Dictionary):

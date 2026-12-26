@@ -8,6 +8,7 @@ const Freight = preload("res://scripts/chapters/iron_freight.gd")
 const Chapel = preload("res://scripts/chapters/iron_engine.gd")
 const Vista = preload("res://scripts/chapters/iron_vista.gd")
 const Sleeper = preload("res://scripts/chapters/iron_sleeper.gd")
+const Heat = preload("res://scripts/chapters/iron_heat.gd")
 const RETURN := Vector3(0,0,33)
 const ARRIVAL := Vector3(0,.08,29)
 const CHECKS := {"freight_done":"Steam restored","engine_done":"The last ticket","engine_stopped":"Hoarfrost Halt"}
@@ -17,6 +18,7 @@ static func default_state() -> Dictionary:
 	var st := {"pipe_primed":false,"iron_speed":1.0,"iron_seen":false,"iron_radio":false}
 	st.merge(Freight.default_state())
 	st.merge(Chapel.default_state())
+	st.merge(Heat.default_state())
 	return st
 
 
@@ -38,6 +40,7 @@ static func build(game,st: Dictionary):
 	Sleeper.build(game,root,st)
 	Freight.build(game,root,st)
 	Chapel.build(game,root,st)
+	Heat.build(game,root,st)
 	Pipe.train(game,st,rt)
 	var shield := StandardMaterial3D.new()
 	shield.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -89,6 +92,7 @@ static func step(game,st: Dictionary,delta: float):
 	st.iron_speed = st.engine_speed
 	Vista.step(game,st,delta)
 	Sleeper.step(game,st,delta)
+	Heat.step(game,st,delta)
 	_sync(game,st,game.level_root.get_meta("iron"))
 
 
@@ -102,8 +106,13 @@ static func interact(game,use := false) -> String:
 	if not pipe_hint.is_empty():
 		return pipe_hint
 	if p.z>=0:
-		return Sleeper.interact(game,use)
+		var sleeper_hint := Sleeper.interact(game,use)
+		if not sleeper_hint.is_empty():
+			return sleeper_hint
+		return Heat.interact(game,use)
 	var hint := Chapel.interact(game,use) if p.z < -30 else Freight.interact(game,use)
+	if hint.is_empty():
+		hint = Heat.interact(game,use)
 	if use:
 		_sync(game,game._state(),game.level_root.get_meta("iron"))
 	return hint

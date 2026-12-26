@@ -34,6 +34,7 @@ extends RefCounted
 ## in `root` metadata under META_KEY with no reference cycles.
 
 const L = preload("res://scripts/level_builder.gd")
+const Slit = preload("res://scripts/chapters/cathedral_slit.gd")
 
 const META_KEY := &"cathedral_works"
 const OWNER_TAG := "cathedral_works"
@@ -704,6 +705,7 @@ static func _activate_seal(game, st: Dictionary, rt: Dictionary) -> void:
 	if bool(st.get("works_done", false)):
 		return
 	st["works_done"] = true
+	Slit.ensure_state(st)
 	_sync_visuals(rt, st)
 	_sound(game, "voltaic", SEAL_POS, 1.0)
 	_sound(game, "bell", SEAL_POS, 1.3)

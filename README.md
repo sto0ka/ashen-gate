@@ -323,7 +323,7 @@ Read Mara’s field note beside the **watch fire**. Beyond the shelter, the road
 
 ![A hunter crossing the wet flats as a wire storm closes in](assets/gallery/reach-storm.png)
 
-Fit both parts downstairs at the **listening station**. The outdoor stair on the east side leads to the glass observation room. The voices you hear depend on whom you brought home from the Relay. Listen through the call before choosing who should hear your reply. The choice is permanent within that save.
+Fit both parts downstairs at the **listening station**. The outdoor stair on the east side leads to the glass observation room. The voices you hear depend on whom you brought home from the Relay. Listen through the call before choosing who should hear your reply. The choice is permanent within that save. Before you reply, compare the two sounders on the east bench. Only one of them has somebody at the other end.
 
 ![Looking south from the observation deck across the road to the city](assets/gallery/reach-horizon.png)
 
@@ -381,7 +381,7 @@ The Night Lift at the south end of the market takes you back to the watch fire a
 
 Follow the wall north through three wards. Each has a checkpoint.
 
-1. **The Sable Gate.** The lower ward is lined with iron spike palisades along both side walls. Hold the gate mouth against the **tide-crowd** (swarm shriekers), kick them into the spikes, or pull the gate chain lever (**E**) to drop the portcullis onto the mob for a crush kill.
+1. **The Sable Gate.** The lower ward is lined with iron spike palisades along both side walls. Hold the gate mouth against the **tide-crowd** (swarm shriekers), kick them into the spikes, or pull the gate chain lever (**E**) to drop the portcullis onto the mob for a crush kill. Once the gate is down and the yard is quiet, listen at the wall east of the arch.
 2. **The Weeping Foundry.** Beyond the gate, fire vents and forge machinery flank the inner wall, guarded by shriekers and shielded **wall-breakers** (executioners). Pull the foundry winch (**E**) to purge the vent lane. You can use it against the guards or slip past them.
 3. **The Last Rampart.** The narrow wall-top opens onto sheer drop-offs into the Hollow on both sides. Kick enemies over the edge, then bait **The Gate-Lord** — a shielded boss — beneath the suspended capstone and pull the capstone lever (**E**) to drop it on him.
 
@@ -415,7 +415,7 @@ Follow the dry passage to the crossing. Watch the diver outside the glass. The t
 Take the districts in either order.
 
 - **West · Pressure Works.** Flood the basin to drive the turbine and raise the raft. For a dry crossing, explore beyond the bulkhead with Voltaic and look for a counterweight pan. The gangplank follows the raft.
-- **East · Gillwrights’ Quarter.** A family is trapped behind a pressure door. Read the tide rhyme beside the bell or search the rooftops for another way in. Ask Fenn how he wants his father remembered.
+- **East · Gillwrights’ Quarter.** A family is trapped behind a pressure door. Read the tide rhyme beside the bell or search the rooftops for another way in. Ask Fenn how he wants his father remembered. The two sides hear each other through the pipes, so the order you take them in changes both.
 
 | The Pressure Works | The Gillwrights’ Quarter |
 | :---: | :---: |
@@ -461,7 +461,7 @@ There’s an extra secret for anyone who takes a detour on the drive. The map co
 
 Walk forward from the rear mirror. The snow and telegraph poles rush by on both sides. Look beyond them for the figures frozen into the gorge.
 
-- **Sleeper.** The stove is cold on the way out. Once steam returns, come back here to warm your hands and recover health. Someone has left a drawing on a blanket.
+- **Sleeper.** The stove is cold on the way out. Once steam returns, come back here to warm your hands and recover health. The brass valve by the north door can send that steam to the sleeper or the engine, as often as you like. The passengers behave differently in the cold. Someone has left a drawing on a blanket.
 - **Freight.** Use **G** to move both coal blocks onto the grate, or read the stoker’s log and turn the three valves with **E**. The side stairs lead to a gallery above the boiler floor.
 - **Engine chapel.** Show the conductor your ticket. Listen to at least two passengers before setting the regulator. Your decision in the House changes how you set it. The last choice takes a second press to confirm.
 
@@ -590,7 +590,7 @@ You can visit the two houses in either order. The reeds bend towards your object
 | --- | --- |
 | ![The village courtyard beyond the reeds](assets/gallery/isle-village.png) | ![The cliff forge above the gorge](assets/gallery/isle-forge.png) |
 
-Carry both halves north to meet the Last Witness. Time three parries with **X**, or step close and offer the halves with **E**. At the cliff stone, stand on the side you want and press **E** twice to confirm. The ferry stays open throughout. Two optional discoveries on the shore road reward a slower walk back.
+Carry both halves north to meet the Last Witness. Time three parries with **X**, or step close and offer the halves with **E**. At the cliff stone, stand on the side you want and press **E** twice to confirm. The ferry stays open throughout. Once the blade is settled, look at the glass on the west side of the cliff, then listen for a bell as you come back to the landing. [Late chapters playtest (spoilers)](docs/LATE_CHAPTERS_PLAYTEST.md) Two optional discoveries on the shore road reward a slower walk back.
 
 [A Reed in Two Hands](tools/isle_score.py) gives the flute a five-note phrase that the strings pick up as the wind rises. The drums follow the same 96-second loop, so the melody keeps its place when a fight starts.
 

@@ -53,6 +53,8 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 		arc.position.y = 1.25
 		arc.rotation.z = .24 * i
 		r.bells.append({"node": f, "p": p, "pulse": 0.})
+		if i == 10 and str(st.get("caller_test", "")) == "cut":
+			f.visible = false
 		if st.quiet.size() <= i:
 			st.quiet.append(0.)
 	# The post road ends in two mail wagons, one still braced against the incline.
@@ -148,7 +150,11 @@ static func step(game, st: Dictionary, r: Dictionary, delta: float, sky: String)
 	for i in r.bells.size():
 		var b: Dictionary = r.bells[i]
 		st.quiet[i] = maxf(0, float(st.quiet[i]) - delta)
-		var off: bool = st.quiet[i] > 0 or (i < WELLS and (grounded or st.coil_done))
+		var off: bool = (
+			st.quiet[i] > 0
+			or (i < WELLS and (grounded or st.coil_done))
+			or (i == 10 and str(st.get("caller_test", "")) == "cut")
+		)
 		b.node.visible = not off
 		if off:
 			continue

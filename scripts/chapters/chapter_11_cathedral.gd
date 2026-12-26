@@ -4,6 +4,7 @@ const Estate = preload("res://scripts/chapters/house_court.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Crossing = preload("res://scripts/chapters/cathedral_crossing.gd")
 const Diver = preload("res://scripts/chapters/cathedral_diver.gd")
+const Slit = preload("res://scripts/chapters/cathedral_slit.gd")
 const PARTS := {
 	"works":preload("res://scripts/chapters/cathedral_works.gd"),
 	"quarter":preload("res://scripts/chapters/cathedral_quarter.gd"),
@@ -20,7 +21,7 @@ const LABELS := {"works_done":"Pressure restored", "quarter_done":"The Gillwrigh
 
 static func default_state() -> Dictionary:
 	return {"descent":0.0, "works_done":false, "quarter_done":false, "cathedral_done":false,
-		"soundings":0, "divers_cache":false}
+		"soundings":0, "divers_cache":false, "wing_first":"", "slit_heard":false}
 
 
 static func _height(st: Dictionary) -> float:
@@ -72,6 +73,7 @@ static func build(game, st: Dictionary):
 		"direction_local":Vector3.FORWARD,"is_open":func():return st.cathedral_done})
 	for part in PARTS.values():
 		part.build(game,root,st)
+	Slit.build(game,root,st)
 	for flag in LABELS:
 		rt[flag] = st.get(flag,false)
 	_sync_gate(st,rt)
@@ -108,6 +110,7 @@ static func _descend(game, st: Dictionary, rt: Dictionary, amount: float):
 
 
 static func _sync_progress(game,st: Dictionary,rt: Dictionary):
+	Slit.ensure_state(st)
 	if not rt.open and _ready_gate(st):
 		_sync_gate(st,rt)
 		game._sound_at("gate_grind",GATE,.8)
@@ -128,6 +131,7 @@ static func step(game,st: Dictionary,delta: float):
 		return
 	for part in PARTS.values():
 		part.step(game,st,delta)
+	Slit.step(game,st,delta)
 	_sync_progress(game,st,rt)
 
 

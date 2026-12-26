@@ -465,10 +465,15 @@ static func _choose(game,st: Dictionary,rt: Dictionary,choice: String):
 	body += _hesk_line(game,choice)
 	game._story_event("isle_end","TWO BLADES",body,"THE ISLE OF TWO BLADES  •  "+("MENDED" if choice=="mend" else "SHARED"))
 	game._sound_at("parry" if choice=="mend" else "bell",SITE+Vector3.UP,.7 if choice=="mend" else .85)
-	# The next road, in story only.
-	var tail := " The steel in my hand did not want company, and I am not sure I do." if choice=="mend" else " Four chairs, then. The others are already arguing over who sits nearest the fire."
-	game._story_event("isle_seed","THE COMPANY HALL","On the crossing back the ferry-keeper gave me a letter that came over on the last boat, sealed with three different waxes. It is from a mainland city that sits in the shadow of a fallen star, where nobody is let through the gates alone: travellers are sworn in at a long hall as companies, and every quarrel there is said to have three ways out and a fourth that nobody has tried. Someone there has heard of the knight who would not drop his road, and of whoever finally took it from him. They want that someone. They ask what company they keep."+tail)
 	_pose(game,st,rt,0.)
+
+
+## The next road, in story only. It waits until the island has finished with him:
+## off the landing hoist (isle_brake), or from the keeper if he goes straight home.
+static func letter(game,st: Dictionary,by_hoist: bool):
+	var lead := "The last one off the hoist had a letter inside her coat, sealed with three different waxes." if by_hoist else "On the crossing back the ferry-keeper gave me a letter that came over on the last boat, sealed with three different waxes."
+	var tail := " The steel in my hand did not want company, and I am not sure I do." if st.get("isle_choice","")=="mend" else " Four chairs, then. The others are already arguing over who sits nearest the fire."
+	game._story_event("isle_seed","THE COMPANY HALL",lead+" It is from a mainland city that sits in the shadow of a fallen star, where nobody is let through the gates alone: travellers are sworn in at a long hall as companies, and every quarrel there is said to have three ways out and a fourth that nobody has tried. Someone there has heard of the knight who would not drop his road, and of whoever finally took it from him. They want that someone. They ask what company they keep."+tail,"A LETTER FROM THE MAINLAND  •  JOURNAL")
 
 
 static func _hesk_line(game,choice: String) -> String:
@@ -486,7 +491,7 @@ static func _hesk_line(game,choice: String) -> String:
 
 
 static func _keeper_text(game,st: Dictionary) -> String:
-	var text := "The ferry-keeper splices rope on an upturned skiff and doesn't stop while they talk. Four crew knots hang on the lantern pole, one for each sailor who went ashore at Reed House in the last blow and hasn't come back. They say the island has quarrelled over that sword since before they were born: the fishers say the smith's girl broke it, the smiths say the fisher's boy did. \"It was both of them,\" they say. \"Takes two hands to break a thing that was made for two.\""
+	var text := "The ferry-keeper splices rope on an upturned skiff and doesn't stop while they talk. Four crew knots hang on the lantern pole, one for each sailor who went ashore at Reed House in the last blow and hasn't come back. They say the island has quarrelled over that sword since before they were born: the fishers say the smith's girl broke it, the smiths say the fisher's boy did. \"It was both of them,\" they say. \"Takes two hands to break a thing that was made for two.\" They say the woman in the ring will fight anyone who watches her hands. \"My mother looked at the ground,\" they say. \"She got a cup of tea.\""
 	if st.get("village_done",false):
 		text += " The knots are gone from the pole. \"Undid them myself,\" they say. \"Felt good.\""
 	match _crown(game):

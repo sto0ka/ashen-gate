@@ -72,6 +72,12 @@ const WHIRL_RECOVER := 1.5
 const STAGGER_PAUSE := 0.15
 const PARRY_STAGGER := 1.8           # >= this stagger is a fresh parry (evaluate_parry)
 const YIELD_TIME := 1.2
+# A blade lowered on purpose: eyes on the ground, nothing swung, close enough to
+# be hit. She answers by lowering hers for as long as he keeps his there.
+const LOWER_PITCH := -0.75
+const RAISE_PITCH := -0.35
+const LOWER_TIME := 1.2
+const LOWER_RANGE := 8.0
 
 # Deterministic rotation (indexed by witness_sequence) so the duel reads the
 # same every visit and the headless test can drive it precisely.
@@ -656,6 +662,9 @@ static func _run_ai(game, boss: CharacterBody3D, st: Dictionary, delta: float) -
 		_pose_rest(boss, delta)
 		return
 
+	if _regard(game, boss, delta):
+		return
+
 	var state := str(boss.get_meta("witness_state", "idle"))
 	var timer := maxf(0.0, float(boss.get_meta("witness_timer", 0.0)) - delta)
 	boss.set_meta("witness_timer", timer)
@@ -680,6 +689,39 @@ static func _run_ai(game, boss: CharacterBody3D, st: Dictionary, delta: float) -
 			boss.set_meta("witness_timer", 0.0)
 		_:
 			boss.set_meta("witness_state", "idle")
+
+
+## True while she is standing with her own blade down because he lowered his.
+## Only from idle: a strike already coming still comes.
+static func _regard(game, boss: CharacterBody3D, delta: float) -> bool:
+	var state := str(boss.get_meta("witness_state", "idle"))
+	var swinging: bool = game.swing_time > 0.0
+	if state == "regard":
+		if swinging or game.pitch > RAISE_PITCH or _flat_dist(boss.global_position, game.player.global_position) > LOWER_RANGE + 2.0:
+			boss.set_meta("witness_state", "idle")
+			boss.set_meta("witness_timer", 0.8)
+			boss.set_meta("witness_lowered", 0.0)
+			return false
+		_telegraphs(boss, false, Vector3.ZERO)
+		_face_toward(boss, game.player.global_position, delta)
+		_move_boss(boss, Vector3.ZERO, delta, 14.0)
+		_sword_to(boss, Vector3(0.0, 0.0, 0.9), delta * 0.4)
+		return true
+	var held := 0.0
+	if state == "idle" and not swinging and game.pitch < LOWER_PITCH and _flat_dist(boss.global_position, game.player.global_position) < LOWER_RANGE:
+		held = float(boss.get_meta("witness_lowered", 0.0)) + delta
+	elif state in ["windup", "hold", "recover"] and not swinging and game.pitch < LOWER_PITCH:
+		held = float(boss.get_meta("witness_lowered", 0.0))
+	boss.set_meta("witness_lowered", held)
+	if held < LOWER_TIME:
+		return false
+	boss.set_meta("witness_state", "regard")
+	boss.set_meta("witness_attack", "")
+	game._message("SHE LOWERS HERS", 2.6)
+	if is_instance_valid(game.narrative) and not bool(boss.get_meta("witness_spoke", false)):
+		boss.set_meta("witness_spoke", true)
+		game.narrative.say(BOSS_NAME, "You're looking at the ground. The others watched my hands. ...Come here, then. Bring them.", 4.6, ASH)
+	return true
 
 
 static func _idle(game, boss: CharacterBody3D, st: Dictionary, delta: float) -> void:

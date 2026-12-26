@@ -36,6 +36,7 @@ extends RefCounted
 ## defaults; runtime refs live in level_root meta &"cathedral_quarter".
 
 const L = preload("res://scripts/level_builder.gd")
+const Slit = preload("res://scripts/chapters/cathedral_slit.gd")
 
 const CHAPTER := "ch11_cathedral"
 const META_KEY := &"cathedral_quarter"
@@ -406,6 +407,8 @@ static func _free_family(game, st: Dictionary, rt: Dictionary) -> void:
 static func _door_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
 	if bool(st.quarter_door_open):
 		return ""
+	if not bool(st.quarter_lever) and Slit.is_slit_open(st):
+		return Slit.listen_at_slit(game, st, rt, use)
 	if use:
 		if bool(st.quarter_lever):
 			_free_family(game, st, rt)
@@ -435,7 +438,8 @@ static func _lever_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> St
 static func _fenn_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
 	if bool(st.quarter_done):
 		if use:
-			_say(game, rt, "FENN GILLWRIGHT", "Go. The cathedral's been waiting seven years for a bell-wright. It can wait out your silence.", 4.2, FENN_COL)
+			if not Slit.fenn_repeat_line(game, st, rt):
+				_say(game, rt, "FENN GILLWRIGHT", "Go. The cathedral's been waiting seven years for a bell-wright. It can wait out your silence.", 4.2, FENN_COL)
 		return "[ E ] SPEAK WITH FENN"
 	if not bool(st.quarter_door_open):
 		if use:
@@ -444,6 +448,7 @@ static func _fenn_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> Str
 	if not bool(st.quarter_asked):
 		if use:
 			st.quarter_asked = true
+			Slit.fenn_slit_reaction(game, st, rt)
 			_say(game, rt, "FENN GILLWRIGHT", "You opened my door, so I'll open yours. The cathedral's lock is a tide-bell, and it only answers to a name — Loras, my father, who drowned tuning it.", 5.4, FENN_COL)
 			_say(game, rt, "FENN GILLWRIGHT", "I can speak the name and wake the drowned choir. Or I can write it, and you can strike it yourself. I saw you don't speak. Neither did my father, at the end.", 5.4, FENN_COL)
 			_caelen(game, rt, "A name you can hold. I know what those weigh.",
@@ -475,6 +480,7 @@ static func _consent(game, st: Dictionary, rt: Dictionary, choice: String) -> vo
 		return
 	st.quarter_done = true
 	st.quarter_choice = choice
+	Slit.ensure_state(st)
 	_sync(st, rt)
 	game._sound_at("bell", BELL + Vector3(0, 1.8, 0), 1.3)
 	game._sound_at("iron_release", DOOR + Vector3(0, 2, 0), 0.9)
@@ -493,6 +499,7 @@ static func _consent(game, st: Dictionary, rt: Dictionary, choice: String) -> vo
 		body += " I carried the bell-tuner's name out of the niche under the wall, so Loras isn't the only one the lock remembers."
 	game._story_event("quarter_consent", "THE DROWNED NAME", body, "CONSENT GIVEN  •  THE CATHEDRAL AWAITS")
 	game._message("THE GILLWRIGHTS GRANT CONSENT  •  RETURN TO THE CROSSING", 4.5)
+	Slit.fenn_consent_works_hint(game, st, rt)
 
 
 # =============================================================================
@@ -514,6 +521,7 @@ static func _ysabel_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> S
 			_say(game, rt, "YSABEL GILLWRIGHT", "The rhyme's on the lockhouse wall. Two of the gills drink, the middle one sleeps.", 4.0, YSABEL_COL)
 		_caelen(game, rt, "A family behind a lock. I know how this ends if we don't open it.",
 			"He's already counting the gills on the north wall, signing two open, one shut.")
+		Slit.ysabel_slit_note(game, st, rt)
 	return "[ E ] SPEAK WITH YSABEL GILLWRIGHT"
 
 

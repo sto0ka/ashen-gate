@@ -9,6 +9,8 @@ const PARTS := {
 	"witness":preload("res://scripts/chapters/isle_witness.gd"),
 	"forge":preload("res://scripts/chapters/isle_forge.gd"),
 	"story":preload("res://scripts/chapters/isle_story.gd"),
+	"brake":preload("res://scripts/chapters/isle_brake.gd"),
+	"answer":preload("res://scripts/chapters/isle_answer.gd"),
 	"vista":preload("res://scripts/chapters/isle_vista.gd"),
 }
 const VILLAGE := Vector3(-14,0,30)
@@ -45,7 +47,7 @@ static func build(game,st: Dictionary):
 	var rt := {"lacquer":game._material(Color("aa3320")),"time":0.0}
 	root.set_meta("isle",rt)
 	L.slab(root,"causeway",Rect2(-14,-32,28,94),0,m.floor)
-	L.box(root,"south_wall",Vector3(0,1.6,61.7),Vector3(28,3.2,.6),m.basalt)
+	# The south sea wall belongs to the landing hoist (isle_brake), which loads through it.
 	for side in [-1,1]:
 		var z := 30 if side<0 else -8
 		for span in [Vector2(-32,z-4),Vector2(z+4,61.4)]:
@@ -253,6 +255,8 @@ static func _fields(root:Node3D,rt:Dictionary,m:Dictionary):
 		var z := rng.randf_range(-29.,56.)
 		var x := rng.randf_range(-13.,13.)
 		if absf(x)<1.8+.5*sin(z*.55) or (x<0 and absf(z-30)<3) or (x>0 and absf(z+8)<3):
+			continue
+		if x < -2.5 and z > 55.5:
 			continue
 		if (x < -6 and absf(z+19)<4) or (x > 7 and absf(z-44)<3) or Vector2(x+4,z-48).length()<2:
 			continue
