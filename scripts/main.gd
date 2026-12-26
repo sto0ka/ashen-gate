@@ -312,101 +312,8 @@ func _setup_materials() -> void:
 	stone_physics_mat.friction = 0.55
 	stone_physics_mat.bounce = 0.14
 
-	var pbr_stone := Visuals.make_pbr_stone_maps(rng, Color("8e9491"), 256)
-	var pbr_dark := Visuals.make_pbr_stone_maps(rng, Color("485457"), 256)
-	var pbr_basalt := Visuals.make_pbr_basalt_maps(rng, 256)
-	var floor_tex: Texture2D = load("res://art/courtyard_floor.png")
-	var floor_nrm := Visuals.make_normal_map(floor_tex, 2.4)
-	var timber_tex := Visuals.make_timber_texture(rng)
-	var timber_nrm := Visuals.make_normal_map(timber_tex, 2.8)
-	var iron_tex := Visuals.make_metal_texture(Color("3b454e"), rng)
-	var iron_nrm := Visuals.make_normal_map(iron_tex, 2.2)
-	var brass_tex := Visuals.make_metal_texture(Color("c99858"), rng)
-	var brass_nrm := Visuals.make_normal_map(brass_tex, 2.0)
-
-	mats.stone = _material(Color("c8cecb"))
-	mats.stone.albedo_texture = pbr_stone.albedo
-	mats.stone.normal_enabled = true
-	mats.stone.normal_texture = pbr_stone.normal
-	mats.stone.normal_scale = 0.95
-	mats.stone.roughness_texture = pbr_stone.roughness
-	mats.stone.uv1_triplanar = true
-	mats.stone.uv1_scale = Vector3(0.32, 0.32, 0.32)
-
-	mats.dark = _material(Color("7d8b8c"))
-	mats.dark.albedo_texture = pbr_dark.albedo
-	mats.dark.normal_enabled = true
-	mats.dark.normal_texture = pbr_dark.normal
-	mats.dark.normal_scale = 1.05
-	mats.dark.roughness_texture = pbr_dark.roughness
-	mats.dark.uv1_triplanar = true
-	mats.dark.uv1_scale = Vector3(0.32, 0.32, 0.32)
-
-	mats.basalt = _material(Color("66595d"))
-	mats.basalt.albedo_texture = pbr_basalt.albedo
-	mats.basalt.normal_enabled = true
-	mats.basalt.normal_texture = pbr_basalt.normal
-	mats.basalt.normal_scale = 1.15
-	mats.basalt.roughness_texture = pbr_basalt.roughness
-	mats.basalt.uv1_triplanar = true
-	mats.basalt.uv1_scale = Vector3(0.34, 0.34, 0.34)
-
-	mats.floor = _material(Color("8a938d"))
-	mats.floor.albedo_texture = floor_tex
-	mats.floor.normal_enabled = true
-	mats.floor.normal_texture = floor_nrm
-	mats.floor.normal_scale = 1.35
-	mats.floor.roughness = 0.57
-	mats.floor.uv1_triplanar = true
-	mats.floor.uv1_scale = Vector3(0.30, 0.30, 0.30)
-
-	mats.timber = _material(Color("cdb7a0"))
-	mats.timber.albedo_texture = timber_tex
-	mats.timber.normal_enabled = true
-	mats.timber.normal_texture = timber_nrm
-	mats.timber.normal_scale = 1.5
-	mats.timber.roughness = 0.80
-	mats.timber.uv1_triplanar = true
-	mats.timber.uv1_scale = Vector3(0.45, 0.45, 0.45)
-
-	mats.iron = _material(Color("9ea9b3"))
-	mats.iron.albedo_texture = iron_tex
-	mats.iron.normal_enabled = true
-	mats.iron.normal_texture = iron_nrm
-	mats.iron.metallic = 0.84
-	mats.iron.roughness = 0.44
-	mats.iron.uv1_triplanar = true
-	mats.iron.uv1_scale = Vector3(0.5, 0.5, 0.5)
-
-	mats.brass = _material(Color("e6be82"))
-	mats.brass.albedo_texture = brass_tex
-	mats.brass.normal_enabled = true
-	mats.brass.normal_texture = brass_nrm
-	mats.brass.metallic = 0.88
-	mats.brass.roughness = 0.38
-	mats.brass.uv1_triplanar = true
-	mats.brass.uv1_scale = Vector3(0.5, 0.5, 0.5)
-
-	mats.copper = _material(Color("529e8a"))
-	mats.copper.albedo_texture = iron_tex
-	mats.copper.normal_enabled = true
-	mats.copper.normal_texture = iron_nrm
-	mats.copper.metallic = 0.76
-	mats.copper.roughness = 0.40
-	mats.copper.uv1_triplanar = true
-	mats.copper.uv1_scale = Vector3(0.5, 0.5, 0.5)
-
-	mats.clay = _material(Color("946c4f"))
-	mats.clay.albedo_texture = pbr_stone.albedo
-	mats.clay.normal_enabled = true
-	mats.clay.normal_texture = pbr_stone.normal
-	mats.clay.uv1_triplanar = true
-	mats.clay.uv1_scale = Vector3(0.42, 0.42, 0.42)
-
-	# Keep masonry courses continuous across adjacent slabs and stair treads.
-	for surface: StandardMaterial3D in [mats.stone, mats.dark, mats.floor, mats.basalt]:
-		surface.uv1_world_triplanar = true
-	mats.floor.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	const Surfaces := preload("res://scripts/surfaces.gd")
+	Surfaces.setup(mats, rng)
 	mats.moss = _material(Color("284236"))
 	mats.ember = _material(Color("ff9244"), true)
 	mats.mana = _material(Color("45d8ee"), true)
@@ -451,17 +358,16 @@ func _make_glow_texture() -> ImageTexture:
 func _setup_world() -> void:
 	var world := WorldEnvironment.new()
 	var env := Environment.new()
-	Visuals.configure_environment(env, "ch1_court")
+	var moon := DirectionalLight3D.new()
+	moon.name = "Moonlight"
+	Visuals.configure_environment(env, "ch1_court", moon)
 	world_env = env
 	world.environment = env
 	add_child(world)
-	var moon := DirectionalLight3D.new()
-	moon.name = "Moonlight"
-	moon.rotation_degrees = Vector3(-48, -32, 0)
-	moon.light_color = Color("9ab0d4")
-	moon.light_energy = 0.78
 	moon.shadow_enabled = true
-	moon.shadow_blur = 1.45
+	moon.shadow_blur = 1.18
+	# Wet flags and lead roofs should gleam, not burn out.
+	moon.light_specular = 0.3
 	moon.directional_shadow_max_distance = 46.0
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(moon)
@@ -734,13 +640,14 @@ func _torch(pos: Vector3, group_tag: String = "") -> void:
 	var flame_mesh := MeshInstance3D.new()
 	flame_mesh.name = "torch_flame_shader"
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.74, 1.05)
+	quad.size = Vector2(0.60, 0.94)
 	flame_mesh.mesh = quad
 	flame_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	flame_mesh.material_override = mats.flame
-	flame_mesh.position = pos + Vector3(0, 0.94, 0)
+	flame_mesh.position = pos + Vector3(0, 0.86, 0)
 	level_root.add_child(flame_mesh)
-	var l := _light(pos + Vector3(0, 0.92, 0), Color("ff9248"), 3.2, 11.0)
+	var l := _light(pos + Vector3(0, 0.92, 0), Color("ff9248"), 3.0, 11.0)
+	l.light_volumetric_fog_energy = 0.18
 	torches.append(l)
 	if group_tag == "east_crypt":
 		crypt_torches.append(l)
@@ -804,16 +711,19 @@ func _build_player() -> void:
 	camera.add_child(repulse_cast)
 	_build_weapon()
 
+# Keep the entire rig close enough to stay in front of nearby walls.
+const WEAPON_SCALE := 0.38
+
 func _weapon_rest_transform() -> Dictionary:
 	match mode:
 		0:
-			return {"pos": Vector3(0.42, -0.38, -0.68), "rot": Vector3(0.18, -0.35, 0.12)}
+			return {"pos": Vector3(0.59, -0.426, -0.70), "rot": Vector3(-0.18, -1.04, -0.08)}
 		1:
-			return {"pos": Vector3(0.32, -0.26, -0.62), "rot": Vector3(0.02, -0.05, 0.0)}
+			return {"pos": Vector3(0.36, -0.47, -0.75), "rot": Vector3(0.06, 0.19, -0.02)}
 		2:
-			return {"pos": Vector3(0.42, -0.06, -0.74), "rot": Vector3(0.0, -0.18, 0.0)}
+			return {"pos": Vector3(0.74, -0.11, -0.77), "rot": Vector3(0.15, -0.25, -0.08)}
 		_:
-			return {"pos": Vector3(0.36, -0.30, -0.64), "rot": Vector3(0.16, -0.12, -0.06)}
+			return {"pos": Vector3(0.57, -0.415, -0.67), "rot": Vector3(-0.14, -0.37, 0.12)}
 
 func _build_weapon() -> void:
 	if not is_instance_valid(weapon_holder):
@@ -821,12 +731,21 @@ func _build_weapon() -> void:
 	for child in weapon_holder.get_children():
 		child.queue_free()
 	var wid := "axe" if mode == 0 else "arbalest" if mode == 1 else "thurible" if mode == 2 else "voltaic"
-	weapon_rig = Meshes3D.build_weapon_viewmodel(wid, mats)
+	weapon_rig = Meshes3D.build_weapon_viewmodel(wid, mats, true)
+	weapon_holder.scale = Vector3.ONE * WEAPON_SCALE
 	weapon_holder.add_child(weapon_rig)
 	equip_offset = 0.26
 	var rest := _weapon_rest_transform()
-	weapon_holder.position = rest.pos + Vector3(0, -equip_offset, 0)
+	weapon_holder.position = (rest.pos + Vector3(0, -equip_offset, 0)) * WEAPON_SCALE
 	weapon_holder.rotation = rest.rot
+	_place_sleeve()
+
+
+func _place_sleeve() -> void:
+	var sleeve := weapon_rig.get_node("sleeve") as Node3D
+	var shoulder := Vector3(.63, -1.18, -.31) * WEAPON_SCALE
+	var arm := weapon_holder.transform.affine_inverse() * shoulder - sleeve.position
+	sleeve.quaternion = Quaternion(Vector3.UP, arm.normalized())
 
 func _enemy(pos: Vector3, armored: bool, enemy_id: String, is_boss: bool = false, kind: String = "shrieker") -> void:
 	if _state().dead.has(enemy_id):
@@ -1862,12 +1781,24 @@ func _physics_process(delta: float) -> void:
 			hud_bars.boss_fill.size.x = lerpf(hud_bars.boss_fill.size.x, 420.0 * clampf(float(boss.get_meta("hp")) / bmax, 0.0, 1.0), minf(1.0, delta * 10.0))
 		_refresh_aegis_hud()
 
+	var fx_motion := 0.25 if settings.get("reduced_motion", false) else 1.0
+	if mats.has("flame") and mats.flame is ShaderMaterial:
+		mats.flame.set_shader_parameter("u_time", elapsed)
+		mats.flame.set_shader_parameter("motion_scale", fx_motion)
+	if mats.has("water") and mats.water is ShaderMaterial:
+		mats.water.set_shader_parameter("motion_scale", fx_motion)
+	if mats.has("slag") and mats.slag is ShaderMaterial:
+		mats.slag.set_shader_parameter("motion_scale", fx_motion)
+	var tm := elapsed * fx_motion
 	for i in torches.size():
 		if is_instance_valid(torches[i]):
-			if ambush_dark_timer > 0.0 and crypt_torches.has(torches[i]):
-				torches[i].light_energy = 0.05 * StoryDirector.get_torch_scale(torches[i])
+			var tl: OmniLight3D = torches[i]
+			if ambush_dark_timer > 0.0 and crypt_torches.has(tl):
+				tl.light_energy = 0.05 * StoryDirector.get_torch_scale(tl)
 			else:
-				torches[i].light_energy = (2.9 + sin(elapsed * 9.0 + i * 2.3) * 0.4) * StoryDirector.get_torch_scale(torches[i])
+				var phase := tl.position.x * 2.3 + tl.position.z * 1.9
+				var flick := sin(tm * 3.8 + phase) * 0.55 + sin(tm * 6.7 + phase * 1.7) * 0.30 + sin(tm * 11.3 + phase * 0.6) * 0.15
+				tl.light_energy = (2.85 + flick * 0.38 * fx_motion) * StoryDirector.get_torch_scale(tl)
 
 func _animate_weapon_3d(delta: float, move: Vector2, sprinting: bool) -> void:
 	if not is_instance_valid(weapon_holder):
@@ -1878,35 +1809,39 @@ func _animate_weapon_3d(delta: float, move: Vector2, sprinting: bool) -> void:
 	var pos: Vector3 = rest.pos
 	var rot: Vector3 = rest.rot
 	var bob_scale := 0.65 if sprinting else (0.42 if Input.is_key_pressed(KEY_CTRL) else 1.0)
-	# Blend breathing out during movement. Let the hands settle just after the camera.
-	var breath := sin(elapsed * 1.85) * (1.0 - move.length())
-	pos.y += breath * .0035 - landing_dip * .16
-	rot.x += breath * .007 - landing_dip * .26
-	rot.y += weapon_sway.x * .38
-	pos.x += sin(stride_phase - .25) * .012 * move.length() * bob_scale + weapon_sway.x
-	pos.y += -cos(2.0 * stride_phase - .4) * .011 * move.length() * bob_scale + weapon_sway.y - equip_offset - heal_anim_time * 0.25
-	rot.z += -move.x * 0.055
+	var motion := 0.25 if settings.get("reduced_motion", false) else 1.0
+	var charge := 0.0
+	# The head lags the wrist by a fraction of a step.
+	var breath := sin(elapsed * 1.55) * (1.0 - move.length())
+	var gait := move.length() * bob_scale
+	pos.x += (sin(stride_phase - .35) * .013 * gait + weapon_sway.x * .68) * motion
+	pos.y += (breath * .005 - landing_dip * .14 - cos(2.0 * stride_phase - .58) * .011 * gait + weapon_sway.y * .7) * motion
+	pos.y -= equip_offset + heal_anim_time * 0.25
+	rot.x += (breath * .009 - landing_dip * .24) * motion
+	rot.y += weapon_sway.x * .55 * motion
+	rot.z += (sin(stride_phase - .84) * .023 * gait - move.x * .055 - weapon_sway.x * .65) * motion
 
 	if swing_time > 0.0:
 		swing_time = maxf(0.0, swing_time - delta)
 		var duration: float = AXE_SWING_TIMES[axe_combo_step]
 		var progress := 1.0 - swing_time / duration
-		var windup_pos := Vector3(0.16, 0.14, 0.08)
-		var windup_rot := Vector3(0.35, -0.45, -0.35)
-		var follow_pos := Vector3(-0.48, -0.10, -0.18)
-		var follow_rot := Vector3(-0.75, 1.05, 0.95)
+		charge = sin(progress * PI)
+		var windup_pos := Vector3(.08, .13, .06)
+		var windup_rot := Vector3(.12, -.32, -.19)
+		var follow_pos := Vector3(-.89, -.08, -.07)
+		var follow_rot := Vector3(-.54, .38, 1.24)
 		var windup_end := 0.25
 		match axe_combo_step:
 			1:
-				windup_pos = Vector3(-0.42, -0.06, 0.08)
-				windup_rot = Vector3(-0.28, 0.95, 0.78)
-				follow_pos = Vector3(0.34, 0.16, -0.18)
-				follow_rot = Vector3(0.44, -0.98, -0.66)
+				windup_pos = Vector3(-.94, -.04, .03)
+				windup_rot = Vector3(-.24, .48, 1.07)
+				follow_pos = Vector3(.04, .12, -.04)
+				follow_rot = Vector3(.19, -.22, -.39)
 			2:
-				windup_pos = Vector3(-0.22, 0.48, 0.18)
-				windup_rot = Vector3(1.25, 0.16, 0.30)
-				follow_pos = Vector3(-0.21, -0.31, -0.36)
-				follow_rot = Vector3(-1.25, 0.06, 0.12)
+				windup_pos = Vector3(-.34, .45, .04)
+				windup_rot = Vector3(.28, .24, .27)
+				follow_pos = Vector3(-.42, -.22, -.21)
+				follow_rot = Vector3(-1.26, -.27, .42)
 				windup_end = 0.42
 		if not swing_contact_done and progress >= lerpf(windup_end, 0.66, 0.48):
 			swing_contact_done = true
@@ -1920,12 +1855,14 @@ func _animate_weapon_3d(delta: float, move: Vector2, sprinting: bool) -> void:
 			pos += windup_pos.lerp(follow_pos, t)
 			rot += windup_rot.lerp(follow_rot, t)
 		else:
-			var recovery := 1.0 - smoothstep(0.66, 1.0, progress)
+			var recovery := 1.0 - smoothstep(0.69, 1.0, progress)
 			pos += follow_pos * recovery
 			rot += follow_rot * recovery
 	elif parry_active_timer > 0.0:
-		pos += Vector3(-0.22, 0.14, 0.08)
-		rot += Vector3(0.25, 0.95, 0.85)
+		var guard := smoothstep(0.0, .046, parry_active_timer) * smoothstep(0.0, .05, .28 - parry_active_timer)
+		pos += Vector3(-.23, .16, .05) * guard
+		rot += Vector3(.06, .48, 1.12) * guard
+		charge = guard
 	elif thurible_time > 0.0:
 		thurible_time = maxf(0.0, thurible_time - delta)
 		var age := 0.72 - thurible_time
@@ -1933,27 +1870,41 @@ func _animate_weapon_3d(delta: float, move: Vector2, sprinting: bool) -> void:
 			thurible_release_done = true
 			_thurible_release()
 		var arc := sin(age / 0.72 * PI)
-		pos += Vector3(-arc * 0.28, arc * 0.12, -arc * 0.18)
-		rot.x -= arc * 0.85
+		pos += Vector3(-arc * .38, arc * .14, -arc * .18)
+		rot.x += arc * .32
+		charge = arc
 	elif mode == 1:
-		pos.z += arbalest_recoil * 0.12
-		rot.x += arbalest_recoil * 0.16
+		pos.z += arbalest_recoil * .12 * motion
+		rot.x += arbalest_recoil * .16 * motion
+		charge = arbalest_recoil
 	elif mode == 3:
-		pos.z += voltaic_recoil * 0.09
-		rot.x += voltaic_recoil * 0.14
-		if is_instance_valid(weapon_rig):
-			var spark := weapon_rig.get_node_or_null("spark_core")
-			if spark is Node3D:
-				spark.rotation.y += delta * 6.0
+		pos.z += voltaic_recoil * .09 * motion
+		rot.x += voltaic_recoil * .14 * motion
+		charge = voltaic_recoil
 
-	if mode == 0 and is_instance_valid(weapon_rig):
-		var rune := weapon_rig.get_node_or_null("rune_glow")
-		if rune is Node3D:
-			var s := (1.18 + sin(elapsed * 20.0) * 0.12) if parry_window > 0.0 else 1.0
-			rune.scale = Vector3.ONE * s
+	if is_instance_valid(weapon_rig):
+		if mode == 0 and parry_window > 0.0:
+			charge = maxf(charge, .62)
+		if mode == 1:
+			var bolt := weapon_rig.get_node_or_null("bolt_mesh") as Node3D
+			if bolt:
+				bolt.visible = arbalest_recoil < .35
+		elif mode == 2:
+			var bowl := weapon_rig.get_node_or_null("censer_bowl") as Node3D
+			if bowl:
+				bowl.rotation.x = .13 + charge * .51 + sin(elapsed * 1.8) * .036 * motion
+				bowl.rotation.z = (.12 * sin(stride_phase - .9) * gait - weapon_sway.x) * motion
+		elif mode == 3:
+			var spark := weapon_rig.get_node_or_null("spark_core") as Node3D
+			if spark:
+				spark.rotation.y += delta * (1.1 + charge * 11.0) * motion
+		var finish: ShaderMaterial = weapon_rig.get_meta("weapon_finish")
+		finish.set_shader_parameter("charge", charge * (.27 if settings.get("reduced_effects", false) else 1.0))
 
-	weapon_holder.position = pos
+	weapon_holder.position = pos * WEAPON_SCALE
 	weapon_holder.rotation = rot
+	if is_instance_valid(weapon_rig):
+		_place_sleeve()
 
 func _try_ledge_mantle() -> void:
 	var forward := -player.global_transform.basis.z
@@ -2327,17 +2278,22 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	bell_sequence_step = clampi(int(st.get("chime_step", 0)), 0, 2)
 	gate_open = bool(st.get("gate_open", false))
 
-	Visuals.configure_environment(world_env, chapter_id)
 	var moon := get_node("Moonlight") as DirectionalLight3D
-	moon.light_color = {"ch1_court": Color("abcfff"), "ch2_tower": Color("c8b9ff"), "ch3_kiln": Color("96baff"), "bonaval": Color("ffd6ab"), "ch4_hollow": Color("a8dbff"), "ch5_orchard": Color("b8fff1"), "ch6_register": Color("ffc4a3"), "ch7_relay": Color("a6d1e4"), "ch8_reach": Color("ffe3ba"), "ch9_glass": Color("b1beff"), "ch10_breach": Color("c88a94"), "ch11_cathedral": Color("72dfe8"), "ch18_isle": Color("ffebaf"), "ch17_briars": Color("ffcd88"), "ch16_expedition": Color("ffd2a0"), "ch15_watch": Color("a6c6ff"), "ch14_flesh": Color("ffd4ac"), "ch13_iron": Color("aacafa"), "ch12_house": Color("93bbff")}[chapter_id]
-	moon.light_energy = 0.92 if chapter_id == "ch3_kiln" else 0.74
+	Visuals.configure_environment(world_env, chapter_id, moon)
 	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 	audio_3d.set_chapter(str(meta.get("music_profile", chapter_id)), str(meta.get("acoustics", "cathedral")))
 
 	story_director.begin_chapter(chapter_id, level_root, st)
 	ChapterRegistry.build(self, chapter_id)
+	# Builders have legacy fog and fill overrides. The House changes its own
+	# light with the hour, including on arrival from a saved game.
+	if chapter_id != "ch12_house":
+		const Atmosphere = preload("res://scripts/atmosphere.gd")
+		Atmosphere.apply_grade(world_env, Atmosphere.profile(chapter_id), moon)
 	Echoes.build(self)
 	story_director.finish_chapter_build()
+	preload("res://scripts/surfaces.gd").dress_boxes(level_root)
+	preload("res://scripts/render_budget.gd").finish_chapter(level_root, chapter_id)
 	if is_instance_valid(map_overlay):
 		map_overlay.queue_redraw()
 

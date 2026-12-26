@@ -14,6 +14,11 @@ const CHAPTER_IDS := [
 const DIFFICULTIES := ["Story", "Cinder-Breaker", "Torment"]
 const GUIDANCE := ["Compass", "Landmarks"]
 const WORD_KEYS := [KEY_5, KEY_V, KEY_T, KEY_B, KEY_Z]
+const GRAPHICS_PRESETS := {
+	"Low": {"volumetric_fog": false, "ssr": false, "ssao": false, "msaa": false, "ssil": false, "upscale": true},
+	"Medium": {"volumetric_fog": true, "ssr": false, "ssao": true, "msaa": false, "ssil": false, "upscale": false},
+	"High": {"volumetric_fog": true, "ssr": true, "ssao": true, "msaa": true, "ssil": true, "upscale": false},
+}
 const DEFAULT_SETTINGS := {
 	"last_word": KEY_5,
 	"mouse_sens": 1.0,
@@ -22,12 +27,7 @@ const DEFAULT_SETTINGS := {
 	"fullscreen": false,
 	"difficulty": "Cinder-Breaker",
 	"guidance": "Compass",
-	"volumetric_fog": true,
-	"ssr": true,
-	"ssao": true,
-	"msaa": true,
-	"ssil": true,
-	"upscale": false,
+	"graphics_preset": "High",
 	"reduced_motion": false,
 	"reduced_effects": false,
 }
@@ -45,8 +45,16 @@ const STAT_DEFAULTS := {
 	"mode": 0,
 }
 
+static func set_graphics_preset(settings: Dictionary, preset: String) -> void:
+	settings.graphics_preset = preset
+	settings.merge(GRAPHICS_PRESETS[preset], true)
+
 static func normalize_settings(settings: Dictionary) -> Dictionary:
 	var result := DEFAULT_SETTINGS.duplicate()
+	var preset: Variant = settings.get("graphics_preset")
+	set_graphics_preset(result, preset if preset is String and GRAPHICS_PRESETS.has(preset) else "High")
+	if preset is String and preset == "Custom":
+		result.graphics_preset = "Custom"
 	var sensitivity: Variant = settings.get("mouse_sens")
 	if _is_number(sensitivity):
 		result.mouse_sens = clampf(float(sensitivity), 0.4, 2.4)
@@ -62,7 +70,12 @@ static func normalize_settings(settings: Dictionary) -> Dictionary:
 	var guidance: Variant = settings.get("guidance")
 	if guidance is String and guidance in GUIDANCE:
 		result.guidance = guidance
-	for key: String in ["volumetric_fog", "ssr", "ssao", "msaa", "ssil", "upscale", "reduced_motion", "reduced_effects", "fullscreen"]:
+	# Keep individual switches from older settings files and hand edits.
+	for key: String in GRAPHICS_PRESETS.High:
+		if settings.get(key) is bool and settings[key] != result[key]:
+			result[key] = settings[key]
+			result.graphics_preset = "Custom"
+	for key: String in ["reduced_motion", "reduced_effects", "fullscreen"]:
 		var enabled: Variant = settings.get(key)
 		if enabled is bool:
 			result[key] = enabled
@@ -76,6 +89,10 @@ static func load_settings() -> Dictionary:
 	# A downloaded build fills the screen until the player says otherwise.
 	if OS.has_feature("template") and not saved.has("fullscreen"):
 		saved["fullscreen"] = true
+	if not FileAccess.file_exists(SETTINGS_PATH) and DisplayServer.get_name() != "headless":
+		var discrete := RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
+		set_graphics_preset(saved, "High" if discrete else "Low")
+		save_settings(saved)
 	return normalize_settings(saved)
 
 static func difficulty_damage_multiplier(diff: String) -> float:

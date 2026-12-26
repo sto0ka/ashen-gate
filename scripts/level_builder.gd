@@ -23,9 +23,9 @@ static func box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, 
 		root.collision_mask = 0
 	parent.add_child(root)
 	var visual := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	visual.mesh = mesh
+	const Budget = preload("res://scripts/render_budget.gd")
+	visual.mesh = Budget.box(node_name, size)
+	Budget.fade_detail(visual, node_name)
 	visual.material_override = mat
 	root.add_child(visual)
 	if solid:
@@ -45,12 +45,9 @@ static func cylinder(parent: Node3D, node_name: String, pos: Vector3, radius: fl
 		root.collision_mask = 0
 	parent.add_child(root)
 	var visual := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = height
-	mesh.radial_segments = sides
-	visual.mesh = mesh
+	const Budget = preload("res://scripts/render_budget.gd")
+	visual.mesh = Budget.cylinder(node_name, radius, radius, height, sides, mat)
+	Budget.fade_detail(visual, node_name)
 	visual.material_override = mat
 	root.add_child(visual)
 	if solid:
@@ -68,12 +65,9 @@ static func cone(parent: Node3D, node_name: String, pos: Vector3, bottom: float,
 	root.position = pos
 	parent.add_child(root)
 	var visual := MeshInstance3D.new()
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = top
-	mesh.bottom_radius = bottom
-	mesh.height = height
-	mesh.radial_segments = sides
-	visual.mesh = mesh
+	const Budget = preload("res://scripts/render_budget.gd")
+	visual.mesh = Budget.cylinder(node_name, bottom, top, height, sides, mat)
+	Budget.fade_detail(visual, node_name)
 	visual.material_override = mat
 	root.add_child(visual)
 	return root
@@ -391,28 +385,144 @@ static func hanging_chain(parent: Node3D, top: Vector3, bottom: Vector3, radius:
 	chain.quaternion = Quaternion(Vector3.DOWN, span.normalized())
 	parent.add_child(chain)
 
+const LANTERN_GLASS_SHADER := preload("res://shaders/fx_lantern_glass.gdshader")
+const LANTERN_FLAME_SHADER := preload("res://shaders/torch_flame.gdshader")
+
+static var _lantern_housing_mesh: ArrayMesh
+static var _lantern_housing_mat: StandardMaterial3D
+static var _lantern_glass_mesh: CylinderMesh
+static var _lantern_flame_mesh: QuadMesh
+static var _lantern_glass_mats: Dictionary = {}
+static var _lantern_flame_mats: Dictionary = {}
+
+static func _get_lantern_housing_mesh() -> ArrayMesh:
+	if _lantern_housing_mesh != null:
+		return _lantern_housing_mesh
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var add_mesh := func(m: Mesh, xf: Transform3D) -> void:
+		st.append_from(m, 0, xf)
+	# Soot-darkened conical hood and chimney cap.
+	var hood := CylinderMesh.new()
+	hood.top_radius = 0.09
+	hood.bottom_radius = 0.36
+	hood.height = 0.24
+	hood.radial_segments = 6
+	add_mesh.call(hood, Transform3D(Basis.IDENTITY, Vector3.UP * 0.27))
+	var cap := CylinderMesh.new()
+	cap.top_radius = 0.11
+	cap.bottom_radius = 0.07
+	cap.height = 0.08
+	cap.radial_segments = 6
+	add_mesh.call(cap, Transform3D(Basis.IDENTITY, Vector3.UP * 0.40))
+	# Dim lower oil pan & finial.
+	var bowl := CylinderMesh.new()
+	bowl.top_radius = 0.33
+	bowl.bottom_radius = 0.18
+	bowl.height = 0.18
+	bowl.radial_segments = 6
+	add_mesh.call(bowl, Transform3D(Basis.IDENTITY, Vector3.DOWN * 0.27))
+	# Six slim wrought-iron corner ribs merged into the same single mesh.
+	var rib := BoxMesh.new()
+	rib.size = Vector3(0.036, 0.38, 0.042)
+	for i in 6:
+		var angle := TAU * float(i) / 6.0
+		var b := Basis(Vector3.UP, -angle)
+		var p := Vector3(cos(angle), 0.0, sin(angle)) * 0.29
+		add_mesh.call(rib, Transform3D(b, p))
+	st.generate_normals()
+	_lantern_housing_mesh = st.commit()
+	return _lantern_housing_mesh
+
+static func _get_lantern_housing_mat() -> StandardMaterial3D:
+	if _lantern_housing_mat == null:
+		_lantern_housing_mat = StandardMaterial3D.new()
+		_lantern_housing_mat.albedo_color = Color("28221e")
+		_lantern_housing_mat.metallic = 0.68
+		_lantern_housing_mat.roughness = 0.68
+	return _lantern_housing_mat
+
+static func _get_lantern_glass_mat(light_color: Color, motion_scale: float) -> ShaderMaterial:
+	var key := "%s_%.2f" % [light_color.to_html(false), motion_scale]
+	if not _lantern_glass_mats.has(key):
+		var gm := ShaderMaterial.new()
+		gm.shader = LANTERN_GLASS_SHADER
+		gm.render_priority = 1
+		# Warm smoky amber bias for fire lanterns; preserve cool tint for spirit/cold lanterns.
+		var tint := light_color.lerp(Color("f0a048"), 0.32) if light_color.r >= light_color.b else light_color.lerp(Color("b6d8e8"), 0.25)
+		gm.set_shader_parameter("glass_tint", tint)
+		gm.set_shader_parameter("motion_scale", motion_scale)
+		_lantern_glass_mats[key] = gm
+	return _lantern_glass_mats[key]
+
+static func _get_lantern_flame_mat(game, light_color: Color, motion_scale: float) -> ShaderMaterial:
+	var cool := light_color.b > light_color.r + 0.08
+	if not cool and game != null and game.mats.has("flame") and game.mats.flame is ShaderMaterial:
+		return game.mats.flame
+	var key := "%s_%.2f" % [light_color.to_html(false), motion_scale]
+	if not _lantern_flame_mats.has(key):
+		var fm := ShaderMaterial.new()
+		fm.shader = LANTERN_FLAME_SHADER
+		fm.set_shader_parameter("core_color", light_color.lightened(0.28))
+		fm.set_shader_parameter("mid_color", light_color)
+		fm.set_shader_parameter("outer_color", light_color.darkened(0.45))
+		fm.set_shader_parameter("motion_scale", motion_scale)
+		_lantern_flame_mats[key] = fm
+	return _lantern_flame_mats[key]
+
 # The position marks the glowing core; chain_len reaches up to the support.
 static func hanging_chain_lamp(game, parent: Node3D, pos: Vector3, chain_len: float, light_color: Color, energy: float, reach: float) -> Node3D:
 	var lamp := Node3D.new()
 	lamp.name = "chain_lantern"
 	lamp.position = pos
 	parent.add_child(lamp)
+	var reduced_mo := false
+	if game != null and game.get("settings") is Dictionary:
+		reduced_mo = bool((game.settings as Dictionary).get("reduced_motion", false))
+	var motion_scale := 0.25 if reduced_mo else 1.0
+
 	hanging_chain(lamp, Vector3.UP * (0.4 + chain_len), Vector3.UP * 0.4, 0.09, game.mats.iron)
-	cylinder(lamp, "ceiling_anchor", Vector3.UP * (0.4 + chain_len), 0.18, 0.12, game.mats.iron, false, 8)
-	cone(lamp, "bronze_hood", Vector3.UP * 0.27, 0.37, 0.1, 0.26, game.mats.brass, 8)
-	cone(lamp, "bronze_bowl", Vector3.DOWN * 0.27, 0.21, 0.36, 0.19, game.mats.brass, 8)
-	var glow: StandardMaterial3D = game._material(light_color, true)
-	cone(lamp, "glowing_coals", Vector3.DOWN * 0.07, 0.25, 0.16, 0.32, glow, 8)
-	for i in 8:
-		var angle := TAU * float(i) / 8.0
-		var bar := box(lamp, "cage_bar", Vector3(cos(angle), 0, sin(angle)) * 0.32, Vector3(0.045, 0.42, 0.055), game.mats.iron, false)
-		bar.rotation.y = -angle
+	cylinder(lamp, "ceiling_anchor", Vector3.UP * (0.4 + chain_len), 0.18, 0.12, game.mats.iron, false, 6)
+
+	var housing := MeshInstance3D.new()
+	housing.name = "lantern_housing"
+	housing.mesh = _get_lantern_housing_mesh()
+	housing.material_override = _get_lantern_housing_mat()
+	housing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lamp.add_child(housing)
+
+	if _lantern_flame_mesh == null:
+		_lantern_flame_mesh = QuadMesh.new()
+		_lantern_flame_mesh.size = Vector2(0.24, 0.34)
+	var flame := MeshInstance3D.new()
+	flame.name = "lantern_flame"
+	flame.mesh = _lantern_flame_mesh
+	flame.material_override = _get_lantern_flame_mat(game, light_color, motion_scale)
+	flame.position = Vector3(0.0, -0.02, 0.0)
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lamp.add_child(flame)
+
+	if _lantern_glass_mesh == null:
+		_lantern_glass_mesh = CylinderMesh.new()
+		_lantern_glass_mesh.top_radius = 0.26
+		_lantern_glass_mesh.bottom_radius = 0.22
+		_lantern_glass_mesh.height = 0.36
+		_lantern_glass_mesh.radial_segments = 6
+		_lantern_glass_mesh.cap_top = false
+		_lantern_glass_mesh.cap_bottom = false
+	var glass := MeshInstance3D.new()
+	glass.name = "lantern_glass"
+	glass.mesh = _lantern_glass_mesh
+	glass.material_override = _get_lantern_glass_mat(light_color, motion_scale)
+	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lamp.add_child(glass)
+
 	var light := OmniLight3D.new()
 	light.position = Vector3.DOWN * 0.22
 	light.light_color = light_color
 	light.light_energy = energy
 	light.omni_range = reach
-	light.light_volumetric_fog_energy = 0.26
+	light.light_volumetric_fog_energy = 0.18
 	lamp.add_child(light)
 	return lamp
 
@@ -581,56 +691,51 @@ static func lever(parent: Node3D, node_name: String, pos: Vector3, base_mat: Mat
 	return assembly
 
 static func add_steam_jet(parent: Node3D, pos: Vector3, dir: Vector3 = Vector3.UP, color: Color = Color(0.75, 0.92, 1.0, 0.55)) -> GPUParticles3D:
+	var fx := Visuals._fx_settings()
 	var jet := GPUParticles3D.new()
 	jet.name = "steam_jet"
 	jet.position = pos
-	jet.amount = 32
-	jet.lifetime = 1.45
-	jet.preprocess = 1.45
-	jet.visibility_aabb = AABB(Vector3(-10, -5, -10), Vector3(20, 15, 20))
+	jet.amount = maxi(7, int(round(14.0 * fx.effects)))
+	jet.lifetime = 1.15
+	jet.preprocess = 1.15
+	jet.fixed_fps = 24
+	jet.visibility_aabb = AABB(Vector3(-5, -4, -5), Vector3(10, 10, 10))
 	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	var muted := Color(color.r * 0.72, color.g * 0.75, color.b * 0.78, minf(color.a * 0.85, 0.56))
 	var fade := Gradient.new()
-	fade.offsets = PackedFloat32Array([0.0, 0.16, 0.65, 1.0])
-	fade.colors = PackedColorArray([Color(color, 0.0), color, Color(color, color.a * 0.6), Color(color, 0.0)])
+	fade.offsets = PackedFloat32Array([0.0, 0.18, 0.62, 1.0])
+	fade.colors = PackedColorArray([Color(muted, 0.0), muted, Color(muted, muted.a * 0.45), Color(muted, 0.0)])
 	var fade_texture := GradientTexture1D.new()
 	fade_texture.gradient = fade
 	var expansion := Curve.new()
-	expansion.add_point(Vector2(0.0, 0.24))
-	expansion.add_point(Vector2(1.0, 1.0))
+	expansion.add_point(Vector2(0.0, 0.32))
+	expansion.add_point(Vector2(1.0, 1.08))
 	var expansion_texture := CurveTexture.new()
 	expansion_texture.curve = expansion
 	var motion := ParticleProcessMaterial.new()
 	motion.direction = dir.normalized()
-	motion.spread = 19.0
-	motion.initial_velocity_min = 2.1
-	motion.initial_velocity_max = 3.8
-	motion.gravity = Vector3(0, 0.85, 0)
-	motion.scale_min = 0.7
-	motion.scale_max = 1.4
+	motion.spread = 22.0
+	motion.initial_velocity_min = 1.8 * fx.motion
+	motion.initial_velocity_max = 3.2 * fx.motion
+	motion.gravity = Vector3(0, 0.65 * fx.motion, 0)
+	motion.damping_min = 0.6
+	motion.damping_max = 1.1
+	motion.scale_min = 0.52
+	motion.scale_max = 1.05
 	motion.scale_curve = expansion_texture
+	motion.angle_min = -180.0
+	motion.angle_max = 180.0
+	motion.angular_velocity_min = -26.0 * fx.motion
+	motion.angular_velocity_max = 26.0 * fx.motion
+	motion.anim_offset_min = 0.0
+	motion.anim_offset_max = 1.0
 	motion.color_ramp = fade_texture
 	jet.process_material = motion
 
-	var falloff := Gradient.new()
-	falloff.offsets = PackedFloat32Array([0.0, 0.32, 1.0])
-	falloff.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.68), Color(1, 1, 1, 0)])
-	var puff := GradientTexture2D.new()
-	puff.gradient = falloff
-	puff.width = 64
-	puff.height = 64
-	puff.fill = GradientTexture2D.FILL_RADIAL
-	puff.fill_from = Vector2(0.5, 0.5)
-	puff.fill_to = Vector2(1.0, 0.5)
-	var mist := StandardMaterial3D.new()
-	mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mist.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	mist.vertex_color_use_as_albedo = true
-	mist.albedo_texture = puff
 	var quad := QuadMesh.new()
-	quad.size = Vector2(1.7, 1.7)
-	quad.material = mist
+	quad.size = Vector2(1.28, 1.28)
+	quad.material = Visuals.make_smoke_material(Color.BLACK, 0.66, 0.80, 0.48)
 	jet.draw_pass_1 = quad
 	parent.add_child(jet)
 	return jet
@@ -1315,51 +1420,60 @@ static func _landmark_stacks(root: Node3D, iron: Material, bottom: float) -> voi
 	root.set_meta("stack_glow_material", ember)
 
 static func furnace_plume(parent: Node3D, pos: Vector3, amount: int, lifetime: float, speed: Vector2, quad_size: float, start: Color, end: Color, additive: bool) -> GPUParticles3D:
+	var fx := Visuals._fx_settings()
 	var plume := GPUParticles3D.new()
 	plume.name = "stack_embers" if additive else "stack_smoke"
 	plume.position = pos
-	plume.amount = amount
-	plume.lifetime = lifetime
-	plume.preprocess = lifetime
+	plume.amount = maxi(6, int(round(float(amount) * (0.55 if additive else 0.52) * fx.effects)))
+	plume.lifetime = lifetime * 0.85
+	plume.preprocess = plume.lifetime
 	plume.fixed_fps = 20
-	plume.visibility_aabb = AABB(Vector3(-30, -5, -30), Vector3(60, 70, 60))
+	plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plume.visibility_aabb = AABB(Vector3(-22, -4, -22), Vector3(44, 52, 44))
+
+	var s_col := start if additive else Color(start.r * 0.62, start.g * 0.60, start.b * 0.60, minf(start.a, 0.48))
+	var e_col := end if additive else Color(end.r * 0.55, end.g * 0.55, end.b * 0.58, minf(end.a, 0.36))
 	var fade := Gradient.new()
-	fade.offsets = PackedFloat32Array([0.0, 0.15, 0.7, 1.0])
-	fade.colors = PackedColorArray([Color(start, 0.0), start, end, Color(end, 0.0)])
+	fade.offsets = PackedFloat32Array([0.0, 0.16, 0.68, 1.0])
+	fade.colors = PackedColorArray([Color(s_col, 0.0), s_col, e_col, Color(e_col, 0.0)])
 	var ramp := GradientTexture1D.new()
 	ramp.gradient = fade
+
 	var motion := ParticleProcessMaterial.new()
 	motion.direction = Vector3.UP
-	motion.spread = 25.0 if additive else 12.0
-	motion.initial_velocity_min = speed.x
-	motion.initial_velocity_max = speed.y
-	motion.gravity = Vector3(0.6, 0.4 if not additive else -0.8, 0)
-	motion.scale_min = 0.6
-	motion.scale_max = 1.0 if additive else 1.8
+	motion.spread = 24.0 if additive else 14.0
+	motion.initial_velocity_min = speed.x * fx.motion
+	motion.initial_velocity_max = speed.y * fx.motion
+	motion.gravity = Vector3(0.55 * fx.motion, (0.35 if not additive else -0.8) * fx.motion, 0)
+	motion.scale_min = 0.55
+	motion.scale_max = 0.95 if additive else 1.38
+	motion.angle_min = -180.0
+	motion.angle_max = 180.0
+	motion.angular_velocity_min = (-20.0 if not additive else -50.0) * fx.motion
+	motion.angular_velocity_max = (20.0 if not additive else 50.0) * fx.motion
+	motion.anim_offset_min = 0.0
+	motion.anim_offset_max = 1.0
 	motion.color_ramp = ramp
 	motion.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	motion.emission_sphere_radius = 1.6
+	motion.emission_sphere_radius = 1.4
 	plume.process_material = motion
-	var falloff := Gradient.new()
-	falloff.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
-	falloff.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.6), Color(1, 1, 1, 0)])
-	var puff := GradientTexture2D.new()
-	puff.gradient = falloff
-	puff.width = 32
-	puff.height = 32
-	puff.fill = GradientTexture2D.FILL_RADIAL
-	puff.fill_from = Vector2(0.5, 0.5)
-	puff.fill_to = Vector2(1.0, 0.5)
-	var look := StandardMaterial3D.new()
-	look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	look.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if additive else BaseMaterial3D.BLEND_MODE_MIX
-	look.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	look.vertex_color_use_as_albedo = true
-	look.albedo_texture = puff
+
 	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * quad_size
-	quad.material = look
+	if additive:
+		quad.size = Vector2(quad_size * 0.44, quad_size * 0.88)
+		var look := StandardMaterial3D.new()
+		look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		look.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		look.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		look.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		look.vertex_color_use_as_albedo = true
+		look.albedo_texture = Visuals._soft_dot_texture()
+		quad.material = look
+	else:
+		quad.size = Vector2.ONE * (quad_size * 0.78)
+		var warm := Color(start.r * 0.28, start.g * 0.12, start.b * 0.03) if start.r > start.b + 0.14 else Color.BLACK
+		quad.material = Visuals.make_smoke_material(warm, 0.50, 1.4, 0.44)
 	plume.draw_pass_1 = quad
 	parent.add_child(plume)
 	return plume

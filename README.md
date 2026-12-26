@@ -83,7 +83,9 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## Graphics
 
-Open **Escape → Graphics** to tune the renderer. The default uses native resolution, 4× MSAA and indirect lighting. On integrated graphics, enable **FSR (75%)** and disable **4× MSAA**, **SSR Reflections** and **Indirect Lighting**. OpenGL offers **Bilinear (75%)** in place of FSR. Both render the world at 75% of each screen dimension and keep the interface at native resolution.
+Open **Escape → Graphics** and pick **Low**, **Medium** or **High**. A new install starts on High with a separate graphics card and on Low with integrated graphics. If you already have a settings file, your choices stay as they were.
+
+Low draws the world at 75% of each screen dimension and keeps the interface at native resolution. It leaves out volumetric fog, reflections, ambient occlusion and indirect lighting. High turns all of them on and adds 4× MSAA. You can also flip any switch yourself, and the preset then reads **Custom**. OpenGL has fewer effects and uses bilinear scaling in place of FSR.
 
 The Court opens under moonlit clouds above the flooded quays. Look for the gold bell on the gate standards and again on the woven runner in the Tower. In the Kiln, blue light picks out the ash trail above the furnace vents.
 

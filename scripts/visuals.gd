@@ -4,6 +4,7 @@ extends RefCounted
 const GODRAY_SHADER := preload("res://shaders/godray.gdshader")
 const LIGHTNING_SHADER := preload("res://shaders/lightning.gdshader")
 const RESONANCE_SHADER := preload("res://shaders/resonance_pulse.gdshader")
+const SMOKE_SHADER := preload("res://shaders/fx_smoke.gdshader")
 
 # Transient impact decals keep a per-parent FIFO; the oldest mark retires first.
 const SPLATTER_BUDGET := 48
@@ -21,7 +22,51 @@ static var _frost_tex: ImageTexture
 static var _splatter_cache: Dictionary = {}
 static var _glyph_atlas: ImageTexture
 static var _soft_dot: ImageTexture
+static var _smoke_noise: ImageTexture
 static var _stream_shader: Shader
+
+static func _fx_settings() -> Dictionary:
+	var motion := 1.0
+	var effects := 1.0
+	var loop := Engine.get_main_loop()
+	if loop is SceneTree:
+		var root := (loop as SceneTree).root
+		if root != null:
+			for child in root.get_children():
+				var s: Variant = child.get("settings")
+				if s is Dictionary:
+					if bool((s as Dictionary).get("reduced_motion", false)):
+						motion = 0.25
+					if bool((s as Dictionary).get("reduced_effects", false)):
+						effects = 0.5
+					break
+	return {"motion": motion, "effects": effects}
+
+static func smoke_noise_texture() -> ImageTexture:
+	if _smoke_noise == null:
+		var n := FastNoiseLite.new()
+		n.seed = 4073
+		n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		n.frequency = 0.065
+		n.fractal_type = FastNoiseLite.FRACTAL_FBM
+		n.fractal_octaves = 3
+		n.fractal_gain = 0.52
+		var img := n.get_seamless_image(64, 64, false, false, 0.15)
+		img.generate_mipmaps()
+		_smoke_noise = ImageTexture.create_from_image(img)
+	return _smoke_noise
+
+static func make_smoke_material(underglow: Color = Color.BLACK, alpha_scale: float = 0.56, depth_fade: float = 0.85, max_brightness: float = 0.48) -> ShaderMaterial:
+	var fx := _fx_settings()
+	var mat := ShaderMaterial.new()
+	mat.shader = SMOKE_SHADER
+	mat.set_shader_parameter("noise_tex", smoke_noise_texture())
+	mat.set_shader_parameter("depth_fade_dist", depth_fade)
+	mat.set_shader_parameter("max_brightness", max_brightness)
+	mat.set_shader_parameter("alpha_scale", alpha_scale * (0.72 if fx.effects < 1.0 else 1.0))
+	mat.set_shader_parameter("underglow", underglow)
+	mat.set_shader_parameter("motion_scale", fx.motion)
+	return mat
 
 # Generates a Sobel normal map from any albedo Texture2D for crisp PBR stone/wood relief!
 static func make_normal_map(tex: Texture2D, strength: float = 2.6) -> ImageTexture:
@@ -62,32 +107,6 @@ static func make_normal_map(tex: Texture2D, strength: float = 2.6) -> ImageTextu
 	out.generate_mipmaps()
 	return ImageTexture.create_from_image(out)
 
-static func make_timber_texture(rng: RandomNumberGenerator) -> ImageTexture:
-	var img := Image.create(128, 128, false, Image.FORMAT_RGB8)
-	for y in 128:
-		var plank := y / 32
-		var seam := (y % 32) < 2
-		for x in 128:
-			var grain := sin(float(x) * 0.22 + sin(float(y) * 0.18 + float(plank) * 2.1) * 2.0) * 0.08
-			var fine := rng.randf_range(-0.04, 0.04)
-			var base := Color("4b3322") if plank % 2 == 0 else Color("3e2a1c")
-			var col := base.darkened(0.62) if seam else base.lightened(maxf(0.0, grain + fine)).darkened(maxf(0.0, -(grain + fine)))
-			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
-
-static func make_metal_texture(base: Color, rng: RandomNumberGenerator) -> ImageTexture:
-	var img := Image.create(64, 64, false, Image.FORMAT_RGB8)
-	for y in 64:
-		for x in 64:
-			var rivet := ((x % 32 == 4 or x % 32 == 28) and (y % 32 == 4 or y % 32 == 28))
-			var border := (x % 32 == 0 or y % 32 == 0)
-			var scratch := sin(float(x) * 0.45 + float(y) * 0.08) * 0.05 + rng.randf_range(-0.03, 0.03)
-			var col := base.darkened(0.45) if border else base.lightened(0.25) if rivet else base.lightened(maxf(0.0, scratch)).darkened(maxf(0.0, -scratch))
-			img.set_pixel(x, y, col)
-	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
-
 static func _make_splat_texture(base: Color, seed_val: int) -> ImageTexture:
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_val
@@ -97,94 +116,60 @@ static func _make_splat_texture(base: Color, seed_val: int) -> ImageTexture:
 		for x in 64:
 			var p := Vector2(float(x) - 31.5, float(y) - 31.5) / 31.5
 			var ang := atan2(p.y, p.x)
-			var wobble := 0.65 + sin(ang * 5.0 + float(seed_val)) * 0.16 + cos(ang * 9.0) * 0.10
+			var wobble := 0.62 + sin(ang * 5.0 + float(seed_val)) * 0.17 + cos(ang * 9.0 + float(seed_val) * 0.7) * 0.11 + sin(ang * 13.0) * 0.05
 			var d := p.length() / wobble
 			if d < 1.0:
-				var a := clampf((1.0 - d * d) * 1.15, 0.0, 0.92)
-				var shade := r.randf_range(0.85, 1.12)
+				var a := clampf((1.0 - d * d) * 1.1, 0.0, 0.90)
+				var shade := r.randf_range(0.82, 1.10) * (0.88 + 0.16 * (1.0 - d))
 				img.set_pixel(x, y, Color(minf(1.0, base.r * shade), minf(1.0, base.g * shade), minf(1.0, base.b * shade), a))
+	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
-# Chapter indices are zero-based; chapter IDs use the same three palettes.
-static func configure_environment(env: Environment, stage: Variant) -> void:
-	var chapter: int = 0
-	match stage:
-		0, "ch1_court", "ch5_orchard":
-			chapter = 0
-		1, "ch2_tower", "ch4_hollow", "ch7_relay", "ch8_reach", "ch9_glass":
-			chapter = 1
-		2, "ch3_kiln", "ch6_register", "ch10_breach":
-			chapter = 2
-		_:
-			if stage is int:
-				chapter = 2
+static func configure_environment(env: Environment, stage: Variant, moon: DirectionalLight3D = null) -> void:
+	const Atmosphere = preload("res://scripts/atmosphere.gd")
+	var grade := Atmosphere.profile(stage)
 	env.background_mode = Environment.BG_SKY
 	# Keep one sky per world. Replacing it before the first draw leaks the
-	# pending radiance textures in Godot 4.7.2's OpenGL renderer. Give each
-	# chapter a fresh material so its sky overrides never follow the player.
+	# pending radiance textures in Godot 4.7.2's OpenGL renderer.
 	var sky := env.sky if env.sky != null else Sky.new()
 	var sky_mat := ShaderMaterial.new()
 	sky_mat.shader = preload("res://shaders/vespers.gdshader")
-	sky_mat.set_shader_parameter("zenith", [Color("09152d"), Color("180e39"), Color("231727")][chapter])
-	sky_mat.set_shader_parameter("horizon", [Color("7293ad"), Color("a27896"), Color("dc6a3c")][chapter])
-	sky_mat.set_shader_parameter("corona", [Color("c3edff"), Color("ffcb9b"), Color("ff9045")][chapter])
-	sky_mat.set_shader_parameter("moon_strength", [1.0, 0.85, 0.0][chapter])
-	if chapter == 0:
-		env.fog_light_color = Color("465e77")
-		env.fog_density = 0.010
-		env.volumetric_fog_albedo = Color("4f6480")
-		env.volumetric_fog_density = 0.014
-		env.ambient_light_color = Color("9eafca")
-		env.ambient_light_energy = 0.70
-	elif chapter == 1:
-		env.fog_light_color = Color("453863")
-		env.fog_density = 0.011
-		env.volumetric_fog_albedo = Color("664c88")
-		env.volumetric_fog_density = 0.016
-		env.ambient_light_color = Color("afa2c7")
-		env.ambient_light_energy = 0.67
-	else:
-		env.fog_light_color = Color("67372e")
-		env.fog_density = 0.010
-		env.volumetric_fog_albedo = Color("83524a")
-		env.volumetric_fog_density = 0.016
-		env.ambient_light_color = Color("cfbdc1")
-		env.ambient_light_energy = 0.70
 	sky.sky_material = sky_mat
 	if env.sky == null:
 		env.sky = sky
+	Atmosphere.apply_grade(env, grade, moon)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.fog_enabled = true
-	env.fog_sky_affect = 0.45
+	env.fog_sky_affect = .16
 
 	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	env.volumetric_fog_enabled = forward_plus
-	env.volumetric_fog_anisotropy = 0.58
-	env.volumetric_fog_length = 60.0
+	env.volumetric_fog_anisotropy = .42
+	env.volumetric_fog_length = 45.0
 	env.volumetric_fog_detail_spread = 2.0
+	env.volumetric_fog_sky_affect = .24
 	env.ssao_enabled = forward_plus
-	env.ssao_radius = 1.35
-	env.ssao_intensity = 1.65
-	env.ssao_power = 1.12
+	env.ssao_radius = .54
+	env.ssao_intensity = 1.24
+	env.ssao_power = 1.08
+	env.ssao_light_affect = .12
 	env.ssil_enabled = forward_plus
-	env.ssil_radius = 5.0
-	env.ssil_intensity = 1.1
+	env.ssil_radius = 3.0
+	env.ssil_intensity = .72
 	env.ssr_enabled = forward_plus
-	env.ssr_max_steps = 28
+	env.ssr_max_steps = 22
 
-	# Filmic ACES + HDR Bloom + Contrast
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = [1.25, 1.18, 1.32][chapter]
-	env.tonemap_white = 6.0
+	env.tonemap_white = 5.5
 	env.glow_enabled = true
-	env.glow_intensity = 0.72
-	env.glow_strength = 1.0
-	env.glow_bloom = 0.035
-	env.glow_hdr_threshold = 1.08
+	env.glow_intensity = .53
+	env.glow_strength = .94
+	env.glow_bloom = .012
+	env.glow_hdr_threshold = 1.18
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.04
-	env.adjustment_saturation = 1.02
+	env.adjustment_saturation = .98
+	env.adjustment_color_correction = Atmosphere.color_curve(grade)
 
 # Persistent Prodeus-style blood / scorch / frost decals projected onto stone floors & walls
 static func spawn_decal(parent: Node3D, pos: Vector3, kind: String = "blood", scale_xz: float = 1.6) -> void:
@@ -239,204 +224,97 @@ static func spawn_gibs(parent: Node3D, pos: Vector3, dir: Vector3, mat: Material
 		tw.tween_callback(g.queue_free)
 
 static func spawn_ambient_particles(parent: Node3D, kind: String, center: Vector3, extents: Vector3, amount: int = 140) -> GPUParticles3D:
+	var fx := _fx_settings()
+	var is_ember := kind == "ember"
 	var p := GPUParticles3D.new()
 	p.name = "gpu_" + kind
-	p.position = center
-	p.amount = amount
-	p.lifetime = 5.5 if kind == "ash" else 4.2
-	p.preprocess = 3.0
-	p.visibility_aabb = AABB(-extents - Vector3.ONE * 12.0, extents * 2.0 + Vector3.ONE * 24.0)
+	var box_ext := extents
+	var origin := center
+	if is_ember and extents.y > 0.6:
+		# Anchor embers lower near heat sources rather than floating uniformly at ceiling height.
+		origin.y -= minf(extents.y * 0.28, 0.9)
+		box_ext.y = maxf(0.45, extents.y * 0.62)
+	p.position = origin
+	p.amount = clampi(int(round(float(amount) * 0.42 * fx.effects)), 6, 56)
+	p.lifetime = 3.8 if not is_ember else 2.8
+	p.preprocess = 2.0
+	p.fixed_fps = 24
+	p.visibility_aabb = AABB(-box_ext - Vector3.ONE * 4.0, box_ext * 2.0 + Vector3.ONE * 8.0)
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = extents
-	if kind == "ash":
-		pm.direction = Vector3(0.25, -1.0, 0.15)
-		pm.gravity = Vector3(0.0, -0.35, 0.0)
-		pm.initial_velocity_min = 0.35
-		pm.initial_velocity_max = 0.85
-		pm.color = Color(0.75, 0.78, 0.82, 0.65)
+	pm.emission_box_extents = box_ext
+	if not is_ember:
+		pm.direction = Vector3(0.22, -1.0, 0.14)
+		pm.gravity = Vector3(0.0, -0.22 * fx.motion, 0.0)
+		pm.initial_velocity_min = 0.22 * fx.motion
+		pm.initial_velocity_max = 0.56 * fx.motion
+		pm.color = Color(0.36, 0.35, 0.34, 0.46)
 	else:
 		pm.direction = Vector3(0.0, 1.0, 0.0)
-		pm.gravity = Vector3(0.0, 0.45, 0.0)
-		pm.initial_velocity_min = 0.55
-		pm.initial_velocity_max = 1.35
-		pm.color = Color(1.0, 0.52, 0.18, 0.90)
-	pm.spread = 28.0
-	pm.scale_min = 0.10
-	pm.scale_max = 0.38
-	pm.angular_velocity_min = -90.0
-	pm.angular_velocity_max = 90.0
-	pm.color_ramp = _alpha_ramp(0.12, 0.64)
+		pm.gravity = Vector3(0.0, 0.32 * fx.motion, 0.0)
+		pm.initial_velocity_min = 0.42 * fx.motion
+		pm.initial_velocity_max = 1.05 * fx.motion
+		pm.color = Color(0.98, 0.48, 0.14, 0.85)
+	pm.spread = 24.0
+	pm.scale_min = 0.45
+	pm.scale_max = 1.05
+	pm.angular_velocity_min = -45.0 * fx.motion
+	pm.angular_velocity_max = 45.0 * fx.motion
+	pm.color_ramp = _alpha_ramp(0.14, 0.62)
 	p.process_material = pm
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.065, 0.14) if kind == "ember" else Vector2(0.095, 0.07)
+	quad.size = Vector2(0.036, 0.072) if is_ember else Vector2(0.052, 0.042)
 	var mat := StandardMaterial3D.new()
 	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	mat.vertex_color_use_as_albedo = true
 	mat.albedo_texture = _soft_dot_texture()
-	if kind == "ember":
+	if is_ember:
 		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		mat.emission_enabled = true
-		mat.emission = Color("ff7828")
-		mat.emission_energy_multiplier = 2.6
+		mat.emission = Color("ff6e1f")
+		mat.emission_energy_multiplier = 1.55
 	quad.material = mat
 	p.draw_pass_1 = quad
 	parent.add_child(p)
 	return p
 
 static func spawn_impact_light(parent: Node3D, pos: Vector3, color: Color, energy: float = 3.6, reach: float = 7.5, duration: float = 0.24) -> void:
+	var fx := _fx_settings()
 	var l := OmniLight3D.new()
 	l.position = pos
 	l.light_color = color
-	l.light_energy = energy
+	l.light_energy = energy * (0.72 if fx.effects < 1.0 else 1.0)
 	l.omni_range = reach
+	l.light_volumetric_fog_energy = 0.12
 	parent.add_child(l)
 	var tw := parent.create_tween().bind_node(l)
+	tw.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(l, "light_energy", 0.0, duration)
 	tw.tween_callback(l.queue_free)
 
 
-static func make_pbr_stone_maps(rng: RandomNumberGenerator, base_color: Color, tex_size: int = 256) -> Dictionary:
-	var size := maxi(1, tex_size)
-	var albedo := Image.create(size, size, false, Image.FORMAT_RGB8)
-	var roughness := Image.create(size, size, false, Image.FORMAT_R8)
-	var heights := PackedFloat32Array()
-	heights.resize(size * size)
-	var noise := _rock_noise(rng)
-	var block_tints := PackedFloat32Array()
-	for index in 32:
-		block_tints.append(rng.randf_range(-0.08, 0.10))
-	var mortar := base_color.darkened(0.58).lerp(Color("333637"), 0.28)
-	var moss := base_color.darkened(0.32).lerp(Color("536247"), 0.57)
-	for y in size:
-		for x in size:
-			var u := (float(x) + 0.5) / float(size)
-			var v := (float(y) + 0.5) / float(size)
-			var torus := _tile_noise_position(u, v)
-			var broad := noise.get_noise_3dv(torus * 3.5)
-			var chips := noise.get_noise_3dv(torus * 37.0)
-			var grit := noise.get_noise_3dv(torus * 124.0)
-			var row_y := v * 8.0 + chips * 0.052
-			var row := floori(row_y)
-			var block_x := u * 4.0 + float(posmod(row, 2)) * 0.5 + chips * 0.065
-			var col := floori(block_x)
-			var joints := Vector2(0.5, 0.5) - (Vector2(fposmod(block_x, 1.0), fposmod(row_y, 1.0)) - Vector2(0.5, 0.5)).abs()
-			var edge_distance := minf(joints.x * 2.0, joints.y) - grit * 0.016
-			var bevel := smoothstep(0.028, 0.12, edge_distance)
-			var face := smoothstep(0.022, 0.064, edge_distance)
-			var tint := block_tints[posmod(row, 8) * 4 + posmod(col, 4)] + broad * 0.16 + grit * 0.07
-			var rock := base_color.lightened(maxf(tint, 0.0)).darkened(maxf(-tint, 0.0))
-			rock = rock.darkened((1.0 - bevel) * 0.25)
-			var weather := smoothstep(0.10, 0.40, broad + chips * 0.17 + (1.0 - bevel) * 0.17)
-			albedo.set_pixel(x, y, mortar.lerp(rock, face).lerp(moss, weather * 0.47 * (0.4 + face * 0.6)))
-			roughness.set_pixel(x, y, Color(lerpf(0.98, 0.72 + broad * 0.09 + grit * 0.12, bevel) + weather * 0.08, 0.0, 0.0))
-			heights[y * size + x] = bevel * 0.42 + face * broad * 0.12 + grit * 0.038
-	return _pbr_textures(albedo, roughness, heights)
-
-
-static func make_pbr_basalt_maps(rng: RandomNumberGenerator, tex_size: int = 256) -> Dictionary:
-	var size := maxi(1, tex_size)
-	var albedo := Image.create(size, size, false, Image.FORMAT_RGB8)
-	var roughness := Image.create(size, size, false, Image.FORMAT_R8)
-	var heights := PackedFloat32Array()
-	heights.resize(size * size)
-	var noise := _rock_noise(rng)
-	const CELLS := 7
-	var sites := PackedVector2Array()
-	var tints := PackedFloat32Array()
-	for index in CELLS * CELLS:
-		sites.append(Vector2(rng.randf_range(0.23, 0.77), rng.randf_range(0.23, 0.77)))
-		tints.append(rng.randf())
-	var soot := Color("232027")
-	var oxidized := Color("65483f")
-	var fissure := Color("100e13")
-	for y in size:
-		for x in size:
-			var u := (float(x) + 0.5) / float(size)
-			var v := (float(y) + 0.5) / float(size)
-			var torus := _tile_noise_position(u, v)
-			var strata := noise.get_noise_3dv(torus * 18.0)
-			var grit := noise.get_noise_3dv(torus * 155.0)
-			var p := Vector2(u, v) * float(CELLS) + Vector2(strata, noise.get_noise_3dv(torus * 27.0)) * 0.22
-			var cell := Vector2i(floori(p.x), floori(p.y))
-			var nearest := INF
-			var second := INF
-			var tint := 0.0
-			for dy in range(-1, 2):
-				for dx in range(-1, 2):
-					var other := cell + Vector2i(dx, dy)
-					var site := posmod(other.y, CELLS) * CELLS + posmod(other.x, CELLS)
-					var distance := p.distance_squared_to(Vector2(other) + sites[site])
-					if distance < nearest:
-						second = nearest
-						nearest = distance
-						tint = tints[site]
-					elif distance < second:
-						second = distance
-			var crack := second - nearest + grit * 0.018
-			var lip := smoothstep(0.011, 0.105, crack)
-			var color := soot.lerp(oxidized, clampf(0.12 + tint * 0.35 + strata * 0.48, 0.0, 0.82))
-			color = color.lightened(maxf(0.0, grit) * 0.10).darkened(maxf(0.0, -grit) * 0.24)
-			albedo.set_pixel(x, y, fissure.lerp(color, lip))
-			roughness.set_pixel(x, y, Color(lerpf(0.99, 0.81 + grit * 0.14 + strata * 0.12, lip), 0.0, 0.0))
-			heights[y * size + x] = lip * (0.43 + strata * 0.16) + grit * 0.09
-	return _pbr_textures(albedo, roughness, heights)
-
-
-static func _rock_noise(rng: RandomNumberGenerator) -> FastNoiseLite:
-	var noise := FastNoiseLite.new()
-	noise.seed = rng.randi_range(0, 2147483647)
-	noise.frequency = 1.0
-	noise.fractal_octaves = 3
-	return noise
-
-
-# A torus in noise space wraps both texture axes continuously.
-static func _tile_noise_position(u: float, v: float) -> Vector3:
-	var radius := 1.0 + cos(v * TAU) * 0.37
-	return Vector3(radius * cos(u * TAU), radius * sin(u * TAU), sin(v * TAU) * 0.37)
-
-
-static func _pbr_textures(albedo: Image, roughness: Image, heights: PackedFloat32Array) -> Dictionary:
-	var size := albedo.get_width()
-	var normal := Image.create(size, size, false, Image.FORMAT_RGB8)
-	var strength := 1.45 * float(size) / 256.0
-	for y in size:
-		var above := posmod(y - 1, size) * size
-		var below := ((y + 1) % size) * size
-		var row := y * size
-		for x in size:
-			var dx := heights[row + (x + 1) % size] - heights[row + posmod(x - 1, size)]
-			var dy := heights[below + x] - heights[above + x]
-			var n := Vector3(-dx * strength, -dy * strength, 1.0).normalized() * 0.5 + Vector3.ONE * 0.5
-			normal.set_pixel(x, y, Color(n.x, n.y, n.z))
-	albedo.generate_mipmaps()
-	roughness.generate_mipmaps()
-	normal.generate_mipmaps(true)
-	return {
-		"albedo": ImageTexture.create_from_image(albedo),
-		"normal": ImageTexture.create_from_image(normal),
-		"roughness": ImageTexture.create_from_image(roughness),
-	}
-
-
 # The narrow source sits on the local +Y end of the open shaft.
 static func spawn_godray(parent: Node3D, pos: Vector3, rot_deg: Vector3, radius: float = 1.6, length: float = 9.0, color: Color = Color(0.65, 0.78, 1.0, 0.22)) -> MeshInstance3D:
+	var fx := _fx_settings()
 	var shaft := MeshInstance3D.new()
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = maxf(radius * 0.29, 0.001)
 	mesh.bottom_radius = maxf(radius, 0.001)
 	mesh.height = maxf(length, 0.001)
-	mesh.radial_segments = 32
+	mesh.radial_segments = 18
 	mesh.rings = 0
 	mesh.cap_top = false
 	mesh.cap_bottom = false
 	var material := ShaderMaterial.new()
 	material.shader = GODRAY_SHADER
-	material.set_shader_parameter("shaft_color", color)
+	var col := color
+	if fx.effects < 1.0:
+		col.a *= 0.65
+	material.set_shader_parameter("shaft_color", col)
 	shaft.name = "godray"
 	shaft.mesh = mesh
 	shaft.material_override = material
@@ -540,10 +418,12 @@ static func apply_graphics_settings(env: Environment, viewport: Viewport, settin
 		env.ssil_enabled = forward_plus and bool(settings.ssil)
 	if settings.has("upscale"):
 		var upscale := bool(settings["upscale"])
+		preload("res://scripts/render_budget.gd").configure_shadows(viewport, upscale)
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if forward_plus and upscale else Viewport.SCALING_3D_MODE_BILINEAR
 		viewport.scaling_3d_scale = 0.75 if upscale else 1.0
 	if settings.has("msaa"):
 		viewport.msaa_3d = Viewport.MSAA_4X if bool(settings["msaa"]) else Viewport.MSAA_DISABLED
+		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if settings.msaa else Viewport.SCREEN_SPACE_AA_FXAA
 
 
 # ---------------------------------------------------------------------------
@@ -875,14 +755,16 @@ static func _splatter_maps(kind: String, variant: int) -> Dictionary:
 static func spawn_dust_burst(parent: Node3D, world_pos: Vector3, direction: Vector3, kind: String = "dust", seed_value: int = 0) -> GPUParticles3D:
 	if not is_instance_valid(parent):
 		return null
+	var fx := _fx_settings()
 	var burst_kind := kind if BURST_KINDS.has(kind) else "dust"
 	var spec := _burst_spec(burst_kind)
+	var use_smoke := burst_kind == "dust" or burst_kind == "ash"
 	var p := GPUParticles3D.new()
 	p.name = "burst_" + burst_kind
 	p.one_shot = true
 	p.explosiveness = 0.9
 	p.randomness = 0.35
-	p.amount = spec.amount
+	p.amount = maxi(6, int(round(float(spec.amount) * fx.effects)))
 	p.lifetime = spec.lifetime
 	p.use_fixed_seed = true
 	p.seed = absi(seed_value)
@@ -903,10 +785,12 @@ static func spawn_dust_burst(parent: Node3D, world_pos: Vector3, direction: Vect
 	pm.scale_max = spec.scale_max
 	pm.angle_min = -180.0
 	pm.angle_max = 180.0
-	pm.angular_velocity_min = -spec.spin
-	pm.angular_velocity_max = spec.spin
+	pm.angular_velocity_min = -spec.spin * fx.motion
+	pm.angular_velocity_max = spec.spin * fx.motion
+	pm.anim_offset_min = 0.0
+	pm.anim_offset_max = 1.0
 	pm.color = spec.color
-	pm.color_ramp = _alpha_ramp(spec.fade_in, 0.55)
+	pm.color_ramp = _alpha_ramp(spec.fade_in, 0.52)
 	var grow := Curve.new()
 	grow.add_point(Vector2(0.0, spec.scale_start))
 	grow.add_point(Vector2(1.0, spec.scale_end))
@@ -919,30 +803,34 @@ static func spawn_dust_burst(parent: Node3D, world_pos: Vector3, direction: Vect
 
 	var quad := QuadMesh.new()
 	quad.size = spec.quad
-	var mat := StandardMaterial3D.new()
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.vertex_color_use_as_albedo = true
-	mat.albedo_texture = _shard_texture() if spec.shard else _soft_dot_texture()
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if spec.streak else BaseMaterial3D.BILLBOARD_PARTICLES
-	if spec.streak:
-		mat.billboard_keep_scale = true
-	if spec.hot:
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	if use_smoke:
+		quad.material = make_smoke_material(Color.BLACK, 0.62, 0.55, 0.48)
 	else:
-		mat.roughness = spec.roughness
-		if spec.shard:
-			mat.metallic_specular = 0.9
-			mat.emission_enabled = burst_kind == "ice"
-			mat.emission = Color("6fcfff")
-			mat.emission_energy_multiplier = 0.35
-	quad.material = mat
+		var mat := StandardMaterial3D.new()
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		mat.vertex_color_use_as_albedo = true
+		mat.albedo_texture = _shard_texture() if spec.shard else _soft_dot_texture()
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if spec.streak else BaseMaterial3D.BILLBOARD_PARTICLES
+		if spec.streak:
+			mat.billboard_keep_scale = true
+		if spec.hot:
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		else:
+			mat.roughness = spec.roughness
+			if spec.shard:
+				mat.metallic_specular = 0.9
+				mat.emission_enabled = burst_kind == "ice"
+				mat.emission = Color("6fcfff")
+				mat.emission_energy_multiplier = 0.30
+		quad.material = mat
 	p.draw_pass_1 = quad
 
 	var gravity: Vector3 = spec.gravity
 	var life: float = spec.lifetime
 	var gravity_drop := 0.5 * gravity.length() * life * life * 0.6
-	var reach := minf(float(spec.vmax) * life + gravity_drop + float(spec.radius) + 0.6, 24.0)
+	var reach := minf(float(spec.vmax) * life + gravity_drop + float(spec.radius) + 0.6, 18.0)
 	p.visibility_aabb = AABB(Vector3.ONE * -reach, Vector3.ONE * reach * 2.0)
 	p.set_meta("burst_kind", burst_kind)
 	p.add_to_group("dust_burst")
@@ -963,38 +851,38 @@ static func spawn_dust_burst(parent: Node3D, world_pos: Vector3, direction: Vect
 
 static func _burst_spec(kind: String) -> Dictionary:
 	var spec := {
-		"amount": 48, "lifetime": 1.6, "radius": 0.35, "spread": 55.0, "vmin": 1.2, "vmax": 3.2,
-		"gravity": Vector3(0, -1.2, 0), "damping": 2.6, "scale_min": 0.8, "scale_max": 1.6,
-		"scale_start": 0.55, "scale_end": 1.6, "spin": 40.0, "color": Color(0.62, 0.58, 0.53, 0.55),
-		"quad": Vector2(0.42, 0.42), "fade_in": 0.08, "roughness": 1.0,
+		"amount": 26, "lifetime": 1.35, "radius": 0.30, "spread": 52.0, "vmin": 1.1, "vmax": 2.9,
+		"gravity": Vector3(0, -1.1, 0), "damping": 2.8, "scale_min": 0.72, "scale_max": 1.35,
+		"scale_start": 0.52, "scale_end": 1.4, "spin": 32.0, "color": Color(0.46, 0.43, 0.39, 0.52),
+		"quad": Vector2(0.34, 0.34), "fade_in": 0.08, "roughness": 1.0,
 		"hot": false, "shard": false, "streak": false,
 	}
 	match kind:
 		"ash":
-			spec.merge({"amount": 56, "lifetime": 2.4, "vmin": 0.6, "vmax": 1.8, "gravity": Vector3(0, -0.35, 0),
-				"damping": 1.4, "color": Color(0.5, 0.48, 0.47, 0.6), "quad": Vector2(0.18, 0.18), "scale_end": 1.1}, true)
+			spec.merge({"amount": 30, "lifetime": 1.9, "vmin": 0.5, "vmax": 1.5, "gravity": Vector3(0, -0.32, 0),
+				"damping": 1.5, "color": Color(0.36, 0.35, 0.34, 0.54), "quad": Vector2(0.16, 0.16), "scale_end": 1.05}, true)
 		"ice":
-			spec.merge({"amount": 40, "lifetime": 1.25, "spread": 70.0, "vmin": 2.4, "vmax": 5.6, "gravity": Vector3(0, -9.8, 0),
-				"damping": 0.4, "scale_min": 0.6, "scale_max": 1.3, "scale_start": 1.0, "scale_end": 0.6, "spin": 420.0,
-				"color": Color(0.78, 0.94, 1.0, 0.9), "quad": Vector2(0.13, 0.16), "fade_in": 0.0, "roughness": 0.08, "shard": true}, true)
+			spec.merge({"amount": 26, "lifetime": 1.1, "spread": 68.0, "vmin": 2.4, "vmax": 5.4, "gravity": Vector3(0, -9.8, 0),
+				"damping": 0.4, "scale_min": 0.55, "scale_max": 1.2, "scale_start": 1.0, "scale_end": 0.55, "spin": 400.0,
+				"color": Color(0.74, 0.90, 0.98, 0.88), "quad": Vector2(0.11, 0.14), "fade_in": 0.0, "roughness": 0.08, "shard": true}, true)
 		"glass":
-			spec.merge({"amount": 64, "lifetime": 1.4, "spread": 75.0, "vmin": 2.0, "vmax": 6.2, "gravity": Vector3(0, -9.8, 0),
-				"damping": 0.3, "scale_min": 0.5, "scale_max": 1.4, "scale_start": 1.0, "scale_end": 0.8, "spin": 520.0,
-				"color": Color(0.82, 0.74, 0.92, 0.75), "quad": Vector2(0.12, 0.15), "fade_in": 0.0, "roughness": 0.04, "shard": true}, true)
+			spec.merge({"amount": 36, "lifetime": 1.2, "spread": 72.0, "vmin": 2.0, "vmax": 5.8, "gravity": Vector3(0, -9.8, 0),
+				"damping": 0.3, "scale_min": 0.5, "scale_max": 1.25, "scale_start": 1.0, "scale_end": 0.75, "spin": 480.0,
+				"color": Color(0.78, 0.72, 0.88, 0.72), "quad": Vector2(0.10, 0.13), "fade_in": 0.0, "roughness": 0.04, "shard": true}, true)
 		"sparks":
-			spec.merge({"amount": 64, "lifetime": 0.7, "radius": 0.08, "spread": 48.0, "vmin": 4.0, "vmax": 9.5,
-				"gravity": Vector3(0, -9.8, 0), "damping": 1.0, "scale_min": 0.6, "scale_max": 1.2, "scale_start": 1.0,
-				"scale_end": 0.2, "spin": 0.0, "color": Color(4.2, 2.2, 0.7, 1.0), "quad": Vector2(0.035, 0.22),
+			spec.merge({"amount": 36, "lifetime": 0.6, "radius": 0.08, "spread": 46.0, "vmin": 3.8, "vmax": 8.8,
+				"gravity": Vector3(0, -9.8, 0), "damping": 1.1, "scale_min": 0.55, "scale_max": 1.1, "scale_start": 1.0,
+				"scale_end": 0.18, "spin": 0.0, "color": Color(2.4, 1.25, 0.38, 1.0), "quad": Vector2(0.028, 0.18),
 				"fade_in": 0.0, "hot": true, "streak": true}, true)
 		"slag":
-			spec.merge({"amount": 40, "lifetime": 1.3, "radius": 0.18, "spread": 42.0, "vmin": 2.6, "vmax": 6.0,
-				"gravity": Vector3(0, -9.8, 0), "damping": 0.6, "scale_min": 0.7, "scale_max": 1.5, "scale_start": 1.0,
-				"scale_end": 0.45, "spin": 0.0, "color": Color(3.4, 1.15, 0.25, 1.0), "quad": Vector2(0.09, 0.16),
+			spec.merge({"amount": 24, "lifetime": 1.1, "radius": 0.16, "spread": 40.0, "vmin": 2.4, "vmax": 5.5,
+				"gravity": Vector3(0, -9.8, 0), "damping": 0.65, "scale_min": 0.65, "scale_max": 1.35, "scale_start": 1.0,
+				"scale_end": 0.40, "spin": 0.0, "color": Color(2.2, 0.78, 0.16, 1.0), "quad": Vector2(0.07, 0.14),
 				"fade_in": 0.0, "hot": true, "streak": true}, true)
 		"blood":
-			spec.merge({"amount": 44, "lifetime": 0.95, "radius": 0.12, "spread": 38.0, "vmin": 2.2, "vmax": 5.2,
-				"gravity": Vector3(0, -9.8, 0), "damping": 0.8, "scale_min": 0.6, "scale_max": 1.4, "scale_start": 1.0,
-				"scale_end": 0.7, "spin": 0.0, "color": Color(0.36, 0.03, 0.02, 0.95), "quad": Vector2(0.1, 0.1),
+			spec.merge({"amount": 28, "lifetime": 0.85, "radius": 0.11, "spread": 36.0, "vmin": 2.1, "vmax": 4.9,
+				"gravity": Vector3(0, -9.8, 0), "damping": 0.85, "scale_min": 0.55, "scale_max": 1.25, "scale_start": 1.0,
+				"scale_end": 0.68, "spin": 0.0, "color": Color(0.32, 0.03, 0.02, 0.94), "quad": Vector2(0.085, 0.085),
 				"fade_in": 0.0, "roughness": 0.25}, true)
 	return spec
 
@@ -1027,8 +915,8 @@ static func _soft_dot_texture() -> ImageTexture:
 		for y in 32:
 			for x in 32:
 				var d := Vector2(float(x) - 15.5, float(y) - 15.5).length() / 15.5
-				var a := clampf(1.0 - d, 0.0, 1.0)
-				img.set_pixel(x, y, Color(1, 1, 1, a * a * (3.0 - 2.0 * a)))
+				var a := exp(-d * d * 4.6) * (1.0 - smoothstep(0.72, 1.0, d))
+				img.set_pixel(x, y, Color(1, 1, 1, clampf(a, 0.0, 1.0)))
 		img.generate_mipmaps()
 		_soft_dot = ImageTexture.create_from_image(img)
 	return _soft_dot
@@ -1039,13 +927,18 @@ static func _shard_texture() -> ImageTexture:
 	if _splatter_cache.has(KEY):
 		return _splatter_cache[KEY]
 	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
-	var tri := PackedVector2Array([Vector2(15.0, 1.0), Vector2(30.0, 29.0), Vector2(3.0, 23.0)])
+	var poly := PackedVector2Array([Vector2(14.0, 1.0), Vector2(28.0, 11.0), Vector2(26.0, 29.0), Vector2(6.0, 25.0), Vector2(4.0, 10.0)])
 	for y in 32:
 		for x in 32:
 			var q := Vector2(float(x) + 0.5, float(y) + 0.5)
-			var inside := Geometry2D.is_point_in_polygon(q, tri)
-			var lum := 0.75 + 0.25 * float((x + y) % 7 == 0)
-			img.set_pixel(x, y, Color(lum, lum, lum, 1.0 if inside else 0.0))
+			var inside := Geometry2D.is_point_in_polygon(q, poly)
+			if inside:
+				var facet := 0.72 if x < 16 else 0.92
+				var bevel := 0.14 if (y < 9 or absf(float(x) - 16.0) < 1.5) else 0.0
+				var lum := minf(1.0, facet + bevel)
+				img.set_pixel(x, y, Color(lum, lum, lum, 1.0))
+			else:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
 	img.generate_mipmaps()
 	var texture := ImageTexture.create_from_image(img)
 	_splatter_cache[KEY] = texture

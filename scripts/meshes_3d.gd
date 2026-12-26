@@ -2,7 +2,7 @@ class_name Meshes3D
 extends RefCounted
 
 const Archivist = preload("res://scripts/seraphina.gd")
-const LIGHTNING_SHADER := preload("res://shaders/lightning.gdshader")
+const WeaponModels := preload("res://scripts/weapon_models.gd")
 const SPRITE_SHADER := preload("res://shaders/sprite_lit.gdshader")
 
 const SPRITE_PADDING := Vector2(0.09, 0.09)
@@ -22,145 +22,10 @@ static var _sprite_assets: Dictionary[String, Dictionary] = {}
 
 
 # Viewmodels are grip-centered and point toward -Z. Rigs stand at Y = 0 and also face -Z.
-static func build_weapon_viewmodel(weapon_id: String, mats: Dictionary) -> Node3D:
+static func build_weapon_viewmodel(weapon_id: String, _mats: Dictionary, held := false) -> Node3D:
 	var root := _pivot(null, weapon_id)
-	var kit := _materials(mats)
-	match weapon_id:
-		"axe":
-			_build_axe(root, kit)
-		"arbalest":
-			_build_arbalest(root, kit)
-		"thurible":
-			_build_thurible(root, kit)
-		"voltaic":
-			_build_voltaic(root, kit)
-	for node in root.find_children("*", "MeshInstance3D", true, false):
-		var mesh := node as MeshInstance3D
-		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	WeaponModels.new().build(root, held)
 	return root
-
-
-static func _build_axe(root: Node3D, kit: Dictionary) -> void:
-	_rod(root, Vector3(0, -0.35, 0), Vector3(0, 0.52, 0), 0.038, kit.timber, 10)
-	_rod(root, Vector3(0, -0.26, 0), Vector3(0, 0.11, 0), 0.048, kit.leather, 10)
-	for i in 12:
-		var wrap := _ring(root, Vector3(0, -0.25 + i * 0.031, 0), 0.046, 0.007, kit.leather_trim)
-		wrap.rotation.z = 0.20
-	for y: float in [-0.34, -0.28, 0.14, 0.32, 0.48, 0.53]:
-		_frustum(root, Vector3(0, y, 0), 0.055, 0.052, 0.032, kit.iron, 10)
-	_box(root, Vector3(0, 0.39, 0), Vector3(0.12, 0.20, 0.111), kit.iron)
-	var blade := PackedVector2Array([
-		Vector2(0.015, 0.47), Vector2(0.16, 0.52), Vector2(0.31, 0.61),
-		Vector2(0.40, 0.49), Vector2(0.425, 0.37), Vector2(0.41, 0.27),
-		Vector2(0.36, 0.18), Vector2(0.27, 0.11), Vector2(0.17, 0.14),
-		Vector2(0.23, 0.23), Vector2(0.22, 0.31), Vector2(0.02, 0.32),
-	])
-	_prism(root, Vector3.ZERO, blade, 0.048, kit.silver)
-	_prism(root, Vector3.ZERO, PackedVector2Array([
-		Vector2(0.015, 0.45), Vector2(0.171, 0.49), Vector2(0.30, 0.565),
-		Vector2(0.365, 0.47), Vector2(0.39, 0.37), Vector2(0.37, 0.28),
-		Vector2(0.325, 0.20), Vector2(0.24, 0.145), Vector2(0.268, 0.248),
-		Vector2(0.24, 0.342), Vector2(0.02, 0.34),
-	]), 0.070, kit.iron)
-	_prism(root, Vector3.ZERO, PackedVector2Array([
-		Vector2(-0.026, 0.46), Vector2(-0.22, 0.49), Vector2(-0.16, 0.38), Vector2(-0.035, 0.35),
-	]), 0.062, kit.silver)
-	for x: float in [0.07, 0.113]:
-		_rod(root, Vector3(x, 0.41, -0.05), Vector3(x, 0.41, 0.051), 0.015, kit.brass, 6)
-	var rune := _pivot(root, "rune_glow")
-	for z: float in [-0.036, 0.036]:
-		var top := Vector3(0.24, 0.47, z)
-		var mid := Vector3(0.29, 0.41, z)
-		var base := Vector3(0.26, 0.35, z)
-		_rod(rune, top, mid, 0.007, kit.mana, 5)
-		_rod(rune, mid, base, 0.007, kit.mana, 5)
-		_rod(rune, top, Vector3(0.19, 0.39, z), 0.007, kit.mana, 5)
-		_rod(rune, mid, Vector3(0.335, 0.43, z), 0.006, kit.mana, 5)
-	_light(rune, Vector3(0.27, 0.41, 0.12), Color("80efff"), 0.20, 0.8)
-
-
-static func _build_arbalest(root: Node3D, kit: Dictionary) -> void:
-	# The long stock sits under the flight rail; the prod tips sweep back toward the string catch.
-	_prism(root, Vector3.ZERO, PackedVector2Array([
-		Vector2(-0.055, 0.42), Vector2(-0.075, 0.26), Vector2(-0.046, -0.27),
-		Vector2(-0.058, -0.42), Vector2(0.058, -0.42), Vector2(0.046, -0.27),
-		Vector2(0.075, 0.26), Vector2(0.055, 0.42),
-	]), 0.105, kit.timber).rotation.x = -PI * 0.5
-	_box(root, Vector3(0, -0.105, 0.14), Vector3(0.087, 0.21, 0.10), kit.leather).rotation.x = -0.30
-	for x: float in [-0.035, 0.035]:
-		_box(root, Vector3(x, 0.057, -0.08), Vector3(0.019, 0.016, 0.59), kit.iron)
-	for z: float in [-0.38, -0.26, 0.24, 0.38]:
-		_box(root, Vector3(0, 0, z), Vector3(0.127, 0.119, 0.024), kit.brass)
-	for side: float in [-1.0, 1.0]:
-		var end := Vector3(0.48 * side, 0.04, -0.12)
-		var prod := PackedVector3Array([
-			Vector3(0.026 * side, 0.015, -0.338), Vector3(0.17 * side, 0.043, -0.357),
-			Vector3(0.29 * side, 0.055, -0.305), Vector3(0.41 * side, 0.05, -0.217), end,
-		])
-		for i in range(prod.size() - 1):
-			var thickness := 0.025 - i * 0.0045
-			_rod(root, prod[i], prod[i + 1], thickness, kit.iron, 6, thickness - 0.004)
-			_rod(root, prod[i] + Vector3.UP * 0.021, prod[i + 1] + Vector3.UP * 0.016, thickness * 0.39, kit.silver, 6)
-		_sphere(root, end, Vector3.ONE * 0.018, kit.brass, 8)
-		_rod(root, end, Vector3(0, 0.077, 0.19), 0.004, kit.cord, 5)
-		for i in 3:
-			var z := -0.05 + i * 0.09
-			_rod(root, Vector3(side * 0.064, -0.022, z), Vector3(side * 0.071, 0.017, z - 0.05), 0.006, kit.brass, 5)
-	_ring(root, Vector3(0, 0, -0.455), 0.082, 0.013, kit.brass).scale.x = 0.8
-	var bolt := _pivot(root, "bolt_mesh")
-	_rod(bolt, Vector3(0, 0.078, 0.22), Vector3(0, 0.078, -0.41), 0.012, kit.acid, 6)
-	_rod(bolt, Vector3(0, 0.078, -0.39), Vector3(0, 0.078, -0.51), 0.034, kit.acid, 4, 0.0)
-	for side: float in [-1.0, 1.0]:
-		_box(bolt, Vector3(side * 0.015, 0.078, 0.173), Vector3(0.03, 0.008, 0.085), kit.silver).rotation.y = side * 0.16
-
-
-static func _build_thurible(root: Node3D, kit: Dictionary) -> void:
-	_rod(root, Vector3(-0.1, 0, 0), Vector3(0.1, 0, 0), 0.042, kit.leather, 10)
-	_ring(root, Vector3(0, -0.042, 0), 0.047, 0.011, kit.brass).rotation.x = PI * 0.5
-	# Rotate the whole hanging assembly around the suspension eye.
-	var suspension := _pivot(root, "censer_bowl", Vector3(0, -0.08, 0))
-	var bowl := _pivot(suspension, "bowl_shell", Vector3(0, -0.54, -0.12))
-	for i in 3:
-		var azimuth := TAU * i / 3.0
-		var anchor := Vector3(cos(azimuth) * 0.145, 0.161, sin(azimuth) * 0.145)
-		_chain(bowl, Vector3(0, 0.54, 0.12), anchor, 10, 0.024, kit.brass)
-	_cage(bowl, 0.19, 0.32, kit.brass, kit.iron, kit.ember)
-	for i in 8:
-		var angle := TAU * i / 8.0
-		var radial := Vector3(cos(angle), 0, sin(angle))
-		_sphere(bowl, radial * 0.178 + Vector3.DOWN * 0.083, Vector3.ONE * 0.018, kit.copper, 6)
-	_rod(bowl, Vector3(0, -0.145, 0), Vector3(0, -0.242, 0), 0.051, kit.brass, 8, 0.012)
-	_light(bowl, Vector3(0, 0, -0.05), Color("ff822f"), 0.52, 1.25)
-
-
-static func _build_voltaic(root: Node3D, kit: Dictionary) -> void:
-	_frustum(root, Vector3(0, -0.12, 0), 0.071, 0.051, 0.35, kit.ceramic, 12)
-	for i in 7:
-		_frustum(root, Vector3(0, -0.26 + i * 0.045, 0), 0.069 + i * 0.002, 0.07 + i * 0.002, 0.018, kit.copper, 12)
-	_frustum(root, Vector3(0, 0.069, 0), 0.111, 0.071, 0.06, kit.brass, 8)
-	for side: float in [-1.0, 1.0]:
-		var fork := PackedVector2Array([
-			Vector2(0.032, 0.091), Vector2(0.105, 0.102), Vector2(0.176, 0.21),
-			Vector2(0.186, 0.47), Vector2(0.167, 0.53), Vector2(0.125, 0.505),
-			Vector2(0.124, 0.235), Vector2(0.055, 0.154),
-		])
-		for i in fork.size():
-			fork[i] = Vector2(fork[i].x * side, fork[i].y)
-		_prism(root, Vector3.ZERO, fork, 0.071, kit.silver)
-		_rod(root, Vector3(side * 0.156, 0.24, 0.041), Vector3(side * 0.157, 0.445, 0.041), 0.017, kit.brass, 6, 0.010)
-		_sphere(root, Vector3(side * 0.148, 0.475, 0), Vector3(0.039, 0.027, 0.035), kit.brass, 8)
-	var plasma := ShaderMaterial.new()
-	plasma.shader = LIGHTNING_SHADER
-	plasma.set_shader_parameter("plasma_orb", true)
-	var orb := SphereMesh.new()
-	orb.radius = 0.102
-	orb.height = 0.194
-	orb.radial_segments = 20
-	orb.rings = 10
-	var spark := _mesh(root, Vector3(0, 0.467, 0), orb, plasma)
-	spark.name = "spark_core"
-	_sphere(spark, Vector3.ZERO, Vector3.ONE * 0.034, kit.mana, 12)
-	_light(spark, Vector3.ZERO, Color("6bf0ff"), 0.64, 1.4)
 
 
 static func build_enemy_rig(kind: String, mats: Dictionary) -> Node3D:
@@ -1240,33 +1105,6 @@ static func set_rig_status(rig: Node3D, hit_flash: float, frost_amount: float, b
 	material.set_shader_parameter("hit_flash", hit)
 	material.set_shader_parameter("frost_amount", 1.0 if rig.get_meta("solid_frozen", false) else frost)
 	material.set_shader_parameter("burn_amount", clampf(burn_amount, 0.0, 1.0))
-
-
-static func _cage(parent: Node3D, radius: float, height: float, metal: Material, frame: Material, core: Material) -> void:
-	_frustum(parent, Vector3(0, -height * 0.37, 0), radius, radius * 0.68, height * 0.29, metal, 8)
-	_frustum(parent, Vector3(0, height * 0.36, 0), radius * 0.54, radius * 0.94, height * 0.28, metal, 8)
-	_ring(parent, Vector3(0, -height * 0.21, 0), radius * 0.96, radius * 0.073, metal, 8)
-	_ring(parent, Vector3(0, height * 0.23, 0), radius * 0.91, radius * 0.068, metal, 8)
-	_sphere(parent, Vector3.ZERO, Vector3(radius * 0.73, height * 0.37, radius * 0.73), core, 7)
-	for i in 8:
-		var angle := TAU * i / 8.0
-		var radial := Vector3(cos(angle), 0, sin(angle))
-		var top := radial * radius * 0.83 + Vector3.UP * height * 0.25
-		var bottom := radial * radius * 0.93 + Vector3.DOWN * height * 0.25
-		_rod(parent, bottom, top, radius * 0.084, frame, 5, radius * 0.066)
-		var scroll := _ring(parent, radial * radius * 0.94, radius * 0.18, radius * 0.044, metal, 6)
-		scroll.rotation.x = PI * 0.5
-		scroll.rotation.y = PI * 0.5 - angle
-
-
-static func _chain(parent: Node3D, start: Vector3, finish: Vector3, links: int, radius: float, material: Material) -> void:
-	var direction := (finish - start).normalized()
-	var alignment := Quaternion(Vector3.UP, direction)
-	for i in links:
-		var link := _ring(parent, start.lerp(finish, (float(i) + 0.5) / float(links)), radius, radius * 0.25, material, 8, 5)
-		var turn := float(i % 2) * PI * 0.5
-		link.quaternion = alignment * Quaternion(Vector3.UP, turn) * Quaternion(Vector3.RIGHT, PI * 0.5)
-		link.scale.z = 1.24
 
 
 static func _materials(overrides: Dictionary) -> Dictionary:

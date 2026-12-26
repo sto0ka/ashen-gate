@@ -37,6 +37,7 @@ var _fullscreen: CheckBox
 var _word_key: OptionButton
 var _difficulty: OptionButton
 var _guidance: OptionButton
+var _preset: OptionButton
 var _graphics: Dictionary[String, CheckBox] = {}
 var _owns_pause := false
 var _previous_pause := false
@@ -277,7 +278,23 @@ func _build_menu() -> void:
 	word_row.add_child(_word_key)
 
 	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
-	options.add_child(_label("Graphics", 19, GOLD, _heading_font))
+	var graphics_row := HBoxContainer.new()
+	options.add_child(graphics_row)
+	var graphics_title := _label("Graphics", 19, GOLD, _heading_font)
+	graphics_title.custom_minimum_size.x = 160
+	graphics_row.add_child(graphics_title)
+	_preset = OptionButton.new()
+	_preset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for preset: String in Saves.GRAPHICS_PRESETS:
+		_preset.add_item(preset)
+	_preset.add_item("Custom")
+	_preset.set_item_disabled(_preset.item_count - 1, true)
+	_preset.item_selected.connect(func(index: int) -> void:
+		Saves.set_graphics_preset(_settings, _preset.get_item_text(index))
+		_sync_controls()
+		settings_changed.emit(_settings.duplicate())
+	)
+	graphics_row.add_child(_preset)
 	var graphics_grid := GridContainer.new()
 	graphics_grid.columns = 2
 	graphics_grid.add_theme_constant_override("h_separation", 18)
@@ -392,6 +409,7 @@ func _sync_controls() -> void:
 	_word_key.select(Saves.WORD_KEYS.find(_settings.last_word))
 	_guidance.select(Saves.GUIDANCE.find(_settings.guidance))
 	_difficulty.select(Saves.DIFFICULTIES.find(_settings.difficulty))
+	_preset.select(_preset.item_count - 1 if _settings.graphics_preset == "Custom" else Saves.GRAPHICS_PRESETS.keys().find(_settings.graphics_preset))
 	for key: String in _graphics:
 		_graphics[key].set_pressed_no_signal(_settings[key])
 
@@ -406,4 +424,7 @@ func _on_difficulty_selected(index: int) -> void:
 
 func _on_graphics_toggled(enabled: bool, key: String) -> void:
 	_settings[key] = enabled
+	if Saves.GRAPHICS_PRESETS.High.has(key):
+		_settings.graphics_preset = "Custom"
+		_preset.select(_preset.item_count - 1)
 	settings_changed.emit(_settings.duplicate())
