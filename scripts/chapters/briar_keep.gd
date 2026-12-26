@@ -190,6 +190,8 @@ static func guide(st: Dictionary) -> Dictionary:
 		return {"text": "OPEN THE POSTERN GATE TO DESCEND", "target": POSTERN_WINCH}
 	if bool(st.get("keep_crown", false)):
 		return {"text": "TAKE THE IRON THORN", "target": IRON_THORN}
+	if bool(st.get("keep_postern", false)):
+		return {"text": "CLIMB THE NORTH STAIR TO THE CROWN", "target": STAIR_P2_B}
 	if bool(st.get("keep_ramparts", false)):
 		return {"text": "FOLLOW THE RAMPARTS TO THE CROWN", "target": STAIR_C_A}
 	return {"text": "SCALE THE SOUTH RAMPART TO THE CROWN", "target": STAIR_S1_A}
@@ -305,7 +307,10 @@ static func _take_thorn(game, st: Dictionary, rt: Dictionary) -> void:
 	game._sound_at("key_turn", IRON_THORN + Vector3.UP, 1.0)
 	_banner(game, "THE IRON THORN", THORN)
 	var body := "The Iron Thorn lifts free of the stone without resistance, as if the keep had only been holding it for whoever came up the hill. It is cold and heavier than it looks, a spine of black iron the length of a forearm, and the briar around the pedestal has grown toward it — not around it, toward it — for what looks like a hundred years."
-	body += " A north postern gate is shut beside the crown. I could open it and walk straight down instead of the long way."
+	if bool(st.get("keep_postern", false)):
+		body += " The north postern already stands open beside the crown. I can walk straight down instead of circling the wall-walk."
+	else:
+		body += " A north postern gate is shut beside the crown. I could open it and walk straight down instead of the long way."
 	game._story_event("keep_thorn", "THE IRON THORN", body, "THE IRON THORN  •  TAKEN")
 	_say(game, "THE KEEP", "Nothing here was guarding it. It was waiting.", 4.0, BRIAR)
 

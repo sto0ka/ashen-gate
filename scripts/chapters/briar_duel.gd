@@ -39,12 +39,14 @@ const BOSS_HOME := Vector3(0.0, 0.0, -46.0)    # clear of the crown site
 # --- Attack tuning -------------------------------------------------------
 const SWEEP_WINDUP := 0.70
 const SWEEP_RECOVER := 1.30
+const SWEEP_DRAG := 1.00              # Iron Thorn lesson: the blade drags, recovery stretches
 const SWEEP_REACH := 4.6
 const SWEEP_DAMAGE := 26
 const SLAM_WINDUP := 0.50
 const SLAM_HOLD := 0.90
 const SLAM_RECOVER := 1.85
 const SLAM_REACH := 3.0
+const SLAM_REACH_THORN := 2.1         # Silver Thorn lesson: short reach, no shockwave follow-up
 const SLAM_DAMAGE := 30
 const LUNGE_WINDUP := 0.55
 const LUNGE_RECOVER := 1.15
@@ -87,6 +89,35 @@ static func _repair_state(st: Dictionary) -> void:
 		st.duel_hp = 0
 	elif int(st.get("duel_hp", BOSS_MAX_HP)) <= 0:
 		st["duel_hp"] = BOSS_MAX_HP
+
+
+# --------------------------------------------------------------------------
+# Briar lesson hooks (briar_lesson.gd)
+# --------------------------------------------------------------------------
+# A thorn only changes its move when it was taken AND the knight was watched
+# showing that changed move from behind the hedge. Without the lesson every
+# move keeps its original timing and reach.
+
+static func thorn_taken(st: Dictionary, move: String) -> bool:
+	var taken: Variant = st.get("thorn_moves", [])
+	return taken is Array and (taken as Array).has(move)
+
+
+static func lesson_active(st: Dictionary, move: String) -> bool:
+	var seen: Variant = st.get("lesson_seen", [])
+	return seen is Array and (seen as Array).has(move) and thorn_taken(st, move)
+
+
+static func phase_scale(phase: int) -> float:
+	return 0.7 if phase >= 1 else 1.0
+
+
+static func sweep_recover(changed: bool, phase: int) -> float:
+	return (SWEEP_RECOVER + (SWEEP_DRAG if changed else 0.0)) * phase_scale(phase)
+
+
+static func slam_reach(changed: bool) -> float:
+	return SLAM_REACH_THORN if changed else SLAM_REACH
 
 
 # --------------------------------------------------------------------------
@@ -252,6 +283,7 @@ static func _spawn_boss(game, root: Node3D, st: Dictionary, m: Dictionary) -> vo
 	slam.top_level = true
 	slam.visible = false
 	boss.set_meta("duel_slam", slam)
+	_set_slam_radius(boss, slam_reach(lesson_active(st, "slam")))
 	if int(st.get("duel_phase", 0)) > 0:
 		_show_aura(game, boss)
 
@@ -372,6 +404,18 @@ static func _ring(parent: Node3D, pos: Vector3, radius: float, mat: Material, wi
 	return node
 
 
+# Resize the slam's ground warning ring to match the reach it will actually hit.
+static func _set_slam_radius(boss: CharacterBody3D, radius: float) -> void:
+	var slam: Variant = boss.get_meta("duel_slam") if boss.has_meta("duel_slam") else null
+	if not is_instance_valid(slam) or not (slam is MeshInstance3D):
+		return
+	var mesh: Mesh = (slam as MeshInstance3D).mesh
+	if mesh is TorusMesh:
+		var torus := mesh as TorusMesh
+		torus.inner_radius = maxf(0.02, radius - 0.1)
+		torus.outer_radius = radius + 0.1
+
+
 static func _briar_coil(parent: Node3D, p: Vector3, radius: float, m: Dictionary, thorns: int, seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -451,6 +495,23 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	var inside := bool(st.get("keep_done",false)) and bool(st.get("barrow_done",false)) and _player_inside_arena(game.player.global_position)
 	if inside:
 		if not game.enemies.has(boss):
+			# A lesson may have drawn the knight out. He goes home as soon as both
+			# thorns are taken, so nobody sees him jump: only a load or a leap that
+			# finds him still at the hedge puts him back. Otherwise he fights where
+			# he stands.
+			if boss.get_meta("lesson_hold", false) or boss.get_meta("lesson_away", false):
+				boss.set_meta("lesson_hold", false)
+				boss.set_meta("lesson_away", false)
+				if boss.global_position.z > SOUTH_WALL_Z - 8.0:
+					boss.global_position = BOSS_HOME
+				boss.velocity = Vector3.ZERO
+				boss.rotation.y = PI
+				boss.set_meta("duel_state", "dormant")
+				boss.set_meta("duel_attack", "")
+				boss.set_meta("duel_timer", 0.0)
+				boss.set_meta("duel_sequence", 0)
+				_telegraphs(boss, false, Vector3.ZERO)
+				_pose_rest(boss, 1.0)
 			_set_combat_active(game, boss, true)
 			if not bool(st.get("duel_active", false)):
 				st["duel_active"] = true
@@ -529,6 +590,9 @@ static func _show_aura(game, boss: CharacterBody3D) -> void:
 
 
 static func _run_dormant(game, boss: CharacterBody3D, st: Dictionary, delta: float) -> void:
+	# While the briar lesson holds him behind the hedge it owns his pose.
+	if boss.get_meta("lesson_hold", false):
+		return
 	boss.set_meta("duel_state", "dormant")
 	boss.set_meta("duel_timer", 0.0)
 	boss.set_meta("duel_attack", "")
@@ -676,6 +740,7 @@ static func _windup(game, boss: CharacterBody3D, st: Dictionary, delta: float) -
 			var toward := _flat_dir(boss.global_position, player.global_position)
 			var target := boss.global_position + toward * 3.0
 			boss.set_meta("duel_slam_pos", target)
+			_set_slam_radius(boss, slam_reach(lesson_active(st, "slam")))
 			_telegraphs(boss, true, target)
 			_pose_raise(boss, delta)
 		"lunge":
@@ -694,17 +759,17 @@ static func _windup(game, boss: CharacterBody3D, st: Dictionary, delta: float) -
 				boss.set_meta("duel_state", "slam_hold")
 				boss.set_meta("duel_timer", SLAM_HOLD)
 			"sweep":
-				_do_sweep(game, boss)
+				_do_sweep(game, boss, st)
 			"lunge":
 				boss.set_meta("duel_state", "lunge")
 				boss.set_meta("duel_timer", LUNGE_TIME)
 			"volley":
 				_do_volley(game, boss)
 			_:
-				_do_sweep(game, boss)
+				_do_sweep(game, boss, st)
 
 
-static func _do_sweep(game, boss: CharacterBody3D) -> void:
+static func _do_sweep(game, boss: CharacterBody3D, st: Dictionary) -> void:
 	_pose_sweep(boss)
 	_slash_visual(game, boss)
 	if game.has_method("_sound_at"):
@@ -713,7 +778,7 @@ static func _do_sweep(game, boss: CharacterBody3D) -> void:
 	if _in_front_arc(boss, player.global_position, SWEEP_REACH, 0.2):
 		game._hurt(SWEEP_DAMAGE, boss.global_position, BLOOD_TINT, boss)
 	boss.set_meta("duel_state", "recover")
-	boss.set_meta("duel_timer", SWEEP_RECOVER * _phase_recover(boss))
+	boss.set_meta("duel_timer", sweep_recover(lesson_active(st, "sweep"), int(boss.get_meta("duel_phase", 0))))
 
 
 static func _slam_hold(game, boss: CharacterBody3D, st: Dictionary, delta: float) -> void:
@@ -721,12 +786,13 @@ static func _slam_hold(game, boss: CharacterBody3D, st: Dictionary, delta: float
 	_face_toward(boss, player.global_position, delta)
 	_move_boss(boss, Vector3.ZERO, delta, 16.0)
 	var target: Vector3 = boss.get_meta("duel_slam_pos", BOSS_HOME)
+	_set_slam_radius(boss, slam_reach(lesson_active(st, "slam")))
 	_telegraphs(boss, true, target)
 	_pose_hold(boss, delta)
 	if float(boss.get_meta("duel_timer", 0.0)) <= 0.0:
 		boss.set_meta("duel_state", "slam")
 		boss.set_meta("duel_timer", 0.1)
-		_do_slam_impact(game, boss)
+		_do_slam_impact(game, boss, st)
 
 
 static func _slam(game, boss: CharacterBody3D, st: Dictionary, delta: float) -> void:
@@ -738,18 +804,19 @@ static func _slam(game, boss: CharacterBody3D, st: Dictionary, delta: float) -> 
 		boss.set_meta("duel_timer", SLAM_RECOVER * _phase_recover(boss))
 
 
-static func _do_slam_impact(game, boss: CharacterBody3D) -> void:
+static func _do_slam_impact(game, boss: CharacterBody3D, st: Dictionary) -> void:
 	var target: Vector3 = boss.get_meta("duel_slam_pos", BOSS_HOME)
+	var changed := lesson_active(st, "slam")
 	_pose_slam(boss, 1.0)
 	if game.has_method("_sound_at"):
 		game._sound_at("maul", target, 0.9)
-	if game.has_method("_shockwave"):
+	if not changed and game.has_method("_shockwave"):
 		game._shockwave(target + Vector3.UP * 0.15, PHASE2_TINT, 3.2)
 	if game.has_method("_spell_impact"):
 		game._spell_impact(target + Vector3.UP * 0.15, PHASE2_TINT)
 	var player: CharacterBody3D = game.player
 	var flat := Vector3(player.global_position.x - target.x, 0.0, player.global_position.z - target.z)
-	if flat.length() <= SLAM_REACH and player.global_position.y < 1.5:
+	if flat.length() <= slam_reach(changed) and player.global_position.y < 1.5:
 		game._hurt(SLAM_DAMAGE, target, BLOOD_TINT, boss)
 
 
@@ -786,7 +853,10 @@ static func _recover(game, boss: CharacterBody3D, st: Dictionary, delta: float) 
 	var player: CharacterBody3D = game.player
 	_face_toward(boss, player.global_position, delta)
 	_move_boss(boss, Vector3.ZERO, delta, 12.0)
-	_pose_rest(boss, delta)
+	if str(boss.get_meta("duel_attack", "")) == "sweep" and lesson_active(st, "sweep"):
+		_pose_drag(boss, delta)
+	else:
+		_pose_rest(boss, delta)
 	_telegraphs(boss, false, Vector3.ZERO)
 	if float(boss.get_meta("duel_timer", 0.0)) <= 0.0:
 		boss.set_meta("duel_state", "idle")
@@ -794,7 +864,7 @@ static func _recover(game, boss: CharacterBody3D, st: Dictionary, delta: float) 
 
 
 static func _phase_recover(boss: CharacterBody3D) -> float:
-	return 0.7 if int(boss.get_meta("duel_phase", 0)) >= 1 else 1.0
+	return phase_scale(int(boss.get_meta("duel_phase", 0)))
 
 
 static func _phase_interval(boss: CharacterBody3D) -> float:
@@ -892,6 +962,12 @@ static func _pose_slam(boss: CharacterBody3D, delta: float) -> void:
 static func _pose_lunge(boss: CharacterBody3D, delta: float) -> void:
 	_sword_to(boss, Vector3(0.5, 0.0, 0.0), delta)
 	_body_lift(boss, -0.04, delta)
+
+
+# Iron Thorn recovery: the arm gives out and the blade hangs down to the ground.
+static func _pose_drag(boss: CharacterBody3D, delta: float) -> void:
+	_sword_to(boss, Vector3(-2.55, 0.0, 0.25), delta)
+	_body_lift(boss, -0.12, delta)
 
 
 static func _sword_to(boss: CharacterBody3D, target: Vector3, delta: float) -> void:

@@ -527,7 +527,7 @@ Once through, the city opens west and east. Visit either district first.
 
 With both items in hand, enter the **Tribunal** through the north gate. The accused will only speak between sweeps. Hear their story and the magistrate’s before deciding what to do. The verdict takes a second press to confirm.
 
-On the way, look for the bookbinder’s shop across from the night ferry. Its last passengers need a few seconds of darkness.
+On the way, look for the bookbinder’s shop across from the night ferry. Its last passengers need a few seconds of darkness. Somebody is already waiting in the corner by the court wall. If Seraphina told you everything in the Kiln, she has left something for you at the filing window too.
 
 ![The Tribunal at the north end of the city](assets/gallery/watch-tribunal.png)
 
@@ -561,7 +561,7 @@ Beyond the wall, find Eda and hear what happened to the first column. The brass 
 
 ![The last mile beneath the eclipse](assets/gallery/briars-road.png)
 
-Look for the two waystones. **West** leads to the Iron Thorn in the hill keep. **East** leads to the Silver Thorn in the wind barrows. Either can come first. Both fit the gate to the north.
+Look for the two waystones. **West** leads to the Iron Thorn in the hill keep. **East** leads to the Silver Thorn in the wind barrows. Either can come first. Both fit the gate to the north. There’s a tear in the hedge at head height. Look through it before you set off, and again when you have the first thorn.
 
 In the keep, climb the southern rampart and open the postern for a shorter way back. In the barrows, kindle the pitch cairns and turn the vane, or look beneath the south yard for the root crypt.
 

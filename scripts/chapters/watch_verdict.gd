@@ -349,6 +349,10 @@ static func _blind(st: Dictionary) -> bool:
 	return str(st.get("verdict_core", "")) == "blind"
 
 
+static func _filed(st: Dictionary) -> bool:
+	return str(st.get("account_choice", "")) == "file"
+
+
 static func _mute(game) -> bool:
 	return str(_level(game, "ch5_orchard").get("heart_choice", "")) == "caelen"
 
@@ -410,7 +414,7 @@ static func _dock_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> Str
 		if use:
 			_say(game, rt, "THE CLERK", "Dock's empty. First time since the Hollow rose.", 3.6, CRIER_COL)
 		return "THE DOCK STANDS OPEN"
-	if bool(rt.sweep):
+	if bool(rt.sweep) and not _filed(st):
 		if use:
 			game._message("THE SWEEP LIGHT IS ON THE DOCK  •  THEY WON'T SPEAK", 2.5)
 		return "THE SWEEP LIGHT IS ON THE DOCK  •  WAIT"
@@ -483,6 +487,10 @@ static func _rusk(game, st: Dictionary, rt: Dictionary, first: bool) -> void:
 		_say(game, rt, "MAGISTRATE RUSK", "Before the eyes, four hundred a year died in these streets. Last year, ninety. I know all ninety by name.", 4.8, WATCH_COL)
 	_say(game, rt, "MAGISTRATE RUSK", "I don't hate her. I've known Orla Dace thirty years. She lit my street.", 4.2, WATCH_COL)
 	_say(game, rt, "MAGISTRATE RUSK", "The Expedition goes north at dawn and it needs hands. Find me a better law and I'll sign it.", 4.6, WATCH_COL)
+	if _filed(st):
+		var has_notch := game != null and game.get("story_flags") is Array and (game.story_flags as Array).has("lockyard_mercy_notch")
+		var sheet_line := "Seraphina Vant's hand, and your notch beside it. Both authors on one sheet. You bought Orla's street a quiet hour and put yourself at the top of my ledger." if has_notch else "Seraphina Vant's hand, and your name beside it. Both authors on one sheet. You bought Orla's street a quiet hour and put yourself at the top of my ledger."
+		_say(game, rt, "MAGISTRATE RUSK", sheet_line, 5.2, WATCH_COL)
 	if hesk == Hesk.PUBLIC:
 		_say(game, rt, "MAGISTRATE RUSK", "Mara Hesk shouts for her daughter every night. One night it's the Hollow that hears her.", 4.6, WATCH_COL)
 	if not first:
@@ -601,7 +609,7 @@ static func _north(game, choice: String) -> void:
 
 static func _animate(st: Dictionary, rt: Dictionary) -> void:
 	var t := float(rt.time)
-	var sweep := bool(rt.sweep) and not (bool(st.verdict_done) and str(st.verdict_choice) == "seal")
+	var sweep := bool(rt.sweep) and not _filed(st) and not (bool(st.verdict_done) and str(st.verdict_choice) == "seal")
 	var lantern: Variant = rt.get("lantern")
 	if lantern is Node3D and is_instance_valid(lantern):
 		(lantern as Node3D).rotation.y = TAU * float(rt.phase) * (3.0 if sweep else 1.0)
@@ -647,7 +655,9 @@ static func _sync(st: Dictionary, rt: Dictionary) -> void:
 			(s as Node3D).visible = blind
 	var wanted: Variant = rt.get("wanted")
 	if wanted is Label3D and is_instance_valid(wanted):
-		(wanted as Label3D).visible = blind
+		var wl := wanted as Label3D
+		wl.visible = blind or _filed(st)
+		wl.text = "WANTED\nBY THE WATCH\nS. VANT  •  CAELEN" if _filed(st) else "WANTED\nBY THE WATCH\nTHE NOTCHER"
 	for k: String in ["orla", "joss"]:
 		var f: Variant = rt.get(k)
 		if f is Node3D and is_instance_valid(f):

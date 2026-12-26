@@ -46,6 +46,15 @@ Leave guidance off for the first attempt and keep subtitles on. Everything here 
 3. Speak to Sorrel in private. Put her story beside what you heard at the grate. Does it change what you want to do at the firebox?
 4. Compare the engine room with the valve each way. The gauge, the plumes and the rattling flap should change. Nothing there should hurt you.
 
+## XV · The City That Watches
+
+1. Talk to Maren in the corner by the court wall before you do either errand. Does what she says change where you go first?
+2. Use a save where Seraphina confessed in the Kiln. Read her account at the filing window and walk away. Nothing should be decided.
+3. Go back and file it. Watch where the light goes. Then try to leave the way you came if you used the drain.
+4. On another save, keep it. The street should work as it always did.
+5. Finish the trial both ways. Rusk should only mention the account if you filed it. The Isle should remember too.
+6. Use a save where she never confessed. There should be no packet at all.
+
 ## XVI · The Black Expedition
 
 1. After you've met Eda, hold **E** at the survey sight and watch her wrist, not the map. When did you want to let go? Did you?
@@ -53,6 +62,14 @@ Leave guidance off for the first attempt and keep subtitles on. Everything here 
 3. Look for the other way west of the towers without using the map. Mark the old wall.
 4. Ask Eda about her wrist. Choose the wagons or the walk, then find her again at the south camp.
 5. On another save hold on to the end and visit the shelter.
+
+## XVII · The Crown of Briars
+
+1. Walk up to the closed gate and look through the gap. What is the knight doing? Answer him.
+2. Take one thorn and come back to the gap. Watch what's wrong with his next move, then answer it. Which door did it save you?
+3. Do the whole thing again with the other thorn first.
+4. On another save, never go near the gap. Open the gate and walk in. The duel should be as hard as it always was, and he should start where he stands.
+5. With the gate open, wait on the road. Did he walk out to show you the move you missed?
 
 ## XVIII · The Isle of Two Blades
 

@@ -8,6 +8,7 @@ const PARTS := {
 	"ward":preload("res://scripts/chapters/watch_ward.gd"),
 	"verdict":preload("res://scripts/chapters/watch_verdict.gd"),
 	"square":Square,
+	"account":preload("res://scripts/chapters/watch_account.gd"),
 }
 const CHECKS := {"ward_done":"The witness list","arsenal_done":"The command seal","verdict_done":"The City That Watches"}
 
@@ -86,6 +87,12 @@ static func interact(game,use := false) -> String:
 	# Some interactions consume their own prompt. Keep the hint so the same
 	# keypress cannot also activate a generic pickup behind the device.
 	var hint: String = PARTS[key].interact(game,false)
+	if hint.is_empty() and key == "square":
+		hint = PARTS.account.interact(game,false)
+		if use and not hint.is_empty():
+			PARTS.account.interact(game,true)
+			_sync(game,game._state())
+		return hint
 	if use and not hint.is_empty():
 		PARTS[key].interact(game,true)
 		_sync(game,game._state())

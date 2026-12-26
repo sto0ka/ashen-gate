@@ -11,6 +11,7 @@ const PARTS := {
 	"duel":preload("res://scripts/chapters/briar_duel.gd"),
 	"oath":preload("res://scripts/chapters/briar_oath.gd"),
 	"vista":preload("res://scripts/chapters/briar_vista.gd"),
+	"lesson":preload("res://scripts/chapters/briar_lesson.gd"),
 }
 const CAIRN := Vector3(5,0,15)
 const EMBER := Vector3(-11,0,22)
@@ -165,6 +166,12 @@ static func interact(game,use := false) -> String:
 			game._story_event("briar_message","A HELPFUL STRANGER","The orange cuts in the paving say ‘A door, if struck.’ The wall above them is perfectly smooth. Except for the dents.","A DOOR, IF STRUCK")
 			game._sound("vo_chime_echo")
 		return "[ E ] TRACE THE ORANGE CUTS"
+	var lesson: String = PARTS.lesson.interact(game,false)
+	if lesson!="":
+		if use:
+			PARTS.lesson.interact(game,true)
+			_sync(game,st)
+		return lesson
 	for key in ["oath","duel","keep","barrow"]:
 		var hint: String = PARTS[key].interact(game,false)
 		if hint!="":

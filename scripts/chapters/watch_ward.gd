@@ -123,7 +123,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	var mode := _mode(game)
 	var rt := {
 		"holder": holder, "time": 0.0, "phase": 0.0, "curfew": false,
-		"mode": mode, "mats": _make_mats(game), "lamps": [],
+		"mode": mode, "mats": _make_mats(game), "lamps": [], "patrols_recalled": _account_filed(st),
 	}
 	root.set_meta(META_KEY, rt)
 	_build_shell(holder, rt)
@@ -145,6 +145,10 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.1)
 	rt.time = float(rt.time) + dt
 	_read_phase(st, rt)
+	if _account_filed(st) and not bool(rt.get("patrols_recalled", false)):
+		rt["patrols_recalled"] = true
+		_recall_patrols(game)
+		_sync(st, rt)
 	if not bool(st.ward_seen) and _inside(_player_pos(game)):
 		_enter(game, st, rt)
 	_animate(st, rt, dt)
@@ -169,6 +173,8 @@ static func interact(game, use := false) -> String:
 			if not _snuffed(st, i) and _near(p, _lamp_pos(i), 2.0):
 				return _lamp_prompt(game, st, rt, i, use)
 		if not bool(st.ward_globe) and _near(p, GLOBE_USE, 2.4):
+			if _account_filed(st):
+				return "THE WATCH-GLOBE  •  DRAWN EAST TOWARD THE SQUARE"
 			return _globe_prompt(game, st, rt, use)
 		if not bool(st.ward_roof) and _near(p, WINCH_POS, 2.4):
 			return _winch_prompt(game, st, rt, use)
@@ -186,7 +192,7 @@ static func guide(st: Dictionary) -> Dictionary:
 		return {"text": "SEND THE NEIGHBOURS ACROSS", "target": CELLAR_USE}
 	if not _lamps_all(st):
 		return {"text": "SNUFF THE LANE LAMPS  •  OR THE ROOFS", "target": _first_lamp(st)}
-	if not bool(st.get("ward_globe", false)):
+	if not bool(st.get("ward_globe", false)) and not _account_filed(st):
 		return {"text": "TURN THE WATCH-GLOBE'S GAZE", "target": GLOBE_USE}
 	return {"text": "LOWER THE ROOF SCREEN  •  EAST ROOFS", "target": WINCH_POS}
 
@@ -242,8 +248,24 @@ static func _lamps_all(st: Dictionary) -> bool:
 	return (st.get("ward_lamps") as Array).size() >= LAMP_X.size()
 
 
+static func _account_filed(st: Dictionary) -> bool:
+	return str(st.get("account_choice", "")) == "file"
+
+
+static func _recall_patrols(game) -> void:
+	if game == null or not (game.get("enemies") is Array):
+		return
+	for e: Variant in game.enemies:
+		if is_instance_valid(e) and e is CharacterBody3D:
+			var id := str((e as Node).get_meta("id", ""))
+			if id.begins_with("ward_watch_patrol_"):
+				(e as Node).set_meta("dormant", true)
+				(e as Node3D).visible = false
+				(e as CharacterBody3D).collision_layer = 0
+
+
 static func _route_ready(st: Dictionary) -> bool:
-	return bool(st.get("ward_roof", false)) or (bool(st.get("ward_globe", false)) and _lamps_all(st))
+	return bool(st.get("ward_roof", false)) or ((bool(st.get("ward_globe", false)) or _account_filed(st)) and _lamps_all(st))
 
 
 static func _lamp_pos(i: int) -> Vector3:
@@ -378,6 +400,8 @@ static func _snuff_lamp(game, st: Dictionary, rt: Dictionary, i: int) -> void:
 	var left: int = LAMP_X.size() - int((st.ward_lamps as Array).size())
 	if left > 0:
 		game._message("GASLAMP SNUFFED  •  %d TO GO" % left, 2.2)
+	elif bool(st.ward_globe) or _account_filed(st):
+		game._message("THE LANE IS DARK  •  RETURN TO THE CELLAR", 3.4)
 	else:
 		game._message("THE LANE IS DARK  •  TURN THE GLOBE ASIDE", 3.2)
 
@@ -476,20 +500,22 @@ static func _claim_secret(game, st: Dictionary, rt: Dictionary) -> void:
 static func _animate(st: Dictionary, rt: Dictionary, dt: float) -> void:
 	var phase := float(rt.phase)
 	var curfew := bool(rt.curfew)
-	var turned := bool(st.get("ward_globe", false))
+	var filed := _account_filed(st)
+	var turned := bool(st.get("ward_globe", false)) or filed
 
 	# The Watch-Globe sweeps its gaze across the lane once every cycle; the
-	# curfew sweep makes it glare. Turned, it holds its gaze on the blank wall.
+	# curfew sweep makes it glare. Turned, it holds its gaze on the blank wall;
+	# when the authors' account is filed, it swings east toward the square.
 	var globe: Node3D = rt.get("globe")
 	if is_instance_valid(globe):
 		var a := -1.25 + 2.5 * phase
-		globe.rotation.y = PI * 1.02 if turned else a
+		globe.rotation.y = PI * 1.02 if bool(st.get("ward_globe", false)) else (-PI * 0.5 if filed else a)
 	var sweep: SpotLight3D = rt.get("sweep")
 	if is_instance_valid(sweep):
 		sweep.light_energy = 0.0 if turned else (2.6 if curfew else 0.7)
 	var glight: OmniLight3D = rt.get("globe_light")
 	if is_instance_valid(glight):
-		glight.light_energy = 0.0 if turned else (2.6 if curfew else 1.3)
+		glight.light_energy = 0.0 if bool(st.get("ward_globe", false)) else (0.35 if filed else (2.6 if curfew else 1.3))
 
 	# Gaslamps breathe faintly with the sweep; snuffed ones stay dark (in _sync).
 	var flick := 0.5 - 0.5 * cos(TAU * phase)
@@ -518,7 +544,7 @@ static func _sync(st: Dictionary, rt: Dictionary) -> void:
 			label.text = "LAMP  •  DARK" if snuffed else "LAMP"
 	var glabel: Label3D = rt.get("globe_label")
 	if is_instance_valid(glabel):
-		glabel.text = "WATCH-GLOBE  •  TURNED" if bool(st.get("ward_globe", false)) else "THE WATCH-GLOBE"
+		glabel.text = "WATCH-GLOBE  •  TURNED" if bool(st.get("ward_globe", false)) else ("WATCH-GLOBE  •  DRAWN EAST" if _account_filed(st) else "THE WATCH-GLOBE")
 	var winch: Node3D = rt.get("winch")
 	if is_instance_valid(winch):
 		winch.rotation = Vector3(winch.rotation.x, winch.rotation.y, 1.4 if bool(st.get("ward_roof", false)) else 0.0)
@@ -790,7 +816,7 @@ static func _build_props(game, holder: Node3D, rt: Dictionary, st: Dictionary) -
 
 
 static func _build_enemies(game, st: Dictionary, mode: String) -> void:
-	if mode != "blind":
+	if mode != "blind" or _account_filed(st):
 		return
 	for spec: Dictionary in PATROL_SPAWNS:
 		game._enemy(spec.pos, false, str(spec.id), false, "stalker")

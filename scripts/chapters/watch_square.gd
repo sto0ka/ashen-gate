@@ -210,6 +210,11 @@ static func interact(game,use := false) -> String:
 			rt.confirm = 6.
 			game._message("GUARD  •  Just deliveries. Unless you can spare a flask for my knee.",5.)
 		return "[ E ] ASK TO PASS"
+	if p.distance_to(GUARD)<2.15 and st.crossed and str(st.get("account_choice",""))=="file":
+		if use:
+			rt.confirm = 4.
+			game._message("GUARD  •  Your name's on the new sheet, lockman. The culvert's barred. Walk where we can see you.",5.)
+		return "[ E ] SPEAK TO THE GUARD"
 	if p.distance_to(BAR)<2.25:
 		if use:
 			st.watch_writ = true

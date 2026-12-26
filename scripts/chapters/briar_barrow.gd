@@ -293,15 +293,17 @@ static func _defaults(st: Dictionary) -> void:
 		st[k] = bool(st[k])
 	if bool(st.barrow_pyre_n) and bool(st.barrow_pyre_s) and bool(st.barrow_vane):
 		st.barrow_gate_open = true
-	if not str(st.get("barrow_method", "")) in ["pyre", "crypt", "both"]:
+	if not str(st.get("barrow_method", "")) in ["pyre", "crypt", "both", "postern"]:
 		st["barrow_method"] = ""
 	if bool(st.barrow_done) and str(st.barrow_method).is_empty():
 		if bool(st.barrow_gate_open) and bool(st.barrow_crypt):
 			st.barrow_method = "both"
 		elif bool(st.barrow_crypt):
 			st.barrow_method = "crypt"
-		else:
+		elif bool(st.barrow_gate_open) or not bool(st.barrow_shortcut):
 			st.barrow_method = "pyre"
+		else:
+			st.barrow_method = "postern"
 
 
 static func _ui_paused(game) -> bool:
@@ -500,8 +502,10 @@ static func _take_thorn(game, st: Dictionary, rt: Dictionary) -> void:
 		st.barrow_method = "both"
 	elif bool(st.barrow_crypt):
 		st.barrow_method = "crypt"
-	else:
+	elif bool(st.barrow_gate_open) or not bool(st.barrow_shortcut):
 		st.barrow_method = "pyre"
+	else:
+		st.barrow_method = "postern"
 	_sync(game, st, rt)
 	_sound(game, "pickup", THORN_POS + Vector3.UP * 1.3, 1.0)
 	_sound(game, "resonance_wave", THORN_POS + Vector3.UP * 1.3, 1.1)
@@ -511,6 +515,8 @@ static func _take_thorn(game, st: Dictionary, rt: Dictionary) -> void:
 		body = "I burned the Briar Gate out of the wind and severed its taproot beneath the crypt alike, leaving the mausoleum stripped of every ward before I lifted the Silver Thorn from its basalt bier. Cold as hoarfrost, light as a needle, it hums against my palm."
 	elif str(st.barrow_method) == "crypt":
 		body = "While the Briar Gate still clung shut to the front arch, I came up through the weeping root-vault behind the guardian and lifted the Silver Thorn from its bier. The living thorns never felt the hand that bypassed them from below."
+	elif str(st.barrow_method) == "postern":
+		body = "The postern stood open when I reached the mausoleum wall, and I walked in through the side gate without breaking the Briar Gate or going down into the root-vault. On the basalt bier the Silver Thorn lay cold and pale as hoarfrost, humming against my palm."
 	else:
 		body = "Driven east by the ridge wind-vane, the pitch-cairn flame turned the Briar Gate to ash and cracked its guardian's shield. I walked the moonlit nave and lifted the Silver Thorn from the basalt bier — sharp, pale, and humming with old frost."
 	_story(game, "barrow_thorn_taken", "THE SILVER THORN", body, "THE SILVER THORN IS YOURS  •  RETURN WEST")

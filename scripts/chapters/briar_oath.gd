@@ -19,6 +19,12 @@ const WITNESS := Vector3(-4,0,28)
 const IRON_MARK := Vector3(-6,0,6)
 const SILVER_MARK := Vector3(6,0,6)
 const GATE := Vector3(0,0,-17)
+# A torn viewing gap in the west leaf of the hedge, at the height of a standing
+# person. The leaf stays solid; the lesson (briar_lesson.gd) watches through it.
+const GAP_X := -1.8
+const GAP_HALF_W := 0.65
+const GAP_Y0 := 1.05
+const GAP_Y1 := 4.05
 const ARENA := Vector3(0,0,-32)
 const SITE := Vector3(0,0,-54)
 const WEAR := SITE + Vector3(-1.8,0,0)
@@ -207,17 +213,84 @@ static func _build_gate(game,root: Node3D,m: Dictionary,rt: Dictionary):
 		_thorn(gate,Vector3(-GATE_HALF-.4+i*.85,4.8,.2),.5,m.briar,Vector3(PI,0,(i%3-1)*.4))
 	rt.leaves = []
 	for side in [-1,1]:
-		var leaf := L.box(gate,"gate_leaf",Vector3(side*GATE_HALF*.5,2.2,0),Vector3(GATE_HALF,4.4,.4),m.briar,true) as StaticBody3D
+		var gapped: bool = int(side) < 0
+		var leaf := _build_leaf(gate, int(side), m, gapped) as StaticBody3D
 		for row in 6:
 			for col in 4:
 				var lp := Vector3(-GATE_HALF*.5+.35+col*.75,-1.9+row*.78,0)
+				var back := lp+Vector3(.35,.4,-.22)
+				if not (gapped and _in_gap(back, leaf)):
+					_thorn(leaf,back,.22,m.briar,Vector3(-PI*.5,0,0))
+				if gapped and _in_gap(lp, leaf):
+					continue
 				_thorn(leaf,lp+Vector3(0,0,.22),.26,m.briar,Vector3(PI*.5,0,0))
-				_thorn(leaf,lp+Vector3(.35,.4,-.22),.22,m.briar,Vector3(-PI*.5,0,0))
 				if (row+col)%3==0:
 					L.box(leaf,"leaf",lp+Vector3(.2,.2,.23),Vector3(.18,.03,.1),m.leaf,false).rotation.z=.5
 		rt.leaves.append(leaf)
 	var title := S.sign_at(gate,Vector3(0,5.6,.4),"THE BRIAR GATE",0,.005)
 	title.modulate = ROAD_GOLD
+
+
+# One hedge leaf: a full-size solid box whose face is laid as panels so the west
+# leaf keeps a ragged open gap. The gap is visual only; the leaf collider is
+# whole, and briar strands cross the opening so it reads as woven briar.
+static func _build_leaf(parent: Node3D, side: int, m: Dictionary, gapped: bool) -> Node3D:
+	var leaf := StaticBody3D.new()
+	leaf.name = "gate_leaf"
+	leaf.position = Vector3(side*GATE_HALF*.5, 2.2, 0.0)
+	leaf.collision_layer = L.LAYER_WORLD
+	leaf.collision_mask = 0
+	parent.add_child(leaf)
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(GATE_HALF, 4.4, 0.4)
+	col.shape = shape
+	leaf.add_child(col)
+	var half := GATE_HALF * 0.5
+	var hh := 2.2
+	var prefix := "leaf_w_" if side < 0 else "leaf_e_"
+	if not gapped:
+		L.box(leaf, prefix + "face", Vector3.ZERO, Vector3(GATE_HALF, 4.4, 0.4), m.briar, false)
+		return leaf
+	var x0 := GAP_X - GAP_HALF_W - leaf.position.x
+	var x1 := GAP_X + GAP_HALF_W - leaf.position.x
+	var y0 := GAP_Y0 - leaf.position.y
+	var y1 := GAP_Y1 - leaf.position.y
+	L.box(leaf, prefix + "west", Vector3((-half + x0) * 0.5, 0.0, 0.0), Vector3(x0 + half, 4.4, 0.4), m.briar, false)
+	L.box(leaf, prefix + "east", Vector3((x1 + half) * 0.5, 0.0, 0.0), Vector3(half - x1, 4.4, 0.4), m.briar, false)
+	L.box(leaf, prefix + "sill", Vector3((x0 + x1) * 0.5, (-hh + y0) * 0.5, 0.0), Vector3(x1 - x0, y0 + hh, 0.4), m.briar, false)
+	L.box(leaf, prefix + "head", Vector3((x0 + x1) * 0.5, (y1 + hh) * 0.5, 0.0), Vector3(x1 - x0, hh - y1, 0.4), m.briar, false)
+	# Torn strands curled away from the middle of the opening.
+	_gap_strand(leaf, prefix + "strand_a", Vector3(x0 + 0.16, y1 - 0.16, 0.16), Vector3(x0 + 0.62, y1 - 0.74, 0.16), m.briar)
+	_gap_strand(leaf, prefix + "strand_b", Vector3(x1 - 0.16, y0 + 0.16, 0.16), Vector3(x1 - 0.56, y0 + 0.62, 0.16), m.briar)
+	_gap_strand(leaf, prefix + "strand_c", Vector3(x0 + 0.1, y0 + (y1 - y0) * 0.62, -0.16), Vector3(x0 + 0.48, y0 + (y1 - y0) * 0.42, -0.16), m.briar)
+	# Ragged clumps break up the straight edges without blocking the view.
+	for i in 14:
+		var side_edge := i < 8
+		var k := (float(i % 4) + 0.5) / 4.0 if side_edge else (float((i - 8) % 3) + 0.5) / 3.0
+		var at := Vector3(x0 if i < 4 else x1, lerpf(y0, y1, k), 0.0) if side_edge else Vector3(lerpf(x0, x1, k), y0 if i < 11 else y1, 0.0)
+		var clump := L.box(leaf, prefix + "rag", at, Vector3(0.2 + 0.05 * float(i % 3), 0.42 + 0.09 * float(i % 4), 0.36) if side_edge else Vector3(0.4, 0.17 + 0.05 * float(i % 3), 0.36), m.briar, false)
+		clump.rotation.z = 0.5 * sin(float(i) * 2.4)
+	for i in 5:
+		var rim_x := x0 - 0.02 if i % 2 == 0 else x1 + 0.02
+		var rim_y := y0 + (y1 - y0) * (0.18 + 0.17 * float(i))
+		_thorn(leaf, Vector3(rim_x, rim_y, 0.2), 0.24, m.briar, Vector3(PI * 0.5, 0.0, (0.5 if i % 2 == 0 else -0.5) + 0.1 * sin(float(i))))
+	return leaf
+
+
+static func _gap_strand(parent: Node3D, node_name: String, a: Vector3, b: Vector3, mat: Material) -> void:
+	var mid := (a + b) * 0.5
+	var d := b - a
+	var bar := L.box(parent, node_name, mid, Vector3(d.length(), 0.06, 0.07), mat, false)
+	bar.rotation.z = atan2(d.y, d.x)
+
+
+static func _in_gap(lp: Vector3, leaf: Node3D) -> bool:
+	var x0 := GAP_X - GAP_HALF_W - leaf.position.x
+	var x1 := GAP_X + GAP_HALF_W - leaf.position.x
+	var y0 := GAP_Y0 - leaf.position.y
+	var y1 := GAP_Y1 - leaf.position.y
+	return lp.x > x0 - 0.12 and lp.x < x1 + 0.12 and lp.y > y0 - 0.12 and lp.y < y1 + 0.12
 
 
 static func _build_site(game,root: Node3D,m: Dictionary,rt: Dictionary):
@@ -504,6 +577,8 @@ static func _choose(game,st: Dictionary,rt: Dictionary,choice: String):
 			body += " The fort's surveyors will find a hedge where their road was. Let them cut it. It grows back faster than paper."
 		elif road=="walk":
 			body += " Eda would like this. A road that has to be asked."
+	if st.get("habit_answered",false):
+		body += " I raised my hand to the empty road before I left."
 	body += _hesk_line(game,st,choice)
 	game._story_event("briars_end","THE CROWN OF BRIARS",body,"THE CROWN OF BRIARS  •  "+("WORN" if choice=="wear" else "PLANTED"))
 	game._sound_at("bell",SITE+Vector3.UP,.55 if choice=="wear" else .8)

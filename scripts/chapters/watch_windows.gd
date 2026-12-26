@@ -87,8 +87,9 @@ static func step(game,st: Dictionary,rt: Dictionary,dt: float):
 	if dt>0 and nearby and not st.get("windows_seen",false) and p.z< -2:
 		st.windows_seen = true
 		game._story_event("watch_bindery","THE NIGHT FERRY","Three people under the bookbinder's awning. Their last boat leaves on the curfew bell. If I cut the gas at the west junction, they could cross while the street is dark.","BOOKBINDER  •  One dark street. That's all we need.")
+	var filed := str(st.get("account_choice",""))=="file"
 	if st.get("windows_armed",false) and not st.get("windows_safe",false) and dt>0:
-		if not st.get("windows_crossing",false) and ((t>=.75 and t<.78) or st.get("verdict_choice","")=="seal"):
+		if not st.get("windows_crossing",false) and (filed or (t>=.75 and t<.78) or st.get("verdict_choice","")=="seal"):
 			st.windows_crossing = true
 			game._sound_at("quench_hiss",BOX,1.)
 		if st.get("windows_crossing",false):
@@ -98,12 +99,16 @@ static func step(game,st: Dictionary,rt: Dictionary,dt: float):
 				game._story_event("watch_crossing","THREE PARCELS","The bookbinder carried three parcels across the road. On the ferry each opened a book, and each book held a house key where the pages should have been. They still mean to come back.","THE LAST FERRY  •  THREE ABOARD")
 	rt.dark = st.get("windows_crossing",false) and not st.get("windows_safe",false)
 	rt.handle.rotation.z = PI*.5 if st.get("windows_armed",false) else 0.
-	rt.hint.text = "" if not nearby or st.get("windows_safe",false) else ("GAS OFF" if rt.dark else ("SET FOR THE BELL" if st.get("windows_armed",false) else "CUT AT CURFEW"))
+	rt.hint.text = "" if not nearby or st.get("windows_safe",false) else ("GAS OFF" if rt.dark else ("SET FOR THE BELL" if st.get("windows_armed",false) else ("SWEEP DRAWN NORTH" if filed else "CUT AT CURFEW")))
 	var on: bool = t>=.75 and not rt.dark and st.get("verdict_choice","")!="seal"
 	rt.sweep.visible = on
 	rt.sweep_ring.visible = on
-	rt.sweep.position.x = 9*cos((t-.75)*TAU*4.)
-	rt.sweep_ring.position.x = rt.sweep.position.x
+	if filed:
+		rt.sweep.position = Vector3(-6.4,3,-13.4)
+		rt.sweep_ring.position = Vector3(-6.4,.045,-13.4)
+	else:
+		rt.sweep.position = Vector3(9*cos((t-.75)*TAU*4.),3,-7)
+		rt.sweep_ring.position = Vector3(rt.sweep.position.x,.045,-7)
 	for i in 3:
 		var w: Dictionary = rt.walkers[i]
 		var progress := clampf((float(st.get("windows_time",0.))-i*.48)/4.7,0.,1.)
