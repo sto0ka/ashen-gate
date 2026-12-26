@@ -223,7 +223,7 @@ There’s a loose button on a doll at the West Cistern. Look for it near the bir
 
 ![The Wind Stair approaches the Inverted Quay beneath the sky sea](assets/gallery/hollow-quay.png)
 
-The bell gives three seconds’ warning. The Hesk raft, loose cargo and staggered enemies rise with the tide. **RMB** holds the deck in place for nine seconds. **E** on deck lets you take the name-iron for a heavier axe blow or put it down to jump higher. Watch for a way to light the east wharf. Look up after you do.
+The bell gives three seconds’ warning. Watch the brass gauges at the raft well and the freight lines overhead. When the ribbons lift, the surge is close. The Hesk raft, loose cargo and staggered enemies rise with the tide. **RMB** holds the deck in place for nine seconds. **E** on deck lets you take the name-iron for a heavier axe blow or put it down to jump higher. Watch for a way to light the east wharf. Look up after you do.
 
 | Customs House | Bell-Slip IV |
 | :---: | :---: |
@@ -231,9 +231,11 @@ The bell gives three seconds’ warning. The Hesk raft, loose cargo and staggere
 
 Visit either district first. In **Customs**, speak through the bars and compare the paperwork with what you remember of the Court. The quartermaster’s stair gives you a two-way shortcut to the high wharf. At the **Bell-Slip**, look for the paired scales and the red shackles. The lever by the entrance recalls lost ballast. The north arcade has a shortcut you can open from the vault.
 
-Look down on the west gangplank for the **Tide Cellar** grate. Ask Brand about the bonded stores before you descend. The winch on the far side opens a passage to Bell-Slip. Forcing the machinery is quick, but the Watch can hear it on the quay. You can always leave through the west grate. [Living Quay playtest](docs/LIVING_QUAY.md)
+Follow the chalk prints from the handcart to the **Tide Cellar** grate on the west gangplank. Ask Brand about the bonded stores before you descend. The winch on the far side opens a passage to Bell-Slip. Forcing the machinery is quick, but the Watch can hear it on the quay. You can always leave through the west grate. [Living Quay playtest](docs/LIVING_QUAY.md)
 
-Both seals open the **Lockyard** under the bell. The blue lights mark shelter when the sea pulls. Look for Caelen’s old bench in the west workshop. The final decision is permanent within that save. Knock at the Orchard door to hear the answer and make a checkpoint. Press **E** again to pass through into Chapter V. You can still explore or retrace your route to the Kiln.
+Before taking the first crossing, look for Noll and his freight. If you give him your turn, look for his handiwork on the hospital side of the Orchard approach. The spacing of the brass weights matters.
+
+Both seals open the **Lockyard** under the bell. The blue lights mark shelter when the sea pulls. In the west workshop, try the returned lock before reading Caelen’s bench. Step to either side to turn the wheel and feel each tooth from the centre. Watch the hanging weight. The final decision is permanent within that save. Knock at the Orchard door to hear the answer and make a checkpoint. Press **E** again to pass through into Chapter V. You can still explore or retrace your route to the Kiln.
 
 ![The blue shelter lights leading to the Great Lock](assets/gallery/hollow-lockyard.png)
 
@@ -245,7 +247,9 @@ Both seals open the **Lockyard** under the bell. The blue lights mark shelter wh
 
 Watch the lamps on the approach. They repeat a pattern you can play on the high walk. Both stairs reach it. If you miss the signal, check **J**. Below the walk, the trees remember sound and light. Press **E** near a bough to prime a decoy. At the chorus the hunters follow the echoes. Look in the north-east corner for the Listener’s Cache.
 
-Visit the **Grafting Hospital** to the west and the **Voice-Mill** to the east in either order. At the mill you can move the ballast, climb the galleries to the governor pins, or use the **Voltaic Tuning Fork** on the coils above the windbreaks. The bell walk gives a clue to the timing. Follow the lit branches above the north gate to the **Mother Tree** once both districts are clear.
+Visit the **Grafting Hospital** to the west and the **Voice-Mill** to the east in either order. At Bed III in the hospital, look at what the ferryman’s hand is reaching for. Watch the trees when he knocks. Return to his cot after deciding the fate of the grafts.
+
+At the mill you can move the ballast, climb the galleries to the governor pins, or use the **Voltaic Tuning Fork** on the coils above the windbreaks. The bell walk gives a clue to the timing. Once the sails stop, draw the trapped voice through a speaking tube in the silo. Listen for the hunter’s footsteps, then slip past or redirect the voice to the opposite wall. Follow the lit branches above the north gate to the **Mother Tree** once both districts are clear.
 
 | The bell walk above the listening trees | The Voice-Mill and its two coils |
 | --- | --- |
@@ -253,7 +257,7 @@ Visit the **Grafting Hospital** to the west and the **Voice-Mill** to the east i
 
 ![The Mother Tree and the galleries of organ pipes](assets/gallery/mother-tree.png)
 
-In the drowned amphitheatre, watch which root lights up when the choir sings. The hospital decision changes the encounter. Keep a separate save before the Mother Tree’s final offer if you want to see both outcomes. After the bloom, listen at the root stair in the north-east to hear Seraphina and save your progress. Use the stair again to enter Chapter VI.
+In the drowned amphitheatre, watch which root lights up when the choir sings. The hospital decision changes the encounter. After the Echo, hear the Mother Tree’s offer and return to the prompter’s stone. Try each side to learn what it would mean to lose a voice. You can leave these rehearsals at any time. The choice at the roots is permanent, so keep a separate save to see both endings. After the bloom, listen at the root stair in the north-east to hear Seraphina and save your progress. Use the stair again to enter Chapter VI. [Orchard playtest (spoilers)](docs/ORCHARD_PLAYTEST.md)
 
 ## The Register
 

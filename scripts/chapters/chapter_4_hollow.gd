@@ -8,6 +8,7 @@ const Lockyard = preload("res://scripts/chapters/hollow_lockyard.gd")
 const Patrols = preload("res://scripts/chapters/hollow_patrols.gd")
 const Passage = preload("res://scripts/chapters/bonded_passage.gd")
 const Stores = preload("res://scripts/chapters/hollow_stores.gd")
+const Telltales = preload("res://scripts/chapters/hollow_telltales.gd")
 const World = preload("res://scripts/depth/world_state.gd")
 const DISTRICTS = [Customs, Shipyard, Lockyard]
 const GATE := Vector3(0, 0, -18.5)
@@ -21,6 +22,7 @@ const HATCH := Vector3(-12.7, LIFT, -1.1)
 static func default_state() -> Dictionary:
 	return {
 		"stores_from_east": false,
+		"porter_choice": "", "porter_ready": false, "porter_boarded": false,
 		"story_world": World.ensure({}),
 		"customs_done": false,
 		"shipyard_done": false,
@@ -174,6 +176,7 @@ static func build(game, st: Dictionary) -> void:
 	Patrols.build(game, root, st)
 	Stores.build(game, root, st)
 	Passage.build(game, root, st)
+	Telltales.build(game, root, st)
 	q.memory = st.story_world.brand_memory
 	var refresh := _on_solved.bind(root,st)
 	game.depth_bus.puzzle_solved.connect(refresh)
@@ -348,6 +351,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 		game._reset_arrival_motion()
 		game._message("THE CATCH NET   •   Back on the quay", 2)
 	Stores.step(game, st, delta, now)
+	Telltales.step(game, st, delta, now)
 	Patrols.step(game, st, delta, now)
 	for part in DISTRICTS:
 		part.step(game, st, delta, now)

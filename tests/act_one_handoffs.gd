@@ -3,6 +3,7 @@ extends SceneTree
 const Save = preload("res://scripts/save_system.gd")
 const Court = preload("res://scripts/chapters/chapter_1_court.gd")
 const Bell = preload("res://scripts/chapters/tower_false_bell.gd")
+const Notch = preload("res://scripts/chapters/hollow_notch.gd")
 const Plates = preload("res://scripts/chapters/kiln_impressions.gd")
 
 var game
@@ -88,6 +89,21 @@ func _run():
 	check(Save.write_save(game,false), "save after the two investigations")
 	game._load_game(false)
 	check(Plates.found(game) and Bell.wedge(game.level_states["ch2_tower"]) == Bell.FALSE_BELL, "both investigations persist")
+	# Skip the two district clears, but carry the actual Kiln impression forward.
+	game.level_states.ch4_hollow.customs_done = true
+	game.level_states.ch4_hollow.shipyard_done = true
+	game._load_chapter("ch4_hollow", true, false)
+	await physics_frame
+	var lock: Node3D = game.level_root.get_meta(Notch.META).stand
+	for turn in Notch.NOTCHED:
+		_press(lock.to_global(Vector3(-.8,.1,1.5)), "TURN THE WHEEL LEFT")
+	var centre := lock.to_global(Vector3(0,.1,1.5))
+	_press(centre, "FEEL THE TOP TOOTH")
+	_press(centre, "PRESS THE FOIL")
+	check(game.story_flags.has(Notch.PRINTED), "the original Kiln foil fits the trial lock")
+	check(Save.write_save(game,false), "save the matched impression")
+	game._load_game(false)
+	check(game.level_root.get_meta(Notch.META).foil.visible, "the matched foil stays on the lock")
 	game.free()
 	await process_frame
 	if failures == 0:

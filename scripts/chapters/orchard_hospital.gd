@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Blossoms = preload("res://scripts/chapters/orchard_blossoms.gd")
+const Bedside = preload("res://scripts/chapters/orchard_bedside.gd")
 
 ## Chapter V, the Orchard of Voices: the Grafting Hospital (west wing).
 ## On Tithe night the Crown's surgeons took the voices of everyone in the Lower
@@ -79,6 +80,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 		room.patients[bed] = _patient(root, bed, m, room)
 	for id: String in TREE_IDS:
 		room.trees[id] = _tree(game, root, id, m, room)
+	Bedside.build(game, root, st, room)
 	_seal(game, root, m, room)
 	_theatre(game, root, m, room)
 	room.ilse = _ilse(game, root, room)
@@ -638,6 +640,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 		_play_queue(game, room)
 		_move_ilse(st, room, delta)
 	_animate(game, st, room, local, now)
+	Bedside.step(game, st, room, delta)
 
 
 static func _on_phase(game, st: Dictionary, room: Dictionary, phase: String, _was: String) -> void:
@@ -921,6 +924,9 @@ static func interact(game, use := false) -> String:
 		var foot := cot + Vector3(0, 0, -signf(cot.z) * 1.6)
 		if _near(p, foot, 1.3):
 			return _chart(game, st, room, bed, use)
+	var bedside: String = Bedside.interact(game, st, room, use)
+	if not bedside.is_empty():
+		return bedside
 	for id: String in TREE_IDS:
 		if _near(p, TREES[id][1], 1.3):
 			return _turn(game, st, room, id, use)

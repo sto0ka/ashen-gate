@@ -20,6 +20,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const BRINE_SHADER = preload("res://shaders/stores_brine.gdshader")
+const Porter = preload("res://scripts/chapters/hollow_porter.gd")
 
 const META := "bonded_stores"
 
@@ -108,6 +109,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_yellow_chain_network(root, mats, room)
 	_build_lighting(root, room)
 	_apply_stage(game, room, stage, method, "calm", false)
+	Porter.build(game, root, st)
 
 
 static func step(game, st: Dictionary, delta: float, phase: String) -> void:
@@ -143,6 +145,9 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	# 3. Ambient visual cues (phase lighting, mist jets, chain glow, drum motion).
 	_step_atmosphere(room, dt, t, stage, method, p_key)
 
+	# 4. Optional dynamic porter Noll (west loading edge, first crossing).
+	Porter.step(game, st, delta, phase)
+
 
 static func interact(game, use := false) -> String:
 	var room := _room(game)
@@ -158,6 +163,11 @@ static func interact(game, use := false) -> String:
 	var st := _state_of(game)
 	var stage := _stage(st)
 	var method := _method(st)
+
+	# 0. Optional dynamic porter Noll (west loading edge, first crossing).
+	var porter := Porter.interact(game, use)
+	if not porter.is_empty():
+		return porter
 
 	# 1. East Bell Winch (completes stage 1 -> stage 2 permanent two-way dry shortcut).
 	if _near(p, WINCH, 2.55):

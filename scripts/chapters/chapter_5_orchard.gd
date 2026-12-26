@@ -89,6 +89,7 @@ static func build(game, st: Dictionary) -> void:
 		}
 	)
 	_garden(game, root, o)
+	_porter_tally(game, root, o)
 	_gift(game, st)
 	for module in PARTS:
 		module.build(game, root, st)
@@ -114,6 +115,39 @@ static func build(game, st: Dictionary) -> void:
 			)
 		)
 		game._message(line, 5)
+
+
+# A freight tally left on the hospital side of the approach. The spacing
+# teaches the supper knock even with sound off. Playing it never rings a bell.
+const TALLY := Vector3(-3.3, .78, 26.25)
+const KNOCKS := [0.0, .72, .94, 1.66]
+
+
+static func _porter_tally(game, root: Node3D, o: Dictionary) -> void:
+	var quay: Dictionary = game.level_states.get("ch4_hollow", {})
+	if quay.get("porter_choice", "") != "help" or quay.get("porter_ready", false) != true:
+		return
+	var m: Dictionary = game.mats
+	var board := L.box(root, "noll_tally", TALLY, Vector3(1.42, .18, .16), m.timber, false)
+	o.tally = {"pins": [], "next": KNOCKS.size(), "elapsed": 2.0}
+	for t in KNOCKS:
+		var x: float = (t - .83) * .74
+		L.cylinder(board, "cord", Vector3(x, -.26, 0), .016, .38, m.timber, false, 6)
+		var pin := L.cylinder(board, "knocker", Vector3(x, -.49, 0), .068, .21, m.brass, false, 8)
+		o.tally.pins.append(pin.get_child(0))
+	Sign.sign(board, Vector3(0, .34, .2), "NOLL   •   NIGHT DELIVERY").visibility_range_end = 6.0
+
+
+static func _knock(game, tally: Dictionary, delta: float) -> void:
+	tally.elapsed += delta
+	while tally.next < KNOCKS.size() and tally.elapsed >= KNOCKS[tally.next]:
+		var pin: Node3D = tally.pins[tally.next]
+		game._sound_at("key_turn", pin.global_position, .82)
+		tally.next += 1
+	for i in tally.pins.size():
+		var pin: MeshInstance3D = tally.pins[i]
+		var age: float = tally.elapsed - KNOCKS[i]
+		pin.material_override = game.mats.ember if age >= 0 and age < .17 else game.mats.brass
 
 
 static func _garden(game, root: Node3D, o: Dictionary) -> void:
@@ -301,6 +335,8 @@ static func _sync(o: Dictionary, st: Dictionary) -> void:
 
 static func step(game, st: Dictionary, delta: float) -> void:
 	var o: Dictionary = game.level_root.get_meta("orchard")
+	if o.has("tally") and o.tally.elapsed < 2.0:
+		_knock(game, o.tally, delta)
 	if game.player.position.y < -2.6 and game.player.position.y > -10:
 		game.player.position = Vector3(0, .1, 12)
 		game._reset_arrival_motion()
@@ -351,6 +387,14 @@ static func step(game, st: Dictionary, delta: float) -> void:
 static func interact(game, use := false) -> String:
 	var o: Dictionary = game.level_root.get_meta("orchard")
 	var st: Dictionary = game._state()
+	if o.has("tally") and game.player.global_position.distance_to(TALLY - Vector3.UP) < 2.1:
+		if use and o.tally.next == KNOCKS.size():
+			o.tally.next = 0
+			o.tally.elapsed = 0.0
+			_knock(game, o.tally, 0.0)
+			game._story_event("noll_tally", "NIGHT DELIVERY",
+				"Noll left four brass weights on the hospital lantern. A scrap of waybill on the back reads, ‘Got the linen here dry. Girl in the branches kept knocking till I got it right. Try it up on the bell walk. I owe you a tide.’")
+		return "[ E ] TAP NOLL’S FREIGHT TALLY"
 	if st.get("heart_lead", false) and game.player.position.distance_to(Heart.ROOT_STAIR) < 2.5:
 		if use:
 			game.story_director.request_transition("to_register")

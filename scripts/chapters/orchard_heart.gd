@@ -12,6 +12,7 @@ const Blossoms = preload("res://scripts/chapters/orchard_blossoms.gd")
 ## Caelen's, rooted for good, or Ilse's, who asks to give it hers.
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Rehearsal = preload("res://scripts/chapters/orchard_rehearsal.gd")
 
 const META := "orchard_heart"
 const AMBER := Color("ffcc90")
@@ -117,7 +118,7 @@ static func is_listening(game) -> bool:
 	if room.is_empty():
 		return false
 	var st: Dictionary = game._state()
-	return room.phase == "chorus" and _sv(st, "heart_woken") and not _sv(st, "heart_done")
+	return room.phase == "chorus" and _sv(st, "heart_woken") and not _sv(st, "heart_done") and not Rehearsal.quiet(room)
 
 
 # --------------------------------------------------------------- materials --
@@ -528,6 +529,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_knots(game, root, st, room)
 	_stage_props(game, root, room, m)
 	_ilse(game, root, st, room)
+	Rehearsal.setup(root, room)
 	# Hollowed that were not put down before a reload come back.
 	var hushed := int(_sv(st, "heart_knots", 0))
 	for i in mini(hushed, WAVES.size()):
@@ -656,6 +658,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 		return
 	var prev: String = room.phase if not str(room.phase).is_empty() else phase
 	room.phase = phase
+	Rehearsal.step(game, st, room, delta, phase)
 	_animate(game, st, room, delta, phase)
 	if game.hp <= 0 or not is_open(st):
 		return
@@ -670,7 +673,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 			_wake(game, st, room)
 		return
 	if phase != prev:
-		if phase == "warning":
+		if phase == "warning" and not Rehearsal.quiet(room):
 			game._sound_at("choir_whisper", CENTER + Vector3.UP * 5, .8)
 			if not room.warned:
 				room.warned = true
@@ -692,7 +695,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	if room.echo_spawned and echo.is_empty() and not _alive(game, [ECHO_ID]):
 		_echo_resolved(game, st, room, "silenced")
 		return
-	if phase != "chorus":
+	if phase != "chorus" or Rehearsal.quiet(room):
 		room.caught = 0.0
 		return
 	# Everything the Choir owns stands still and sings while it listens.
@@ -735,11 +738,11 @@ static func _animate(game, st: Dictionary, room: Dictionary, delta: float, phase
 	for head: MeshInstance3D in room.patients:
 		head.scale = Vector3.ONE * (1.0 + (sin(t * 2.0 + head.position.x) * .06 if singing else 0.0))
 	if room.ilse.visible:
-		var target := _ilse_target(st)
+		var target := Rehearsal.ilse_target(room, _ilse_target(st))
 		var to: Vector3 = target - room.ilse.position
 		to.y = 0
 		if to.length() > .05:
-			room.ilse.position += to.normalized() * minf(to.length(), delta * 2.4)
+			room.ilse.position += to.normalized() * minf(to.length(), delta * (5.0 if Rehearsal.active(room) else 2.4))
 		var look: Vector3 = game.player.global_position
 		look.y = room.ilse.position.y
 		if look.distance_to(room.ilse.position) > .2:
@@ -866,6 +869,9 @@ static func interact(game, use := false) -> String:
 	var st: Dictionary = game._state()
 	if not is_open(st):
 		return ""
+	# Nothing permanent can be reached while a rehearsal is running.
+	if Rehearsal.active(room):
+		return Rehearsal.interact(game, st, room, use)
 	var choice := str(_sv(st, "heart_choice", ""))
 	var echo := str(_sv(st, "heart_echo", ""))
 	if not choice.is_empty():
@@ -888,6 +894,9 @@ static func interact(game, use := false) -> String:
 			if use:
 				_heart_speaks(game, st)
 			return "[ E ] PUT YOUR EAR TO THE HEART" if not _sv(st, "heart_heard") else "[ E ] LISTEN AGAIN"
+		var rehearse := Rehearsal.interact(game, st, room, use)
+		if not rehearse.is_empty():
+			return rehearse
 	if _sv(st, "heart_woken") and int(_sv(st, "heart_knots", 0)) < FALSE_ORDER.size():
 		for i in KNOT_NAMES.size():
 			if _near(game, knot_pos(i)) and not room.knots[i].tag.text.ends_with("HUSHED"):
@@ -973,7 +982,8 @@ static func _talk(game, st: Dictionary, room: Dictionary) -> void:
 	elif not _sv(st, "heart_heard"):
 		line = "The heart's open. Put your ear to it."
 	elif str(_sv(st, "heart_choice", "")).is_empty():
-		line = "Don't answer for me. Stand by your mark, or stand by me. I'll know what you mean."
+		line = ["Walk it first, if you want. From the stone. Either way round. It doesn't count.",
+			"Don't answer for me. Stand by your mark, or stand by me. I'll know what you mean."][room.talk % 2]
 	elif str(st.heart_choice) == "caelen":
 		line = "I'll do the talking now. You nod. We'll be fine."
 	game.narrative.say("ILSE", line, 4.6, ILSE_COL)
@@ -1029,14 +1039,16 @@ static func _heart_speaks(game, st: Dictionary) -> void:
 		game.narrative.say("ILSE", "You gave the patients their voices back. Listen to them up there. I want to give these that.", 5.0, ILSE_COL)
 	game.narrative.say("ILSE", "I'm already half in the iron. Let me be its voice. I could sing them small. I could sing them home.", 5.4, ILSE_COL)
 	if first:
+		game.narrative.say("ILSE", "We could walk it first. The prompter's stone, that's what it was for. Your half or mine.", 4.8, ILSE_COL)
 		var body := "The tree has my voice and the Choir sings with it. Give it a living voice of its own and it stops calling the city down. My mark has grown into the bark on the west side of the heart. I could root my voice there, and never speak again. Or Ilse, half-poured and half herself, standing on the east side. She asked."
 		game._story_event("heart_offer", "A LIVING VOICE", body, "")
-	game._message("CHOOSE  •  YOUR MARK (WEST OF THE HEART)  •  OR ILSE (EAST)", 7.0)
+	game._message("CHOOSE  •  YOUR MARK (WEST OF THE HEART)  •  OR ILSE (EAST)  •  OR REHEARSE ON THE STONE", 7.0)
 
 
 static func _choose(game, st: Dictionary, room: Dictionary, choice: String) -> void:
-	if not str(_sv(st, "heart_choice", "")).is_empty():
+	if Rehearsal.active(room) or not str(_sv(st, "heart_choice", "")).is_empty():
 		return
+	Rehearsal.silence(game)
 	st["heart_choice"] = choice
 	st["heart_done"] = true
 	for e in game.enemies.duplicate():
@@ -1104,9 +1116,11 @@ static func active_guide(game, st: Dictionary) -> Dictionary:
 	var room := _room(game)
 	if room.is_empty() or not is_open(st) or _sv(st, "heart_done"):
 		return guide(st)
+	if Rehearsal.active(room):
+		return Rehearsal.guide(room)
 	if not _sv(st, "heart_woken"):
 		return guide(st)
-	if room.phase == "chorus":
+	if room.phase == "chorus" and not Rehearsal.quiet(room):
 		if _alive(game, [ECHO_ID]):
 			return {"text": "IT SINGS  •  STAND STILL ON THE STONE", "target": HUSH_STONE}
 		if int(_sv(st, "heart_knots", 0)) >= FALSE_ORDER.size():

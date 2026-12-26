@@ -8,6 +8,7 @@ extends RefCounted
 ## hold the Great Lock open without him, he must choose and cannot undo it:
 ## douse the lantern barge, or file his own master's mark off the lock.
 const L = preload("res://scripts/level_builder.gd")
+const Notch = preload("res://scripts/chapters/hollow_notch.gd")
 
 const META := "hollow_lockyard"
 const AMBER := Color("ffcc90")
@@ -175,6 +176,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	root.set_meta(META, room)
 	_shell(game, root, m)
 	_workshop(game, root, st, room, m)
+	Notch.build(game, root, st)
 	_lamp_room(game, root, room, m)
 	_yard(game, root, st, room, m)
 	_great_lock(game, root, room, m)
@@ -250,6 +252,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	if room.is_empty():
 		return
 	room.phase = phase
+	Notch.step(game, st, delta)
 	if game.hp <= 0:
 		return
 	var t := Time.get_ticks_msec() * .001
@@ -299,6 +302,9 @@ static func interact(game, use := false) -> String:
 		if use:
 			_strike_drum(game, st)
 		return "[ E ] TURN THE TEST DRUM"
+	var notch := Notch.interact(game, st, use)
+	if not notch.is_empty():
+		return notch
 	for i in 3:
 		if _near(game, TUMBLERS[i]) and i >= int(_sv(st, "lk_tumblers", 0)):
 			if use:
@@ -336,6 +342,8 @@ static func _read_bench(game, st: Dictionary, room: Dictionary) -> void:
 	room.tooth.material_override = game.mats.mana
 	game._sound_at("lever", BENCH, .7)
 	var memory := "My bench. My file, still in the groove I wore for my thumb. I filed the notch here the night of the final fitting, by one candle, with the shutters shut. I'd read the pins. HESK. VANT. Fishers' names, cistern names. A hairline in the governor tooth so it would slip after a few tolls. I told myself it was enough. Then I argued with the Crown in the open so they would exile me and not look at the bell. It held for forty nights. I did not stay to see what it cost."
+	if Notch.found_first(game):
+		memory = "My thumb already knew. " + memory
 	game._story_event("lockyard_mercy_notch", "THE MERCY NOTCH", memory, "THE MASTER'S FILE  •  YOUR NOTCH WAS CUT HERE")
 	game._message(memory, 9.0)
 
@@ -387,8 +395,11 @@ static func _king_speaks(game, st: Dictionary) -> void:
 	game.narrative.say("A VOICE BEYOND THE GATE", "Lock-smith. You cut every lock in this yard. You know what a key is for.", 4.4, KING_GOLD)
 	game.narrative.say("A VOICE BEYOND THE GATE", "It turns, and then it stays in the door, and everyone forgets it is there.", 4.4, KING_GOLD)
 	game.narrative.say("A VOICE BEYOND THE GATE", "Your Key is iron. It forgets which way to turn. I want the hand that cut it. Take its place, Caelen. Come home.", 5.6, KING_GOLD)
+	game.narrative.say("A VOICE BEYOND THE GATE", "Your master promised me.", 3.0, KING_GOLD)
 	if first:
 		var body := "The King does not want the Ashen Key. He wants its maker. He wants a living key that stays in the lock and conducts the Choir after he is gone. I did not put my hand in the keyhole. The Great Lock will not stay open on its own. It will take the barge’s light from the east lamp-room, or it will take my mark off its face."
+		if Notch.found(game):
+			body += " He asked for the hand that cut it. I have felt what that hand leaves in a lock."
 		game._story_event("lockyard_kings_intent", "THE KEY’S PLACE", body, "")
 	game._message("THE LOCK WILL NOT HOLD ON ITS OWN  •  DOUSE THE LANTERN BARGE (EAST LAMP-ROOM)  •  OR FILE YOUR MARK FROM ITS FACE", 7.0)
 

@@ -21,6 +21,7 @@ extends RefCounted
 ## South Cloister Shortcut returning to the West Bridge sheltered from Chorus gales.
 
 const L = preload("res://scripts/level_builder.gd")
+const Resonator = preload("res://scripts/chapters/orchard_resonator.gd")
 
 const META_KEY := "orchard_mill"
 
@@ -132,6 +133,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 		_apply_halted_state(mill, m, str(st.get("mill_method", "ballast")))
 	if done:
 		_apply_freed_state(mill, m)
+	Resonator.build(game, st, mill)
 
 
 static func step(game, st: Dictionary, delta: float, phase: String) -> void:
@@ -153,6 +155,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	_step_shuttle(mill, dt)
 	_step_wind_and_machinery(game, st, mill, dt, t, phase)
 	_step_shortcut_gate(mill, dt)
+	Resonator.step(game, st, mill, dt)
 
 	var halted: bool = bool(st.get("mill_halted", false)) or bool(st.get("mill_done", false))
 	if not halted:
@@ -224,6 +227,11 @@ static func interact(game, use := false) -> String:
 	# 5. Sealed Acoustic Sluice Hint
 	if not halted and p.x < SLUICE_X and p.distance_to(Vector3(SLUICE_X, 0.0, 0.0)) < 3.6:
 		return "SEALED ACOUSTIC SLUICE  •  WEIGHT BRAKE PANS [G] OR BREAK GOVERNOR PINS"
+
+	# 6. Optional Voice-Resonator: draw the trapped voice through a speaking tube.
+	var lure_prompt: String = Resonator.interact(game, st, mill, use)
+	if lure_prompt != "":
+		return lure_prompt
 
 	return ""
 
