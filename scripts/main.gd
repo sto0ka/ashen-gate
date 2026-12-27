@@ -468,7 +468,7 @@ func _shatter_ward(ward: StaticBody3D) -> void:
 	_objective()
 	narrative.show_style_banner("WARD SHATTERED (%d LEFT)" % wards.size(), Color("d68ef5"))
 	if wards.is_empty() and not story_director.has_sequence("ch2_tower/" + ward_id + "_broken"):
-		narrative.say("LORD MALCOR (BELL WARDEN)", "My wards are broken! Ascend to the Belfry Sanctum, Caelen—let us see if your conviction matches your axe!", 5.0, Color("d99cbd"))
+		narrative.say("LORD MALCOR (BELL WARDEN)", "Then climb, Caelen. The belfry is open. Let us hear how an axe answers a bell.", 5.0, Color("d99cbd"))
 
 func _update_belfry_seal(ward_id: String) -> void:
 	var seal := level_root.get_meta("belfry_ward_seal", null) as StaticBody3D if level_root.has_meta("belfry_ward_seal") else null
@@ -1263,7 +1263,7 @@ func _activate_voltaic_conduit(target: Node3D) -> void:
 		if not moving_lift.is_empty():
 			moving_lift["powered"] = true
 		narrative.show_style_banner("ASCENDING LIFT POWERED!", Color("6bf0ff"))
-		narrative.say("SERAPHINA (RESONANT STONE)", "The central lift is live! Pull the call lever in the nave—and watch for jammed gear latches on the way up.", 4.8, Color("70d7df"))
+		narrative.say("SERAPHINA — SPEAKING-TUBE", "The lift is live. Pull the call lever in the nave. If a pawl jams on the way up, shoot it loose.", 5.4, Color("70d7df"))
 	elif cid == "conduit_aqueduct":
 		_state().aqueduct_powered = true
 		narrative.show_style_banner("AQUEDUCT PUMP ENERGISED!", Color("6bf0ff"))
@@ -3560,7 +3560,7 @@ func _repulse() -> void:
 			_hit_tower_pendulum()
 		elif body is RigidBody3D and body.get_meta("ore_cart", false):
 			body.apply_central_impulse(Vector3(0, 0, -56.0))
-			_message("ORE-CART SURGES DOWN THE RAILS!", 1.8)
+			_message("ORE CART SURGES DOWN THE RAILS!", 1.8)
 		elif body is RigidBody3D and body.get_meta("pushable_block", false):
 			body.apply_central_impulse(flat_fwd * 32.0 + Vector3.UP * 2.5)
 		elif body is RigidBody3D and breakables.has(body):

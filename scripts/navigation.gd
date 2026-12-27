@@ -78,7 +78,7 @@ static func _court(game, st: Dictionary) -> Dictionary:
 	if st.gate_open or not st.coldopen_done or Court.needs_camp(st):
 		return _go(Court.objective_text(st), Court.objective_target(st))
 	if st.siege_stage > 0:
-		return _go("DEFEND TORIN AT THE GEARBOX", game.switch_node.global_position)
+		return _go("HOLD THE COURT — KEEP THEM OFF TORIN AT THE GEARBOX", game.switch_node.global_position)
 	if not game.has_arbalest and not st.cistern_raised:
 		return _go("WEST CISTERN  ·  FIND THE ARBALEST", Vector3(-17.8, .95, -1.2))
 	if not st.cistern_raised:

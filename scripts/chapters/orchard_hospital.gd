@@ -1146,7 +1146,7 @@ static func _near(p: Vector3, target: Vector3, reach: float) -> bool:
 
 static func guide(st: Dictionary) -> Dictionary:
 	if st.get("hospital_done", false):
-		return {"text": "EAST  ·  ON TO THE WIND MILL", "target": EXIT}
+		return {"text": "EAST  ·  ON TO THE WINDMILL", "target": EXIT}
 	if st.get("hosp_open", false):
 		return {"text": "THEATRE  ·  THE WITNESS TREE", "target": WITNESS + Vector3(2.5, 0, 0)}
 	if not st.get("hosp_met", false):

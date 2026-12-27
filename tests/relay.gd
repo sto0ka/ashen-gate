@@ -222,7 +222,7 @@ func _advance(secs: float):
 ## Doors, keys and gates wait until nobody is speaking.
 func _hear_out():
 	game.narrative.set_gameplay_hud_visible(true)
-	for i in 1200:
+	for i in 2400:
 		if not game.narrative.is_speaking():
 			return
 		game.narrative.tick(.1)

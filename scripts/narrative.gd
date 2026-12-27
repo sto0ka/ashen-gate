@@ -568,6 +568,12 @@ static func default_duration(text: String) -> float:
 	return clampf(1.2 + 0.055 * float(text.length()), 2.0, 7.0)
 
 
+## The least time a line of any length needs to be read: twenty letters a second.
+## Short shouts keep the pace they were given.
+static func reading_time(text: String) -> float:
+	return 0.0 if text.length() < 40 else 0.4 + 0.05 * text.length()
+
+
 func _normalize_line(line: Dictionary) -> Dictionary:
 	var text := str(line.get("line", "")).strip_edges()
 	if text.is_empty():
@@ -592,6 +598,7 @@ func _normalize_line(line: Dictionary) -> Dictionary:
 	var raw_duration: Variant = line.get("duration", null)
 	if (raw_duration is float or raw_duration is int) and is_finite(float(raw_duration)) and float(raw_duration) > 0.0:
 		duration = maxf(0.1, float(raw_duration))
+	duration = maxf(duration, reading_time(text))
 	var priority := clampi(int(line.get("priority", Priority.DIALOGUE)), Priority.BACKGROUND, Priority.URGENT)
 	var interrupt := clampi(int(line.get("interrupt", Interrupt.QUEUE)), Interrupt.QUEUE, Interrupt.DROP_LOWER)
 	var line_id := str(line.get("id", ""))

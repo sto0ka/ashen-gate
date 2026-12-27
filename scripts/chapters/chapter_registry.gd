@@ -8,7 +8,7 @@ const Kiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
 const CHAPTERS := {
 	"ch1_court": {
 		"id": "ch1_court", "index": 0, "chapter_num": "CHAPTER I",
-		"title": "THE SUNKEN COURT", "subtitle": "The Night the Bell Cracked",
+		"title": "THE SUNKEN COURT", "subtitle": "The night the bell cracked",
 		"acoustics": "crypt", "music_profile": "ch1_court", "map_bounds": Rect2(-32, -50, 64, 113),
 		"landmark_offset": Vector3.ZERO,
 		"map_caption": "Gatehouse • West Cistern • East Ossuary • North Portcullis",
@@ -16,7 +16,7 @@ const CHAPTERS := {
 	},
 	"ch2_tower": {
 		"id": "ch2_tower", "index": 1, "chapter_num": "CHAPTER II",
-		"title": "THE BELL TOWER", "subtitle": "The Three Tolls of Malcor",
+		"title": "THE BELL TOWER", "subtitle": "The three tolls of Malcor",
 		"acoustics": "cathedral", "music_profile": "ch2_tower", "map_bounds": Rect2(-35, -57, 90, 95),
 		"landmark_offset": Vector3(0, 0, 77),
 		"map_caption": "Clockwork Gallery • Pendulum Foundry • Choir Loft • Belfry Sanctum",
@@ -24,7 +24,7 @@ const CHAPTERS := {
 	},
 	"ch3_kiln": {
 		"id": "ch3_kiln", "index": 2, "chapter_num": "CHAPTER III",
-		"title": "THE KILN OF ASH", "subtitle": "Where Names Become Iron",
+		"title": "THE KILN OF ASH", "subtitle": "Where names become iron",
 		"acoustics": "furnace", "music_profile": "ch3_kiln", "map_bounds": Rect2(-33, -43, 66, 78),
 		"landmark_offset": Vector3(0, 60, 143.6),
 		"map_caption": "Frozen Aqueduct • Crucible Hall • Deep Smeltery • Great Ashen Gate",
@@ -32,7 +32,7 @@ const CHAPTERS := {
 	},
 	"bonaval": {
 		"id": "bonaval", "index": 3, "chapter_num": "INTERLUDE",
-		"title": "SANTA MARÍA DE BONAVAL", "subtitle": "The Fourth Place at Table",
+		"title": "SANTA MARÍA DE BONAVAL", "subtitle": "The fourth place at table",
 		"acoustics": "cathedral", "music_profile": "ch2_tower", "map_bounds": Rect2(-38,-36,67,69),
 		"landmark_offset": Vector3.ZERO,
 		"map_caption": "South portal • Nave • Cloister • Chapter House",
@@ -41,7 +41,7 @@ const CHAPTERS := {
 	},
 	"ch4_hollow": {
 		"id": "ch4_hollow", "index": 4, "chapter_num": "ACT II   •   CHAPTER IV",
-		"title": "THE HOLLOW BEYOND", "subtitle": "The Inverted Quay",
+		"title": "THE HOLLOW BEYOND", "subtitle": "The inverted quay",
 		"acoustics": "cathedral", "music_profile": "ch1_court", "map_bounds": Rect2(-63, -67, 126, 108),
 		"landmark_offset": Vector3.ZERO, "map_caption": "Customs • Hesk Raft • Bell-Slip • Lockyard",
 		"default_spawn": Vector3(0, .08, 34), "next_chapter": "ch5_orchard",
@@ -57,7 +57,7 @@ const CHAPTERS := {
 	},
 	"ch6_register": {
 		"id": "ch6_register", "index": 6, "chapter_num": "ACT II   •   CHAPTER VI",
-		"title": "THE REGISTER", "subtitle": "Hell in Triplicate",
+		"title": "THE REGISTER", "subtitle": "Hell in triplicate",
 		"acoustics": "furnace", "music_profile": "ch6_register", "map_bounds": Rect2(-28,-90,114,154),
 		"landmark_offset": Vector3.ZERO, "map_caption": "Receiving Floor • Red Indexes • Walking Press",
 		"default_spawn": Vector3(0,12.08,54), "next_chapter": "ch7_relay",
@@ -153,7 +153,7 @@ const CHAPTERS := {
 	},
 	"ch18_isle": {
 		"id":"ch18_isle", "index":18, "chapter_num":"ACT III   •   CHAPTER XVIII",
-		"title":"THE ISLE OF TWO BLADES", "subtitle":"A Reed in Two Hands",
+		"title":"THE ISLE OF TWO BLADES", "subtitle":"A reed in two hands",
 		"acoustics":"cathedral", "music_profile":"ch18_isle", "map_bounds":Rect2(-58,-78,116,142),
 		"landmark_offset":Vector3.ZERO, "map_caption":"Reed Village • Cliff Forge • The Last Witness",
 		"default_spawn":Vector3(0,.08,55), "next_chapter":"",

@@ -455,7 +455,8 @@ static func _fenn_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> Str
 			st.quarter_asked = true
 			Slit.fenn_slit_reaction(game, st, rt)
 			_say(game, rt, "FENN GILLWRIGHT", "You opened my door, so I'll open yours. The cathedral's lock is a tide-bell, and it only answers to a name — Loras, my father, who drowned tuning it.", 5.4, FENN_COL)
-			_say(game, rt, "FENN GILLWRIGHT", "I can speak the name and wake the drowned choir. Or I can write it, and you can strike it yourself. I saw you don't speak. Neither did my father, at the end.", 5.4, FENN_COL)
+			_say(game, rt, "FENN GILLWRIGHT", "I can speak the name and wake the drowned choir. Or I can write it, and you can strike it yourself. "
+				+ ("I saw you don't speak. Neither did my father, at the end." if _heart(game) == "caelen" else "My father had no voice left, at the end. He wrote everything."), 5.4, FENN_COL)
 			_caelen(game, rt, "A name you can hold. I know what those weigh.",
 				"He's already looking at the slate. He taps Fenn's hand once — write it.")
 		return "[ E ] SPEAK WITH FENN"

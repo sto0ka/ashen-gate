@@ -372,7 +372,7 @@ static func _choir_loft(game, root: Node3D, st: Dictionary) -> void:
 		Dressing.lattice(shutter, game.mats)
 		game.ward3_shutter = shutter
 		shutter.set_meta("interact_hint", "TITHE CHIME FRAME — YOUR MASTER’S MARK")
-		var names: Array[String] = ["CRESCENT", "CROWN", "SKULL"]
+		var names: Array[String] = ["MOON", "CROWN", "SKULL"]
 		var pitches: Array[float] = [0.78, 1.0, 1.28]
 		var metals: Array[Material] = [game.mats.mana, game.mats.brass, game.mats.portal]
 		var bell_lights: Array[Color] = [CYAN_LIGHT, BRONZE_LIGHT, VIOLET_LIGHT]

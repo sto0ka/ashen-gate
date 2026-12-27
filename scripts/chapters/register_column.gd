@@ -221,7 +221,7 @@ static func _commit(game, st: Dictionary, c: Dictionary) -> void:
 			"...he's allowed, sera. don't pencil him in when he's gone...", 4.2)
 		_ilse(game,
 			"You left me off once and told yourself it was kind. This isn't that. He did this one.",
-			"...you left me off once and told yourself it was kind. this isn't that. he did this one...", 4.8)
+			"...you left me off once and told yourself it was kind. this isn't that. he did this one...", 5.0)
 		_sera(game, "It's a whole line. I'll keep it that way." if _heart(game) == "" else "No. It isn't that. I'll leave it alone, Ilse.", 3.8)
 		var body := "Sera ruled one line and asked if she could put me on it. I laid the blotter over it instead. She pressed it down as carefully as if there had been ink."
 		if mute:

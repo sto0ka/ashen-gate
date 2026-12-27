@@ -132,7 +132,7 @@ func theatre() -> void:
 	g.player.global_position = Vector3(-49.5, .06, 0)
 	Hospital._witness(g, st, room, g.player.global_position)
 	check("cut the grafts" in str(g.narrative.get_active_line().get("line", "")), "the price is said as he walks in")
-	listen(11.5)
+	listen(12.5)
 	check("choose for them" in str(g.narrative.get_active_line().get("line", "")), "both halves of it")
 	press(Hospital.KNIFE, "CUT EVERY GRAFT")
 	press(Hospital.KNIFE, "CONFIRM")
@@ -170,7 +170,7 @@ func heart(choice: String) -> void:
 	listen(32.0)
 	press(Heart.ROOT_STAIR, "LISTEN UP")
 	check(not Orchard.can_climb(g, st) and not "CLIMB" in prompt(), tag + "and lets Seraphina finish")
-	listen(6.0)
+	listen(8.0)
 	check(Orchard.can_climb(g, st) and "CLIMB TO THE REGISTER" in prompt(), tag + "then up")
 
 

@@ -132,7 +132,7 @@ const LINES := {
 	"c3.cho.01": ["hollow_choir", "…we were waiting on the quay…", 3.0],
 	"c3.cho.02": ["hollow_choir", "…write us down… write us down…", 3.2],
 	"c3.ser.05": ["seraphina", "Iron that remembers. The only thing the Hollow can't eat through. Orrun found it. The King paid for it.", 5.6],
-	"c3.ser.06": ["seraphina", "Every vessel is a name. Every name is someone from the lower ward.", 3.8],
+	"c3.ser.06": ["seraphina", "Every vessel is a name. Every name is someone from the Lower Ward.", 3.8],
 	"c3.ser.07": ["seraphina", "Three thousand and eleven. The Gate is made of them.", 3.4],
 	"c3.ser.08": ["seraphina", "And now the bell's down here with them. Still calling. Listen— it's pouring new ones.", 4.8],
 	"c3.ser.09": ["seraphina", "...Torin.", 1.4],
@@ -149,7 +149,7 @@ const LINES := {
 	"c3.ils.01": ["ilse", "Sera...? Is that you on the stair?", 3.0],
 	"c3.ils.02": ["ilse", "It's cold. The others are singing. I only remember half the song.", 4.0],
 	"c3.ser.20": ["seraphina", "I wrote them.", 1.8],
-	"c3.ser.21": ["seraphina", "The King asked for a census of the lower ward. I knew what a census was for.", 4.4],
+	"c3.ser.21": ["seraphina", "The King asked for a census of the Lower Ward. I knew what a census was for.", 4.4],
 	"c3.ser.22": ["seraphina", "Three thousand and eleven names, in a fair hand, by lamplight.", 3.8],
 	"c3.ser.23": ["seraphina", "My sister was the first page. I struck her. The count had to hold, so I wrote four more.", 5.0],
 	"c3.ser.24a": ["seraphina", "You read it. Then you know their name.", 2.8],
@@ -2415,7 +2415,7 @@ static func pull_hoist_lever(game) -> String:
 		return "COOLING TROUGH IS DRY — OPEN THE AQUEDUCT VALVE FIRST"
 	if not bool(st.dam_broken):
 		game._sound("refuse", 1.0, -16.0)
-		return "HOIST UNPOWERED — SEND THE ORE-CART THROUGH THE SLAG DAM"
+		return "HOIST UNPOWERED — SEND THE ORE CART THROUGH THE SLAG DAM"
 	if pour_blocker(game) != null:
 		game._sound("refuse", 1.0, -16.0)
 		return "CLEAR THE CRUCIBLE FLOOR BEFORE YOU POUR  •  FOLLOW THE COMPASS"
@@ -2775,7 +2775,7 @@ static func _cart_impacts(game) -> void:
 			e.set_meta("cart_hit", true)
 			e.set_meta("stagger", 0.6)
 			game._damage_enemy(e, 120)
-			_banner(game, "ORE-CART CRUSH!", Color("ff7832"))
+			_banner(game, "ORE CART CRUSH!", Color("ff7832"))
 
 
 static func _drive_ladle(game, root: Node3D, st: Dictionary, mem: Dictionary, sd: Object, now: float) -> void:

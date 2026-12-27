@@ -214,7 +214,7 @@ static func interact(game, use := false) -> String:
 	if p.distance_to(LEDGER_POS) < 2.5:
 		if use:
 			var writing := (
-				"HARVEST MILL LEDGER — ORDERS OF THE SILO: "
+				"VOICE-MILL LEDGER — ORDERS OF THE SILO: "
 				+ "Two ways to stop the sails and open the Voice-Silo sluice. "
 				+ "Load both Millstone Ballast Blocks onto the North and South Brake Pans [G] to clamp the flywheel cleanly, "
 				+ "or climb the galleries and shatter both red Governor Pins with Repulse or weapons to snap the main axle. "

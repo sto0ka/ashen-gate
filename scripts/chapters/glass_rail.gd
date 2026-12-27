@@ -1962,7 +1962,7 @@ static func _talk_vesper(game, st: Dictionary, rt: Dictionary) -> void:
 	_say(
 		game,
 		"VESPER · SIGNAL-TINKER",
-		"Three ways to crack the Terminus Seal: ride the Neon Rail straight into the north coils, splice both pier Shunt Relays from the street, or climb East Alley to blow the roof fuse. And splice those Rain-Arc Pylons when bailiffs step in the puddles.",
+		"Three ways to crack the Terminus Seal. Ride the Neon Rail into the north coils, splice both pier Shunt Relays, or climb East Alley and blow the roof fuse.",
 		6.2,
 		NEON_CYAN
 	)
