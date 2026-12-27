@@ -54,6 +54,9 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## What's new
 
+- **The campaign has an ending.** Once the island is settled, take the ferry home. The keeper writes down everybody who gets there, and wants to know who the lamps are for.
+- **Knock on things.** **K** knocks on whatever is in front of you. Most of it is a door, a crate or a wall. In a few places somebody answers, and in one chapter you'll be asked not to.
+- **People get to finish.** Doors onward and final choices wait until nobody is speaking. The way back never waits.
 - **The King is still listening.** From Chapter VI on, he may have something to say when you fall. What he says depends on what you did to the Great Lock in Chapter IV.
 - **Small things come back.** Play a game, take on a kind little job, or let somebody open a door for you. Some of it won’t matter until several chapters later.
 - **Every chapter looks different.** New stone, light, sky and weapons, and eighty townspeople redrawn as painted characters. A [Low preset](#graphics) keeps it playable on integrated graphics.
@@ -90,7 +93,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 Open **Escape → Graphics** and pick **Low**, **Medium** or **High**. A new install starts on High with a separate graphics card and on Low with integrated graphics. If you already have a settings file, your choices stay as they were.
 
-Low draws the world at 75% of each screen dimension and keeps the interface at native resolution. It leaves out volumetric fog, reflections, ambient occlusion and indirect lighting. High turns all of them on and adds 4× MSAA. You can also flip any switch yourself, and the preset then reads **Custom**. OpenGL has fewer effects and uses bilinear scaling in place of FSR.
+Low draws the world at up to 75% of each screen dimension, less on a larger screen (60% at 1080p), and keeps the interface at native resolution. If the game still runs slowly it takes one step down by itself. It leaves out volumetric fog, reflections, ambient occlusion and indirect lighting. High turns all of them on and adds 4× MSAA. You can also flip any switch yourself, and the preset then reads **Custom**. OpenGL has fewer effects and uses bilinear scaling in place of FSR.
 
 The Court opens under moonlit clouds above the flooded quays. Look for the gold bell on the gate standards and again on the woven runner in the Tower. In the Kiln, blue light picks out the ash trail above the furnace vents.
 
