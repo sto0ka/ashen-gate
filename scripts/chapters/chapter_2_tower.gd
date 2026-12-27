@@ -525,6 +525,21 @@ static func _vestibule(game, root: Node3D) -> void:
 		leaves.append(leaf)
 	root.set_meta("vestibule_leaves", leaves)
 	L.hanging_chain_lamp(game, root, Vector3(0, 4.6, 30.5), 1.85, BRONZE_LIGHT, 2.8, 7.5)
+	_ringers_roll(game, root)
+
+## Everyone who signed on to ring the Lull, on the wall they passed coming in.
+static func _ringers_roll(game, root: Node3D) -> void:
+	var board := Node3D.new()
+	board.name = "ringers_roll"
+	board.position = Vector3(-3.5, 0, 29.4)
+	board.rotation.y = PI * 0.5
+	root.add_child(board)
+	L.box(board, "roll_board", Vector3(0, 2.1, 0), Vector3(1.9, 2.1, 0.1), game.mats.timber, false)
+	L.box(board, "roll_sheet", Vector3(0, 2.05, 0.06), Vector3(1.6, 1.75, 0.02), game._material(Color("a8997c")), false)
+	_label(board, Vector3(0, 2.72, 0.08), "RINGERS OF THE LULL", Color("2a1c16"), 0.0034)
+	_label(board, Vector3(0, 1.9, 0.08), "H. DRAY, CARTER\nWIDOW AMSEL, LAUNDRESS\nCORR, SWEEP\nCORR’S BOY\nL. TANSY, COOPER\nW. CARDER, BAKER\nWHO TUNED IT?", Color("2a1c16"), 0.0027)
+	game.inscriptions.append({"node": board, "title": "THE RINGERS’ ROLL",
+		"writing": "FORTY NIGHTS. ANY ARMS TAKEN. NO TRADE ASKED. The last to sign was W. Carder, baker. Nobody else wrote a question by their name."})
 
 static func _nave_chandelier(game, root: Node3D) -> void:
 	var chandelier := Node3D.new()
@@ -593,7 +608,7 @@ static func _pell_workbench(game, root: Node3D) -> void:
 	game._inscription(Vector3(-23.95, 0, -8.6), "PELL’S SLATE", "3,011 PINS. NOT HARMONICS — NAMES? Master’s notch is widening. 40 tolls left?")
 	L.add_memory_echo(game, Vector3(-21, 0, -5.5), "pell_bench", "JOURNEYMAN PELL — ECHO", "PELL’S WORKBENCH", "Master’s notch is widening. The Warden says we ring the Lull until our arms fall off.")
 	L.add_memory_echo(game, Vector3(-26.5, 0, 0.5), "pell_drum", "JOURNEYMAN PELL — ECHO", "THE PINNED DRUM", "The drum isn’t tuned to the Gate. It’s tuned to people. Every pin is someone.")
-	game._inscription(Vector3(-32.25, 0, 5.3), "PELL’S SIGNET", "Inside the band: FOR MASTER C., WHO TAUGHT ME TO LISTEN.")
+	game._inscription(Vector3(-32.25, 0, 5.3), "PELL’S SIGNET", "Inside the band: FOR MASTER C., WHO TAUGHT ME TO LISTEN. On the same cord, a ringer’s tag: W. CARDER, BAKER.")
 
 static func _foundry_tableaux(game, root: Node3D) -> void:
 	# Keep the western mold clear of the stair and the approach from the Nave.
