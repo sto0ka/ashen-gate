@@ -44,7 +44,7 @@ static func build(game,st: Dictionary):
 	var sky: ShaderMaterial = env.sky.sky_material
 	sky.set_shader_parameter("horizon",Color("ffda91"))
 	sky.set_shader_parameter("zenith",Color("3775a3"))
-	var rt := {"lacquer":game._material(Color("aa3320")),"time":0.0}
+	var rt := {"lacquer":preload("res://scripts/surfaces.gd").grain(game._material(Color("aa3320")), "timber"),"time":0.0}
 	root.set_meta("isle",rt)
 	L.slab(root,"causeway",Rect2(-14,-32,28,94),0,m.floor)
 	# The south sea wall belongs to the landing hoist (isle_brake), which loads through it.

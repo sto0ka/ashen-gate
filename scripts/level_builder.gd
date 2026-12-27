@@ -3,6 +3,7 @@ extends RefCounted
 
 const Bells = preload("res://scripts/bells.gd")
 const LampCase = preload("res://scripts/lamp_case.gd")
+const Furniture = preload("res://scripts/furniture.gd")
 
 const Vessels = preload("res://scripts/vessels.gd")
 const LAYER_WORLD := 1
@@ -25,6 +26,8 @@ static func box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, 
 	if solid:
 		root.collision_layer = layer
 		root.collision_mask = 0
+		if mat != null and mat.has_meta(&"surface_kind"):
+			root.set_meta(&"tread", mat.get_meta(&"surface_kind"))
 	parent.add_child(root)
 	var visual := MeshInstance3D.new()
 	const Budget = preload("res://scripts/render_budget.gd")
@@ -32,6 +35,7 @@ static func box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, 
 	Budget.fade_detail(visual, node_name)
 	visual.material_override = mat
 	LampCase.dress(visual, node_name, size, mat, false)
+	Furniture.dress(visual, node_name, size, mat)
 	root.add_child(visual)
 	if solid:
 		var collider := CollisionShape3D.new()

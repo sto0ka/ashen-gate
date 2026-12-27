@@ -50,6 +50,9 @@ const STORY_LENGTHS := {
 	"slag_surge": 2.00, "choir_whisper": 2.80, "flood_rush": 2.20, "underwater_bell": 2.60, "whale_call": 4.40,
 	"cue_seraphina": 0.55, "cue_guard": 0.40, "cue_malcor": 1.20, "cue_choir": 0.90,
 	"cue_ilse": 0.85, "vo_chime_echo": 0.60, "vo_chime_king": 2.00,
+	"hurt": 0.42, "heartbeat": 0.80, "swipe": 0.32, "clang": 0.90, "body_fall": 0.90,
+	"step_wood": 0.24, "step_metal": 0.30, "step_soft": 0.28, "step_wet": 0.38,
+	"page": 0.42, "draw": 0.34, "refuse": 0.20, "tick": 0.09,
 }
 const ALIASES := {
 	"vo_chime_seraphina": "cue_seraphina",
@@ -58,6 +61,8 @@ const ALIASES := {
 	"vo_choir_breath": "cue_choir", "vo_chime_choir": "cue_choir", "cue_hollow_choir": "cue_choir",
 	"vo_chime_ilse": "cue_ilse",
 	"cue_echo": "vo_chime_echo", "cue_king": "vo_chime_king",
+	"pipe": "hollow_rise", "bell_toll": "bell", "chain_rattle": "chain_strain",
+	"push": "timber_groan", "chime": "vo_chime_echo",
 }
 ## Speaker profiles: chime stream + formant voice-grain recipe (§2 / §6.6).
 const SPEAKERS := {
@@ -68,6 +73,11 @@ const SPEAKERS := {
 	"ilse": {"chime": "cue_ilse", "f0": 290.0, "f1": 900.0, "f2": 2050.0, "rate": 6.0, "voices": 1},
 	"echo": {"chime": "vo_chime_echo", "f0": 170.0, "f1": 700.0, "f2": 1400.0, "rate": 5.0, "voices": 2},
 	"king": {"chime": "vo_chime_king", "f0": 61.0, "f1": 330.0, "f2": 720.0, "rate": 2.6, "voices": 3},
+	# Everyone else is a murmur under the line, with no chime of their own.
+	"voice_low": {"chime": "", "f0": 104.0, "f1": 540.0, "f2": 1080.0, "rate": 4.8, "voices": 1},
+	"voice_even": {"chime": "", "f0": 152.0, "f1": 660.0, "f2": 1380.0, "rate": 5.2, "voices": 1},
+	"voice_high": {"chime": "", "f0": 206.0, "f1": 780.0, "f2": 1720.0, "rate": 5.6, "voices": 1},
+	"voice_small": {"chime": "", "f0": 282.0, "f1": 940.0, "f2": 2150.0, "rate": 6.2, "voices": 1},
 }
 const SPEAKER_ALIASES := {
 	"torin": "guard", "brother_torin": "guard", "wounded_guard": "guard", "watchman": "guard",
@@ -316,6 +326,11 @@ func play_2d(sname: String, pitch: float = 1.0, vol_db: float = -6.0) -> void:
 	_spawn_2d(sname, pitch, vol_db, MAJOR_CUES.has(_resolve(sname)))
 
 
+## A sound of the menu itself, which is heard while the world stands still.
+func play_ui(sname: String, pitch: float = 1.0, vol_db: float = -12.0) -> void:
+	_spawn_2d(sname, pitch, vol_db, false, true)
+
+
 func play_at(parent: Node3D, sname: String, pos: Vector3, pitch: float = 1.0, max_dist: float = 30.0, vol_db: float = -6.0) -> void:
 	_spawn_positional(parent, sname, pos, pitch, max_dist, vol_db, MAJOR_CUES.has(_resolve(sname)))
 
@@ -327,19 +342,22 @@ func play_speaker_cue(cue_id: String, parent: Node3D = null, world_origin: Varia
 	var speaker := _speaker_key(cue_id)
 	var profile: Dictionary = SPEAKERS.get(speaker, {})
 	var chime := str(profile.get("chime", ""))
-	if chime == "":
+	var murmur := chime == "" and not profile.is_empty()
+	if chime == "" and not murmur:
 		chime = _resolve(cue_id) if _is_known(_resolve(cue_id)) else "vo_chime_echo"
 	var ch := channel.to_lower()
 	var spatial := world_origin is Vector3 and is_instance_valid(parent) and parent.is_inside_tree()
 	var origin: Vector3 = world_origin if world_origin is Vector3 else Vector3.ZERO
-	if spatial:
+	if murmur:
+		pass
+	elif spatial:
 		_spawn_positional(parent, chime, origin, 1.0, 42.0, SPEAKER_3D_DB, true)
 	else:
 		_spawn_2d(chime, 1.0, SPEAKER_2D_DB, true)
 
 	var syllables := clampi(syllable_count, 0, GRAIN_SYLLABLES)
 	var speech_seconds := 0.0
-	if not profile.is_empty() and syllables > 0 and not MUTE_GRAIN_CHANNELS.has(ch) and (spatial or ch != ""):
+	if not profile.is_empty() and syllables > 0 and not MUTE_GRAIN_CHANNELS.has(ch) and (spatial or ch != "" or murmur):
 		var syl_rate: float = profile.get("rate", 5.0)
 		var key := "vo_grain_%s%s" % [speaker, "_tube" if TUBE_CHANNELS.has(ch) else ""]
 		speech_seconds = (float(syllables) - 0.15) / syl_rate
@@ -350,6 +368,8 @@ func play_speaker_cue(cue_id: String, parent: Node3D = null, world_origin: Varia
 			voice = _spawn_2d(key, 1.0, GRAIN_DB, true)
 		if voice != null:
 			_schedule_stop(voice, speech_seconds)
+	if murmur:
+		return
 	var duck_seconds := clampf(0.9 + speech_seconds * 0.5, 0.9, 2.6)
 	if speaker == "king":
 		duck_seconds = maxf(duck_seconds, 2.0)
@@ -422,7 +442,7 @@ static func _drain_audio_mix(max_wait_ms: int = 200) -> void:
 # Voices
 # --------------------------------------------------------------------------------------------
 
-func _spawn_2d(sname: String, pitch: float, vol_db: float, priority: bool) -> Node:
+func _spawn_2d(sname: String, pitch: float, vol_db: float, priority: bool, menu := false) -> Node:
 	if not is_inside_tree():
 		return null
 	var stream := _ensure_stream(sname)
@@ -434,6 +454,8 @@ func _spawn_2d(sname: String, pitch: float, vol_db: float, priority: bool) -> No
 	voice.stream = stream
 	voice.pitch_scale = maxf(pitch, 0.01)
 	voice.volume_db = vol_db
+	if menu:
+		voice.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(voice)
 	_track_voice(voice, stream.get_length() / voice.pitch_scale)
 	_register(voice, _flat, priority)
@@ -1476,6 +1498,57 @@ static func _render_story(sname: String, duration: float, rate_i: int) -> Packed
 				_add_noise(buf, r, at, 0.02, 180.0, 0.4, 8000.0, 1500.0, rng)
 			_add_thump(buf, r, 0.33, 130.0, 60.0, 30.0, 20.0, 0.8, 0.17)
 			_add_bell(buf, r, 0.33, 410.0, PackedFloat32Array([1.0, 2.39, 3.7]), PackedFloat32Array([0.4, 0.22, 0.1]), 16.0, 0.6, 0.17)
+		"hurt":
+			_add_thump(buf, r, 0.0, 165.0, 52.0, 34.0, 13.0, 1.0, 0.4)
+			_add_noise(buf, r, 0.0, 0.05, 70.0, 0.5, 1500.0, 120.0, rng)
+			_add_band(buf, r, 0.015, 0.22, 17.0, 0.4, 420.0, 0.9, rng)
+		"heartbeat":
+			_add_thump(buf, r, 0.0, 62.0, 40.0, 22.0, 17.0, 1.0, 0.3)
+			_add_thump(buf, r, 0.27, 54.0, 36.0, 22.0, 15.0, 0.7, 0.34)
+		"swipe":
+			_add_band(buf, r, 0.0, 0.16, 9.0, 0.45, 620.0, 1.4, rng)
+			_add_band(buf, r, 0.05, 0.24, 15.0, 0.75, 1150.0, 1.2, rng)
+		"clang":
+			_add_bell(buf, r, 0.0, 384.0, PackedFloat32Array([1.0, 1.83, 2.76, 4.61, 6.2]), PackedFloat32Array([0.4, 0.34, 0.26, 0.16, 0.1]), 7.0, 0.8, 0.88)
+			_add_thump(buf, r, 0.0, 170.0, 90.0, 40.0, 24.0, 0.7, 0.2)
+			_add_noise(buf, r, 0.0, 0.03, 150.0, 0.45, 6200.0, 900.0, rng)
+		"body_fall":
+			_add_thump(buf, r, 0.0, 118.0, 44.0, 26.0, 11.0, 1.0, 0.4)
+			_add_noise(buf, r, 0.0, 0.1, 34.0, 0.4, 900.0, 70.0, rng)
+			_add_thump(buf, r, 0.23, 86.0, 46.0, 26.0, 16.0, 0.5, 0.3)
+			_add_band(buf, r, 0.12, 0.5, 8.0, 0.22, 700.0, 0.8, rng)
+		"step_wood":
+			_add_thump(buf, r, 0.0, 142.0, 88.0, 40.0, 30.0, 0.9, 0.2)
+			_add_tone(buf, r, 0.0, 268.0, 44.0, 0.24, 0.12)
+			_add_noise(buf, r, 0.0, 0.04, 110.0, 0.2, 1300.0, 120.0, rng)
+		"step_metal":
+			_add_thump(buf, r, 0.0, 128.0, 82.0, 40.0, 34.0, 0.8, 0.16)
+			_add_bell(buf, r, 0.0, 262.0, PackedFloat32Array([1.0, 2.31, 3.87]), PackedFloat32Array([0.3, 0.2, 0.1]), 17.0, 0.55, 0.28)
+			_add_noise(buf, r, 0.0, 0.03, 130.0, 0.22, 3200.0, 300.0, rng)
+		"step_soft":
+			_add_thump(buf, r, 0.0, 84.0, 52.0, 30.0, 28.0, 0.6, 0.18)
+			_add_band(buf, r, 0.0, 0.12, 26.0, 0.5, 520.0, 0.8, rng)
+			_add_band(buf, r, 0.05, 0.2, 22.0, 0.3, 1500.0, 0.8, rng)
+		"step_wet":
+			_add_thump(buf, r, 0.0, 78.0, 50.0, 30.0, 26.0, 0.5, 0.18)
+			_add_band(buf, r, 0.0, 0.3, 13.0, 0.6, 1250.0, 0.9, rng)
+			_add_blub(buf, r, 0.09, 330.0, 620.0, 0.22)
+			_add_blub(buf, r, 0.17, 420.0, 760.0, 0.14)
+		"page":
+			_add_band(buf, r, 0.0, 0.2, 14.0, 0.5, 3300.0, 1.1, rng)
+			_add_band(buf, r, 0.11, 0.28, 12.0, 0.8, 4400.0, 1.0, rng)
+			_add_noise(buf, r, 0.3, 0.05, 70.0, 0.3, 2400.0, 500.0, rng)
+		"draw":
+			_add_band(buf, r, 0.0, 0.2, 13.0, 0.5, 900.0, 1.0, rng)
+			_add_band(buf, r, 0.08, 0.2, 14.0, 0.45, 3100.0, 0.5, rng)
+			_add_thump(buf, r, 0.17, 150.0, 96.0, 40.0, 34.0, 0.5, 0.14)
+		"refuse":
+			_add_thump(buf, r, 0.0, 122.0, 76.0, 46.0, 30.0, 0.8, 0.18)
+			_add_tone(buf, r, 0.0, 208.0, 40.0, 0.24, 0.12)
+			_add_thump(buf, r, 0.07, 104.0, 70.0, 46.0, 38.0, 0.5, 0.12)
+		"tick":
+			_add_tone(buf, r, 0.0, 640.0, 90.0, 0.4, 0.08)
+			_add_noise(buf, r, 0.0, 0.012, 260.0, 0.4, 3600.0, 500.0, rng)
 		"knock_wood":
 			_add_thump(buf, r, 0.0, 190.0, 118.0, 40.0, 26.0, 0.9, 0.22)
 			_add_tone(buf, r, 0.0, 412.0, 46.0, 0.34, 0.14)

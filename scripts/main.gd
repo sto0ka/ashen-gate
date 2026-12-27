@@ -49,6 +49,8 @@ const GRAVITY := 18.0
 ## Keys that still work while the journal or map is open.
 const OVERLAY_KEYS := [KEY_TAB, KEY_J, KEY_L, KEY_LEFT, KEY_RIGHT, KEY_R, KEY_F5, KEY_F9]
 const FATAL_FALL_SPEED := 26.5
+## Chapters whose open ground is grass, marl, reeds or living floor.
+const SOFT_GROUND := ["ch8_reach", "ch14_flesh", "ch16_expedition", "ch17_briars", "ch18_isle"]
 # Five carried, plus one each from the pump and rail stashes.
 const MAX_FLASKS := 7
 const HOT_KEY_MESSAGE := "ASHEN KEY TOO HOT TO HANDLE  •  COOL IT WITH FROST [RMB]"
@@ -205,6 +207,9 @@ var gait_motion := Vector2.ZERO
 var landing_dip := 0.0
 var view_kick := 0.0
 var hurt_cooldown := 0.0
+var refuse_quiet_until := 0.0
+var next_heartbeat := 0.0
+var drawn_mode := -1
 var hitmarker_time := 0.0
 var weapon_sway := Vector2.ZERO
 var equip_offset := 0.0
@@ -609,6 +614,7 @@ func _smash_pot(pot: RigidBody3D) -> void:
 		_detonate_cask(pos)
 		return
 	_sound_at("hit", pos)
+	_knock(pos, "wood" if is_barricade else "stone", .85)
 	var mat: Material = mats.timber if is_barricade else mats.clay
 	for i in 8:
 		_debris_piece(pos + Vector3(rng.randf_range(-0.35, 0.35), rng.randf_range(0.2, 0.6), rng.randf_range(-0.35, 0.35)), Vector3(0.18, 0.14, 0.22), mat, Vector3(rng.randf_range(-3.2, 3.2), rng.randf_range(1.8, 4.2), rng.randf_range(-3.2, 3.2)))
@@ -759,6 +765,9 @@ func _build_weapon() -> void:
 	weapon_holder.scale = Vector3.ONE * WEAPON_SCALE
 	weapon_holder.add_child(weapon_rig)
 	equip_offset = 0.26
+	if drawn_mode != mode and drawn_mode >= 0:
+		_sound("draw", [.9, 1.0, .8, 1.15][mode], -15.0)
+	drawn_mode = mode
 	var rest := _weapon_rest_transform()
 	weapon_holder.position = (rest.pos + Vector3(0, -equip_offset, 0)) * WEAPON_SCALE
 	weapon_holder.rotation = rest.rot
@@ -1097,6 +1106,7 @@ func _build_hud() -> void:
 		_update_compass()
 	)
 	pause_menu.quit_requested.connect(func() -> void: get_tree().quit())
+	pause_menu.touched.connect(func(pitch: float) -> void: _sound_ui("tick", pitch))
 
 func _setup_pace() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -1109,13 +1119,64 @@ func _setup_audio() -> void:
 	audio_3d = Audio3D.new()
 	audio_3d.setup(self)
 
-func _sound(sname: String, pitch_scale: float = 1.0) -> void:
+func _sound(sname: String, pitch_scale: float = 1.0, vol_db := -6.0) -> void:
 	if is_instance_valid(audio_3d):
-		audio_3d.play_2d(sname, pitch_scale)
+		audio_3d.play_2d(sname, pitch_scale, vol_db)
 
-func _sound_at(sname: String, pos: Vector3, pitch_scale: float = 1.0) -> void:
+
+## The menu, the journal and the map: small sounds, heard while the game waits.
+func _sound_ui(sname: String, pitch_scale := 1.0, vol_db := -17.0) -> void:
+	if is_instance_valid(audio_3d):
+		audio_3d.play_ui(sname, pitch_scale, vol_db)
+
+
+## Something you tried cannot be done: say why, with a dry click.
+func _refuse(why: String, seconds := 1.2) -> void:
+	_message(why, seconds)
+	if elapsed >= refuse_quiet_until:
+		refuse_quiet_until = elapsed + .35
+		_sound("refuse", 1.0, -16.0)
+
+
+## What a floor or a wall is made of, to the ear.
+func _tread(from: Vector3, to: Vector3) -> String:
+	var query := PhysicsRayQueryParameters3D.create(from, to, LAYER_WORLD, [player.get_rid()])
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
+	return "" if hit.is_empty() else _tread_of(hit.collider)
+
+
+func _tread_of(body: Object) -> String:
+	match str(body.get_meta(&"tread", "ground")):
+		"timber":
+			return "wood"
+		"iron", "brass", "copper":
+			return "metal"
+		"ground":
+			return "soft" if chapter_id in SOFT_GROUND else "stone"
+	return "stone"
+
+
+func _footstep(careful: bool) -> void:
+	var at := player.global_position
+	var pitch := randf_range(.94, 1.06)
+	var quiet := -5.0 if careful else 0.0
+	if _is_wet_landing(at):
+		_sound("step_wet", pitch, -15.0 + quiet)
+		return
+	var floor_kind := _tread(at + Vector3.UP * .3, at + Vector3.DOWN * .7)
+	if floor_kind in ["wood", "metal", "soft"]:
+		_sound("step_" + floor_kind, pitch, -15.0 + quiet)
+	else:
+		_sound("step", pitch, -6.0 + quiet)
+
+
+## A blade or a bolt against something that is not alive.
+func _knock(pos: Vector3, kind: String, pitch := 1.0) -> void:
+	_sound_at("knock_" + (kind if kind in ["wood", "metal"] else "stone"), pos, pitch * randf_range(.94, 1.06), -11.0)
+
+func _sound_at(sname: String, pos: Vector3, pitch_scale: float = 1.0, vol_db := -6.0) -> void:
 	if is_instance_valid(audio_3d) and is_instance_valid(level_root):
-		audio_3d.play_at(level_root, sname, pos, pitch_scale)
+		audio_3d.play_at(level_root, sname, pos, pitch_scale, 30.0, vol_db)
 
 func _message(text_value: String, seconds: float = 3.0) -> void:
 	# Down to the reticle, never across it.
@@ -1165,6 +1226,7 @@ func _on_checkpoint_reached(checkpoint_id: String, zone_label: String) -> void:
 	_state()["checkpoint_id"] = checkpoint_id
 	if SaveSystem.write_save(self, true):
 		narrative.show_checkpoint_toast(zone_label)
+		_sound("key_turn", 1.3, -18.0)
 	else:
 		_state()["checkpoint_id"] = previous
 		_message("CHECKPOINT WRITE FAILED", 3.0)
@@ -1417,6 +1479,7 @@ func _input(event: InputEvent) -> void:
 		if map_overlay.visible or journal_panel.visible:
 			map_overlay.visible = false
 			journal_panel.visible = false
+			_sound_ui("page", .85)
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif pause_menu.visible:
 			pause_menu.close_menu()
@@ -1459,6 +1522,7 @@ func _input(event: InputEvent) -> void:
 			KEY_TAB:
 				journal_panel.visible = false
 				map_overlay.visible = not map_overlay.visible
+				_sound_ui("page", .8 if map_overlay.visible else .7)
 				if map_overlay.visible and chapter_id == "ch15_watch":
 					WatchCity.Eye.release(self)
 				map_overlay.queue_redraw()
@@ -1466,6 +1530,7 @@ func _input(event: InputEvent) -> void:
 			KEY_J:
 				map_overlay.visible = false
 				journal_panel.visible = not journal_panel.visible
+				_sound_ui("page", 1.0 if journal_panel.visible else .85)
 				journal_ledger = false
 				if journal_panel.visible:
 					if chapter_id == "ch15_watch":
@@ -1477,16 +1542,19 @@ func _input(event: InputEvent) -> void:
 				if journal_panel.visible:
 					journal_ledger = not journal_ledger
 					ledger_page = 0
+					_sound_ui("page", 1.1)
 					_refresh_journal()
 			KEY_LEFT:
 				if journal_panel.visible:
 					ledger_page -= 1
 					journal_index -= 0 if journal_ledger else 1
+					_sound_ui("page", 1.2)
 					_refresh_journal()
 			KEY_RIGHT:
 				if journal_panel.visible:
 					ledger_page += 1
 					journal_index += 0 if journal_ledger else 1
+					_sound_ui("page", 1.25)
 					_refresh_journal()
 			KEY_1:
 				mode = 0
@@ -1610,7 +1678,7 @@ func _update_gait(delta: float, careful: bool, sprinting: bool) -> void:
 	if pace > .32:
 		stride_phase = fposmod(stride_phase + PI * pace * delta / cycle, TAU)
 		if stride_phase < previous or (previous < PI and stride_phase >= PI):
-			_sound("step")
+			_footstep(careful)
 			if sprinting and pace > 8.5:
 				_emit_noise(player.global_position, 16.0, 1.1)
 	gait_motion = gait_motion.lerp((travel / 8.5).limit_length(), 1.0 - exp(-delta * 13.0))
@@ -1698,6 +1766,9 @@ func _physics_process(delta: float) -> void:
 	veil.color = Color(flash_color.r, flash_color.g, flash_color.b, flash * 0.36)
 	if hp <= 30 and hp > 0:
 		vignette_rect.color = Color(0.65, 0.06, 0.04, 0.12 + absf(sin(elapsed * 4.5)) * 0.12)
+		if elapsed >= next_heartbeat:
+			next_heartbeat = elapsed + lerpf(.85, 1.35, hp / 30.0)
+			_sound("heartbeat", 1.0, -13.0)
 	else:
 		vignette_rect.color.a = move_toward(vignette_rect.color.a, 0.0, delta * 0.8)
 
@@ -3012,7 +3083,7 @@ func _resolve_bolt_hit(bolt: Dictionary, hit: Dictionary) -> void:
 					_damage_enemy(col, 0)
 				elif col.get_meta("has_shield", false):
 					CombatSystems.damage_executioner_shield(self, col, 18.0)
-					_sound_at("parry", hit_pos, 0.8)
+					_sound_at("clang", hit_pos, 1.15, -9.0)
 					_message("SHIELD TAKES MOST OF IT — GRASP [G], SHOCK [4], OR PARRY [X]!", 1.8)
 					_damage_enemy(col, int(42.0 * damage_mult * CombatSystems.AEGIS_BLEED_THROUGH), false)
 				else:
@@ -3032,6 +3103,10 @@ func _resolve_bolt_hit(bolt: Dictionary, hit: Dictionary) -> void:
 		_shatter_ward(col)
 	elif col is Node3D and shootable_targets.has(col):
 		_hit_shootable_target(col, bolt.kind)
+	elif bolt.kind == "frost":
+		_sound_at("knock_glass", hit_pos, .8, -13.0)
+	elif not col is CharacterBody3D:
+		_knock(hit_pos, _tread_of(col), 1.1)
 	_spell_impact(hit_pos, impact_color)
 
 func _apply_frost_to_enemy(enemy: CharacterBody3D) -> void:
@@ -3370,7 +3445,7 @@ func _attack() -> void:
 		swing_contact_done = false
 	elif mode == 1:
 		if green_mana < 5:
-			_message("NOT ENOUGH GREEN MANA (NEEDS 5)", 1.2)
+			_refuse("NOT ENOUGH GREEN MANA (NEEDS 5)", 1.2)
 			return
 		green_mana -= 5
 		_refresh_hud_numbers()
@@ -3382,7 +3457,7 @@ func _attack() -> void:
 		bolts.append({"node": bolt, "direction": dir, "velocity": dir * 32.0 + Vector3(0, 1.2, 0), "gravity": 9.0, "life": 2.4, "kind": "arbalest"})
 	elif mode == 2:
 		if mana < 10 or green_mana < 10:
-			_message("CINDER THURIBLE NEEDS 10 BLUE + 10 GREEN MANA", 1.5)
+			_refuse("CINDER THURIBLE NEEDS 10 BLUE + 10 GREEN MANA", 1.5)
 			return
 		mana -= 10
 		green_mana -= 10
@@ -3392,7 +3467,7 @@ func _attack() -> void:
 		thurible_release_done = false
 	else:
 		if mana < 12:
-			_message("VOLTAIC FORK NEEDS 12 BLUE MANA", 1.2)
+			_refuse("VOLTAIC FORK NEEDS 12 BLUE MANA", 1.2)
 			return
 		mana -= 12
 		_refresh_hud_numbers()
@@ -3416,7 +3491,7 @@ func _frost_cast() -> void:
 	if offhand_cooldown > 0.0 or hp <= 0:
 		return
 	if mana < 10:
-		_message("NOT ENOUGH BLUE MANA FOR FROST (NEEDS 10)", 1.2)
+		_refuse("NOT ENOUGH BLUE MANA FOR FROST (NEEDS 10)", 1.2)
 		return
 	mana -= 10
 	_refresh_hud_numbers()
@@ -3430,7 +3505,7 @@ func _repulse() -> void:
 	if offhand_cooldown > 0.0 or hp <= 0:
 		return
 	if mana < 15:
-		_message("NOT ENOUGH BLUE MANA FOR REPULSE (NEEDS 15)", 1.2)
+		_refuse("NOT ENOUGH BLUE MANA FOR REPULSE (NEEDS 15)", 1.2)
 		return
 	mana -= 15
 	_refresh_hud_numbers()
@@ -3568,6 +3643,8 @@ func _axe_contact() -> void:
 			narrative.show_style_banner("COUNTER-CLEAVE!", hit_color)
 		if chapter_id == "ch4_hollow" and _state().carrying:
 			base_damage *= 1.35
+		if enemy.get_meta("has_shield", false):
+			_sound_at("clang", enemy.global_position + Vector3.UP, .9 if heavy else 1.0, -9.0)
 		var shield_broken := CombatSystems.damage_executioner_shield(self, enemy, shield_chip)
 		var contact := enemy.global_position + Vector3.UP * (1.7 if enemy.get_meta("boss", false) else 1.15) - forward * 0.35
 		var across := camera.global_basis.x * (-1.0 if axe_combo_step == 0 else 1.0)
@@ -3592,7 +3669,9 @@ func _axe_contact() -> void:
 	if sweep.pendulum:
 		_hit_tower_pendulum()
 	elif sweep.hit_world and sweep.enemies.is_empty() and sweep.breakables.is_empty() and sweep.wards.is_empty() and sweep.targets.is_empty():
-		_message("STEEL STRIKES STONE", 0.5)
+		var made_of := _tread(camera.global_position, camera.global_position + forward * 4.0)
+		_knock(camera.global_position + forward * 1.5, made_of, .9)
+		_message("STEEL STRIKES %s" % {"wood": "TIMBER", "metal": "IRON"}.get(made_of, "STONE"), 0.5)
 		camera_shake = maxf(camera_shake, 0.03)
 
 func _apply_warden_hit(enemy: CharacterBody3D, base_dmg: int, aegis_chip: float, source_label: String, knockback: bool = true) -> void:
@@ -3662,7 +3741,9 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 			enemy.set_meta("colossus_overdrive_visual", true)
 			story_director.start_sequence("ch3_kiln/colossus_overdrive")
 
-	_sound_at("hit", enemy.global_position)
+	_sound_at("hit", enemy.global_position, .72 if kind == "ash_sentinel" else 1.0)
+	if health <= 0 and not enemy.get_meta("boss", false):
+		_sound_at("body_fall", enemy.global_position, {"executioner": .78, "ash_sentinel": .7, "shrieker": 1.2}.get(kind, 1.0), -10.0)
 	var struck := enemy.global_position + Vector3(0, 1.3, 0)
 	var back := struck.direction_to(camera.global_position)
 	struck += back * .3
@@ -3844,8 +3925,10 @@ func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75
 	flash = 1.0
 	flash_color = tint
 	camera_shake = maxf(camera_shake, 0.18)
+	_sound("hurt", clampf(1.12 - scaled * .009, .72, 1.1), -7.0)
 	_refresh_hud_numbers()
 	if hp <= 0:
+		_sound("body_fall", .8, -7.0)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		labels.message.text = "YOU HAVE FALLEN  •  PRESS R TO LOAD CHECKPOINT"
 		message_time = 9999.0
@@ -4081,6 +4164,7 @@ func _use_target() -> void:
 		if is_instance_valid(inscription.node) and player.global_position.distance_to(inscription.node.global_position + Vector3.UP) < 2.4:
 			if not _interact_in_view(inscription.node, inscription.node.global_position + Vector3.UP, [inscription.get("mural"), inscription.get("hitbox")]):
 				continue
+			_sound("page", 1.0, -17.0)
 			_message("%s\n%s" % [inscription.title, inscription.writing], clampf(str(inscription.writing).length() / 22.0, 5.5, 14.0))
 			_story_event("inscription_" + inscription.title.to_lower().replace(" ", "_"), inscription.title, inscription.writing)
 			var on_read: Callable = inscription.get("on_read", Callable())
@@ -4111,6 +4195,7 @@ func _save_game() -> void:
 		return
 	if SaveSystem.write_save(self, false):
 		narrative.show_style_banner("QUICKSAVE WRITTEN", Color("ffd875"))
+		_sound("key_turn", 1.3, -16.0)
 
 func _load_game(from_checkpoint: bool = false) -> void:
 	var data := SaveSystem.read_save(from_checkpoint)

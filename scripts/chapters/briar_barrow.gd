@@ -709,7 +709,7 @@ static func _make_mats(game) -> Dictionary:
 		"floor": gm.get("floor", _mat(Color("4d5358"), 0.0, 1.0, 0.0, 0.88)),
 		"wall": gm.get("basalt", _mat(Color("2e3238"), 0.0, 1.0, 0.0, 0.86)),
 		"stone": gm.get("stone", _mat(SLATE)),
-		"moss": _mat(MOSS, 0.0, 1.0, 0.0, 0.92),
+		"moss": preload("res://scripts/surfaces.gd").grain(_mat(MOSS, 0.0, 1.0, 0.0, 0.92), "stone"),
 		"dark": gm.get("dark", _mat(Color("23262b"))),
 		"briar": _mat(BRIAR, 0.0, 1.0, 0.35, 0.62),
 		"bone": gm.get("bone", _mat(BONE, 0.0, 1.0, 0.0, 0.72)),

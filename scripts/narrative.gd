@@ -39,6 +39,14 @@ const LEGACY_SPEAKER_KEYS := [
 	["CHOIR", "hollow_choir"], ["WHISPER", "whisper"], ["ILSE", "ilse"],
 	["VOICE BEYOND", "king"], ["ECHO", "echo"], ["GUARD", "guard"],
 ]
+## How everyone else sounds under their lines. A name found in none of these
+## speaks at an even pitch. Wires, orders and notices have no voice at all.
+const VOICES := {
+	"voice_small": ["CHILD", "PIP", "THE BOY", "THE GIRL"],
+	"voice_high": ["OLLA", "EDA", "DOT", "NELL", "WENNA", "ORLA", "HILD", "MARRIT", "MOTHER", "WOMAN"],
+	"voice_low": ["CAELEN", "BRAND", "BRAM", "ABNER", "OTTO", "BRANNOC", "STOKER", "RUSK", "FENN", "WARE", "QUENCH"],
+}
+const VOICELESS := ["WIRE", "ORDER", "LINE", "GLASS", "ROW", "NOTICE", "SIGN", "BOARD", "LETTER"]
 
 var chapter_panel: Control
 var chapter_num_lbl: Label
@@ -542,6 +550,20 @@ func _legacy_speaker_id(speaker: String) -> String:
 	return ""
 
 
+static func voice_of(speaker: String) -> String:
+	var words := speaker.to_upper().replace("’", " ").replace("'", " ").split(" ", false)
+	if words.is_empty():
+		return ""
+	for word: String in VOICELESS:
+		if word in words:
+			return ""
+	for kind: String in VOICES:
+		for person: String in VOICES[kind]:
+			if (" " + " ".join(words) + " ").contains(" " + person + " "):
+				return kind
+	return "voice_even"
+
+
 static func default_duration(text: String) -> float:
 	return clampf(1.2 + 0.055 * float(text.length()), 2.0, 7.0)
 
@@ -755,6 +777,8 @@ func _begin_line(item: Dictionary, resumed: bool) -> void:
 	var channel := str(item.get("channel", ""))
 	if cue.is_empty() and not speaker_id.is_empty():
 		cue = "cue_" + speaker_id
+	if cue.is_empty() and not voice_of(str(item.speaker)).is_empty():
+		cue = "cue_" + voice_of(str(item.speaker))
 	# One cue per newly visible line (never on silent resumption). Audio3D plays the
 	# speaker chime plus a syllable-shaped voice grain from it. `speaker_changed`
 	# lets a listener skip the chime for consecutive lines of one speaker.

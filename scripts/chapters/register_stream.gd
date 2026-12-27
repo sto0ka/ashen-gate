@@ -1058,7 +1058,7 @@ static func _materials(game) -> Dictionary:
 			var spec: Array = fallbacks[key]
 			out[key] = _make_mat(spec[0], float(spec[1]), float(spec[2]))
 
-	out["warm_timber"] = _make_mat(WARM_TIMBER, 0.84, 0.04)
+	out["warm_timber"] = preload("res://scripts/surfaces.gd").grain(_make_mat(WARM_TIMBER, 0.84, 0.04), "timber", .48, true)
 	out["ochre_cloth"] = _make_mat(OCHRE_CLOTH, 0.90, 0.0)
 	out["ochre_stripe"] = _make_mat(OCHRE_STRIPE, 0.92, 0.0)
 	out["ceramic_cream"] = _make_mat(CERAMIC_CREAM, 0.28, 0.04)

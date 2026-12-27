@@ -7,6 +7,8 @@ signal restart_chapter_requested
 signal settings_changed(settings: Dictionary)
 signal quit_requested
 signal continue_requested
+## A control was reached or used. The number is how high it should sound.
+signal touched(pitch: float)
 
 const Saves = preload("res://scripts/save_system.gd")
 const INK := Color("d5cabc")
@@ -399,7 +401,9 @@ func _action_button(parent: VBoxContainer, caption: String, action: Callable, pr
 	button.add_theme_stylebox_override("disabled", _panel_style(Color("1c171b"), Color("403438"), 7.0))
 	var focus := _panel_style(Color.TRANSPARENT, GOLD, 7.0)
 	button.add_theme_stylebox_override("focus", focus)
+	button.pressed.connect(func() -> void: touched.emit(1.0))
 	button.pressed.connect(action)
+	button.focus_entered.connect(func() -> void: touched.emit(1.4))
 	parent.add_child(button)
 	return button
 
@@ -442,10 +446,12 @@ func _on_sensitivity_changed(value: float) -> void:
 	settings_changed.emit(_settings.duplicate())
 
 func _on_difficulty_selected(index: int) -> void:
+	touched.emit(1.0)
 	_settings.difficulty = Saves.DIFFICULTIES[index]
 	settings_changed.emit(_settings.duplicate())
 
 func _on_graphics_toggled(enabled: bool, key: String) -> void:
+	touched.emit(1.2 if enabled else .9)
 	_settings[key] = enabled
 	if Saves.GRAPHICS_PRESETS.High.has(key):
 		_settings.graphics_preset = "Custom"

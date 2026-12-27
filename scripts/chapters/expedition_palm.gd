@@ -118,7 +118,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	m.amber_glow = game._material(AMBER, true)
 	m.teal_glow = game._material(TEAL, true)
 	m.chalk = _mat(Color("ebe3cf"), 0.85)
-	m.cairn = _mat(Color("4c4952"), 0.9)
+	m.cairn = preload("res://scripts/surfaces.gd").grain(_mat(Color("4c4952"), 0.9), "stone")
 
 	var rt := {
 		"m": m,

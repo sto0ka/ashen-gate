@@ -5,6 +5,10 @@ extends RefCounted
 const MASONRY := preload("res://shaders/surface_masonry.gdshader")
 const JOINERY := preload("res://shaders/surface_joinery.gdshader")
 const GRID := 64
+const PIGMENTS := {
+	"stone": "858680", "dark": "505a5d", "floor": "596062", "basalt": "37343b",
+	"clay": "a18a79", "timber": "60442e", "iron": "495058", "brass": "c69b5a", "copper": "a36541",
+}
 static var _maps := {}
 static var _courses := {}
 static var _weather: Texture2D
@@ -44,6 +48,25 @@ static func _material(kind: String, tint: String, rough: float, metal: float, sc
 	mat.uv1_scale = Vector3.ONE * scale
 	mat.uv1_world_triplanar = kind in ["stone", "dark", "floor", "basalt"]
 	mat.set_meta(&"surface_kind", kind)
+	return mat
+
+
+## The grain of a palette entry on a material of one flat colour, which keeps
+## that colour. With `courses` its boxes are also laid in blocks or boards.
+static func grain(mat: StandardMaterial3D, kind: String, scale := .4, courses := false) -> StandardMaterial3D:
+	if _maps.is_empty():
+		_bake()
+	var want := mat.albedo_color.srgb_to_linear()
+	var pigment := Color(PIGMENTS[kind]).srgb_to_linear()
+	mat.albedo_color = Color(want.r / pigment.r, want.g / pigment.g, want.b / pigment.b).linear_to_srgb()
+	mat.albedo_texture = _maps[kind].albedo
+	mat.normal_enabled = true
+	mat.normal_texture = _maps[kind].normal
+	mat.uv1_triplanar = true
+	mat.uv1_scale = Vector3.ONE * scale
+	mat.uv1_world_triplanar = courses and _courses.has(kind)
+	if courses:
+		mat.set_meta(&"surface_kind", kind)
 	return mat
 
 
@@ -181,11 +204,7 @@ static func _finish(kind: String, noise: Image) -> Dictionary:
 	var size := 256 if kind in ["stone", "dark", "floor", "timber", "basalt"] else 128
 	var base := Image.create(size, size, false, Image.FORMAT_RGB8)
 	var bump := Image.create(size, size, false, Image.FORMAT_RF)
-	var colors := {
-		"stone": "858680", "dark": "505a5d", "floor": "596062", "basalt": "37343b",
-		"clay": "a18a79", "timber": "60442e", "iron": "495058", "brass": "c69b5a", "copper": "a36541",
-	}
-	var pigment := Color(colors[kind])
+	var pigment := Color(PIGMENTS[kind])
 	var is_metal := kind in ["iron", "brass", "copper"]
 	var patina := Color("56847a") if kind == "copper" else Color("695344")
 	var strength := 0.54 if is_metal else 1.45

@@ -477,6 +477,7 @@ static func _release_attack(game, enemy: CharacterBody3D, player: CharacterBody3
 		"melee":
 			var reach := 4.4 if enemy.get_meta("boss", false) else (3.4 if kind == "ash_sentinel" else 2.9)
 			_slash(rig, CINDER if kind in ["ash_sentinel", "colossus"] else BLOOD)
+			game._sound_at("swipe", enemy.global_position + Vector3.UP, {"stalker": 1.15, "shrieker": 1.25, "executioner": .8, "ash_sentinel": .75, "colossus": .6, "warden": .65}.get(kind, 1.0), -13.0)
 			if _flat(player.global_position - enemy.global_position).length() <= reach and _can_attack(game, enemy, player, attack):
 				var damage := 12
 				match kind:

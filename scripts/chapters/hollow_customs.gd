@@ -230,12 +230,12 @@ static func _cabinet(root: Node3D, m: Dictionary, room: Dictionary) -> void:
 		drawer.position = Vector3(p.x, 1.05, -4.05)
 		root.add_child(drawer)
 		L.box(drawer, "drawer_front", Vector3.ZERO, Vector3(1.3, .7, .1), m.dark, false)
-		L.box(drawer, "drawer_pull", Vector3(0, 0, .08), Vector3(.4, .06, .06), m.brass, false)
+		L.box(drawer, "drawer_pull", Vector3(0, -.2, .08), Vector3(.4, .06, .06), m.brass, false)
 		var folder := L.box(drawer, "filed_docket", Vector3(0, .32, -.25), Vector3(.42, .05, .3), m.clay, false)
 		folder.visible = false
 		var tag := Label3D.new()
 		tag.text = DRAWER_LABEL[key].replace("  ·  ", "\n")
-		tag.position = Vector3(0, .1, .06)
+		tag.position = Vector3(0, .09, .06)
 		tag.font_size = 30
 		tag.pixel_size = .0036
 		tag.modulate = ASH

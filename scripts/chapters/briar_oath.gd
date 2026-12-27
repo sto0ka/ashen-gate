@@ -58,7 +58,7 @@ static func build(game,root: Node3D,st: Dictionary):
 	m.rust = game._material(Color("8a4a2a"))
 	m.rust.metallic = .55
 	m.rust.roughness = .9
-	m.briar = game._material(Color("3a2620"))
+	m.briar = preload("res://scripts/surfaces.gd").grain(game._material(Color("3a2620")), "timber")
 	m.leaf = game._material(Color("40593a"))
 	m.cloth = game._material(Color("6e6658"))
 	m.skin = game._material(Color("b49a82"))

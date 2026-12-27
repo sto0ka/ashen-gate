@@ -139,7 +139,7 @@ static func _make_materials(game, m: Dictionary) -> void:
 	m.rust = game._material(Color("8a4a2a"))
 	m.rust.metallic = 0.55
 	m.rust.roughness = 0.85
-	m.rust_dark = game._material(Color("57331f"))
+	m.rust_dark = preload("res://scripts/surfaces.gd").grain(game._material(Color("57331f")), "iron")
 	m.rust_dark.metallic = 0.5
 	m.rust_dark.roughness = 0.9
 	m.rust_iron = game._material(Color("6a4a35"))
@@ -147,7 +147,7 @@ static func _make_materials(game, m: Dictionary) -> void:
 	m.rust_iron.roughness = 0.5
 	m.grass = game._material(Color("4a6a3a"))
 	m.grass_dark = game._material(Color("35502a"))
-	m.briar = game._material(Color("3a2620"))
+	m.briar = preload("res://scripts/surfaces.gd").grain(game._material(Color("3a2620")), "timber")
 	m.leaf = game._material(Color("55704a"))
 	m.soil = game._material(Color("4a3a30"))
 	m.warn = game._material(Color(1.0, 0.30, 0.12, 0.55), true)

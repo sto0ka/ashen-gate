@@ -142,7 +142,7 @@ static func _make_materials(game, m: Dictionary) -> void:
 	m.ash_dark.roughness = 0.8
 	m.reed = game._material(REED)
 	m.reed_dark = game._material(Color("5c7447"))
-	m.lacquer = game._material(LACQUER)
+	m.lacquer = preload("res://scripts/surfaces.gd").grain(game._material(LACQUER), "timber")
 	m.lacquer.metallic = 0.4
 	m.lacquer.roughness = 0.6
 	m.steel = game._material(STEEL)

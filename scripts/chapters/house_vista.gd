@@ -20,6 +20,7 @@ extends RefCounted
 ##
 ## Runtime node references live under root metadata META_KEY (no cycles).
 
+const Surfaces = preload("res://scripts/surfaces.gd")
 const L = preload("res://scripts/level_builder.gd")
 
 const META_KEY := &"house_vista"
@@ -209,10 +210,10 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	holder.add_child(era_yest)
 
 	# Era-varying materials start in the "today" palette; set_era re-tints them.
-	var stone := _mat(ERA[false].stone)
-	var dark := _mat(ERA[false].dark)
-	var roof := _mat(ERA[false].roof)
-	var iron := _mat(ERA[false].iron)
+	var stone := Surfaces.grain(_mat(ERA[false].stone), "stone", 0.16)
+	var dark := Surfaces.grain(_mat(ERA[false].dark), "basalt", 0.3)
+	var roof := Surfaces.grain(_mat(ERA[false].roof), "dark", 0.25)
+	var iron := Surfaces.grain(_mat(ERA[false].iron), "iron", 0.3)
 	var ground := _mat(ERA[false].ground)
 	var trim := _mat(Color("b09a6a"), 0.5)
 	var silhouette := _mat(Color("14161a"), 1.0)
@@ -428,9 +429,13 @@ static func _apply_era(root: Node3D, st: Dictionary) -> void:
 	var pal: Dictionary = ERA[warm]
 	var mats: Dictionary = rt.mats
 	mats.stone.albedo_color = pal.stone
+	Surfaces.grain(mats.stone, "stone", 0.16)
 	mats.dark.albedo_color = pal.dark
+	Surfaces.grain(mats.dark, "basalt", 0.3)
 	mats.roof.albedo_color = pal.roof
+	Surfaces.grain(mats.roof, "dark", 0.25)
 	mats.iron.albedo_color = pal.iron
+	Surfaces.grain(mats.iron, "iron", 0.3)
 	mats.ground.albedo_color = pal.ground
 	var ga: float = mats.glow.albedo_color.a
 	mats.glow.albedo_color = Color(pal.glow.r, pal.glow.g, pal.glow.b, ga)

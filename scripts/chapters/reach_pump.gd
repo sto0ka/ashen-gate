@@ -306,6 +306,7 @@ static func _make_mats(game) -> Dictionary:
 	var moss_wet := StandardMaterial3D.new()
 	moss_wet.albedo_color = Color("243e2f")
 	moss_wet.roughness = 0.90
+	preload("res://scripts/surfaces.gd").grain(moss_wet, "stone")
 
 	var silt := StandardMaterial3D.new()
 	silt.albedo_color = Color("2b3230")

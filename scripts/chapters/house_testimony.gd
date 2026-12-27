@@ -46,6 +46,7 @@ extends RefCounted
 ## State is JSON-safe and read with defaults; runtime refs live in the build
 ## root's metadata (game.level_root).
 
+const Budget = preload("res://scripts/render_budget.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 
@@ -700,16 +701,60 @@ static func _mat(color: Color, glow := 0.0, alpha := 1.0, metal := 0.0, rough :=
 	return mt
 
 
+## What the fire brought down: a heap of ash, with charred timbers lying across
+## it and a few still glowing. It blocks exactly what its plain box blocked.
+static func _fallen(body: Node3D, size: Vector3, m: Dictionary, timbers: int, share: float) -> void:
+	var visual: MeshInstance3D
+	for part in body.get_children():
+		if part is MeshInstance3D:
+			visual = part
+	var high := size.y * share
+	visual.mesh = L.Vessels.heap(Vector3(size.x, high, size.z), timbers)
+	visual.position.y = (high - size.y) * .5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = timbers * 31
+	var along := size.x >= size.z
+	var thick := clampf(size.y * .13, .07, .22)
+	for i in timbers:
+		var t := (i + .5) / timbers - .5
+		var run := (size.x if along else size.z) * rng.randf_range(.42, .66)
+		var tilt := asin(clampf((size.y - thick * 2.0) * rng.randf_range(.1, .8) / run, -.8, .8)) * (1.0 if i % 2 == 0 else -1.0)
+		var timber := MeshInstance3D.new()
+		timber.name = "fallen_timber"
+		timber.mesh = Budget.box("fallen_timber", Vector3(run, thick, thick * 1.2))
+		timber.material_override = m.charred
+		timber.basis = Basis(Vector3.UP, rng.randf_range(-.35, .35) + (0.0 if along else PI * .5)) * Basis(Vector3.BACK, tilt)
+		var spare := Vector2(size.x, size.z) - Vector2(run if along else thick, thick if along else run) * Vector2(.95, .95)
+		timber.position = Vector3(rng.randf_range(-.4, .4) * spare.x, 0, t * spare.y) if along else Vector3(t * spare.x, 0, rng.randf_range(-.4, .4) * spare.y)
+		timber.position.y = high - size.y * .5 - high * .3 + absf(sin(tilt)) * run * .25
+		body.add_child(timber)
+		if i % 4 == 1 and size.y > .6:
+			var ember := MeshInstance3D.new()
+			ember.name = "ember_crack"
+			ember.mesh = Budget.box("ember_crack", Vector3(run * .3, thick * .25, thick * 1.24))
+			ember.material_override = m.ember
+			ember.transform = timber.transform.translated_local(Vector3(run * .2, -thick * .2, 0))
+			body.add_child(ember)
+
+
 static func _make_mats(game) -> Dictionary:
 	var gm: Dictionary = game.mats if game != null and game.get("mats") is Dictionary else {}
+	var charred: StandardMaterial3D = gm.timber.duplicate()
+	charred.albedo_color = Color("5a4438")
+	charred.roughness = 1.0
+	var cinder: StandardMaterial3D = gm.basalt.duplicate()
+	cinder.albedo_color = Color("a09890")
+	cinder.roughness = 1.0
 	return {
 		"floor": gm.floor,
 		"plaster": gm.stone,
 		"char": gm.basalt,
 		"wood": gm.timber,
 		"burnt": _mat(Color("2a1d16"), 0.0, 1.0, 0.0, 1.0),
+		"charred": charred,
 		"ember": _mat(EMBER, 1.6),
 		"ash": _mat(Color("4a4642"), 0.0, 1.0, 0.0, 1.0),
+		"cinder": cinder,
 		"brass": gm.get("brass", _mat(BRASS, 0.0, 1.0, 0.8, 0.3)),
 		"iron": gm.get("iron", _mat(Color("8f9aa3"), 0.0, 1.0, 0.7, 0.4)),
 		"sun_pane": _mat(SUN, 2.0, 0.85),
@@ -813,18 +858,17 @@ static func _build_yesterday(root: Node3D, rt: Dictionary) -> void:
 static func _build_today(root: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	for i in 7:
-		L.box(root, "burnt_rafter", Vector3(0, WALL_H + 0.1, -18.5 - i * 4.5), Vector3(27.0, 0.3, 0.3), m.burnt, false)
+		L.box(root, "burnt_rafter", Vector3(0, WALL_H + 0.1, -18.5 - i * 4.5), Vector3(27.0, 0.3, 0.3), m.charred, false)
 	for i in 4:
 		L.box(root, "broken_window", Vector3(-13.37, 3.4, -20.5 - i * 6.0), Vector3(0.04, 2.6, 1.6), m.moon_pane, false)
 	_omni(root, Vector3(0, 6.0, -26.0), MOON, 2.6, 17.0)
 	_omni(root, Vector3(0, 6.0, -43.0), MOON, 2.0, 13.0)
 	_omni(root, Vector3(-1.0, 3.1, -38.0), EMBER, 0.8, 4.0)
 	# Beams in the study doorway, a fallen rafter in the gallery, rubble.
-	var beams := _box_of(root, "doorway_beams", BEAMS_BOX, m.burnt)
-	L.box(beams, "embers", Vector3(0, 1.25, 0), Vector3(3.6, 0.1, 2.4), m.ember, false)
-	_box_of(root, "fallen_rafter", RAFTER_BOX, m.burnt)
-	_box_of(root, "study_rubble", RUBBLE_BOX, m.ash)
-	L.box(root, "ash_desk", MASTER + Vector3(0, 0.15, 1.8), Vector3(2.4, 0.3, 1.0), m.ash, false)
+	_fallen(_box_of(root, "doorway_beams", BEAMS_BOX, m.cinder), BEAMS_BOX.size, m, 14, .68)
+	_fallen(_box_of(root, "fallen_rafter", RAFTER_BOX, m.cinder), RAFTER_BOX.size, m, 4, .5)
+	_fallen(_box_of(root, "study_rubble", RUBBLE_BOX, m.cinder), RUBBLE_BOX.size, m, 11, .7)
+	_fallen(L.box(root, "ash_desk", MASTER + Vector3(0, 0.15, 1.8), Vector3(2.4, 0.3, 1.0), m.cinder, false), Vector3(2.4, .3, 1.0), m, 5, .8)
 	# Height marks on the bare wall where the bookcase burned.
 	for i in 10:
 		var y := 0.55 + i * 0.12
@@ -847,7 +891,7 @@ static func _dress_rooms(root: Node3D, rt: Dictionary, gm: Dictionary) -> void:
 			L.box(root,"knee",Vector3(side*11.88,5.41,z),Vector3(3.9,.22,.23),gm.brass,false).rotation.z = -side*.69
 			L.box(root,"rib",Vector3(side*13.26,3.42,z),Vector3(.25,6.84,.31),gm.iron,false)
 			L.box(past,"ceiling_rail",Vector3(side*5.,6.72,z),Vector3(.23,.22,3.92),gm.brass,false)
-			L.box(ash,"snapped_beam",Vector3(side*8.,6.1,z),Vector3(4.,.19,.22),m.burnt,false).rotation.z = side*.26
+			L.box(ash,"snapped_beam",Vector3(side*8.,6.1,z),Vector3(4.,.19,.22),m.charred,false).rotation.z = side*.26
 	for side: int in [-1,1]:
 		L.box(root,"skirting",Vector3(side*13.32,.19,-32),Vector3(.15,.38,30.5),gm.copper,false)
 		L.box(root,"rail",Vector3(side*13.32,2,-32),Vector3(.15,.1,30.5),gm.brass,false)
@@ -870,7 +914,14 @@ static func _dress_rooms(root: Node3D, rt: Dictionary, gm: Dictionary) -> void:
 			for y in [-.4,.4]:
 				L.cylinder(past,"cap",pos+Vector3.UP*y,.36,.12,gm.copper,false,8)
 			_omni(past,pos,SUN,1.35,7.5)
-			L.box(ash,"glass",Vector3(pos.x,.04,z),Vector3(.54,.08,.32),m.ember,false).rotation.y = z
+			# The same lantern where it fell: two caps, its chain, glass still hot at the edges.
+			var fell := Vector3(pos.x,0,z)
+			L.cylinder(ash,"fallen_cap",fell+Vector3(.1,.07,.05),.34,.11,gm.copper,false,8).rotation = Vector3(.1,z,.06)
+			L.cylinder(ash,"fallen_cap",fell+Vector3(-.42,.2,-.2),.34,.11,gm.copper,false,8).rotation = Vector3(.3,z,1.05)
+			L.cylinder(ash,"fallen_chain",fell+Vector3(.75,.03,.3),.026,1.3,gm.iron,false,6).rotation = Vector3(0,z,PI/2)
+			for shard in 6:
+				var way := Vector3.RIGHT.rotated(Vector3.UP,shard*1.13+z)*(.3+.09*(shard%3))
+				L.box(ash,"glass",fell+way+Vector3.UP*.025,Vector3(.15,.015,.06+.02*(shard%2)),m.ember if shard%3==0 else m.burnt,false).rotation = Vector3(.12,shard*2.1,.1)
 	const Iron = preload("res://scripts/chapters/iron_dressing.gd")
 	L.box(past,"runner",Vector3(0,.01,-27.2),Vector3(3,.02,20.9),Iron.weave(0,Vector2(1.5,10.45),"274552","3b1d22"),false)
 	# What the fire left of it, in two lengths.

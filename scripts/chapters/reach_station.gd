@@ -745,7 +745,7 @@ static func _make_mats(game) -> Dictionary:
 		"floor": gm.get("floor", _mat(Color("6c736e"))),
 		"timber": gm.timber,
 		"iron": gm.iron,
-		"rust": _mat(Color("6b3f2a"), 0.0, 1.0, 0.4, 0.8),
+		"rust": preload("res://scripts/surfaces.gd").grain(_mat(Color("6b3f2a"), 0.0, 1.0, 0.4, 0.8), "iron"),
 		"brass": gm.brass,
 		"copper": gm.copper,
 		"glass": _mat(Color("9fc3c9"), 0.15, 0.24, 0.2, 0.08),

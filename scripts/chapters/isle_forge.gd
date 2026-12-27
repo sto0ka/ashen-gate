@@ -828,7 +828,7 @@ static func _make_mats(game) -> Dictionary:
 		"stone": gm.get("stone", _mat(STONE_C, 0.0, 1.0, 0.0, 0.86)),
 		"moss": _mat(MOSS_C, 0.0, 1.0, 0.0, 0.92),
 		"timber": Dressing.tinted(gm.timber, Color("8a7468")) if gm.has("timber") else _mat(TIMBER_C, 0.0, 1.0, 0.05, 0.76),
-		"lacquer": _mat(LACQUER_C, 0.0, 1.0, 0.12, 0.42),
+		"lacquer": preload("res://scripts/surfaces.gd").grain(_mat(LACQUER_C, 0.0, 1.0, 0.12, 0.42), "timber"),
 		"slate": Dressing.tinted(gm.basalt, Color("a3b0bd")) if gm.has("basalt") else _mat(SLATE_C, 0.0, 1.0, 0.14, 0.72),
 		"maple_a": Foliage.material(MAPLE_A.lightened(.12), MAPLE_A.darkened(.55), .07),
 		"maple_b": Foliage.material(MAPLE_B.lightened(.12), MAPLE_B.darkened(.55), .07),
