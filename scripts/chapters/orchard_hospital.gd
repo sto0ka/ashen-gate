@@ -32,6 +32,8 @@ const RED := Color("ff8a6a")
 const H := 7.5
 const AREA := Rect2(-62, -16, 44, 32)
 const THEATRE_X := -48.0
+const THEATRE_TALK := "hosp_theatre"
+const WARD_TALK := "hosp_ward"
 const BAR := "hosp_root_heart"
 const CLOSET := "hosp_linen_closet"
 const SEAL := Vector3(-48, 0, 0)
@@ -808,7 +810,16 @@ static func _witness(game, st: Dictionary, room: Dictionary, p: Vector3) -> void
 		]
 		if str(st.get("hosp_way", "")) == "cut":
 			lines.insert(0, ["ILSE", "The trees are hurting. Whatever you do in here, they'll remember the axe.", 4.0])
-		_say(room, lines)
+		_cut_in(game, lines, THEATRE_TALK)
+
+
+## Said now, over whatever is waiting. An interrupted line is picked up again.
+static func _cut_in(game, lines: Array, group: String) -> void:
+	var said := []
+	for line: Array in lines:
+		said.append({"speaker": line[0], "line": line[1], "duration": line[2],
+			"priority": game.narrative.Priority.URGENT, "interrupt": game.narrative.Interrupt.RESUME_LOWER})
+	game.narrative.play_sequence(said, group)
 
 
 static func _say(room: Dictionary, lines: Array) -> void:
@@ -825,7 +836,8 @@ static func _play_queue(game, room: Dictionary) -> void:
 	var queue: Array = room.queue
 	while not queue.is_empty() and float(queue[0].t) <= float(room.clock):
 		var line: Dictionary = queue.pop_front()
-		game.narrative.say(line.who, line.text, line.dur)
+		game.narrative.play_sequence([{"speaker": line.who, "line": line.text, "duration": line.dur}],
+			"" if line.act == "keep" else WARD_TALK)
 		match str(line.act):
 			"tree_c":
 				var t: Dictionary = room.trees.c
@@ -915,6 +927,9 @@ static func interact(game, use := false) -> String:
 			if _near(p, spec[1], 1.7):
 				return _instrument(game, st, room, spec[0], use)
 	room.armed = ""
+	# Until they have met, Ilse comes before the chart she is kneeling beside.
+	if room.ilse.visible and not st.get("hosp_met", false) and not st.get("heart_met", false) and _near(p, room.ilse.position, 1.9):
+		return _talk(game, st, room, use)
 	for bed: int in BEDS:
 		var cot: Vector3 = BEDS[bed][0]
 		var foot := cot + Vector3(0, 0, -signf(cot.z) * 1.6)
@@ -972,7 +987,7 @@ static func _talk(game, st: Dictionary, room: Dictionary, use: bool) -> String:
 			game._story_event("hosp_ilse", "ILSE VANT",
 				"Ilse Vant, Seraphina's sister, struck from the Roll and half-poured in the Kiln, was kneeling by a cot singing a lullaby that wasn't hers. She's more voice than girl now, and the voice is only half there. “They cut out what people said and planted it. The trees say it back wrong. The theatre's behind the knot. The other half of me is in there.”",
 				"ILSE  ·  “The other half of me is in there.”")
-			_say(room, [["ILSE", lead, 4.0], ["ILSE", "Read their charts. Every tree is somebody in a bed.", 3.6]])
+			_say(room, [["ILSE", lead, 4.0, "keep"], ["ILSE", "Read their charts. Every tree is somebody in a bed.", 3.6]])
 			_objective(game)
 		return "[ E ] SPEAK TO ILSE"
 	var choice := _choice(st)
@@ -1064,29 +1079,32 @@ static func _complete(game, st: Dictionary, choice: String) -> void:
 		return
 	st.graft_choice = choice
 	st.hospital_done = true
+	# Hints about the ward are stale now. What she told him about herself is not.
 	room.queue.clear()
+	game.narrative.cancel_group(THEATRE_TALK)
+	game.narrative.cancel_group(WARD_TALK)
 	_sync(game, st, true)
 	if choice == "free":
 		game._sound_at("chain_snap", WITNESS + Vector3.UP * 2, .7)
 		game._story_event("hosp_choice_free", "THEIR OWN VOICES",
 			"I cut every graft in the hospital. The trees let go all at once, like a held breath. Orrin finished her lullaby. Tallis called the price of bread. Marlow called raft four home. Then the roots stopped holding them, and they went quiet the ordinary way. Ilse put her hand into the Witness Tree and took the rest of herself back.",
 			"THE GRAFTS ARE CUT  •  THE VOICES GO HOME")
-		_say(room, [
+		_cut_in(game, [
 			["ORRIN", "…hush now, it's only water. There. All done.", 3.4],
 			["ILSE", "Mine too.", 1.8],
 			["ILSE", "Caelen. That's what I sound like. I'd forgotten.", 3.6],
 			["ILSE", "Come on. I want to find Sera and say her name properly.", 4.2],
-		])
+		], "hosp_outcome")
 	else:
 		game._sound_at("quench_hiss", WITNESS + Vector3.UP * 2, .8)
 		game._story_event("hosp_choice_keep", "SEALED IN WAX",
 			"I sealed the grafts with the surgeons' wax. The patients breathe. Orrin's hand is warm. None of them will ever say another word. The trees will say it for them, every chorus, for as long as the Orchard stands. Then Ilse reached into the Witness Tree and tore her own graft out with her bare hand.",
 			"THE GRAFTS ARE SEALED  •  THE PATIENTS LIVE")
-		_say(room, [
+		_cut_in(game, [
 			["ILSE", "You kept them alive. I think I'd have done the same.", 3.4],
 			["ILSE", "Not mine, though. I've got a sister to shout at.", 3.4],
 			["ILSE", "Go on ahead. I'll sit with Orrin a while first.", 3.4],
-		])
+		], "hosp_outcome")
 	if game.has_method("_on_checkpoint_reached") and ChapterRegistry.CHAPTERS.has(game.chapter_id):
 		game._on_checkpoint_reached("hospital_done", "The grafting hospital")
 	_objective(game)

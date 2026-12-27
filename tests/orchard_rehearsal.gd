@@ -93,6 +93,9 @@ func _run():
 	_check(Heart.interact(game) == "" and not _room().rehearsal_marks[0].visible, "not before the offer")
 	_put(0, -45)
 	Heart.interact(game, true)
+	_put(-1, -41.5)
+	_check(not Heart.interact(game).contains("REHEARSE"), "nor on top of the offer")
+	_hear_out()
 	_tick()
 	_check(_room().rehearsal_marks[0].visible and _room().rehearsal_marks[1].visible, "both marks show")
 	_check(Heart.guide(game._state()).text.contains("CHOOSE"), "the objective is still the choice")
@@ -236,7 +239,7 @@ func _chorus() -> void:
 		game.hurt_cooldown = 0.0
 		game.player.position.x += .05 * (1 if i % 2 == 0 else -1)
 		_tick(1, "chorus")
-	_check(game.hp < hp, "the next chorus listens again")
+	_check(game.hp == hp, "nor in the next: an open heart has stopped hunting")
 	game.hp = hp
 	_tick()
 
@@ -292,3 +295,12 @@ func _choices() -> void:
 		_put(1, -41.5)
 		_check(not Heart.interact(game, true).contains("REHEARSE") and _room().rehearsal_mode == "", "no rehearsal afterwards")
 		_check(not _room().rehearsal_marks[0].visible, "marks are gone")
+
+
+## Everyone finishes speaking.
+func _hear_out() -> void:
+	game.narrative.set_gameplay_hud_visible(true)
+	for i in 4000:
+		if not game.narrative.is_busy():
+			return
+		game.narrative.tick(.1)

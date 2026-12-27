@@ -16,6 +16,7 @@ const AMBER := Color("ffcc90")
 const BLUE := Color("93edff")
 const VIOLET := Color("c8a7fe")
 const KING_GOLD := Color("f2dfa6")
+const KING_TALK := "lockyard_king"
 const WALL_H := 6.0
 
 const ENTRANCE := Vector3(0, 0, -23.5)
@@ -313,10 +314,12 @@ static func interact(game, use := false) -> String:
 	if _near(game, KEY_BED) and int(_sv(st, "lk_tumblers", 0)) >= 3:
 		if _wave_alive(game, room):
 			return "THE KEEPER STILL GUARDS THE GREAT LOCK"
+		if game.narrative.is_group_live(KING_TALK):
+			return "THE GREAT LOCK IS SPEAKING"
 		if use:
 			_king_speaks(game, st)
 		return "[ E ] LAY YOUR HAND ON THE GREAT LOCK" if not _sv(st, "lk_king") else "[ E ] LISTEN AGAIN"
-	if _sv(st, "lk_king"):
+	if _sv(st, "lk_king") and not game.narrative.is_group_live(KING_TALK):
 		if _near(game, BARGE_LINE):
 			if use:
 				_choose(game, st, room, "barge")
@@ -384,10 +387,12 @@ static func _king_speaks(game, st: Dictionary) -> void:
 	var first: bool = not _sv(st, "lk_king")
 	st["lk_king"] = true
 	game._sound_at("bell", KEY_BED, .5)
-	game.narrative.say("A VOICE BEYOND THE GATE", "Lock-smith. You cut every lock in this yard. You know what a key is for.", 4.4, KING_GOLD)
-	game.narrative.say("A VOICE BEYOND THE GATE", "It turns, and then it stays in the door, and everyone forgets it is there.", 4.4, KING_GOLD)
-	game.narrative.say("A VOICE BEYOND THE GATE", "Your Key is iron. It forgets which way to turn. I want the hand that cut it. Take its place, Caelen. Come home.", 5.6, KING_GOLD)
-	game.narrative.say("A VOICE BEYOND THE GATE", "Your master promised me.", 3.0, KING_GOLD)
+	game.narrative.play_sequence([
+		{"speaker": "A VOICE BEYOND THE GATE", "line": "Lock-smith. You cut every lock in this yard. You know what a key is for.", "duration": 4.4, "color": KING_GOLD},
+		{"speaker": "A VOICE BEYOND THE GATE", "line": "It turns, and then it stays in the door, and everyone forgets it is there.", "duration": 4.4, "color": KING_GOLD},
+		{"speaker": "A VOICE BEYOND THE GATE", "line": "Your Key is iron. It forgets which way to turn. I want the hand that cut it. Take its place, Caelen. Come home.", "duration": 5.6, "color": KING_GOLD},
+		{"speaker": "A VOICE BEYOND THE GATE", "line": "Your master promised me.", "duration": 3.0, "color": KING_GOLD},
+	], KING_TALK)
 	if first:
 		var body := "The King does not want the Ashen Key. He wants its maker. He wants a living key that stays in the lock and conducts the Choir after he is gone. I did not put my hand in the keyhole. The Great Lock will not stay open on its own. It will take the barge’s light from the east lamp-room, or it will take my mark off its face."
 		if Notch.found(game):
@@ -434,14 +439,16 @@ static func active_guide(game, st: Dictionary) -> Dictionary:
 	for enemy in game.enemies:
 		if is_instance_valid(enemy) and room.wave.has(str(enemy.get_meta("id", ""))):
 			return {"text":"CLEAR THE LOCKYARD", "target":enemy.global_position}
+	if game.narrative.is_group_live(KING_TALK):
+		return {"text": "THE GREAT LOCK   •   LISTEN", "target": KEY_BED}
 	return guide(st)
 
 
 static func guide(st: Dictionary) -> Dictionary:
 	if not st.get("customs_done", false) or not st.get("shipyard_done", false):
-		return {"text": "The Lockyard is sealed. Finish the Customs House and the Shipyard.", "target": ENTRANCE}
+		return {"text": "SEALED   •   FINISH CUSTOMS AND THE SHIPYARD", "target": ENTRANCE}
 	if st.get("lockyard_done", false):
-		return {"text": "Go to the Orchard of Voices, through the Lockyard's north-west door.", "target": ORCHARD_DOOR}
+		return {"text": "NORTH-WEST DOOR   •   THE ORCHARD OF VOICES", "target": ORCHARD_DOOR}
 	if not st.get("lk_bench", false):
 		return {"text": "WEST WORKSHOP   •   FIND YOUR BENCH", "target": BENCH}
 	if not st.get("lk_drum", false):

@@ -86,7 +86,7 @@ static func build(game, st: Dictionary) -> void:
 			"arrival_id": "from_roots",
 			"safe_return_id": "from_register",
 			"direction_local": Vector3.FORWARD,
-			"is_open": func() -> bool: return st.get("heart_lead", false)
+			"is_open": func() -> bool: return can_climb(game, st)
 		}
 	)
 	_garden(game, root, o)
@@ -385,6 +385,11 @@ static func step(game, st: Dictionary, delta: float) -> void:
 		game._on_checkpoint_reached("orchard_complete", "The Register")
 
 
+## The way up opens once Seraphina has finished calling down it.
+static func can_climb(game, st: Dictionary) -> bool:
+	return st.get("heart_lead", false) and not game.narrative.is_group_live(Heart.ABOVE)
+
+
 static func interact(game, use := false) -> String:
 	var o: Dictionary = game.level_root.get_meta("orchard")
 	var st: Dictionary = game._state()
@@ -396,7 +401,7 @@ static func interact(game, use := false) -> String:
 			game._story_event("noll_tally", "NIGHT DELIVERY",
 				"Noll left four brass weights on the hospital lantern. A scrap of waybill on the back reads, ‘Got the linen here dry. Girl in the branches kept knocking till I got it right. Try it up on the bell walk. I owe you a tide.’")
 		return "[ E ] TAP NOLL’S FREIGHT TALLY"
-	if st.get("heart_lead", false) and game.player.position.distance_to(Heart.ROOT_STAIR) < 2.5:
+	if can_climb(game, st) and game.player.position.distance_to(Heart.ROOT_STAIR) < 2.5:
 		if use:
 			game.story_director.request_transition("to_register")
 		return "[ E ] CLIMB TO THE REGISTER"

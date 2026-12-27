@@ -119,6 +119,7 @@ func _run():
 	Lock.interact(game, true)
 	_check(st.get("lk_king", false) and game.story_flags.has("lockyard_kings_intent"), "King's intent revealed")
 	_check(not st.get("lockyard_done", false), "reveal alone does not finish")
+	_hear_out()
 	var before_choice := st.duplicate(true)
 
 	# Choice A: douse the barge.
@@ -131,7 +132,7 @@ func _run():
 	_check(st.lockyard_done and st.barge_dark and st.lk_choice == "barge", "barge outcome flags")
 	_check(room.lanterns.all(func(l): return l.light.light_energy == 0.0), "witness lanterns dark")
 	_check(not room.orchard_door.visible, "orchard door open")
-	_check(Lock.guide(st).target == Lock.ORCHARD_DOOR and Lock.guide(st).text.contains("Orchard"), "guide to Orchard")
+	_check(Lock.guide(st).target == Lock.ORCHARD_DOOR and Lock.guide(st).text.contains("ORCHARD"), "guide to Orchard")
 	game.player.position = Lock.MARK_PLATE + Vector3(-.6, .05, .6)
 	_check(Lock.interact(game, true).is_empty() and st.lk_choice == "barge", "choice irreversible")
 	await _walk(Vector3(0, 0, -45))
@@ -204,3 +205,12 @@ func _walk(target: Vector3):
 	if flat.length() >= .45 or absf(player.global_position.y - target.y) > 1.0:
 		failures.append("Blocked at %s going to %s" % [player.global_position, target])
 		printerr("LOCKYARD BLOCKED at %s going to %s" % [player.global_position, target])
+
+
+## Everyone finishes speaking.
+func _hear_out() -> void:
+	game.narrative.set_gameplay_hud_visible(true)
+	for i in 4000:
+		if not game.narrative.is_busy():
+			return
+		game.narrative.tick(.1)

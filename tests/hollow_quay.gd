@@ -134,6 +134,9 @@ func _run():
 				e.set_meta("guard", 0.0)
 				game._damage_enemy(e, 9999, false)
 	_at(Lock.KEY_BED, "GREAT LOCK")
+	game.narrative.set_gameplay_hud_visible(true)
+	for i in 900:
+		game.narrative.tick(.1)
 	_at(Lock.BARGE_LINE, "DOUSE")
 	assert(st.lockyard_done and st.barge_dark)
 	game.player.position = Vector3(-11.5, .08, -62.4)

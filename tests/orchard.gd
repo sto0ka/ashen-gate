@@ -41,6 +41,7 @@ func _run():
 	game._load_game(true)
 	await physics_frame
 	game.story_director.step_physics(.85)
+	_hear_out()
 	_use("ENTER THE ORCHARD")
 	await _travel("ch5_orchard")
 	assert(Save.read_save(true).chapter_id == "ch5_orchard")
@@ -157,14 +158,19 @@ func _run():
 	assert(not game.level_root.get_meta(Hospital.META).ilse.visible)
 	game.player.position = Heart.HEART + Vector3.UP * .08
 	_use("EAR TO THE HEART")
+	_hear_out()
 	game.player.position = Heart.CAELEN_ROOT + Vector3.UP * .08
 	_use("ROOT YOUR VOICE")
 	game._update_puzzles(.02)
 	assert(st.heart_choice == "caelen" and st.heart_done)
 	game._objective()
+	assert("LISTEN" in game.labels.goal.text)
+	_hear_out()
+	game._objective()
 	assert("ROOT STAIR" in game.labels.goal.text)
 	game.player.position = Heart.ROOT_STAIR + Vector3.UP * .08
 	_use("LISTEN UP")
+	_hear_out()
 	game._update_puzzles(.02)
 	assert(st.heart_lead and Save.read_save(true).level_states.ch5_orchard.heart_lead)
 	game.player.position = Vector3(-10, -3, 26)
@@ -236,3 +242,12 @@ func _use(word: String):
 		push_error("Missing %s at %s" % [word, game.player.position])
 		errors += 1
 	game._use()
+
+
+## Everyone finishes speaking.
+func _hear_out() -> void:
+	game.narrative.set_gameplay_hud_visible(true)
+	for i in 4000:
+		if not game.narrative.is_busy():
+			return
+		game.narrative.tick(.1)

@@ -33,7 +33,12 @@ const ILSE_STAIR := Vector3(9.3, 0, -57.6)
 const HUSH_STONE := Vector3(0, 0, -41.5)
 const HEART := Vector3(0, 0, -46.3)
 ## Behind the trunk, where all five roots are in sight.
-const WATCH := Vector3(-1.5, 0, -62.4)
+## Speech that has to be heard before the next step opens.
+const WAKE := "heart_wake"
+const OFFER := "heart_offer"
+const OUTCOME := "heart_outcome"
+const ABOVE := "heart_above"
+const WATCH := Vector3(-1.5, 1.0, -62.4)
 ## Come late to the prompter's stone and this much stillness still counts as hearing the Echo out.
 const LATE_HUSH := 2.5
 const CAELEN_ROOT := Vector3(-3.4, 0, -46.9)
@@ -696,7 +701,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 			_wake(game, st, room)
 		return
 	if phase != prev:
-		if phase == "warning" and not Rehearsal.quiet(room):
+		if phase == "warning" and _listens(st, room):
 			game._sound_at("choir_whisper", CENTER + Vector3.UP * 5, .8)
 			if not room.warned:
 				room.warned = true
@@ -718,7 +723,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	if room.echo_spawned and echo.is_empty() and not _alive(game, [ECHO_ID]):
 		_echo_resolved(game, st, room, "silenced")
 		return
-	if phase != "chorus" or Rehearsal.quiet(room):
+	if phase != "chorus" or not _listens(st, room):
 		room.caught = 0.0
 		return
 	# Everything the Choir owns stands still and sings while it listens.
@@ -735,7 +740,8 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 		if room.stone_still >= LATE_HUSH and not room.hush and _alive(game, [ECHO_ID]):
 			room.hush = true
 			game._message("IT HAS SEEN YOU  •  HOLD STILL AND LET IT FINISH", 2.5)
-	if moved and ARENA.has_point(Vector2(p.x, p.z)):
+	# Nobody is caught by a rule they have not been told yet.
+	if moved and ARENA.has_point(Vector2(p.x, p.z)) and not _telling(game, WAKE):
 		room.caught += delta
 		if room.caught >= .6:
 			room.caught = 0.0
@@ -777,15 +783,34 @@ static func _animate(game, st: Dictionary, room: Dictionary, delta: float, phase
 		cloud.scale = cloud.get_meta("full_scale") * grow
 
 
+## Lines the player must be able to hear out before the next step opens.
+static func _tell(game, group: String, lines: Array) -> void:
+	var said := []
+	for l: Array in lines:
+		said.append({"speaker": l[0], "line": l[1], "duration": l[2], "color": l[3]})
+	game.narrative.play_sequence(said, group)
+
+
+static func _telling(game, group: String) -> bool:
+	return game.narrative.is_group_live(group)
+
+
+## The Choir listens until the heart is open. After that it only sings.
+static func _listens(st: Dictionary, room: Dictionary) -> bool:
+	return str(_sv(st, "heart_echo", "")).is_empty() and not Rehearsal.quiet(room)
+
+
 static func _wake(game, st: Dictionary, room: Dictionary) -> void:
 	if not _sv(st, "heart_met"):
 		_meet(game, st, room)
 	st["heart_woken"] = true
 	game._sound_at("choir_whisper", CENTER + Vector3.UP * 4, .7)
 	game.narrative.show_style_banner("THE CHOIR SPEAKS WITH YOUR VOICE", AMBER)
-	game.narrative.say("THE CHOIR — YOUR VOICE", "Ilse. Step away from him. That's the Hollow wearing my coat.", 4.6, AMBER)
-	game.narrative.say("ILSE", "...You both sound like you. Caelen, you both sound exactly like you.", 4.6, ILSE_COL)
-	game.narrative.say("ILSE", "When it sings, it listens. Don't move while it sings. Go round the back, where you can see all the roots. The one with your voice goes warm, the colour of your lamp.", 6.0, ILSE_COL)
+	_tell(game, WAKE, [
+		["THE CHOIR — YOUR VOICE", "Ilse. Step away from him. That's the Hollow wearing my coat.", 4.6, AMBER],
+		["ILSE", "...You both sound like you. Caelen, you both sound exactly like you.", 4.6, ILSE_COL],
+		["ILSE", "When it sings, it listens. Don't move while it sings. Go round the back, where you can see all the roots. The one with your voice goes warm, the colour of your lamp.", 6.0, ILSE_COL],
+	])
 	var body := "The tree started talking the moment I set foot on the stage. In my voice. It told Ilse to come away from me. She can't tell us apart. Every chorus it hides my voice in one of the roots around the trunk. If I hold still and listen, I can find which, and hush it with the file."
 	game._story_event("heart_voice", "MY OWN VOICE", body, "WATCH WHICH ROOT SINGS IN YOUR VOICE")
 
@@ -897,13 +922,13 @@ static func interact(game, use := false) -> String:
 	var choice := str(_sv(st, "heart_choice", ""))
 	var echo := str(_sv(st, "heart_echo", ""))
 	if not choice.is_empty():
-		if _near(game, ROOT_STAIR) and not _sv(st, "heart_lead"):
+		if _near(game, ROOT_STAIR) and not _sv(st, "heart_lead") and not _telling(game, OUTCOME):
 			if use:
 				_lead(game, st)
 			return "[ E ] LISTEN UP THE ROOT STAIR"
 		return _optional(game, st, room, use)
 	if not echo.is_empty():
-		if _sv(st, "heart_heard"):
+		if _sv(st, "heart_heard") and not _telling(game, OFFER):
 			if _near(game, CAELEN_ROOT):
 				if use:
 					_choose(game, st, room, "caelen")
@@ -913,10 +938,13 @@ static func interact(game, use := false) -> String:
 					_choose(game, st, room, "ilse")
 				return "[ E ] LET ILSE BECOME THE ORCHARD'S VOICE  (CANNOT BE UNDONE)"
 		if _near(game, HEART):
+			if _telling(game, OFFER):
+				return "THE HEART IS SPEAKING"
 			if use:
 				_heart_speaks(game, st)
 			return "[ E ] PUT YOUR EAR TO THE HEART" if not _sv(st, "heart_heard") else "[ E ] LISTEN AGAIN"
-		var rehearse := Rehearsal.interact(game, st, room, use)
+		# A rehearsal clears the air, so it waits for the offer too.
+		var rehearse := "" if _telling(game, OFFER) else Rehearsal.interact(game, st, room, use)
 		if not rehearse.is_empty():
 			return rehearse
 	if _sv(st, "heart_woken") and int(_sv(st, "heart_knots", 0)) < FALSE_ORDER.size():
@@ -1051,20 +1079,22 @@ static func _heart_speaks(game, st: Dictionary) -> void:
 	var first: bool = not _sv(st, "heart_heard")
 	st["heart_heard"] = true
 	game._sound_at("choir_whisper", HEART, .6)
-	game.narrative.say("THE CHOIR — YOUR VOICE", "You taught the bell our names. We learned yours back, one pin at a time.", 4.6, AMBER)
-	game.narrative.say("THE CHOIR — YOUR VOICE", "A choir with no living voice only knows how to call. Give us one, and we stop calling the city.", 5.2, AMBER)
-	game.narrative.say("A VOICE BEYOND THE GATE", "Lock-smith. A key that stays in the door.", 3.6, KING_GOLD)
+	var lines := []
+	lines.append(["THE CHOIR — YOUR VOICE", "You taught the bell our names. We learned yours back, one pin at a time.", 4.6, AMBER])
+	lines.append(["THE CHOIR — YOUR VOICE", "A choir with no living voice only knows how to call. Give us one, and we stop calling the city.", 5.2, AMBER])
+	lines.append(["A VOICE BEYOND THE GATE", "Lock-smith. A key that stays in the door.", 3.6, KING_GOLD])
 	var graft := _graft(st)
 	if graft == "keep":
-		game.narrative.say("ILSE", "You rooted the patients' voices to keep their bodies breathing. You know what this costs. Don't pretend you don't.", 5.4, ILSE_COL)
+		lines.append(["ILSE", "You rooted the patients' voices to keep their bodies breathing. You know what this costs. Don't pretend you don't.", 5.4, ILSE_COL])
 	elif graft == "free":
-		game.narrative.say("ILSE", "You gave the patients their voices back. Listen to them up there. I want to give these that.", 5.0, ILSE_COL)
-	game.narrative.say("ILSE", "I'm already half in the iron. Let me be its voice. I could sing them small. I could sing them home.", 5.4, ILSE_COL)
+		lines.append(["ILSE", "You gave the patients their voices back. Listen to them up there. I want to give these that.", 5.0, ILSE_COL])
+	lines.append(["ILSE", "I'm already half in the iron. Let me be its voice. I could sing them small. I could sing them home.", 5.4, ILSE_COL])
 	if first:
-		game.narrative.say("ILSE", "We could walk it first. The prompter's stone, that's what it was for. Your half or mine.", 4.8, ILSE_COL)
+		lines.append(["ILSE", "We could walk it first. The prompter's stone, that's what it was for. Your half or mine.", 4.8, ILSE_COL])
 		var body := "The tree has my voice and the Choir sings with it. Give it a living voice of its own and it stops calling the city down. My mark has grown into the bark on the west side of the heart. I could root my voice there, and never speak again. Or Ilse, half-poured and half herself, standing on the east side. She asked."
 		game._story_event("heart_offer", "A LIVING VOICE", body, "")
-	game._message("CHOOSE  •  YOUR MARK (WEST OF THE HEART)  •  OR ILSE (EAST)  •  OR REHEARSE ON THE STONE", 7.0)
+	_tell(game, OFFER, lines)
+	game._message("LISTEN, THEN CHOOSE  •  YOUR MARK (WEST OF THE HEART)  •  OR ILSE (EAST)  •  OR REHEARSE ON THE STONE", 7.0)
 
 
 static func _choose(game, st: Dictionary, room: Dictionary, choice: String) -> void:
@@ -1113,10 +1143,10 @@ static func _choose(game, st: Dictionary, room: Dictionary, choice: String) -> v
 		body += " Four seats on the Hesk row. Someone was sitting in the smallest one."
 	if "home_light" in game.story_flags:
 		body += " High above the bowl, the kitchen window blinked. Once for every hand on the Hesk raft."
-	for l: Array in lines:
-		game.narrative.say(l[0], l[1], l[2], l[3])
+	_tell(game, OUTCOME, lines)
 	game.narrative.show_style_banner("THE ORCHARD STOPS CALLING", AMBER if choice == "caelen" else ILSE_COL)
-	game._story_event("heart_" + choice, "THE VOICE OF THE ORCHARD", body, "")
+	# "heart_ilse" is the page about meeting her under the trees.
+	game._story_event("heart_caelen" if choice == "caelen" else "heart_ilse_voice", "THE VOICE OF THE ORCHARD", body, "")
 	_apply_outcome(game, st, room)
 	game._message("THE MOTHER TREE BLOOMS  •  A STAIR OPENS IN THE NORTH-EAST ROOTS", 6.0)
 
@@ -1127,7 +1157,7 @@ static func _lead(game, st: Dictionary) -> void:
 	var line := "Who's down there? ...Ilse? Ilse, is that you talking? Then whose voice is in the trees?"
 	if str(_sv(st, "heart_choice", "")) == "ilse":
 		line = "Caelen. The trees in the Register garden started singing an hour ago. They sound like my sister. What did you do?"
-	game.narrative.say("SERAPHINA — FROM ABOVE", line, 5.4, SERA_COL)
+	_tell(game, ABOVE, [["SERAPHINA — FROM ABOVE", line, 5.4, SERA_COL]])
 	var body := "At the top of the root stair there is a grate, and above it the Register garden, and a lamp, and Seraphina's voice. She is writing names. I can hear the pen."
 	game._story_event("heart_lead", "CHAPTER VI  •  THE REGISTER", body, "CHAPTER V COMPLETE  •  THE REGISTER LIES ABOVE")
 
@@ -1136,13 +1166,19 @@ static func _lead(game, st: Dictionary) -> void:
 
 static func active_guide(game, st: Dictionary) -> Dictionary:
 	var room := _room(game)
-	if room.is_empty() or not is_open(st) or _sv(st, "heart_done"):
+	if room.is_empty() or not is_open(st):
+		return guide(st)
+	if _sv(st, "heart_done"):
+		if _telling(game, OUTCOME):
+			return {"text": "THE ORCHARD STOPS CALLING  •  LISTEN", "target": HEART}
 		return guide(st)
 	if Rehearsal.active(room):
 		return Rehearsal.guide(room)
 	if not _sv(st, "heart_woken"):
 		return guide(st)
-	if room.phase == "chorus" and not Rehearsal.quiet(room):
+	if _telling(game, OFFER):
+		return {"text": "THE HEART IS OPEN  •  LISTEN", "target": HEART}
+	if room.phase == "chorus" and _listens(st, room):
 		if _alive(game, [ECHO_ID]):
 			return {"text": "IT SINGS  •  STAND STILL ON THE STONE", "target": HUSH_STONE}
 		if int(_sv(st, "heart_knots", 0)) >= FALSE_ORDER.size():

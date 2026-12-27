@@ -471,7 +471,7 @@ static func interact(game, use := false) -> String:
 					if st.barge_dark
 					else "Who’s there? The little one says you lit a lamp for her."
 				)
-			game.narrative.say("ILSE", answer, 5.0)
+			game.narrative.play_sequence([{"speaker": "ILSE", "line": answer, "duration": 5.0}], "orchard_answer")
 			(
 				game
 				. _story_event(
@@ -489,6 +489,8 @@ static func interact(game, use := false) -> String:
 			game._objective()
 		return "[ E ] KNOCK ON THE ORCHARD DOOR"
 	if "orchard_knock" in game.story_flags and p.distance_to(Lockyard.ORCHARD_DOOR) < 2.3:
+		if game.narrative.is_group_live("orchard_answer"):
+			return "SOMEONE IS ANSWERING"
 		if use:
 			game.story_director.request_transition("enter_orchard")
 		return "[ E ] ENTER THE ORCHARD OF VOICES"
@@ -536,7 +538,7 @@ static func guide(game, st: Dictionary) -> Dictionary:
 		return {"text": "KNOCK AT THE ORCHARD DOOR", "target": Lockyard.ORCHARD_DOOR}
 	if p.z > 17:
 		return {"text": "CROSS THE WIND STAIR", "target": Vector3(0, 0, 12)}
-	if p.x <= -22 and (not st.customs_done or (p.x < -49 and not st.get("customs_route", false))):
+	if p.x <= -22 and (not st.customs_done or not st.get("customs_route", false)):
 		return Customs.guide(st)
 	if p.x >= 22 and not st.shipyard_done:
 		return Shipyard.guide(st)

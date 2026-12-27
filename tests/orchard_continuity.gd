@@ -156,6 +156,7 @@ func _run():
 			game.player.position = Heart.ILSE_PLACE + Vector3.UP * .08
 			_use("LET ILSE")
 		_check(st.heart_done and st.heart_choice == choice, "Chapter V heart choice %s (got '%s')" % [choice, str(st.heart_choice)])
+		_hear_out()
 		game.player.position = Heart.ROOT_STAIR + Vector3.UP * .08
 		_use("LISTEN UP")
 		_check(st.get("heart_lead", false), "root stair lead for " + choice)
@@ -233,3 +234,12 @@ func _run():
 	game.free()
 	await process_frame
 	quit(mini(failures.size(), 1))
+
+
+## Everyone finishes speaking.
+func _hear_out() -> void:
+	game.narrative.set_gameplay_hud_visible(true)
+	for i in 4000:
+		if not game.narrative.is_busy():
+			return
+		game.narrative.tick(.1)

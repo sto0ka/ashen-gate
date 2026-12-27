@@ -25,6 +25,7 @@ func _base(extra: Dictionary = {}) -> Dictionary:
 
 
 func _mount(st: Dictionary, ch4: Dictionary = {}) -> Dictionary:
+	game.narrative.clear_chapter()
 	if is_instance_valid(game.level_root):
 		game.remove_child(game.level_root)
 		game.level_root.queue_free()
@@ -114,7 +115,8 @@ func _run():
 	Heart.interact(game, true)
 	_check(int(st.get("heart_knots", 0)) == 0 and int(st.get("heart_wrong", 0)) == 0, "nothing to hush before the chorus")
 
-	# Chorus: standing still is safe, moving is not.
+	# Chorus: standing still is safe, moving is not, once Ilse has said so.
+	_hear_out()
 	_phase(st, "warning")
 	game.hurt_cooldown = 0.0
 	var hp_before: int = game.hp
@@ -214,6 +216,7 @@ func _run():
 	Heart.interact(game, true)
 	_check(st.get("heart_heard", false) and game.story_flags.has("heart_offer"), "the offer is made")
 	_check(not st.get("heart_done", false), "the offer alone does not finish")
+	_hear_out()
 	var before_choice := st.duplicate(true)
 	await _walk(Vector3(-3.0, 0, -45.6))
 	await _walk(Heart.CAELEN_ROOT + Vector3(0, 0, .4))
@@ -235,6 +238,7 @@ func _run():
 	_check(game.hp == hp_before, "the orchard no longer listens after the end")
 
 	# The lead to Chapter VI, through the north-east aisle.
+	_hear_out()
 	game.player.position = Vector3(0, .05, -42)
 	await _walk(Vector3(6.5, 0, -45))
 	await _walk(Vector3(8.0, 0, -51))
@@ -378,3 +382,12 @@ func _not_told() -> void:
 	game.player.position = Heart.knot_pos(1) + Vector3(-1.2, .05, 1.0)
 	Heart.interact(game, true)
 	_check(int(st.heart_knots) == 1 and room.misses == 0, "and the next root starts afresh")
+
+
+## Everyone finishes speaking.
+func _hear_out() -> void:
+	game.narrative.set_gameplay_hud_visible(true)
+	for i in 4000:
+		if not game.narrative.is_busy():
+			return
+		game.narrative.tick(.1)
