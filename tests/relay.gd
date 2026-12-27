@@ -121,6 +121,7 @@ func _run():
 		_at(Line.SELECTOR + Vector3.BACK, "ROUTE THE LUNG")
 		_at(Line.LUNG_LEVER + Vector3.BACK, "LIFT")
 		_advance(5)
+	_hear_out()
 	_at(Line.GATE_PANEL + Vector3.FORWARD, "SEAL THE RELAY")
 	_advance(4)
 	assert(st.line_choice == "all_nell" and st.line_lifted.size() == 3)
@@ -214,6 +215,15 @@ func _use(word: String):
 func _advance(secs: float):
 	for i in ceili(secs * 30):
 		game._update_puzzles(1. / 30)
+
+
+## Doors, keys and gates wait until nobody is speaking.
+func _hear_out():
+	game.narrative.set_gameplay_hud_visible(true)
+	for i in 1200:
+		if not game.narrative.is_speaking():
+			return
+		game.narrative.tick(.1)
 
 
 func _at(at: Vector3, text: String):

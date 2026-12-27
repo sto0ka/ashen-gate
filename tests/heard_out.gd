@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Chapters IV and V for somebody who presses E as soon as a prompt appears.
+## Chapters IV to IX for somebody who presses E as soon as a prompt appears.
 ## Nothing that cannot be undone opens before its price has been said aloud, and
 ## no way out opens on top of the answer.
 const TestAudio = preload("res://tests/smoke.gd").TestAudio
@@ -10,6 +10,12 @@ const Lock = preload("res://scripts/chapters/hollow_lockyard.gd")
 const Orchard = preload("res://scripts/chapters/chapter_5_orchard.gd")
 const Heart = preload("res://scripts/chapters/orchard_heart.gd")
 const Hospital = preload("res://scripts/chapters/orchard_hospital.gd")
+const Register = preload("res://scripts/chapters/chapter_6_register.gd")
+const Relay = preload("res://scripts/chapters/chapter_7_relay.gd")
+const Line = preload("res://scripts/chapters/relay_line.gd")
+const Reach = preload("res://scripts/chapters/chapter_8_reach.gd")
+const Station = preload("res://scripts/chapters/reach_station.gd")
+const Glass = preload("res://scripts/chapters/chapter_9_glass.gd")
 
 var g
 var checks := 0
@@ -79,6 +85,9 @@ func _run() -> void:
 	await theatre()
 	for choice in ["caelen", "ilse"]:
 		await heart(choice)
+	await exits()
+	await outfall()
+	await night_shift()
 	g.audio_3d.stop_all()
 	g.queue_free()
 	await process_frame
@@ -163,3 +172,59 @@ func heart(choice: String) -> void:
 	check(not Orchard.can_climb(g, st) and not "CLIMB" in prompt(), tag + "and lets Seraphina finish")
 	listen(6.0)
 	check(Orchard.can_climb(g, st) and "CLIMB TO THE REGISTER" in prompt(), tag + "then up")
+
+
+## A way out waits for whoever is speaking, but never for street chatter.
+func exits() -> void:
+	for way in [
+		["ch6_register", {"press_done": true}, ["register_home"], Register.MAIL, "TAKE THE MAIL STAIRS"],
+		["ch7_relay", {"relay_home": true, "shift_done": true, "exchange_done": true, "line_done": true}, [], Relay.SURFACE, "CLIMB TO THE GREY REACH"],
+		["ch8_reach", {"coil_done": true, "reed_done": true, "station_done": true, "reach_home": true}, [], Reach.LIFT, "RIDE TO THE GLASS PARISH"],
+		["ch9_glass", {"crown_done": true}, [], Glass.BREACH_EXIT, "OUT ONTO THE CITY WALL"],
+	]:
+		await mount(way[0], way[1])
+		g.story_flags.append_array(way[2])
+		check(way[4] in at(way[3]), "%s opens: %s" % [way[0], prompt()])
+		g.narrative.say("CAELEN", "One more thing.", 3.0)
+		listen(.1)
+		check("LET THEM FINISH" in at(way[3]), "%s waits: %s" % [way[0], prompt()])
+		g._use()
+		check(not g.story_director.is_transitioning(), way[0] + " does not cut a voice")
+		listen(6.0)
+		check(way[4] in prompt(), "%s opens again: %s" % [way[0], prompt()])
+
+
+func outfall() -> void:
+	var st := await mount("ch7_relay", {"shift_done": true, "exchange_done": true, "line_revealed": true})
+	g.narrative.say("ORRIN", "They are still down there.", 3.0)
+	listen(.1)
+	var before := str(st)
+	check("STILL TALKING" in at(Line.GATE_PANEL), "the Outfall Gate waits: " + prompt())
+	g._use()
+	check(str(st) == before, "and nobody is sealed in mid-sentence")
+	check("STILL TALKING" in at(Line.REGISTER_MAIN), "nor the archive burned: " + prompt())
+	g._use()
+	check(not bool(st.get("line_archive_burned", false)), "the names are safe while they talk")
+
+
+## The call may start on top of something else. Its lines still come one by one,
+## and the keys are dead until the last of them has been heard.
+func night_shift() -> void:
+	var st := await mount("ch8_reach", {"coil_done": true, "reed_done": true, "station_coil": true, "station_reed": true})
+	var rt: Dictionary = g.level_root.get_meta(Station.META_KEY)
+	for i in 3:
+		g.narrative.say("CAELEN", "An older remark %d." % i, 4.0)
+	Station._start_call(g, st, rt)
+	var deepest := 0
+	var early := false
+	for i in 1200:
+		Station._step_call(g, st, rt, .1)
+		g.narrative.tick(.1)
+		deepest = maxi(deepest, g.narrative.queue.size())
+		if Station.call_ready(st) and g.narrative.is_speaking():
+			early = early or "CANNOT BE UNDONE" in Station._key_prompt(g, st, rt, "open", false)
+	check(deepest <= 4, "the call never piles up: %d waiting" % deepest)
+	check(Station.call_ready(st), "the call is heard to its end")
+	check(not early, "no key works while the Relay is speaking")
+	for choice in ["open", "private"]:
+		check("CANNOT BE UNDONE" in Station._key_prompt(g, st, rt, choice, false), choice + " key opens after it")

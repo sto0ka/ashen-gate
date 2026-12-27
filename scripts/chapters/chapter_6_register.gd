@@ -170,6 +170,8 @@ static func interact(game, use := false) -> String:
 			)
 		return "NIGHT ROLL   •   JOURNAL" if "night_roll" in game.story_flags else "[ E ] READ THE NIGHT ROLL"
 	if st.press_done and "register_home" in game.story_flags and p.distance_to(MAIL) < 2.35:
+		if game.narrative.is_speaking():
+			return "THE MAIL STAIRS   •   LET THEM FINISH"
 		if use:
 			game.story_director.request_transition("to_relay")
 		return "[ E ] TAKE THE MAIL STAIRS TO THE LONG RELAY"
@@ -297,6 +299,8 @@ static func guide(game, st: Dictionary) -> Dictionary:
 			if not "register_home" in game.story_flags:
 				return {"text": "RIDE THE PAGE DOWN TO THE LIFT", "target": Garden.TOP}
 			if not game.level_states.get("ch7_relay", {}).get("relay_home", false):
+				if Garden.Column.choice(st) == "" and not r.column.asked:
+					return {"text": "SERAPHINA IS WAITING   •   OR TAKE THE MAIL", "target": Garden.Column.LEAF}
 				return {"text": "USE THE GARDEN MAIL BOX", "target": MAIL}
 			return {"text": "RETURN TO THE ORCHARD", "target": EXIT}
 		return {"text": "TURN THE PAGE", "target": Garden.TOP}

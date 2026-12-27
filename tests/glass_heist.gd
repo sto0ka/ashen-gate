@@ -53,6 +53,8 @@ func run():
 	shoot(Clinic.LOCK_JUNCTION, Vector3.FORWARD * 3.)
 	assert(st.clinic_lock_cut)
 	use(Clinic.LATHE_USE, "COPY")
+	assert(not st.clinic_done)
+	use(Clinic.LATHE_USE, "AGAIN")
 	assert(st.clinic_done and st.clinic_choice == "copy")
 	assert(Save.read_save(true).level_states.ch9_glass.clinic_done)
 	assert(Glass.guide(g, st).target == Crown.RELIQ_USE)

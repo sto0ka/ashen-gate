@@ -203,6 +203,8 @@ static func interact(game, use := false) -> String:
 	var r: Dictionary = game.level_root.get_meta("relay")
 	var st: Dictionary = game._state()
 	if st.relay_home and p.distance_to(SURFACE) < 2.3:
+		if game.narrative.is_speaking():
+			return "THE SURFACE STAIR   •   LET THEM FINISH"
 		if use:
 			game.story_director.request_transition("to_reach")
 		return "[ E ] CLIMB TO THE GREY REACH"

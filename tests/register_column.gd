@@ -281,6 +281,12 @@ func _elsewhere() -> void:
 	game.player.position = PEN
 	_tap()
 	game.player.position = Register.MAIL + Vector3(-1.4, .05, 0)
+	_check(_prompt(game.player.position).contains("LET THEM FINISH"), "the mail stairs wait for her")
+	game.narrative.set_gameplay_hud_visible(true)
+	for i in 900:
+		if not game.narrative.is_speaking():
+			break
+		game.narrative.tick(.1)
 	_tap()
 	await _travel("ch7_relay")
 	_check(game.level_states.ch6_register.get("column_choice", "") == "", "leaving is not an answer")

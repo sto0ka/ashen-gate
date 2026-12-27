@@ -805,11 +805,11 @@ static func _wake(game, st: Dictionary, refs: Dictionary) -> void:
 	_banner(game, "THE NAVE STANDS UP", HELL)
 	var choice := _voice(game)
 	if choice == "caelen":
-		_say(game, "ILSE", "It's walking. Caelen, the whole church is walking. Break its chains, I'll call the names.", 4.8, ILSE_COL)
+		_say(game, "ILSE", "It's walking. Caelen, the whole church is walking. Break its chains, and get out of the lane when it rears. I'll call the names.", 5.8, ILSE_COL)
 	elif choice == "ilse":
-		_say(game, "THE GARDEN — ILSE'S VOICE", "...three chains feed it. i can feel them pulling the roots. cut them...", 4.8, ILSE_COL)
+		_say(game, "THE GARDEN — ILSE'S VOICE", "...three chains feed it. i can feel them pulling the roots. cut them. when it rears, get out of its lane...", 5.8, ILSE_COL)
 	else:
-		_say(game, "CAELEN", "Three feed chains. Cut them and it starves.", 3.8, BRASS)
+		_say(game, "CAELEN", "Three feed chains. Cut them and it starves. When it rears, get out of its lane.", 4.8, BRASS)
 	_spawn_waves(game, st)
 	_expose_guides(game, refs, st)
 	if bool(st.get("bell_free", false)) and not bool(st.get("press_bell_used", false)):

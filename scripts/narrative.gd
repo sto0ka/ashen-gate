@@ -519,6 +519,12 @@ func is_busy() -> bool:
 	return not _active.is_empty() or not queue.is_empty() or not _suspended.is_empty()
 
 
+## Somebody still has something to say. A passing bark does not count, so street
+## chatter can never hold a door shut.
+func is_speaking() -> bool:
+	return not queue.is_empty() or not _suspended.is_empty() or (not _active.is_empty() and not bool(_active.get("bark", false)))
+
+
 # --- Internals ----------------------------------------------------------------
 
 func _legacy_speaker_id(speaker: String) -> String:

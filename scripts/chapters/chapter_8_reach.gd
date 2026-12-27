@@ -209,6 +209,8 @@ static func interact(game, use := false) -> String:
 	var p: Vector3 = game.player.position
 	var st: Dictionary = game._state()
 	if st.reach_home and p.distance_to(LIFT) < 2.3:
+		if game.narrative.is_speaking():
+			return "THE NIGHT LIFT   •   LET THEM FINISH"
 		if use:
 			game.story_director.request_transition("to_glass")
 		return "[ E ] RIDE TO THE GLASS PARISH"
@@ -220,6 +222,8 @@ static func interact(game, use := false) -> String:
 		if st.station_done:
 			if st.reach_home:
 				return "THE WATCH FIRE   •   LOG FILED"
+			if game.narrative.is_speaking():
+				return "THE WATCH FIRE   •   LET THEM FINISH"
 			if use:
 				finish(game, st)
 			return "[ E ] SIGN THE WATCH LOG"

@@ -95,6 +95,12 @@ func _run():
 		use(Line.SELECTOR + Vector3.BACK, "ROUTE THE LUNG")
 		use(Line.LUNG_LEVER + Vector3.BACK, "LIFT")
 		tick(4.25)
+	# The tubes finish first. Only the voices move on, so the last cage is still rising.
+	g.narrative.set_gameplay_hud_visible(true)
+	for i in 1200:
+		if not g.narrative.is_speaking():
+			break
+		g.narrative.tick(.1)
 	use(Line.GATE_PANEL + Vector3.FORWARD, "SEAL THE RELAY")
 	tick(.1)
 	check(st.line_choice == "all_nell" and rt().children.is_empty(), "no call from a moving cage")

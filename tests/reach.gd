@@ -109,7 +109,10 @@ func _run():
 	_walk(12.5, -53)
 	assert(absf(game.player.position.y - 5.4) < .18)
 	_at(Station.RECEIVER_USE, "LISTEN")
-	_advance(40)
+	for i in 40:
+		if not Station.call_ready(st):
+			_advance(1)
+			_hear_out()
 	assert(Station.call_ready(st))
 	game._save_game()
 	_at(Station.PRIVATE_USE, "SEALED BAND")
@@ -119,6 +122,7 @@ func _run():
 	game._load_game()
 	await physics_frame
 	st = game._state()
+	_hear_out()
 	_at(Station.OPEN_USE, "OPEN BAND")
 	assert(st.station_done and st.station_choice == "open")
 	_advance(.25)
@@ -126,6 +130,7 @@ func _run():
 	assert(game.level_root.get_meta("reach").walkers.size() == 6)
 	_advance(2)
 	assert(game.level_root.get_meta("reach").walkers[0].person.position.z > -30)
+	_hear_out()
 	_at(Reach.FIRE + Vector3.RIGHT * 1.5, "SIGN")
 	assert(st.reach_home and "reach_home" in game.story_flags)
 	game.story_director.step_physics(.85)
@@ -180,6 +185,15 @@ func _use(word: String):
 func _advance(secs: float):
 	for i in ceili(secs * 30):
 		game._update_puzzles(1. / 30)
+
+
+## Doors, keys and gates wait until nobody is speaking.
+func _hear_out():
+	game.narrative.set_gameplay_hud_visible(true)
+	for i in 1200:
+		if not game.narrative.is_speaking():
+			return
+		game.narrative.tick(.1)
 
 
 func _at(at: Vector3, text: String):

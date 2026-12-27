@@ -62,6 +62,17 @@ func _step_chapter(seconds: float) -> void:
 		Reach.step(game, game._state(), DT)
 
 
+## The call reads its next line only when the last has been heard, then the keys
+## wait for the end of it.
+func _hear_call() -> void:
+	game.narrative.set_gameplay_hud_visible(true)
+	for _i in int(ceil(90.0 / DT)):
+		if Station.call_ready(game._state()) and not game.narrative.is_speaking():
+			return
+		_step_chapter(DT)
+		game.narrative.tick(DT)
+
+
 func _solid_at(center: Vector3, radius: float) -> bool:
 	var q := PhysicsShapeQueryParameters3D.new()
 	var s := CylinderShape3D.new()
@@ -295,7 +306,7 @@ func _run() -> void:
 	# Verify main finale (Wenna + station_choice) works identically after cut.
 	_place(Station.RECEIVER_USE)
 	Reach.interact(game, true)
-	_step_chapter(Station.CALL_GAP * 7.0 + 0.5)
+	_hear_call()
 	_check(Station.call_ready(st), "Main Relay call must still complete after cut")
 	var st_said := ""
 	for pair: Array in Station.runtime(game).said:
@@ -370,7 +381,7 @@ func _run() -> void:
 	# Verify Wenna and SEALED BAND choice remain completely intact after "answered".
 	_place(Station.RECEIVER_USE)
 	Reach.interact(game, true)
-	_step_chapter(Station.CALL_GAP * 7.0 + 0.5)
+	_hear_call()
 	_check(Station.call_ready(st), "Main Relay call must still work after answered")
 	var st_said2 := ""
 	for pair: Array in Station.runtime(game).said:

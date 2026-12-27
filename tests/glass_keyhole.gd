@@ -67,6 +67,15 @@ func _prompt(at: Vector3, word: String, use := false):
 		g._use()
 
 
+## The way out waits until nobody is speaking.
+func _hear_out():
+	g.narrative.set_gameplay_hud_visible(true)
+	for i in 900:
+		if not g.narrative.is_speaking():
+			return
+		g.narrative.tick(.1)
+
+
 func _line(words: String):
 	g.narrative.tick(.016)
 	var live: Dictionary = g.narrative.get_active_line()
@@ -190,9 +199,11 @@ func _run():
 		await _load("barge", "caelen", choice)
 		_prompt(CENTRE, "WARM", true)
 		_prompt(LEFT, "PORTRAIT", true)
+		_hear_out()
 		_prompt(Vector3(-24, .05, -54.5), "CITY WALL")
 		g._update_puzzles(.05)
 		_check(g._state().keyhole == "posted" and g._state().crown_choice == choice, "north gate after " + choice)
+		_hear_out()
 		_prompt(Vector3(-24, .05, -54.5), "CITY WALL")
 	await _load("mark", "caelen")
 	_prompt(CENTRE, "LOOSE BOLT", true)

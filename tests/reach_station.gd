@@ -94,6 +94,16 @@ func _tick(st: Dictionary, seconds: float, phase := "calm") -> void:
 	for _i in n:
 		game.elapsed += DT
 		Station.step(game, st, DT, phase)
+		game.narrative.set_gameplay_hud_visible(true)
+		game.narrative.tick(DT)
+
+
+## The call waits for its own voices, and the keys wait for the end of it.
+func _hear_call(st: Dictionary, phase := "calm") -> void:
+	for _i in int(ceil(90.0 / DT)):
+		if Station.call_ready(st) and not game.narrative.is_speaking():
+			return
+		_tick(st, DT, phase)
 
 
 func _use(at: Vector3) -> String:
@@ -159,7 +169,7 @@ func _bounds_ok() -> bool:
 func _call_through(st: Dictionary) -> void:
 	_use(Station.RECEIVER_USE)
 	_check(int(st.station_call) >= 1, "call did not start at the receiver")
-	_tick(st, Station.CALL_GAP * 7.0 + 0.5, "storm")
+	_hear_call(st, "storm")
 	_check(Station.call_ready(st), "call never finished (stage %d)" % int(st.station_call))
 
 
@@ -257,14 +267,17 @@ func _run() -> void:
 	# ---------------------------------------------------------------------
 	_check(_use(Station.RECEIVER_USE).contains("SOMEONE IS ON THE CARRIER"), "receiver prompt with carrier wrong")
 	_check(int(st.station_call) == 1 and _speakers().has("MARRIT — RELAY NIGHT SHIFT"), "default caller should be Marrit")
-	_tick(st, Station.CALL_GAP * 2.0 + 0.2)
+	for _i in int(ceil(60.0 / DT)):
+		if int(st.station_call) >= 3:
+			break
+		_tick(st, DT)
 	_check(_all_text().contains("Forty-one"), "intact archive should give the gate book")
 	var saved := _json(st)
 	st = await _mount(saved)
 	rt = Station.runtime(game)
 	_check(Station.is_live(st) and (rt.coil_node as Node3D).visible, "parts not restored on reload")
 	_check(int(st.station_call) >= 3, "call progress lost on reload")
-	_tick(st, Station.CALL_GAP * 6.0)
+	_hear_call(st)
 	_check(Station.call_ready(st), "call did not finish after reload")
 	_check(_all_text().contains("WENNA"), "open-band stranger never broke in")
 	_check(str(Station.guide(st).text).contains("KEY THE ROAD"), "post-call guide wrong")

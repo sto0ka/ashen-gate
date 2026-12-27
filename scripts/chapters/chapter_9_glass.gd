@@ -225,6 +225,8 @@ static func interact(game, use := false) -> String:
 	if p.distance_to(BREACH_EXIT) < BREACH_REACH:
 		if not st.crown_done:
 			return "THE BREACH   •   SEALED UNTIL THE CROWN IS SETTLED"
+		if game.narrative.is_speaking():
+			return "THE BREACH   •   LET THEM FINISH"
 		if use:
 			game.story_director.request_transition("to_breach")
 		return "[ E ] THE BREACH   •   OUT ONTO THE CITY WALL"

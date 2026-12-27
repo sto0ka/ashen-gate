@@ -109,8 +109,18 @@ func _tick(st: Dictionary, seconds: float) -> void:
 		Relay.step(game, st, DT)
 
 
+## The gate and the Register Main wait until the tubes have finished.
+func _hear_out() -> void:
+	game.narrative.set_gameplay_hud_visible(true)
+	for _i in 1200:
+		if not game.narrative.is_speaking():
+			return
+		game.narrative.tick(.1)
+
+
 func _use(st: Dictionary, at: Vector3) -> String:
 	_place(at)
+	_hear_out()
 	var prompt := Relay.interact(game, false)
 	Relay.interact(game, true)
 	return prompt

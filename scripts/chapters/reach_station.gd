@@ -373,6 +373,11 @@ static func _call_line(game, i: int) -> Array:
 			return ["", "", SHIFT_COL]
 
 
+static func _speaking(game) -> bool:
+	var n: Variant = game.get("narrative")
+	return n is Object and is_instance_valid(n) and (n as Object).has_method("is_speaking") and bool((n as Object).call("is_speaking"))
+
+
 static func _start_call(game, st: Dictionary, rt: Dictionary) -> void:
 	st.station_call = 1
 	st.station_call_t = 0.0
@@ -389,7 +394,8 @@ static func _step_call(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
 	if stage <= 0 or stage >= _call_len() or not is_live(st):
 		return
 	st.station_call_t = float(st.station_call_t) + dt
-	if float(st.station_call_t) < CALL_GAP:
+	# The next line waits for the last one, however late the call began.
+	if float(st.station_call_t) < CALL_GAP or _speaking(game):
 		return
 	st.station_call_t = 0.0
 	if stage < 6:
@@ -506,6 +512,8 @@ static func _key_prompt(game, st: Dictionary, rt: Dictionary, choice: String, us
 		return "%s KEY  •  DEAD  •  THE TRANSMITTER NEEDS A COIL AND A REED" % band
 	if not call_ready(st):
 		return "%s KEY  •  LISTEN TO THE RECEIVER FIRST" % band
+	if _speaking(game):
+		return "%s KEY  •  THE RELAY IS SPEAKING" % band
 	if use:
 		_complete(game, st, rt, choice)
 	if choice == "open":

@@ -296,6 +296,8 @@ static func interact(game, use := false) -> String:
 			return "THE REGISTER MAIN  •  ASH"
 		if _remaining(st).is_empty():
 			return "THE REGISTER MAIN  •  EVERY NAME IT CARRIES IS STILL IN IT"
+		if _speaking(game):
+			return "THE REGISTER MAIN  •  THE TUBES ARE STILL TALKING"
 		if use:
 			_burn_archive(game, st, rt)
 		return "[ E ] BLEED THE REGISTER MAIN INTO THE LUNG  (BURNS THE ARCHIVE OF NAMES · CANNOT BE UNDONE)"
@@ -317,12 +319,18 @@ static func interact(game, use := false) -> String:
 		if rem.is_empty():
 			if _cage_moving(rt):
 				return "THE LAST CAGE IS STILL RISING"
+			# Nobody is sealed in, or let out, in the middle of a sentence.
+			if _speaking(game):
+				return "THE OUTFALL GATE  •  THE TUBES ARE STILL TALKING"
 			if use:
 				_complete(game, st, rt, "")
 			return "[ E ] SEAL THE RELAY AND OPEN THE OUTFALL"
 		if int(st.line_charges) > 0:
 			return "THE OUTFALL GATE  •  THE LUNG STILL HOLDS PRESSURE"
 		if rem.size() == 1 and not _cage_moving(rt):
+			# Nobody is sealed in, or let out, in the middle of a sentence.
+			if _speaking(game):
+				return "THE OUTFALL GATE  •  THE TUBES ARE STILL TALKING"
 			var left: String = rem[0]
 			if use:
 				_complete(game, st, rt, left)
@@ -443,6 +451,11 @@ static func _say(game, speaker: String, line: String, seconds: float, color: Col
 	var n: Variant = game.get("narrative")
 	if n is Object and is_instance_valid(n) and (n as Object).has_method("say"):
 		(n as Object).call("say", speaker, line, seconds, color)
+
+
+static func _speaking(game) -> bool:
+	var n: Variant = game.get("narrative")
+	return n is Object and is_instance_valid(n) and (n as Object).has_method("is_speaking") and bool((n as Object).call("is_speaking"))
 
 
 static func _banner(game, text: String, color: Color) -> void:

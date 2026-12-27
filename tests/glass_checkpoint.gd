@@ -524,6 +524,7 @@ func _run() -> void:
 	_shoot(Clinic.LOCK_JUNCTION, Vector3.FORWARD * 3.0)
 	_check(bool(st.clinic_lock_cut), "assembled clinic lock splice failed")
 	_use_chapter(Clinic.LATHE_USE, "COPY")
+	_use_chapter(Clinic.LATHE_USE, "AGAIN")
 	_check(bool(st.clinic_done) and str(st.clinic_choice) == "copy", "assembled clinic copy not earned")
 	# Walk route in the real world: front door to the posts, stand to stand.
 	_check(_can_walk(Vector3(-36.0, 0.9, -17.0), Vector3(-33.0, 0.9, -14.0))

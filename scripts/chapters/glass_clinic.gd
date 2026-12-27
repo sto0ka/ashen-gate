@@ -118,6 +118,8 @@ const SQUARE_OUT := Vector3(-28.0, 0.0, -12.0)
 const ENTRY := Vector3(-24.0, 0.0, 0.0)
 
 const REACH := 1.25
+## Seconds a first press at the lathe stays meant.
+const LATHE_ARMED := 10.0
 const PICK_TIME := 2.2
 const KNOCK_GAP := 0.5
 const KNOCK_END := 1.3
@@ -938,9 +940,20 @@ static func _lathe_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> St
 		if str(st.clinic_choice) == "copy":
 			return "THE LATHE TICKS AS IT COOLS"
 		return "THE LATHE IS COLD"
+	# The price is said at the lathe. The second press pays it.
+	if float(rt.time) - float(rt.get("lathe_t", -INF)) > LATHE_ARMED:
+		if use:
+			rt.lathe_t = rt.time
+			var price := "Two hands with one name. The Wall's lenses will read them both, and some night one of them will be the wrong one."
+			if bool(rt.open_road):
+				price += " They check couriers twice now."
+			_caelen(game, rt, price, price, 5.5)
+			game._message("TWO SEALS, ONE NAME  •  THE WALL READS BOTH", 5.0)
+		return "[ E ] COPY BRANNOC'S SEAL INTO BLANK GLASS  •  HE WILL NEVER KNOW"
 	if use:
+		rt.lathe_t = -INF
 		_complete(game, st, rt, "copy")
-	return "[ E ] COPY BRANNOC'S SEAL INTO BLANK GLASS  •  HE WILL NEVER KNOW  •  CANNOT BE UNDONE"
+	return "[ E ] AGAIN TO CUT THE COPY  •  CANNOT BE UNDONE"
 
 
 static func _cradle_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:

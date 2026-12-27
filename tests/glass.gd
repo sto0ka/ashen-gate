@@ -91,6 +91,7 @@ func _run():
 	_walk(-52.4, -15.2)
 	_walk(-52.4, -21.1)
 	_use("COPY")
+	_use("AGAIN TO CUT")
 	assert(game._state().clinic_done)
 	_walk(-52.4, -15.2)
 	_walk(-55, -15.2)
