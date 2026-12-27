@@ -1685,7 +1685,7 @@ static func _build_chute(parent: Node3D, pos: Vector3, yaw: float, m: Dictionary
 	parent.add_child(chute)
 	L.box(chute, "chute_throat", Vector3(0.0, 2.2, 0.0), Vector3(2.4, 3.5, 1.3), m.dark, false)
 	L.box(chute, "chute_rim", Vector3(0.0, 0.45, 0.65), Vector3(2.6, 0.25, 0.35), m.brass, false)
-	L.box(chute, "chute_glow", Vector3(0.0, 2.2, 0.62), Vector3(1.8, 2.8, 0.1), m.ember, false)
+	L.box(chute, "chute_glow", Vector3(0.0, 2.2, 0.62), Vector3(1.8, 2.8, 0.1), L.furnace_mouth(Vector2(1.8, 2.8)), false)
 
 
 static func _sign(parent: Node3D, pos: Vector3, yaw: float, value: String, tint: Color, m: Dictionary) -> Label3D:

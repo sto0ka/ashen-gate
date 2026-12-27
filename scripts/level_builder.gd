@@ -4,6 +4,7 @@ extends RefCounted
 const Bells = preload("res://scripts/bells.gd")
 const LampCase = preload("res://scripts/lamp_case.gd")
 
+const Vessels = preload("res://scripts/vessels.gd")
 const LAYER_WORLD := 1
 const LAYER_ENEMY := 2
 const LAYER_PUSHABLE := 4
@@ -326,14 +327,20 @@ static func add_pushable_block(game, pos: Vector3, block_id: String, size: Vecto
 	game.pushable_blocks.append(body)
 	return body
 
+## An opening with a fire behind it, facing along Z.
+static func furnace_mouth(size: Vector2) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/furnace_mouth.gdshader")
+	mat.set_shader_parameter("size", size)
+	return mat
+
+
 static func add_alchemical_font(game, pos: Vector3) -> void:
 	var holder := Node3D.new()
 	holder.name = "alchemical_font"
 	holder.position = pos
 	game.level_root.add_child(holder)
-	cylinder(holder, "font_base", Vector3(0, 0.55, 0), 0.72, 1.1, game.mats.stone, true, 10)
-	cylinder(holder, "font_basin", Vector3(0, 1.15, 0), 0.88, 0.25, game.mats.brass, false, 12)
-	cylinder(holder, "font_liquid", Vector3(0, 1.24, 0), 0.72, 0.12, game.mats.mana, false, 12)
+	Vessels.dress_font(cylinder(holder, "font_base", Vector3(0, 0.55, 0), 0.72, 1.1, game.mats.stone, true, 10), game.mats)
 	game._light(pos + Vector3(0, 1.65, 0), Color("4cdce8"), 2.4, 6.5)
 	game.fonts.append(holder)
 
@@ -383,10 +390,7 @@ static func add_explosive_cask(game, pos: Vector3, cask_id: String) -> void:
 	if game.stone_physics_mat != null:
 		cask.physics_material_override = game.stone_physics_mat
 	game.level_root.add_child(cask)
-	cylinder(cask, "cask_body", Vector3.ZERO, 0.42, 1.05, game.mats.blood, false, 12)
-	cylinder(cask, "cask_band_top", Vector3(0, 0.34, 0), 0.45, 0.12, game.mats.iron, false, 12)
-	cylinder(cask, "cask_band_bot", Vector3(0, -0.34, 0), 0.45, 0.12, game.mats.iron, false, 12)
-	cylinder(cask, "cask_core", Vector3(0, 0.0, 0), 0.44, 0.24, game.mats.cinder, false, 12)
+	Vessels.dress_cask(cask, game.mats)
 	var col := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
 	shape.radius = 0.44

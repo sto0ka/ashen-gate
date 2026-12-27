@@ -803,7 +803,7 @@ static func _build_collector_chutes(game, root: Node3D, m: Dictionary, data: Dic
 
 		# Heavy riveted foundry chute housing & sloped iron discharge slide.
 		L.box(holder, "chute_throat", Vector3(0.0, 2.6, -0.15), Vector3(2.8, 3.6, 0.9), m.basalt, false)
-		L.box(holder, "chute_mouth_glow", Vector3(0.0, 1.8, 0.26), Vector3(2.1, 2.4, 0.14), data.mats.furnace_glow, false)
+		L.box(holder, "chute_mouth_glow", Vector3(0.0, 1.8, 0.26), Vector3(2.1, 2.4, 0.14), L.furnace_mouth(Vector2(2.1, 2.4)), false)
 		var slide := L.box(holder, "chute_slide", Vector3(0.0, 0.42, 0.85), Vector3(2.3, 0.18, 1.45), m.iron, false)
 		slide.rotation.x = 0.26
 		for sx: float in [-1.25, 1.25]:

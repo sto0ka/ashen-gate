@@ -174,8 +174,10 @@ static func _bell_landing(game, root: Node3D, st: Dictionary):
 		L.hanging_chain(root,Vector3(side*1.75,5.5,-54.8),Vector3(side*1.75,3.6,-54.8),.15,m.iron)
 		L.box(root,"jib",Vector3(side*3,5.7,-54),Vector3(.45,.43,2.4),m.iron,false)
 	L.box(root,"windlass",Vector3(0,5.7,-54.8),Vector3(6.55,.48,.5),m.brass,false)
+	var port := ShaderMaterial.new()
+	port.shader = preload("res://shaders/bell_port.gdshader")
 	L.cylinder(root,"bell_skirt",Vector3(0,.15,-55),2.56,1.9,m.copper,false,24)
-	L.cylinder(root,"bell_glass",Vector3(0,1.95,-55),2.38,1.7,lamp,false,24)
+	L.cylinder(root,"bell_glass",Vector3(0,1.95,-55),2.38,1.7,port,false,24)
 	L.cone(root,"bell_crown",Vector3(0,3.42,-55),2.62,.86,1.26,m.brass,24)
 	for i in 12:
 		var a := i*TAU/12
