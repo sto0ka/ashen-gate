@@ -139,6 +139,7 @@ var shortcut_door: StaticBody3D
 var pressure_plates: Array[Dictionary] = []
 var water_channels: Array[Dictionary] = []
 var pushable_blocks: Array[RigidBody3D] = []
+var loose_things := preload("res://scripts/loose_things.gd").new()
 var shootable_targets: Array[Node3D] = []
 var fonts: Array[Node3D] = []
 var portal_nodes: Array[Dictionary] = []
@@ -1833,6 +1834,7 @@ func _physics_process(delta: float) -> void:
 	_free_stuck_player()
 	if _check_abyss():
 		return
+	loose_things.watch_footing(player)
 	if not was_grounded and player.is_on_floor():
 		var impact_speed := maxf(_fall_peak_speed, absf(falling_speed))
 		_fall_peak_speed = 0.0
@@ -2432,6 +2434,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	preload("res://scripts/surfaces.gd").dress_boxes(level_root)
 	preload("res://scripts/signs.gd").dress(level_root, chapter_id)
 	preload("res://scripts/torch_mounts.gd").fit(level_root, mats)
+	loose_things.lay_drops(self)
 	preload("res://scripts/render_budget.gd").finish_chapter(level_root, chapter_id)
 	if is_instance_valid(render_pace):
 		render_pace.rest()
@@ -2461,6 +2464,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 func _reset_arrival_motion() -> void:
 	player.velocity = Vector3.ZERO
+	loose_things.forget_footing()
 	_fall_peak_speed = 0.0
 	_fall_grace_time = 1.2
 	dash_time = 0.0
@@ -3791,7 +3795,7 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 			enemy.queue_free()
 		else:
 			if kind in ["executioner", "ash_sentinel", "stalker"] and not (chapter_id == "ch10_breach" and enemy.global_position.y < Breach.DROP_KILL_Y):
-				_pickup(enemy.global_position + Vector3(0, 0.4, 0), "flask", "drop_" + enemy_id)
+				loose_things.drop(self, enemy.global_position + Vector3(0, 0.4, 0), "drop_" + enemy_id)
 			enemy.queue_free()
 			_message("FOE VANQUISHED", 1.0)
 
@@ -4267,6 +4271,7 @@ func _restore_game(data: Dictionary, notice: String) -> void:
 	triggered_volumes = data.get("triggered_volumes", {}).duplicate(true)
 
 	_load_chapter(str(data.get("chapter_id", "ch1_court")), false, false)
+	loose_things.put_back(self)
 	var pos: Array = data.get("pos", [])
 	var default_spawn: Vector3 = ChapterRegistry.get_chapter_meta(chapter_id).default_spawn
 	player.position = Vector3(float(pos[0]), float(pos[1]), float(pos[2])) if pos.size() == 3 else default_spawn

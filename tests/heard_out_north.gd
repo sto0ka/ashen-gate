@@ -194,7 +194,7 @@ func tide() -> void:
 	var rt := Nave.runtime(g)
 	st.cathedral_cradle = false
 	Nave._wake_drum(g, st, rt)
-	rt.erase("choice_from")
+	st.erase("pin_from")
 	g.narrative.tick(.1)
 	for offer in ["name", "roll"]:
 		check("HEAR THE CANTOR" in Nave._offer_prompt(g, st, rt, offer, true), offer + " waits for its price")

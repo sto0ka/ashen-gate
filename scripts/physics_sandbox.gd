@@ -156,6 +156,7 @@ static func step_moving_lift(lift: Dictionary, delta: float, speed: float = 0.14
 	lift.progress = progress
 	var start: Vector3 = lift.start
 	body.global_position = start.lerp(lift.end, progress)
+	body.set_meta(&"carries", not lift.completed)
 	return event
 
 

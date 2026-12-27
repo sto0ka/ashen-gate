@@ -679,6 +679,7 @@ static func _build_lift(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	var lift := AnimatableBody3D.new()
 	lift.name = "shortcut_lift"
+	lift.set_meta(&"carries", true)
 	lift.position = LIFT_POS + Vector3(0, -0.22, 0)
 	lift.sync_to_physics = true
 	lift.collision_layer = L.LAYER_WORLD

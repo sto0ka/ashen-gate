@@ -466,6 +466,7 @@ static func _build_galleries_and_shuttle(game, root: Node3D, m: Dictionary, mill
 
 	var shuttle := AnimatableBody3D.new()
 	shuttle.name = "mill_traverse_shuttle"
+	shuttle.set_meta(&"carries", true)
 	shuttle.position = Vector3(SHUTTLE_X, GALLERY_Y - 0.17, SHUTTLE_Z_MIN)
 	shuttle.sync_to_physics = true
 	shuttle.collision_layer = L.LAYER_WORLD

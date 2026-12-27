@@ -637,6 +637,7 @@ static func _build_south_furnace(game, root: Node3D, m: Dictionary, idx: Diction
 static func _build_moving_type_block(root: Node3D, node_name: String, pos: Vector3, glyph: String, m: Dictionary) -> AnimatableBody3D:
 	var body := AnimatableBody3D.new()
 	body.name = node_name
+	body.set_meta(&"carries", true)
 	body.position = pos
 	body.sync_to_physics = true
 	body.collision_layer = L.LAYER_WORLD

@@ -1236,6 +1236,7 @@ static func _watch_story(game, root: Node3D, st: Dictionary, director: Node) -> 
 		"wards": st.wards.duplicate(), "intro_wait": 0.0, "murmur_wait": 0.0,
 		"thunder_wait": 11.0, "pending": "", "toll": 0, "low_hp_line": false,
 		"chime_step": int(game.bell_sequence_step),
+		"fall_kept": bool(st.boss_dead) and bool(world.belfry_shaft_open),
 	}
 	var timer := Timer.new()
 	timer.name = "tower_story_sensors"
@@ -1307,6 +1308,10 @@ static func _watch_story(game, root: Node3D, st: Dictionary, director: Node) -> 
 			director.start_sequence(PREFIX + "belfry_awakens")
 		if st.boss_dead and not world.belfry_shaft_open:
 			director.start_sequence(PREFIX + "belfry_shaft")
+		# Once there is firm floor again, keep the win: nobody fights him twice.
+		if not sequence_state.fall_kept and st.boss_dead and world.belfry_shaft_open and game.player.is_on_floor():
+			sequence_state.fall_kept = true
+			game._on_checkpoint_reached("tower_shaft", "Belfry Shaft")
 		_watch_warden(game, root, st, director, sequence_state, timer.wait_time)
 	)
 	root.add_child(timer)

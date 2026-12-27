@@ -638,7 +638,8 @@ static func _wake_drum(game, st: Dictionary, rt: Dictionary) -> void:
 	if bool(st.cathedral_cradle):
 		return
 	st.cathedral_cradle = true
-	rt.choice_from = _player_pos(game)
+	var at := _player_pos(game)
+	st.pin_from = [at.x, at.z]
 	rt.choice_at = float(rt.time)
 	game._sound_at("gear_grind", DRUM, 0.7)
 	game._sound_at("key_turn", DRUM, 0.9)
@@ -650,14 +651,16 @@ static func _wake_drum(game, st: Dictionary, rt: Dictionary) -> void:
 	_sync(st, rt)
 
 
-static func _choice_armed(game, rt: Dictionary) -> bool:
-	if not rt.has("choice_from"):
+static func _choice_armed(game, st: Dictionary, rt: Dictionary) -> bool:
+	# Kept in the save, so a load cannot put the player one press from a choice.
+	var kept: Variant = st.get("pin_from")
+	if not kept is Array or (kept as Array).size() != 2:
 		return true
-	var from: Vector3 = rt.choice_from
+	var from := Vector3(float(kept[0]), 0.0, float(kept[1]))
 	var p := _player_pos(game)
 	if Vector2(p.x - from.x, p.z - from.z).length() >= CHOICE_STEP \
-			and float(rt.time) - float(rt.get("choice_at", 0.0)) >= CHOICE_DELAY:
-		rt.erase("choice_from")
+			and float(rt.time) - float(rt.get("choice_at", -1.0)) >= CHOICE_DELAY:
+		st.erase("pin_from")
 		return true
 	return false
 
@@ -671,7 +674,7 @@ static func _offer_prompt(game, st: Dictionary, rt: Dictionary, offer: String, u
 	var label := "THE NAME PLATE" if offer == "name" else "THE ROLL PLATE"
 	if not bool(st.cathedral_cradle):
 		return "%s  •  WAKE THE UNDERTOLL FIRST" % label
-	if not _choice_armed(game, rt):
+	if not _choice_armed(game, st, rt):
 		return "%s  •  STEP OFF, THEN CHOOSE" % label
 	if game.narrative.is_speaking():
 		return "%s  •  HEAR THE CANTOR OUT" % label

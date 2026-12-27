@@ -226,7 +226,7 @@ static func interact(game, use := false) -> String:
 		if use:
 			_read_roll(game, st)
 		return "[ E ] READ THE ROLL OF LEASES"
-	if bool(st.crown_open) and not bool(st.crown_done) and not _choice_armed(game, rt):
+	if bool(st.crown_open) and not bool(st.crown_done) and not _choice_armed(game, st, rt):
 		if _near(p, REMEMBER_USE, REACH) or _near(p, FORGIVE_USE, REACH) or _near(p, HOLD_USE, REACH) \
 				or _near(p, RELIQ_USE, REACH):
 			return "THE SEALS ARE SET  •  STEP TO A LECTERN OR THE CROWN TO CHOOSE"
@@ -633,14 +633,16 @@ const CHOICE_STEP := 0.45
 const CHOICE_DELAY := 0.35
 
 
-static func _choice_armed(game, rt: Dictionary) -> bool:
-	if not rt.has("choice_from"):
+static func _choice_armed(game, st: Dictionary, rt: Dictionary) -> bool:
+	# Kept in the save: a load puts the player back at the socket, one press from HOLD.
+	var kept: Variant = st.get("crown_from")
+	if not kept is Array or (kept as Array).size() != 2:
 		return true
-	var from: Vector3 = rt.choice_from
+	var from := Vector3(float(kept[0]), 0.0, float(kept[1]))
 	var p := _player_pos(game)
 	if Vector2(p.x - from.x, p.z - from.z).length() >= CHOICE_STEP \
-			and float(rt.time) - float(rt.get("choice_at", 0.0)) >= CHOICE_DELAY:
-		rt.erase("choice_from")
+			and float(rt.time) - float(rt.get("choice_at", -1.0)) >= CHOICE_DELAY:
+		st.erase("crown_from")
 		return true
 	return false
 
@@ -649,7 +651,8 @@ static func _open_reliquary(game, st: Dictionary, rt: Dictionary) -> void:
 	if bool(st.crown_open):
 		return
 	st.crown_open = true
-	rt.choice_from = _player_pos(game)
+	var at := _player_pos(game)
+	st.crown_from = [at.x, at.z]
 	rt.choice_at = float(rt.time)
 	game._sound_at("key_turn", RELIQ_USE, 1.0)
 	game._sound_at("choir_whisper", CROWN + Vector3.UP * 2.0, 0.9)

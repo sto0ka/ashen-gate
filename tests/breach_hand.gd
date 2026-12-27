@@ -120,7 +120,11 @@ func _run():
 	game._use()
 	_check(game._state().gate_flooded, "dropped gate")
 	await _reload(true)
+	# The checkpoint is written as the gate starts to drop: it finishes after the load.
+	for i in 100:
+		Breach._update_portcullis(game, game._state(), DT)
 	_check(game._state().portcullis_settled and _man() != null, "gate checkpoint keeps him fighting")
+	var crowd: int = game.enemies.size()
 	# Earn it against the live AI, even while others are attacking.
 	_place(EAST, 0, -.9)
 	for i in 110:
@@ -135,10 +139,10 @@ func _run():
 		quit(1)
 		return
 	var st: Dictionary = game._state()
-	_check(not st.dead.has(Hand.ID) and game.enemies.size() == 9, "no kill or combat actor")
+	_check(not st.dead.has(Hand.ID) and game.enemies.size() == crowd - 1, "no kill or combat actor")
 	var at: Vector3 = game.level_root.get_meta(Hand.META).man.position
 	await _reload()
-	_check(_man() == null and game.enemies.size() == 9, "no return to the fight on load")
+	_check(_man() == null and game.enemies.size() == crowd - 1, "no return to the fight on load")
 	_check(game.level_root.get_meta(Hand.META).man.position.is_equal_approx(at), "same bowed pose in same place")
 	_place(Vector3(0, .05, 13))
 	_step(1)

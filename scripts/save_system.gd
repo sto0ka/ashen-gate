@@ -130,6 +130,11 @@ static func serialize_game(game: Object) -> Dictionary:
 				states[chapter_key] = state.duplicate(true)
 
 	var pos := player.position
+	var loose: Variant = game.get("loose_things")
+	if loose is Object and loose.has_method("safe_spot"):
+		pos = loose.safe_spot(player)
+		if states.has(str(chapter)):
+			loose.note_blocks(game, states[str(chapter)])
 	var data := {
 		"schema_version": SCHEMA_VERSION,
 		"chapter_id": str(chapter),

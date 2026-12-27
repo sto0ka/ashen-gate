@@ -257,6 +257,14 @@ static func _normalize_state(st: Dictionary) -> void:
 		st.has_lever = true
 	if bool(st.torin_hollowed):
 		st.torin_stage = 4
+	if bool(st.fractured) and not bool(st.coldopen_done) and not bool(st.gatehouse_open) and str(st.get("ware_outcome", "unseen")) == "unseen":
+		# Saved while the bar was still down: play the meeting again, so the guard
+		# outside still gets his answer.
+		st.fractured = false
+		for s: String in ["gatehouse_meeting", "gatehouse_fracture"]:
+			(world.completed_sequences as Dictionary).erase(SEQ + s)
+		for id: String in COLDOPEN_IDS:
+			(st.dead as Array).erase(id)
 	var progressed := bool(st.gatehouse_open) or bool(st.has_lever) or bool(st.cistern_raised) \
 		or bool(st.lever_inserted) or int(st.siege_stage) > 0 or bool(st.fractured)
 	if progressed:

@@ -614,6 +614,7 @@ static func _build_moving_machinery(game, root: Node3D, m: Dictionary, refs: Dic
 	# Moving Freight Carrier (AnimatableBody3D, deck top flush at y = MID_Y = 3.2)
 	var carrier := AnimatableBody3D.new()
 	carrier.name = "pneumatic_freight_carrier"
+	carrier.set_meta(&"carries", true)
 	carrier.position = Vector3(CARRIER_X_MIN, MID_Y - CARRIER_DECK_H * 0.5, CARRIER_Z)
 	carrier.sync_to_physics = true
 	carrier.collision_layer = L.LAYER_WORLD
@@ -646,6 +647,7 @@ static func _build_moving_machinery(game, root: Node3D, m: Dictionary, refs: Dic
 	# 2. West Vertical Pneumatic Piston Lift (AnimatableBody3D, x = -15.5, z = -33.6, y = 3.2 <-> 6.2)
 	var w_lift := AnimatableBody3D.new()
 	w_lift.name = "west_piston_lift"
+	w_lift.set_meta(&"carries", true)
 	w_lift.position = Vector3(WEST_LIFT_POS.x, MID_Y - 0.22, WEST_LIFT_POS.z)
 	w_lift.sync_to_physics = true
 	w_lift.collision_layer = L.LAYER_WORLD

@@ -84,9 +84,6 @@ static func build(game, st: Dictionary) -> void:
 	else:
 		st.capstone_dropped = false
 		st["capstone_settled"] = false
-	if bool(st.get("gate_flooded", false)):
-		st["portcullis_settled"] = true
-
 	var marker := Marker3D.new()
 	root.add_child(marker)
 	marker.position = ARRIVAL
@@ -264,7 +261,8 @@ static func _build_sable_gate(game, root: Node3D, m: Dictionary, st: Dictionary)
 
 	# Portcullis: hangs cleanly below the arch lintel (y = 5.0), crushes enemies
 	# on descent, and shears open a solid-framed central breach when settled.
-	var port_settled: bool = bool(st.get("portcullis_settled", false)) or bool(st.get("gate_flooded", false))
+	# Saved in the middle of its fall, it hangs again and finishes the drop.
+	var port_settled := bool(st.get("portcullis_settled", false))
 	var port := _build_portcullis(root, m, port_settled)
 	port.set_meta("breach_portcullis", true)
 	port.set_meta("settled", port_settled)
