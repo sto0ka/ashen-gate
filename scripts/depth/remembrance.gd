@@ -36,6 +36,7 @@ const FACTS := {
 	"verdict": ["ch15_watch", "verdict_choice", ["witness", "seal"]],
 	"signal": ["ch16_expedition", "signal_choice", ["road", "walk"]],
 	"briars": ["ch17_briars", "briars_choice", ["wear", "plant"]],
+	"fourth": ["ch18_isle", "fourth", ["help", "alone", "first"]],
 	"isle": ["ch18_isle", "isle_choice", ["mend", "share"]],
 }
 

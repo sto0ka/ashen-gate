@@ -283,7 +283,7 @@ static func _pose(game,st: Dictionary,rt: Dictionary,delta: float):
 	var choice := str(st.get("isle_choice",""))
 	var reed: bool = st.get("village_done",false)
 	for i in rt.knots.size():
-		rt.knots[i].visible = not reed
+		rt.knots[i].visible = not reed and not st.get("village_crew",false)
 	rt.splice.rotation.z = .25*sin(rt.time*1.7) if not st.get("isle_done",false) else 0.
 	rt.halves.visible = witness and choice==""
 	if choice=="mend":
@@ -340,11 +340,14 @@ static func step(game,st: Dictionary,delta: float):
 	if done and flat.distance_to(GATE)<9. and _once(rt,"keeper_call"):
 		_say(game,"THE FERRY-KEEPER","Wind's turned! You can hear me from up there, can't you? First time in years!",KEEPER_COL)
 	if flat.distance_to(KEEPER)<6.:
-		if done:
+		if st.get("fourth","") in ["help","alone"] and not st.get("fourth_keeper",false) and game.hp>0:
+			st.fourth_keeper = true
+			_say(game,"THE FERRY-KEEPER","She brought them home. Wouldn't let me undo a single knot. Had to do it herself.",KEEPER_COL)
+		elif done:
 			if _once(rt,"keeper_after"):
 				_say(game,"THE FERRY-KEEPER","Boat's ready when you are. Wind's behind us for once.",KEEPER_COL)
-		elif st.get("village_done",false):
-			if _once(rt,"keeper_crew"):
+		elif st.get("village_done",false) or st.get("village_crew",false):
+			if not st.get("fourth","") in ["help","alone"] and _once(rt,"keeper_crew"):
 				_say(game,"THE FERRY-KEEPER","My crew's home, smelling of tar and fish-house. I owe you a crossing.",KEEPER_COL)
 		elif _once(rt,"keeper_first"):
 			var line := "Mind the wind. It takes hats and words. My crew's at Reed House, or they were."
@@ -496,8 +499,13 @@ static func _hesk_line(game,choice: String) -> String:
 
 
 static func _keeper_text(game,st: Dictionary) -> String:
-	var text := "The ferry-keeper splices rope on an upturned skiff and doesn't stop while they talk. Four crew knots hang on the lantern pole, one for each sailor who went ashore at Reed House in the last blow and hasn't come back. They say the island has quarrelled over that sword since before they were born: the fishers say the smith's girl broke it, the smiths say the fisher's boy did. \"It was both of them,\" they say. \"Takes two hands to break a thing that was made for two.\" They say the woman in the ring will fight anyone who watches her hands. \"My mother looked at the ground,\" they say. \"She got a cup of tea.\""
-	if st.get("village_done",false):
+	var text := "The ferry-keeper splices rope on an upturned skiff and doesn't stop while they talk. "
+	if not st.get("village_done",false) and not st.get("village_crew",false):
+		text += "Four crew knots hang on the lantern pole, one for each sailor who went ashore at Reed House in the last blow and hasn't come back. "
+	else:
+		text += "The lantern pole is bare. The crew are home. "
+	text += "They say the island has quarrelled over that sword since before they were born: the fishers say the smith's girl broke it, the smiths say the fisher's boy did. \"It was both of them,\" they say. \"Takes two hands to break a thing that was made for two.\" They say the woman in the ring will fight anyone who watches her hands. \"My mother looked at the ground,\" they say. \"She got a cup of tea.\""
+	if (st.get("village_done",false) or st.get("village_crew",false)) and not st.get("fourth","") in ["help","alone"]:
 		text += " The knots are gone from the pole. \"Undid them myself,\" they say. \"Felt good.\""
 	match _crown(game):
 		"wear":
@@ -508,7 +516,7 @@ static func _keeper_text(game,st: Dictionary) -> String:
 		text += " I can't answer them. They seem to find that restful."
 	match _hesk(game):
 		Hesk.PUBLIC:
-			text += " When I say the name Pip Hesk, out of nowhere, they repeat it once, carefully, the way you learn a new knot."
+			text += " I write Pip Hesk on the boards. They read it back to me." if _mute(game) else " When I say the name Pip Hesk, out of nowhere, they repeat it once, carefully, the way you learn a new knot."
 		Hesk.PRIVATE:
 			text += " There's a name I nearly say to them. I don't."
 	return text

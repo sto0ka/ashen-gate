@@ -101,6 +101,13 @@ static func book(game) -> Array[Dictionary]:
 			add.call("eda", "EDA", "Home by wagon. They copied the lines off her hands before breakfast.")
 		"walk":
 			add.call("eda", "EDA", "South. Just south.")
+	match fact.call("fourth"):
+		"help":
+			add.call("fishwife", "THE SAILOR", "I hauled up a sail. She got her crew out. There's a nick in the hook where the bolt sat.")
+		"alone":
+			add.call("fishwife", "THE SAILOR", "She went back alone for her crew. Brought them all home and the hook with a bend in it.")
+		"first":
+			add.call("fishwife", "THE SAILOR", "I got to the bolt before she did. She was still carrying the hook at the pier.")
 	match fact.call("isle"):
 		"mend":
 			add.call("last_witness", "THE LAST WITNESS", "She kept the stone. I've got the sword. It only fits one hand.")

@@ -23,6 +23,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 
+const Fourth = preload("res://scripts/chapters/isle_fourth.gd")
 const CHAPTER := "ch18_isle"
 const META_KEY := &"isle_village"
 
@@ -104,6 +105,7 @@ static func default_state() -> Dictionary:
 	return {
 		"gust": 0.0,
 		"village_done": false,
+		"fourth": "", "fourth_pull": 0.0, "fourth_elder": false, "fourth_keeper": false, "fourth_pier": false,
 		"village_seen": false,
 		"village_crew": false,
 		"village_rope": false,
@@ -146,6 +148,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_secret(holder, rt)
 	_build_props(game, holder, rt)
 	_build_enemies(game, st)
+	Fourth.build(rt, st)
 	_sync(st, rt)
 
 
@@ -162,6 +165,11 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	if _inside(p):
 		if not bool(st.village_seen):
 			_enter(game, st, rt)
+	if Fourth.ready(game, st, rt, _windy(st), dt):
+		_free_crew(game, st, rt)
+	if st.fourth in ["help", "alone"] and not st.fourth_elder and _near(p, ELDER, 3.5) and game.hp > 0:
+		st.fourth_elder = true
+		_say(game, "THE VILLAGE ELDER", "She got them out with that hook. Borrowed it off me. Said she'd be five minutes.", 4.5, GOLD)
 	_step_guards(game, st, rt, dt)
 	_animate(st, rt, dt)
 
@@ -177,7 +185,7 @@ static func interact(game, use := false) -> String:
 	_defaults(st)
 	var p := _player_pos(game)
 	if not _inside(p, 1.0):
-		return ""
+		return Fourth.interact(game, st, rt, p, use, _windy(st))
 	if _near(p, BLADE, 2.4):
 		return _blade_prompt(game, st, rt, use)
 	if not bool(st.village_crew) and _near(p, CAGE, 2.4):
@@ -190,7 +198,7 @@ static func interact(game, use := false) -> String:
 		return _elder_prompt(game, st, rt, use)
 	if not bool(st.village_crew) and _near(p, DOOR, 1.6):
 		return "THE REED HOUSE DOOR IS BARRED"
-	return ""
+	return Fourth.interact(game, st, rt, p, use, _windy(st))
 
 
 static func guide(st: Dictionary) -> Dictionary:
@@ -364,10 +372,19 @@ static func _free_crew(game, st: Dictionary, rt: Dictionary) -> void:
 	if bool(st.village_crew):
 		return
 	st.village_crew = true
+	if st.fourth in ["met", "haul", "solo"]:
+		game.narrative.cancel_group(Fourth.PLAN)
+		st.fourth = "first"
+	Fourth.sync(st, rt)
 	_sync(st, rt)
 	game._sound_at("iron_release", CAGE + Vector3.UP, 1.0)
 	_banner(game, "THE FERRY CREW IS FREE", GOLD)
 	var body := "The cage gate groans open and the ferry crew spill out, rubbing their wrists. They say the Reed House blade-half is locked by a catch in the floor that only a free crew would think to twist. The door is unbarred now."
+	if st.fourth in ["help", "alone"]:
+		body = "They lifted the gate an inch. She drew the bolt with the crook of her boat hook. The ferryman showed me how to twist the catch under the Reed House blade."
+		game._story_event("village_crew", "THE FERRY CREW", body, "THE FERRY CREW  •  FREED")
+		_say(game, "THE FERRYMAN", "She got us out. Bent the hook doing it. Give the blade a twist and it'll come free too.", 5, GOLD)
+		return
 	game._story_event("village_crew", "THE FERRY CREW", body, "THE FERRY CREW  •  FREED")
 	_say(game, "THE FERRYMAN", "The Reed House door — lift the bar and the half-blade is yours. The watch won't thank you.", 4.5, GOLD)
 
@@ -439,6 +456,9 @@ static func _step_guards(game, st: Dictionary, rt: Dictionary, dt: float) -> voi
 	var spotted := false
 	for g in _guards(game):
 		if not is_instance_valid(g):
+			continue
+		if st.fourth == "haul" and g.get_meta("id", "") == "village_guard_d" and g.position.distance_to(Vector3(-30, 0, 39.8)) < 4:
+			g.set_meta("dormant", true)
 			continue
 		if bool(st.village_alarm):
 			g.set_meta("dormant", false)
@@ -737,11 +757,14 @@ static func _build_cage(holder: Node3D, rt: Dictionary) -> void:
 		var a := TAU * float(i) / 6.0
 		L.cylinder(holder, "village_cage_bar", p + Vector3(cos(a) * 1.8, 1.3, sin(a) * 1.6), 0.05, 2.6, m.iron, false, 6)
 	var gate := L.box(holder, "village_cage_gate", CAGE + Vector3(0, 1.3, 0), Vector3(3.0, 2.6, 0.3), m.iron)
+	# Keep the gate's collision, but let the crew be counted through it.
+	(gate.get_child(0) as MeshInstance3D).mesh = L._railing(Vector3(3, 2.6, .11))
+	rt.bolt = L.box(gate, "bolt", Vector3(1.2, -.26, -.17), Vector3(.9, .08, .09), m.brass, false)
 	rt.cage_gate = gate
 	rt.crew = []
 	for i in 3:
 		rt.crew.append(_villager(holder, p + Vector3(-0.9 + i * 0.9, 0, 0.2), i, m))
-	_label(holder, CAGE + Vector3(0, 2.9, 0), 0.0, "THE FERRY CREW", GOLD, 26)
+	_label(holder, CAGE + Vector3(0, 2.9, 0), PI, "THE FERRY CREW", GOLD, 26)
 
 
 static func _build_scaffold(holder: Node3D, rt: Dictionary) -> void:
@@ -789,6 +812,9 @@ static func _build_reeds(holder: Node3D, rt: Dictionary) -> void:
 					var h := rng.randf_range(2.2, 3.2)
 					# Leaves spread a metre, so the outer rows stand clear of the walls.
 					var foot := Vector3(clampf(pos.x, X_MIN + 1.6, X_MAX - 1.1), 0, clampf(pos.z, Z_MIN + 1.6, Z_MAX - 1.6))
+					# Trampled reeds along the sightline from the sail line to the bolt.
+					if foot.z > 40 and foot.x > -32.3 and foot.x < -24.6:
+						h *= .14
 					var plot := Vector2i(floori(foot.x / 7.0), floori(foot.z / 7.0))
 					if not plots.has(plot):
 						plots[plot] = []

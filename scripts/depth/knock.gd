@@ -26,6 +26,7 @@ const WORDS := {
 ## Where somebody is behind it. `at` is the middle of the thing knocked on,
 ## `half` how far around it still counts. A row of doors repeats every `step`.
 const SPOTS := [
+	{"id": "skiff", "chapter": "ch18_isle", "at": preload("res://scripts/chapters/isle_fourth.gd").SKIFF + Vector3.UP * .73, "half": Vector3(1.46, .25, .59), "kind": "wood"},
 	{"id": "vessel", "chapter": "ch3_kiln", "at": Vector3(-8.2, 7.0, 21.5), "half": Vector3(1.0, 1.1, 1.5), "kind": "stone"},
 	{"id": "bond", "chapter": "ch4_hollow", "at": Vector3(-48.5, 0.5, 14.4), "half": Vector3(0.95, 0.8, 0.95), "kind": "wood"},
 	{"id": "low_door", "chapter": "ch8_reach", "at": Vector3(-17.0, 0.62, 21.12), "half": Vector3(0.75, 0.8, 0.4), "kind": "wood"},
@@ -197,6 +198,8 @@ static func _in(p: Vector3, at: Vector3, half: Vector3) -> bool:
 static func _answer(game, rt: Dictionary, spot: Dictionary, count: int, pattern: String) -> void:
 	var at: Vector3 = rt.at
 	match str(spot.id):
+		"skiff":
+			preload("res://scripts/chapters/isle_fourth.gd").meet(game)
 		"vessel":
 			# The same count, late and slow.
 			_knocks(rt, at, "stone", 2.6, _even(mini(count, 5), 1.1), "FROM INSIDE THE VESSEL")
