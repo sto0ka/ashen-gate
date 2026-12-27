@@ -565,6 +565,12 @@ func _debris_piece(pos: Vector3, size: Vector3, material: Material, impulse: Vec
 	mesh.size = size
 	mesh_instance.mesh = mesh
 	mesh_instance.material_override = material
+	# Boards and iron break square. Clay and burning wood do not.
+	if material == mats.clay or material == mats.cinder:
+		mesh_instance.mesh = Visuals.remains_mesh("coal", rng.randi() % 3)
+		mesh_instance.scale = size * 1.25
+		if material == mats.cinder:
+			mesh_instance.material_override = Visuals.remains_material("coal")
 	piece.add_child(mesh_instance)
 	var collider := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -3585,10 +3591,11 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 			story_director.start_sequence("ch3_kiln/colossus_overdrive")
 
 	_sound_at("hit", enemy.global_position)
-	var spark := LevelBuilder.cylinder(level_root, "impact", enemy.global_position + Vector3(0, 1.3, 0), 0.25, 0.4, mats.ember, false, 5)
-	var spark_tween := create_tween().bind_node(spark)
-	spark_tween.tween_property(spark, "scale", Vector3.ZERO, 0.22)
-	spark_tween.tween_callback(spark.queue_free)
+	var struck := enemy.global_position + Vector3(0, 1.3, 0)
+	var back := struck.direction_to(camera.global_position)
+	struck += back * .3
+	Visuals.spawn_impact_light(level_root, struck, Color("ffb066"), 1.6, 3.2, 0.12)
+	Visuals.spawn_dust_burst(level_root, struck, back + Vector3.UP * .4, "sparks", rng.randi())
 	enemy.scale = Vector3.ONE * 1.08
 	create_tween().bind_node(enemy).tween_property(enemy, "scale", Vector3.ONE, 0.16)
 

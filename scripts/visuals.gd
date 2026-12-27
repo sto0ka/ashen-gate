@@ -191,37 +191,146 @@ static func spawn_decal(parent: Node3D, pos: Vector3, kind: String = "blood", sc
 	tw.tween_property(d, "modulate:a", 0.0, 2.0)
 	tw.tween_callback(d.queue_free)
 
-# Prodeus-style chunky physical gibs bursting on heavy kills / frozen shatters!
+const REMAINS := {
+	"blood": ["bone", "cloth", "cloth", "flesh"],
+	"scorch": ["coal"],
+	"frost": ["ice"],
+}
+static var _remains := {}
+
+
+## What is left of somebody who falls: splinters of bone and torn cloth, coal
+## from the kiln's own, ice from the frozen.
 static func spawn_gibs(parent: Node3D, pos: Vector3, dir: Vector3, mat: Material, rng: RandomNumberGenerator, count: int = 8, decal_kind: String = "blood") -> void:
 	spawn_decal(parent, Vector3(pos.x, pos.y - 0.6, pos.z), decal_kind, rng.randf_range(1.7, 2.6))
+	spawn_dust_burst(parent, pos + Vector3.UP * .35, dir + Vector3.UP * .7, {"frost": "ice", "scorch": "slag"}.get(decal_kind, "blood"), rng.randi())
+	if decal_kind != "frost":
+		spawn_dust_burst(parent, pos + Vector3.UP * .1, Vector3.UP, "ash", rng.randi())
+	var kinds: Array = REMAINS.get(decal_kind, REMAINS.blood)
 	for i in count:
+		var kind: String = kinds[i % kinds.size()]
 		var g := RigidBody3D.new()
 		g.name = "gib"
 		g.position = pos + Vector3(rng.randf_range(-0.35, 0.35), rng.randf_range(0.2, 1.1), rng.randf_range(-0.35, 0.35))
 		g.mass = 0.25
-		g.linear_damp = 0.5
+		g.linear_damp = 1.6 if kind == "cloth" else 0.5
 		g.angular_damp = 0.8
 		g.collision_layer = 16
 		g.collision_mask = 1
 		parent.add_child(g)
-		var sz := Vector3(rng.randf_range(0.14, 0.28), rng.randf_range(0.12, 0.24), rng.randf_range(0.14, 0.28))
+		var sz := remains_size(kind) * rng.randf_range(0.7, 1.35)
 		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = sz
-		mi.mesh = bm
-		mi.material_override = mat
+		mi.mesh = remains_mesh(kind, i % 3)
+		mi.scale = sz
+		mi.material_override = mat if kind == "ice" else remains_material(kind)
 		g.add_child(mi)
 		var col := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
-		bs.size = sz
+		bs.size = sz.max(Vector3.ONE * .04)
 		col.shape = bs
 		g.add_child(col)
-		var impulse := (dir * rng.randf_range(3.5, 8.5)) + Vector3(rng.randf_range(-3.5, 3.5), rng.randf_range(2.5, 6.2), rng.randf_range(-3.5, 3.5))
-		g.apply_central_impulse(impulse)
-		g.apply_torque_impulse(Vector3(rng.randf_range(-4, 4), rng.randf_range(-4, 4), rng.randf_range(-4, 4)))
+		g.rotation = Vector3(rng.randf_range(-PI, PI), rng.randf_range(-PI, PI), 0)
+		g.linear_velocity = dir * rng.randf_range(1.2, 4.6) + Vector3(rng.randf_range(-2.4, 2.4), rng.randf_range(1.4, 4.2), rng.randf_range(-2.4, 2.4))
+		g.angular_velocity = Vector3(rng.randf_range(-9, 9), rng.randf_range(-9, 9), rng.randf_range(-9, 9))
 		var tw := parent.create_tween().bind_node(g)
-		tw.tween_interval(7.5)
+		tw.tween_interval(6.6)
+		tw.tween_property(mi, "scale", sz * .02, 0.9)
 		tw.tween_callback(g.queue_free)
+
+
+static func remains_size(kind: String) -> Vector3:
+	match kind:
+		"bone": return Vector3(.05, .24, .05)
+		"cloth": return Vector3(.2, .3, .09)
+		"flesh": return Vector3(.12, .1, .13)
+		"ice": return Vector3(.13, .24, .11)
+	return Vector3(.17, .14, .16)
+
+
+static func remains_material(kind: String) -> Material:
+	if _remains.has(kind):
+		return _remains[kind]
+	var m := StandardMaterial3D.new()
+	match kind:
+		"bone":
+			m.albedo_color = Color("a89a7c")
+			m.roughness = .7
+		"cloth":
+			m.albedo_color = Color("3d342f")
+			m.roughness = 1.0
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"flesh":
+			m.albedo_color = Color("3a110e")
+			m.roughness = .38
+		_:
+			m.albedo_color = Color("221b18")
+			m.roughness = .9
+			m.emission_enabled = true
+			m.emission = Color("ff5a1c")
+			m.emission_energy_multiplier = .12
+	_remains[kind] = m
+	return m
+
+
+## Unit-sized, cached, three of each. Flat faces, no two sides alike.
+static func remains_mesh(kind: String, variant: int) -> Mesh:
+	var key := "%s%d" % [kind, variant]
+	if _remains.has(key):
+		return _remains[key]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	if kind == "cloth":
+		# A rag: a curled strip with a torn hem.
+		const N := 5
+		var at := func(x: int, y: int) -> Vector3:
+			var u := x / float(N - 1) - .5
+			var v := y / float(N - 1) - .5
+			var wave := sin(u * 5.0 + v * 4.0 + variant * 2.1)
+			var narrow := 1.0 - .45 * maxf(v, 0.0)
+			return Vector3(u * narrow, v, wave * .5)
+		var hem := []
+		for x in N:
+			hem.append(rng.randf_range(-.02, .34))
+		for x in N - 1:
+			for y in N - 1:
+				var a: Vector3 = at.call(x, y)
+				var b: Vector3 = at.call(x + 1, y)
+				var c: Vector3 = at.call(x + 1, y + 1)
+				var d: Vector3 = at.call(x, y + 1)
+				if y == N - 2:
+					c.y += float(hem[x + 1])
+					d.y += float(hem[x])
+				for p: Vector3 in [a, b, c, a, c, d]:
+					st.add_vertex(p)
+	else:
+		# Rings of uneven points between two off-centre tips.
+		var sides: int = 5 if kind in ["bone", "ice"] else 6
+		var rings: Array = [[-.3, .8], [.12, 1.0], [.34, .62]] if kind != "bone" else [[-.36, .95], [.1, .55], [.3, .5]]
+		var points := []
+		for r: Array in rings:
+			var ring := []
+			for i in sides:
+				var a := TAU * i / sides + rng.randf_range(-.22, .22)
+				var w := .5 * float(r[1]) * rng.randf_range(.66, 1.0)
+				ring.append(Vector3(cos(a) * w, float(r[0]) + rng.randf_range(-.07, .07), sin(a) * w))
+			points.append(ring)
+		var low := Vector3(rng.randf_range(-.12, .12), -.5, rng.randf_range(-.12, .12))
+		var high := Vector3(rng.randf_range(-.2, .2), .5, rng.randf_range(-.2, .2))
+		for i in sides:
+			var n := (i + 1) % sides
+			for p: Vector3 in [low, points[0][i], points[0][n], high, points[2][n], points[2][i]]:
+				st.add_vertex(p)
+			for k in 2:
+				for p: Vector3 in [points[k][i], points[k + 1][i], points[k + 1][n], points[k][i], points[k + 1][n], points[k][n]]:
+					st.add_vertex(p)
+	st.generate_normals()
+	var mesh := st.commit()
+	_remains[key] = mesh
+	return mesh
+
 
 static func spawn_ambient_particles(parent: Node3D, kind: String, center: Vector3, extents: Vector3, amount: int = 140) -> GPUParticles3D:
 	var fx := _fx_settings()
@@ -798,7 +907,7 @@ static func spawn_dust_burst(parent: Node3D, world_pos: Vector3, direction: Vect
 	grow_tex.curve = grow
 	pm.scale_curve = grow_tex
 	if spec.streak:
-		pm.particle_flag_align_y = true
+		p.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	p.process_material = pm
 
 	var quad := QuadMesh.new()
@@ -811,9 +920,8 @@ static func spawn_dust_burst(parent: Node3D, world_pos: Vector3, direction: Vect
 		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 		mat.vertex_color_use_as_albedo = true
 		mat.albedo_texture = _shard_texture() if spec.shard else _soft_dot_texture()
-		mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y if spec.streak else BaseMaterial3D.BILLBOARD_PARTICLES
-		if spec.streak:
-			mat.billboard_keep_scale = true
+		# A streak is turned along its flight by the emitter itself.
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED if spec.streak else BaseMaterial3D.BILLBOARD_PARTICLES
 		if spec.hot:
 			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 			mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
