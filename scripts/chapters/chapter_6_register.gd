@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Controls = preload("res://scripts/controls.gd")
+
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 const Garden = preload("res://scripts/chapters/register_garden.gd")
@@ -289,7 +291,7 @@ static func fire(game):
 
 
 static func key_name(game) -> String:
-	return OS.get_keycode_string(int(game.settings.get("last_word", KEY_5)))
+	return Controls.key_label(game.settings, "word")
 
 
 static func status(game, st: Dictionary) -> String:

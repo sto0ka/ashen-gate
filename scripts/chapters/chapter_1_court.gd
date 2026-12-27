@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Controls = preload("res://scripts/controls.gd")
+
 ## Chapter I — THE SUNKEN COURT ("The Night the Bell Cracked").
 ##
 ## A Hexen mini-hub (Gatehouse • Cloister • West Cistern • East Ossuary • Court
@@ -2714,7 +2716,7 @@ static func _tick_winch(game, st: Dictionary, ctx: Dictionary, delta: float) -> 
 		return
 	var wp := (winch as Node3D).global_position
 	var flat := Vector2(p.global_position.x - wp.x, p.global_position.z - wp.z).length()
-	if flat < 2.4 and p.global_position.z < 17.4 and Input.is_key_pressed(KEY_E):
+	if flat < 2.4 and p.global_position.z < 17.4 and Controls.is_held(game.settings, "use"):
 		ctx.winch_hold = float(ctx.winch_hold) + delta
 		if float(ctx.winch_hold) >= 0.6:
 			st.drain_grate_open = true

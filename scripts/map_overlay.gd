@@ -1,5 +1,7 @@
 extends Control
 
+const Controls = preload("res://scripts/controls.gd")
+
 const Survey = preload("res://scripts/survey.gd")
 const PIN := Color("edaaec")
 const Saves = preload("res://scripts/save_system.gd")
@@ -106,7 +108,7 @@ func _draw() -> void:
 	_draw_landmarks(bounds, area, chapter_id, state)
 	_draw_pin(bounds, area, state)
 	_draw_markers(bounds, area, chapter_id, state)
-	_print("TAB CLOSE   •   CYAN ARROW YOU   •   GOLD RING OBJECTIVE   •   GOLD ARCH / SHAFT EXIT (DIM = LOCKED)   •   VIOLET WARD",
+	_print("%s CLOSE   •   CYAN ARROW YOU   •   GOLD RING OBJECTIVE   •   GOLD ARCH / SHAFT EXIT (DIM = LOCKED)   •   VIOLET WARD" % Controls.key_label(game.settings, "map"),
 		Vector2(26, size.y - 34), size.x - 52, 13, Color("c2beb3"))
 	_print("TEAL FONT   •   CYAN SERAPHINA   •   AMBER TORIN   •   BRONZE MALCOR   •   ROSE EVERYONE ELSE   •   RED GREAT ENEMY",
 		Vector2(26, size.y - 16), size.x - 52, 13, Color("c2beb3"))

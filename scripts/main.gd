@@ -44,10 +44,11 @@ const Hollow = preload("res://scripts/chapters/chapter_4_hollow.gd")
 const ChapterKiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
 const PauseMenu = preload("res://scripts/ui_menu.gd")
 const SaveSystem = preload("res://scripts/save_system.gd")
+const Controls = preload("res://scripts/controls.gd")
 
 const GRAVITY := 18.0
-## Keys that still work while the journal or map is open.
-const OVERLAY_KEYS := [KEY_TAB, KEY_J, KEY_L, KEY_LEFT, KEY_RIGHT, KEY_R, KEY_F5, KEY_F9]
+## Actions that still work while the journal or map is open.
+const OVERLAY_ACTIONS := ["map", "journal", "journal_ledger", "page_prev", "page_next", "reload", "quicksave", "quickload"]
 const FATAL_FALL_SPEED := 26.5
 ## Chapters whose open ground is grass, marl, reeds or living floor.
 const SOFT_GROUND := ["ch8_reach", "ch14_flesh", "ch16_expedition", "ch17_briars", "ch18_isle"]
@@ -117,6 +118,7 @@ var offhand_cooldown := 0.0
 var flash := 0.0
 var flash_color := Color(0.75, 0.1, 0.05)
 var message_time := 0.0
+var message_raw := ""
 var elapsed := 0.0
 var pitch := 0.0
 var gate_open := false
@@ -254,6 +256,8 @@ var spell_glow_texture: ImageTexture
 
 func _ready() -> void:
 	rng.seed = 91475
+	Controls.reset_state()
+	Controls.ensure_pad_actions()
 	title_font = load("res://fonts/Cinzel.ttf")
 	settings = SaveSystem.load_settings()
 	_apply_device_settings()
@@ -1018,11 +1022,12 @@ func _build_hud() -> void:
 	labels.hitmarker = _hud_label(hud, "X", Vector2(610, 338), Vector2(60, 60), 34, Color("ffaf7b"))
 	labels.hitmarker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	labels.hitmarker.visible = false
-	_hud_label(hud, "WASD • SPACE JUMP • SHIFT RUN • CTRL TREAD • C DASH • 1-4 WEAPONS • LMB STRIKE • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • K KNOCK • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
+	labels.help = _hud_label(hud, Controls.hud_help(settings), Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
 
 	for item: Control in hud.get_children():
 		_pin_hud(item)
 	narrative = NarrativeSystem.new()
+	narrative.game = self
 	add_child(narrative)
 	narrative.setup(hud, title_font)
 
@@ -1067,7 +1072,7 @@ func _build_hud() -> void:
 	labels.journal_body = _hud_label(journal_panel, "", Vector2(175, 250), Vector2(930, 290), 24, Color("d6cfbd"))
 	labels.journal_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	labels.journal_count = _hud_label(journal_panel, "", Vector2(175, 565), Vector2(930, 40), 19, Color("a59c8c"))
-	labels.journal_keys = _hud_label(journal_panel, "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    L DECISIONS", Vector2(175, 625), Vector2(930, 32), 17, Color("8b9b99"))
+	labels.journal_keys = _hud_label(journal_panel, _journal_keys_text(), Vector2(175, 625), Vector2(930, 32), 17, Color("8b9b99"))
 	for page_item: Control in journal_panel.get_children():
 		_pin_hud(page_item, Vector2(0.5, 0.5))
 
@@ -1104,7 +1109,7 @@ func _build_hud() -> void:
 		SaveSystem.save_settings(settings)
 		Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 		_apply_device_settings()
-		_update_compass()
+		_refresh_key_text()
 	)
 	pause_menu.quit_requested.connect(func() -> void: get_tree().quit())
 	pause_menu.touched.connect(func(pitch: float) -> void: _sound_ui("tick", pitch))
@@ -1181,7 +1186,9 @@ func _sound_at(sname: String, pos: Vector3, pitch_scale: float = 1.0, vol_db := 
 
 func _message(text_value: String, seconds: float = 3.0) -> void:
 	# Down to the reticle, never across it.
-	_fit_text(labels.message, text_value, 185.0, 21)
+	message_raw = text_value
+	var shown := Controls.format_text(text_value, settings)
+	_fit_text(labels.message, shown, 185.0, 21)
 	message_time = maxf(seconds, reading_time(text_value)) if seconds >= 1.0 else seconds
 
 
@@ -1326,11 +1333,7 @@ func _hurl_held() -> void:
 func _dash() -> void:
 	if dash_cooldown > 0.0 or hp <= 0:
 		return
-	var move := Vector2.ZERO
-	if Input.is_key_pressed(KEY_A): move.x -= 1
-	if Input.is_key_pressed(KEY_D): move.x += 1
-	if Input.is_key_pressed(KEY_W): move.y -= 1
-	if Input.is_key_pressed(KEY_S): move.y += 1
+	var move := Controls.move_input(settings)
 	if move.length() < 0.1:
 		move = Vector2(0, -1)
 	move = move.normalized()
@@ -1387,14 +1390,17 @@ func _update_compass() -> void:
 		labels.ward_status.text = Register.status(self,_state())
 	elif chapter_id == "ch5_orchard":
 		labels.ward_status.text = Orchard.status(_state())
+	if labels.ward_status.text.contains("["):
+		labels.ward_status.text = Controls.format_text(labels.ward_status.text, settings)
 	var guide := NavigationGuide.current(self)
-	if labels.goal.text != guide.text:
-		labels.goal.text = guide.text
+	var goal_text := Controls.format_text(guide.text, settings)
+	if labels.goal.text != goal_text:
+		labels.goal.text = goal_text
 	var pin: Variant = Survey.pin(_state())
 	var target: Variant = pin if pin != null else guide.target
 	# Landmark guidance keeps the written objective and any pin the player set.
 	if pin == null and target is Vector3 and settings.get("guidance", "Compass") == "Landmarks":
-		labels.compass.text = "TAB  •  MAP & PINS"
+		labels.compass.text = "%s  •  MAP & PINS" % Controls.key_label(settings, "map")
 		return
 	if not target is Vector3:
 		labels.compass.text = "FREE EXPLORATION"
@@ -1424,19 +1430,26 @@ func _fit_text(label: Label, text_value: String, room: float, biggest: int, smal
 	label.add_theme_font_size_override("font_size", font_size)
 	label.text = text_value
 
+func _journal_keys_text() -> String:
+	var mode := "JOURNAL" if journal_ledger else "DECISIONS"
+	return "%s CLOSE    •    %s / %s TURN PAGE    •    %s %s" % [
+		Controls.key_label(settings, "journal"), Controls.key_label(settings, "page_prev"),
+		Controls.key_label(settings, "page_next"), Controls.key_label(settings, "journal_ledger"), mode]
+
+
 func _refresh_journal() -> void:
-	labels.journal_keys.text = "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    L " + ("JOURNAL" if journal_ledger else "DECISIONS")
+	labels.journal_keys.text = _journal_keys_text()
 	if journal_ledger:
 		var kept := Remembrance.ledger(self)
 		labels.journal_title.text = "WHAT THE CITY REMEMBERS"
 		if kept.is_empty():
-			_fit_text(labels.journal_body, "Nothing you've done has settled yet.", 305.0, 24)
+			_fit_text(labels.journal_body, Controls.format_text("Nothing you've done has settled yet.", settings), 305.0, 24)
 			labels.journal_count.text = "NO DECISIONS"
 			return
 		ledger_page = clampi(ledger_page, 0, (kept.size() - 1) / LEDGER_ROWS)
 		var first := ledger_page * LEDGER_ROWS
 		var last := mini(first + LEDGER_ROWS, kept.size())
-		_fit_text(labels.journal_body, "\n".join(kept.slice(first, last)), 305.0, 24)
+		_fit_text(labels.journal_body, Controls.format_text("\n".join(kept.slice(first, last)), settings), 305.0, 24)
 		labels.journal_count.text = "DECISIONS %d TO %d OF %d" % [first + 1, last, kept.size()]
 		return
 	if journal_entries.is_empty():
@@ -1447,7 +1460,7 @@ func _refresh_journal() -> void:
 	journal_index = clampi(journal_index, 0, journal_entries.size() - 1)
 	var entry: Dictionary = journal_entries[journal_index]
 	labels.journal_title.text = entry.title
-	_fit_text(labels.journal_body, entry.body, 305.0, 24)
+	_fit_text(labels.journal_body, Controls.format_text(entry.body, settings), 305.0, 24)
 	labels.journal_count.text = "ENTRY %d / %d" % [journal_index + 1, journal_entries.size()]
 
 func _refresh_hud_numbers() -> void:
@@ -1457,10 +1470,10 @@ func _refresh_hud_numbers() -> void:
 	labels.flask.text = "FLASK  %d" % flasks
 	labels.weapon.text = "CLEAVER-AXE" if mode == 0 else "BRIAR ARBALEST" if mode == 1 else "CINDER THURIBLE" if mode == 2 else "VOLTAIC FORK"
 
-func _apply_mouse_look(turn: Vector2) -> void:
+func _apply_mouse_look(turn: Vector2, sens_override: float = -1.0) -> void:
 	if map_overlay.visible or journal_panel.visible or pause_menu.visible or hp <= 0:
 		return
-	var sens: float = float(settings.get("mouse_sens", 1.0))
+	var sens: float = float(settings.get("mouse_sens", 1.0)) if sens_override < 0.0 else sens_override
 	if chapter_id == "ch15_watch" and WatchCity.Eye.steer(self, turn * sens):
 		return
 	player.rotation.y -= turn.x * 0.0022 * sens
@@ -1471,33 +1484,43 @@ func _apply_mouse_look(turn: Vector2) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.keycode == KEY_E and not event.pressed:
-		unpick_held = false
-		_step_unpick(0.0)
-		if chapter_id == "ch15_watch":
-			WatchCity.Eye.release(self)
+	var previous_device: String = Controls.last_device
+	Controls.note_event(event)
+	if Controls.last_device != previous_device:
+		_refresh_key_text()
+	if _let_go(event, "use"):
+		_release_use()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if map_overlay.visible or journal_panel.visible:
-			map_overlay.visible = false
-			journal_panel.visible = false
-			_sound_ui("page", .85)
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		elif pause_menu.visible:
-			pause_menu.close_menu()
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		else:
-			pause_menu.open_menu(settings, not chapter_entry.is_empty())
+		if pause_menu != null and pause_menu.visible and (pause_menu.is_capturing() or pause_menu.is_controls_page()):
+			return
+		_handle_escape()
+		return
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		if pause_menu != null and not pause_menu.visible:
+			_handle_escape()
+			get_viewport().set_input_as_handled()
 		return
 	if pause_menu != null and pause_menu.visible:
 		return
-	# At a street eye both hands are on the brass: no dash, parry or push.
-	if chapter_id == "ch15_watch" and event is InputEventKey and event.pressed and not event.keycode in [KEY_E, KEY_TAB, KEY_J] and WatchCity.Eye.active(self):
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B and (map_overlay.visible or journal_panel.visible):
+		map_overlay.visible = false
+		journal_panel.visible = false
+		_sound_ui("page", .85)
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
+	# At a street eye both hands are on the brass: no dash, parry or push.
+	if chapter_id == "ch15_watch" and event is InputEventKey and event.pressed and WatchCity.Eye.active(self):
+		var eye_action := Controls.action_for_key(settings, event.keycode)
+		if not eye_action in ["use", "map", "journal"]:
+			return
 	if chapter_id in ["ch6_register","ch8_reach","ch9_glass","ch12_house"] and hp > 0 and not map_overlay.visible and not journal_panel.visible and not story_director.is_transitioning():
-		var key_fire: bool = event is InputEventKey and event.keycode == int(settings.get("last_word",KEY_5)) and event.pressed and not event.echo
-		var pad_fire: bool = event is InputEventJoypadButton and event.button_index == JOY_BUTTON_RIGHT_SHOULDER and event.pressed
-		if chapter_id == "ch12_house" and event is InputEventKey and event.keycode == KEY_T and event.pressed and not event.echo:
+		var key_fire: bool = event is InputEventKey and event.pressed and not event.echo and Controls.matches_key(settings, "word", event.keycode)
+		var pad_fire: bool = Controls.pad_button_is("word", event) and event.pressed
+		if chapter_id == "ch12_house" and event is InputEventKey and event.pressed and not event.echo and Controls.matches_key(settings, "turn_hour", event.keycode):
 			key_fire = true
+		if event is InputEventMouseButton and event.pressed:
+			var by_mouse := Controls.action_for_mouse(settings, event.button_index)
+			key_fire = by_mouse == "word" or (chapter_id == "ch12_house" and by_mouse == "turn_hour")
 		if key_fire or pad_fire:
 			if chapter_id == "ch12_house":
 				House.shift(self)
@@ -1508,125 +1531,23 @@ func _input(event: InputEvent) -> void:
 			else:
 				Register.fire(self)
 			return
-	if event is InputEventKey and event.keycode == KEY_SPACE and not event.pressed and player.velocity.y > 0:
+	if _let_go(event, "jump") and player.velocity.y > 0:
 		player.velocity.y *= 0.55
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not map_overlay.visible and not journal_panel.visible and hp > 0:
 		# The window's stretch scales `relative`. Aim must turn the same at 720p and 4K.
 		_apply_mouse_look(event.screen_relative)
+	if event is InputEventJoypadButton or Controls.is_trigger_motion(event):
+		_handle_pad_input(event)
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
-		# The world stands still behind the journal and map, so nothing may be spent there.
-		if (map_overlay.visible or journal_panel.visible) and event.keycode not in OVERLAY_KEYS:
+		var action := Controls.action_for_key(settings, event.keycode)
+		if action.is_empty():
 			return
-		match event.keycode:
-			KEY_SPACE:
-				jump_buffer = 0.14
-			KEY_TAB:
-				journal_panel.visible = false
-				map_overlay.visible = not map_overlay.visible
-				_sound_ui("page", .8 if map_overlay.visible else .7)
-				if map_overlay.visible and chapter_id == "ch15_watch":
-					WatchCity.Eye.release(self)
-				map_overlay.queue_redraw()
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if map_overlay.visible else Input.MOUSE_MODE_CAPTURED
-			KEY_J:
-				map_overlay.visible = false
-				journal_panel.visible = not journal_panel.visible
-				_sound_ui("page", 1.0 if journal_panel.visible else .85)
-				journal_ledger = false
-				if journal_panel.visible:
-					if chapter_id == "ch15_watch":
-						WatchCity.Eye.release(self)
-					journal_index = journal_entries.size() - 1
-					_refresh_journal()
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if journal_panel.visible else Input.MOUSE_MODE_CAPTURED
-			KEY_L:
-				if journal_panel.visible:
-					journal_ledger = not journal_ledger
-					ledger_page = 0
-					_sound_ui("page", 1.1)
-					_refresh_journal()
-			KEY_LEFT:
-				if journal_panel.visible:
-					ledger_page -= 1
-					journal_index -= 0 if journal_ledger else 1
-					_sound_ui("page", 1.2)
-					_refresh_journal()
-			KEY_RIGHT:
-				if journal_panel.visible:
-					ledger_page += 1
-					journal_index += 0 if journal_ledger else 1
-					_sound_ui("page", 1.25)
-					_refresh_journal()
-			KEY_1:
-				mode = 0
-				swing_time = 0
-				thurible_time = 0
-				_build_weapon()
-				_refresh_hud_numbers()
-			KEY_2:
-				if has_arbalest:
-					mode = 1
-					swing_time = 0
-					thurible_time = 0
-					_build_weapon()
-					_refresh_hud_numbers()
-				else:
-					_message("FIND THE BRIAR ARBALEST IN THE WEST CISTERN", 2.0)
-			KEY_3:
-				if has_thurible:
-					mode = 2
-					swing_time = 0
-					thurible_time = 0
-					_build_weapon()
-					_refresh_hud_numbers()
-				else:
-					_message("FIND THE CINDER THURIBLE IN THE PENDULUM FOUNDRY", 2.0)
-			KEY_4:
-				if has_voltaic:
-					mode = 3
-					swing_time = 0
-					thurible_time = 0
-					_build_weapon()
-					_refresh_hud_numbers()
-				else:
-					_message("FIND THE VOLTAIC TUNING FORK IN THE CLOCKWORK GALLERY", 2.0)
-			KEY_Q:
-				if is_instance_valid(held_body) or is_instance_valid(grasp.charge):
-					_hurl_held()
-				else:
-					_repulse()
-			KEY_G:
-				_toggle_grasp()
-			KEY_K:
-				if not journal_panel.visible and not map_overlay.visible and not event.echo:
-					Knock.press(self)
-			KEY_C, KEY_ALT:
-				_dash()
-			KEY_X:
-				_start_parry()
-			KEY_F7:
-				if OS.is_debug_build():
-					_inspect_combat()
-			KEY_F8:
-				if OS.is_debug_build() and chapter_id == "ch4_hollow":
-					Hollow.inspect_depth(self)
-			KEY_F5:
-				_save_game()
-			KEY_F9:
-				_load_game(false)
-			KEY_F:
-				_heal()
-			KEY_E:
-				if not map_overlay.visible and not journal_panel.visible and hp > 0:
-					unpick_held = true
-					_use()
-			KEY_R:
-				if hp <= 0:
-					if SaveSystem.has_checkpoint():
-						_load_game(true)
-					else:
-						get_tree().reload_current_scene()
-
+		# The world stands still behind the journal and map, so nothing may be spent there.
+		if (map_overlay.visible or journal_panel.visible) and not action in OVERLAY_ACTIONS:
+			return
+		_press_action(StringName(action))
+		return
 	if event is InputEventMouseButton and event.pressed:
 		if map_overlay.visible:
 			map_overlay.handle_click(event.button_index, map_overlay.make_input_local(event).position)
@@ -1638,18 +1559,238 @@ func _input(event: InputEvent) -> void:
 			var step := .4 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -.4
 			grasp.distance = clampf(grasp.distance + step, 1.55, 5.75)
 			return
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			elif hp > 0 and not map_overlay.visible and not journal_panel.visible:
+		var mouse_action := Controls.action_for_mouse(settings, event.button_index)
+		if mouse_action == "attack" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif mouse_action in ["attack", "frost", "parry", "parry_mouse"] and hp <= 0:
+			return
+		elif chapter_id == "ch15_watch" and WatchCity.Eye.active(self) and not mouse_action in ["attack", "frost", "parry", "parry_mouse", "use", "map", "journal"]:
+			return
+		elif not mouse_action.is_empty() and (not journal_panel.visible or mouse_action in OVERLAY_ACTIONS):
+			_press_action(StringName(mouse_action))
+
+
+func _handle_escape() -> void:
+	if map_overlay.visible or journal_panel.visible:
+		map_overlay.visible = false
+		journal_panel.visible = false
+		_sound_ui("page", .85)
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif pause_menu.visible:
+		pause_menu.close_menu()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		pause_menu.open_menu(settings, not chapter_entry.is_empty())
+
+
+func _let_go(event: InputEvent, action: String) -> bool:
+	if event is InputEventKey and not event.pressed:
+		return Controls.matches_key(settings, action, event.keycode)
+	return event is InputEventMouseButton and not event.pressed and Controls.action_for_mouse(settings, event.button_index) == action
+
+
+func _release_use() -> void:
+	unpick_held = false
+	_step_unpick(0.0)
+	if chapter_id == "ch15_watch":
+		WatchCity.Eye.release(self)
+
+
+func _release_pad() -> void:
+	if not Controls.is_held(settings, "use"):
+		_release_use()
+	if not Controls.is_held(settings, "jump") and player.velocity.y > 0:
+		player.velocity.y *= 0.55
+
+
+func _handle_pad_input(event: InputEvent) -> void:
+	var result: Dictionary = Controls.pad_event(event)
+	if not bool(result["changed"]):
+		return
+	if not bool(result["pressed"]):
+		_release_pad()
+		return
+	var action := str(result["action"])
+	if action.is_empty():
+		return
+	if hp <= 0 and action == "jump":
+		action = "reload"
+	if event is InputEventJoypadButton and journal_panel.visible:
+		var button: int = (event as InputEventJoypadButton).button_index
+		if button == JOY_BUTTON_DPAD_LEFT:
+			action = "page_prev"
+		elif button == JOY_BUTTON_DPAD_RIGHT:
+			action = "page_next"
+	if chapter_id == "ch15_watch" and WatchCity.Eye.active(self) and not action in ["use", "map", "journal"]:
+		return
+	if (map_overlay.visible or journal_panel.visible) and not action in OVERLAY_ACTIONS:
+		return
+	_press_action(StringName(action))
+
+
+func _press_action(action: StringName) -> void:
+	match action:
+		&"jump":
+			jump_buffer = 0.14
+		&"map":
+			journal_panel.visible = false
+			map_overlay.visible = not map_overlay.visible
+			_sound_ui("page", .8 if map_overlay.visible else .7)
+			if map_overlay.visible and chapter_id == "ch15_watch":
+				WatchCity.Eye.release(self)
+			map_overlay.queue_redraw()
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if map_overlay.visible else Input.MOUSE_MODE_CAPTURED
+		&"journal":
+			map_overlay.visible = false
+			journal_panel.visible = not journal_panel.visible
+			_sound_ui("page", 1.0 if journal_panel.visible else .85)
+			journal_ledger = false
+			if journal_panel.visible:
+				if chapter_id == "ch15_watch":
+					WatchCity.Eye.release(self)
+				journal_index = journal_entries.size() - 1
+				_refresh_journal()
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if journal_panel.visible else Input.MOUSE_MODE_CAPTURED
+		&"journal_ledger":
+			if journal_panel.visible:
+				journal_ledger = not journal_ledger
+				ledger_page = 0
+				_sound_ui("page", 1.1)
+				_refresh_journal()
+		&"page_prev":
+			if journal_panel.visible:
+				ledger_page -= 1
+				journal_index -= 0 if journal_ledger else 1
+				_sound_ui("page", 1.2)
+				_refresh_journal()
+		&"page_next":
+			if journal_panel.visible:
+				ledger_page += 1
+				journal_index += 0 if journal_ledger else 1
+				_sound_ui("page", 1.25)
+				_refresh_journal()
+		&"weapon_prev":
+			_cycle_weapon(-1)
+		&"weapon_next":
+			_cycle_weapon(1)
+		&"weapon_1":
+			_select_weapon(0)
+		&"weapon_2":
+			_select_weapon(1)
+		&"weapon_3":
+			_select_weapon(2)
+		&"weapon_4":
+			_select_weapon(3)
+		&"repulse":
+			if is_instance_valid(held_body) or is_instance_valid(grasp.charge):
+				_hurl_held()
+			else:
+				_repulse()
+		&"grasp":
+			_toggle_grasp()
+		&"knock":
+			if not journal_panel.visible and not map_overlay.visible:
+				Knock.press(self)
+		&"dash", &"dash_alt":
+			_dash()
+		&"parry", &"parry_mouse":
+			_start_parry()
+		&"debug_inspect":
+			if OS.is_debug_build():
+				_inspect_combat()
+		&"debug_depth":
+			if OS.is_debug_build() and chapter_id == "ch4_hollow":
+				Hollow.inspect_depth(self)
+		&"quicksave":
+			_save_game()
+		&"quickload":
+			_load_game(false)
+		&"heal":
+			_heal()
+		&"use":
+			if not map_overlay.visible and not journal_panel.visible and hp > 0:
+				unpick_held = true
+				_use()
+		&"reload":
+			if hp <= 0:
+				if SaveSystem.has_checkpoint():
+					_load_game(true)
+				else:
+					get_tree().reload_current_scene()
+		&"attack":
+			if hp > 0 and not map_overlay.visible and not journal_panel.visible:
 				if is_instance_valid(held_body) or is_instance_valid(grasp.charge):
 					_hurl_held()
 				else:
 					_attack()
-		elif event.button_index == MOUSE_BUTTON_RIGHT and hp > 0 and not map_overlay.visible and not journal_panel.visible:
-			_frost_cast()
-		elif event.button_index == MOUSE_BUTTON_MIDDLE and hp > 0 and not map_overlay.visible and not journal_panel.visible:
-			_start_parry()
+		&"frost":
+			if hp > 0 and not map_overlay.visible and not journal_panel.visible:
+				_frost_cast()
+
+
+## Steps past weapons not found yet.
+func _cycle_weapon(step: int) -> void:
+	if is_instance_valid(held_body):
+		grasp.distance = clampf(grasp.distance + .4 * step, 1.55, 5.75)
+		return
+	var owned := [true, has_arbalest, has_thurible, has_voltaic]
+	for i in range(1, 4):
+		var next := posmod(mode + step * i, 4)
+		if owned[next]:
+			_select_weapon(next)
+			return
+
+
+func _select_weapon(index: int) -> void:
+	if index == 0 or [false, has_arbalest, has_thurible, has_voltaic][index]:
+		mode = index
+		swing_time = 0
+		thurible_time = 0
+		_build_weapon()
+		_refresh_hud_numbers()
+	elif index == 1:
+		_message("FIND THE BRIAR ARBALEST IN THE WEST CISTERN", 2.0)
+	elif index == 2:
+		_message("FIND THE CINDER THURIBLE IN THE PENDULUM FOUNDRY", 2.0)
+	else:
+		_message("FIND THE VOLTAIC TUNING FORK IN THE CLOCKWORK GALLERY", 2.0)
+
+
+func _apply_pad_look(delta: float) -> void:
+	var stick := Controls.look_input()
+	if stick == Vector2.ZERO:
+		return
+	var sens := float(settings.get("pad_sens", 1.0))
+	_apply_mouse_look(stick * Controls.STICK_LOOK_RATE * delta, sens)
+
+
+func _refresh_key_text() -> void:
+	if labels.has("help"):
+		labels.help.text = Controls.hud_help(settings)
+	if labels.has("journal_keys"):
+		labels.journal_keys.text = _journal_keys_text()
+	_format_world_signs()
+	_update_compass()
+
+
+func _format_world_signs() -> void:
+	if not is_instance_valid(level_root):
+		return
+	for node: Node in level_root.find_children("*", "Label3D", true, false):
+		var label := node as Label3D
+		if label == null:
+			continue
+		var current := label.text
+		if label.has_meta("controls_shown") and str(label.get_meta("controls_shown")) == current:
+			var formatted := Controls.format_text(str(label.get_meta("controls_raw")), settings)
+			label.set_meta("controls_shown", formatted)
+			label.text = formatted
+		elif current.contains("["):
+			var formatted := Controls.format_text(current, settings)
+			label.set_meta("controls_raw", current)
+			label.set_meta("controls_shown", formatted)
+			label.text = formatted
+
 
 # Ease into cruising speed but keep a short, predictable stopping distance.
 static func _steer(current: Vector2, target: Vector2, grounded: bool, dash: bool, delta: float) -> Vector2:
@@ -1708,6 +1849,8 @@ func _physics_process(delta: float) -> void:
 		_step_unpick(0.0)
 		if chapter_id == "ch15_watch":
 			WatchCity.Eye.release(self)
+	if hp > 0 and hud_visible:
+		_apply_pad_look(delta)
 	if hitstop_time > 0.0:
 		hitstop_time = maxf(0.0, hitstop_time - delta)
 		return
@@ -1789,21 +1932,17 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var eye_locked := chapter_id == "ch15_watch" and WatchCity.Eye.active(self)
-	if not eye_locked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and cooldown <= 0.0 and not is_instance_valid(held_body) and not is_instance_valid(grasp.charge):
+	if not eye_locked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Controls.is_held(settings, "attack") and cooldown <= 0.0 and not is_instance_valid(held_body) and not is_instance_valid(grasp.charge):
 		_attack()
 
 	# Retro-FPS locomotion + Aether Dash
 	var move := Vector2.ZERO
 	if not eye_locked:
-		if Input.is_key_pressed(KEY_A): move.x -= 1
-		if Input.is_key_pressed(KEY_D): move.x += 1
-		if Input.is_key_pressed(KEY_W): move.y -= 1
-		if Input.is_key_pressed(KEY_S): move.y += 1
+		move = Controls.move_input(settings)
 	else:
 		jump_buffer = 0.0
-	move = move.normalized()
-	var careful := Input.is_key_pressed(KEY_CTRL)
-	var sprinting := not careful and Input.is_key_pressed(KEY_SHIFT) and move.length() > 0.1
+	var careful := Controls.treads_lightly(settings)
+	var sprinting := not careful and Controls.is_held(settings, "sprint") and move.length() > 0.1
 	var speed := 3.4 if careful else 8.5 * (1.35 if sprinting else 1.0)
 	var direction := player.global_transform.basis * Vector3(move.x, 0, move.y)
 	var target := Vector2(dash_dir.x, dash_dir.z) * 23.0 if dash_time > 0.0 else Vector2(direction.x, direction.z) * speed
@@ -1944,7 +2083,7 @@ func _animate_weapon_3d(delta: float, move: Vector2, sprinting: bool) -> void:
 	var rest := _weapon_rest_transform()
 	var pos: Vector3 = rest.pos
 	var rot: Vector3 = rest.rot
-	var bob_scale := 0.65 if sprinting else (0.42 if Input.is_key_pressed(KEY_CTRL) else 1.0)
+	var bob_scale := 0.65 if sprinting else (0.42 if Controls.treads_lightly(settings) else 1.0)
 	var motion := 0.25 if settings.get("reduced_motion", false) else 1.0
 	var charge := 0.0
 	# The head lags the wrist by a fraction of a step.
@@ -2423,6 +2562,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	story_director.begin_chapter(chapter_id, level_root, st)
 	ChapterRegistry.build(self, chapter_id)
+	_format_world_signs()
 	# Builders have legacy fog and fill overrides. The House changes its own
 	# light with the hour, including on arrival from a saved game.
 	if chapter_id != "ch12_house":
@@ -2621,6 +2761,11 @@ func _interact_in_view(target: Node3D, anchor: Vector3, own: Array = []) -> bool
 	return false
 
 func _update_prompt() -> void:
+	_update_prompt_raw()
+	labels.prompt.text = Controls.format_text(labels.prompt.text, settings)
+
+
+func _update_prompt_raw() -> void:
 	labels.prompt.text = ""
 	if unpick_tumblers == 3 or _find_unpick_lock() != null:
 		var tumblers := ["○ ○ ○", "• ○ ○", "• • ○", "• • •"]
@@ -2784,7 +2929,7 @@ func _update_reticle_hint() -> void:
 		var lead := hint.get_slice(" — ", 0)
 		if labels.prompt.text.contains(lead):
 			hint = ""
-	labels.reticle_hint.text = hint
+	labels.reticle_hint.text = Controls.format_text(hint, settings)
 	labels.crosshair.modulate = tint
 
 func _enemy_reticle_hint(enemy: CharacterBody3D) -> String:
@@ -3425,7 +3570,7 @@ func _update_pickups(delta: float) -> void:
 func _show_hot_key_hint(key: Node3D) -> void:
 	if not is_instance_valid(key) or player.global_position.distance_to(key.global_position) >= 1.85:
 		return
-	if labels.message.text != HOT_KEY_MESSAGE or message_time <= 0.0:
+	if message_raw != HOT_KEY_MESSAGE or message_time <= 0.0:
 		_message(HOT_KEY_MESSAGE, 1.6)
 
 func _trigger_kiln_meltdown() -> void:
@@ -3864,7 +4009,9 @@ func _is_wet_landing(pos: Vector3) -> bool:
 				return true
 	return false
 
-func _apply_fall_damage(fall_dmg: int, death_msg: String = "YOU FELL TO YOUR DEATH  •  PRESS R TO LOAD CHECKPOINT") -> void:
+func _apply_fall_damage(fall_dmg: int, death_msg: String = "") -> void:
+	if death_msg.is_empty():
+		death_msg = "YOU FELL TO YOUR DEATH  •  PRESS %s TO LOAD CHECKPOINT" % Controls.key_label(settings, "reload")
 	if hp <= 0:
 		return
 	_sound("land")
@@ -3887,9 +4034,9 @@ func _check_abyss() -> bool:
 	if player.global_position.y >= _chapter_kill_y():
 		return false
 	if chapter_id in ["ch3_kiln", "ch10_breach"]:
-		_kill_player_by_fall("YOU FELL INTO THE ABYSS  •  PRESS R TO LOAD CHECKPOINT", Color(0.85, 0.25, 0.08))
+		_kill_player_by_fall("YOU FELL INTO THE ABYSS  •  PRESS %s TO LOAD CHECKPOINT" % Controls.key_label(settings, "reload"), Color(0.85, 0.25, 0.08))
 	else:
-		_kill_player_by_fall("YOU FELL INTO THE SUNKEN ABYSS  •  PRESS R TO LOAD CHECKPOINT", Color(0.15, 0.35, 0.55))
+		_kill_player_by_fall("YOU FELL INTO THE SUNKEN ABYSS  •  PRESS %s TO LOAD CHECKPOINT" % Controls.key_label(settings, "reload"), Color(0.15, 0.35, 0.55))
 	return true
 
 func _kill_player_by_fall(death_text: String, tint: Color) -> void:
@@ -3935,7 +4082,8 @@ func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75
 	if hp <= 0:
 		_sound("body_fall", .8, -7.0)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		labels.message.text = "YOU HAVE FALLEN  •  PRESS R TO LOAD CHECKPOINT"
+		message_raw = "YOU HAVE FALLEN  •  PRESS %s TO LOAD CHECKPOINT" % Controls.key_label(settings, "reload")
+		labels.message.text = message_raw
 		message_time = 9999.0
 		KingVoice.on_death(self, false)
 

@@ -1,6 +1,8 @@
 class_name SaveSystem
 extends RefCounted
 
+const Controls = preload("res://scripts/controls.gd")
+
 const CHECKPOINT_PATH := "user://ashen_gate_checkpoint.json"
 const QUICKSAVE_PATH := "user://ashen_gate_save.json"
 const PREVIOUS_PATH := "user://ashen_gate_checkpoint_previous.json"
@@ -22,6 +24,7 @@ const GRAPHICS_PRESETS := {
 const DEFAULT_SETTINGS := {
 	"last_word": KEY_5,
 	"mouse_sens": 1.0,
+	"pad_sens": 1.0,
 	"volume": 1.0,
 	"music": 1.0,
 	"fullscreen": false,
@@ -58,12 +61,20 @@ static func normalize_settings(settings: Dictionary) -> Dictionary:
 	var sensitivity: Variant = settings.get("mouse_sens")
 	if _is_number(sensitivity):
 		result.mouse_sens = clampf(float(sensitivity), 0.4, 2.4)
+	var stick_sensitivity: Variant = settings.get("pad_sens")
+	if _is_number(stick_sensitivity):
+		result.pad_sens = clampf(float(stick_sensitivity), 0.4, 2.4)
 	for key: String in ["volume", "music"]:
 		if _is_number(settings.get(key)):
 			result[key] = clampf(float(settings[key]), 0.0, 1.0)
 	var word_key: Variant = settings.get("last_word")
-	if _is_number(word_key) and int(word_key) in WORD_KEYS:
-		result.last_word = int(word_key)
+	var legacy_word: Variant = int(word_key) if _is_number(word_key) and int(word_key) in WORD_KEYS else null
+	result["bindings"] = Controls.normalize_bindings(settings.get("bindings"), legacy_word)
+	var word_binding: int = int(result.bindings.get("word", KEY_5))
+	if word_binding > 0:
+		result.last_word = word_binding
+	elif legacy_word != null:
+		result.last_word = int(legacy_word)
 	var difficulty: Variant = settings.get("difficulty")
 	if difficulty is String and difficulty in DIFFICULTIES:
 		result.difficulty = difficulty

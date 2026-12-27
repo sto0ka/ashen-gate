@@ -1,6 +1,8 @@
 class_name NarrativeSystem
 extends Node
 
+const Controls = preload("res://scripts/controls.gd")
+
 ## Subtitle director. A single line occupies the subtitle lane at a time.
 ## Story lines are selected by priority (FIFO within a priority), barks never
 ## queue and never delay story lines, and every line reports its lifecycle via
@@ -59,6 +61,7 @@ var sub_speaker_lbl: Label
 var sub_text_lbl: Label
 var sub_accent: ColorRect
 
+var game: Node
 var _hud: Control
 var _style_label: Label
 var _checkpoint_label: Label
@@ -294,6 +297,8 @@ func play_sequence(lines: Array, group_id: String = "") -> void:
 func show_style_banner(text: String, color: Color = Color("ffd875")) -> void:
 	if _style_label == null or not _style_label.is_inside_tree():
 		return
+	if is_instance_valid(game) and game.get("settings") is Dictionary:
+		text = Controls.format_text(text, game.settings)
 	if _style_tween != null:
 		_style_tween.kill()
 	# A long banner breaks at its dots and stays up long enough to read. It keeps
@@ -758,7 +763,10 @@ func _begin_line(item: Dictionary, resumed: bool) -> void:
 	sub_speaker_lbl.text = str(item.speaker)
 	sub_speaker_lbl.add_theme_color_override("font_color", item.color)
 	sub_accent.color = item.color
-	sub_text_lbl.text = str(item.line)
+	var line_text := str(item.line)
+	if is_instance_valid(game) and game.get("settings") is Dictionary:
+		line_text = Controls.format_text(line_text, game.settings)
+	sub_text_lbl.text = line_text
 	sub_text_lbl.add_theme_color_override("font_color", item.get("body_color", _base_body_color))
 	if bool(item.get("italic", false)) and _italic_font != null:
 		sub_text_lbl.add_theme_font_override("font", _italic_font)

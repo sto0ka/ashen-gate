@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Controls = preload("res://scripts/controls.gd")
+
 ## The controls, one at a time, in Chapter I: each is shown when it is first
 ## needed and never again once used. `taught` in the chapter state holds the bits.
 
@@ -66,7 +68,7 @@ static func step(game, root: Node3D, st: Dictionary, delta: float) -> void:
 	var view: Vector2 = game.get_viewport().get_visible_rect().size
 	label.position = Vector2(0, view.y * .5 + 76)
 	label.size.x = view.x
-	label.text = TEXT[hint]
+	label.text = Controls.tutorial_text(hint, game.settings, TEXT)
 	label.show()
 
 

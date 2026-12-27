@@ -6,6 +6,7 @@ extends CanvasLayer
 ## what happened and never says which way was better.
 ##
 ## Pages turn by themselves or with any button. Escape goes to the last one.
+const Controls = preload("res://scripts/controls.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 const FOLDER := "res://art/cast/%s.res"
@@ -211,7 +212,7 @@ func _build_last() -> void:
 	]:
 		var l := _text(row[0], row[1], row[2], _last)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.text = row[5]
+		l.text = Controls.format_text(str(row[5]), game.settings) if is_instance_valid(game) else str(row[5])
 		_place(l, Vector4(.1, row[3], .9, row[4]))
 	_last.modulate.a = 0.0
 

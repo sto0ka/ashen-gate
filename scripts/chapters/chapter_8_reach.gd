@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Controls = preload("res://scripts/controls.gd")
+
 const L = preload("res://scripts/level_builder.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
 const Signs = preload("res://scripts/signs.gd")
@@ -331,9 +333,9 @@ static func status(game) -> String:
 			]
 		)
 	return (
-		"[ %s / RB ] THROW IRON   •   %s"
+		"[ %s ] THROW IRON   •   %s"
 		% [
-			OS.get_keycode_string(game.settings.get("last_word", KEY_5)),
+			Controls.key_with_pad(game.settings, "word"),
 			"FIELD NEAR" if r.get("near", false) else "CLEAR"
 		]
 	)

@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Controls = preload("res://scripts/controls.gd")
+
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 const Street = preload("res://scripts/chapters/glass_street.gd")
@@ -297,7 +299,7 @@ static func guide(game, st: Dictionary) -> Dictionary:
 
 static func status(game) -> String:
 	var st: Dictionary = game._state()
-	var key := OS.get_keycode_string(game.settings.get("last_word", KEY_5))
+	var key := Controls.key_with_pad(game.settings, "word")
 	var info: String = "PINK MAINS / FOES" if st.recharge <= 0 else "RESET %ds" % ceili(st.recharge)
 	if float(st.get("clinic_alarm", 0)) > .04:
 		info = "SUSPICION %d%%" % ceili(st.clinic_alarm * 100)
@@ -307,7 +309,7 @@ static func status(game) -> String:
 		info = "STREET DARK %ds" % ceili(st.blackout)
 	elif st.crown_done:
 		info = "FREE PASSAGE"
-	return "[ %s / RB ] SPLICE   •   %s" % [key, info]
+	return "[ %s ] SPLICE   •   %s" % [key, info]
 
 
 static func jam(enemy, secs: float):

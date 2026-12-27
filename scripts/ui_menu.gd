@@ -11,6 +11,7 @@ signal continue_requested
 signal touched(pitch: float)
 
 const Saves = preload("res://scripts/save_system.gd")
+const Controls = preload("res://scripts/controls.gd")
 const INK := Color("d5cabc")
 const GOLD := Color("e8c186")
 const MUTED := Color("a9a096")
@@ -38,7 +39,6 @@ var _sensitivity_value: Label
 var _volumes: Dictionary[String, HSlider] = {}
 var _volume_values: Dictionary[String, Label] = {}
 var _fullscreen: CheckBox
-var _word_key: OptionButton
 var _difficulty: OptionButton
 var _guidance: OptionButton
 var _preset: OptionButton
@@ -46,6 +46,16 @@ var _graphics: Dictionary[String, CheckBox] = {}
 var _owns_pause := false
 var _previous_pause := false
 var _previous_mouse_mode: Input.MouseMode
+var _options: VBoxContainer
+var _controls_page: VBoxContainer
+var _controls_rows: Dictionary = {}
+var _controls_button: Button
+var _capture_action := ""
+var _reference_lines: Array[Label] = []
+var _new_warning: Label
+var _pad_sensitivity: HSlider
+var _pad_sens_value: Label
+const NEW_WARNING := "Start a new game? The first checkpoint will replace your old one. F5 replaces your quicksave."
 
 func _init() -> void:
 	hide()
@@ -54,6 +64,7 @@ func _init() -> void:
 	color = Color(0.012, 0.009, 0.015, 0.79)
 
 func setup(title_font: FontFile, initial_settings: Dictionary) -> void:
+	Controls.ensure_pad_actions()
 	_settings = Saves.normalize_settings(initial_settings)
 	if _resume == null:
 		_heading_font = title_font
@@ -66,6 +77,7 @@ func open_menu(current_settings: Dictionary, can_restart: bool = true) -> void:
 	else:
 		_settings = Saves.normalize_settings(current_settings)
 		_sync_controls()
+	_reset_pages()
 	_load_checkpoint.disabled = not Saves.has_checkpoint()
 	_confirm_restart.hide()
 	_restart.show()
@@ -107,6 +119,12 @@ func open_first(current_settings: Dictionary) -> void:
 	_restart.hide()
 
 func close_menu() -> void:
+	_capture_action = ""
+	if _controls_page != null and _controls_page.visible:
+		_controls_page.hide()
+		_options.show()
+		if _reference != null and not _premise.visible:
+			_reference.show()
 	hide()
 	if _premise.visible:
 		_premise.hide()
@@ -129,23 +147,136 @@ func _exit_tree() -> void:
 		close_menu()
 
 func _input(event: InputEvent) -> void:
-	if _resume != null and event is InputEventKey and event.pressed and not event.echo and (
+	Controls.note_event(event)
+	if _resume == null:
+		return
+	if _capture_action != "":
+		if event is InputEventKey and event.pressed and not event.echo:
+			get_viewport().set_input_as_handled()
+			if event.keycode == KEY_ESCAPE:
+				_cancel_capture()
+			else:
+				_finish_capture(event.keycode)
+			return
+		if event is InputEventMouseButton and event.pressed:
+			var code := Controls.mouse_binding(event.button_index)
+			get_viewport().set_input_as_handled()
+			if code != 0:
+				_finish_capture(code)
+			return
+		if event is InputEventJoypadButton and event.pressed:
+			get_viewport().set_input_as_handled()
+			if event.button_index == JOY_BUTTON_B:
+				_cancel_capture()
+			return
+		return
+	if event is InputEventKey and event.pressed and not event.echo and (
 			event.keycode == KEY_F11 or (event.keycode == KEY_ENTER and event.alt_pressed)):
 		get_viewport().set_input_as_handled()
 		_fullscreen.button_pressed = not _fullscreen.button_pressed
 		return
 	if not handle_escape or _resume == null:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+	var cancel_escape: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
+	var cancel_pad: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B
+	var start_pad: bool = event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START
+	if cancel_escape or cancel_pad or start_pad:
+		if _popup_open():
+			return
 		get_viewport().set_input_as_handled()
 		if _starting:
 			if _confirm_new.visible:
 				_cancel_new_game()
 			return
 		if visible:
-			_resume_game()
+			if _controls_page != null and _controls_page.visible:
+				_show_settings_page()
+			else:
+				_resume_game()
 		else:
 			open_menu(_settings)
+
+
+func is_capturing() -> bool:
+	return _capture_action != ""
+
+
+func is_controls_page() -> bool:
+	return _controls_page != null and _controls_page.visible
+
+
+func _popup_open() -> bool:
+	for option: OptionButton in [_difficulty, _guidance, _preset]:
+		if option != null and option.get_popup().visible:
+			return true
+	return false
+
+
+func _reset_pages() -> void:
+	_capture_action = ""
+	if _options != null:
+		_options.show()
+	if _controls_page != null:
+		_controls_page.hide()
+	if _reference != null and not _premise.visible:
+		_reference.show()
+
+
+func _show_controls_page() -> void:
+	_capture_action = ""
+	_options.hide()
+	_controls_page.show()
+	_reference.hide()
+	_sync_controls()
+	if _controls_rows.has("forward"):
+		_controls_rows["forward"].grab_focus()
+
+
+func _show_settings_page() -> void:
+	_capture_action = ""
+	_controls_page.hide()
+	_options.show()
+	_reference.visible = not _premise.visible
+	_sync_controls()
+	if _controls_button != null:
+		_controls_button.grab_focus()
+
+
+func _begin_capture(action: String) -> void:
+	if _capture_action != "":
+		_cancel_capture()
+	_capture_action = action
+	if _controls_rows.has(action):
+		_controls_rows[action].text = "PRESS A KEY..."
+	touched.emit(1.2)
+
+
+func _cancel_capture() -> void:
+	var action := _capture_action
+	_capture_action = ""
+	_sync_controls()
+	if _controls_rows.has(action):
+		_controls_rows[action].grab_focus()
+
+
+func _finish_capture(code: int) -> void:
+	var action := _capture_action
+	_capture_action = ""
+	var accepted := Controls.bind_action(_settings, action, code)
+	_sync_controls()
+	if accepted:
+		settings_changed.emit(_settings.duplicate())
+		touched.emit(1.1)
+	if _controls_rows.has(action):
+		_controls_rows[action].grab_focus()
+
+
+func _reset_controls() -> void:
+	Controls.reset_bindings(_settings)
+	_sync_controls()
+	settings_changed.emit(_settings.duplicate())
+	touched.emit(.9)
+
 
 func _resume_game() -> void:
 	close_menu()
@@ -213,9 +344,9 @@ func _build_menu() -> void:
 	_confirm_new = VBoxContainer.new()
 	actions.add_child(_confirm_new)
 	_confirm_new.hide()
-	var new_warning := _label("Start a new game? The first checkpoint will replace your old one. F5 replaces your quicksave.", 16, GOLD)
-	new_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_confirm_new.add_child(new_warning)
+	_new_warning = _label(Controls.format_text(NEW_WARNING, _settings), 16, GOLD)
+	_new_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_confirm_new.add_child(_new_warning)
 	_cancel_new = _action_button(_confirm_new, "Cancel", _cancel_new_game)
 	_start_new = _action_button(_confirm_new, "Start New Game", _resume_game)
 	_load_checkpoint = _action_button(actions, "Load Last Checkpoint", func() -> void:
@@ -247,8 +378,10 @@ func _build_menu() -> void:
 	_fullscreen.add_theme_color_override("checkbox_unchecked_color", BOX)
 	_fullscreen.toggled.connect(_on_graphics_toggled.bind("fullscreen"))
 	actions.add_child(_fullscreen)
+	_controls_button = _action_button(actions, "Controls", _show_controls_page)
 
 	var options := VBoxContainer.new()
+	_options = options
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	options.add_theme_constant_override("separation", 12)
 	columns.add_child(options)
@@ -268,6 +401,21 @@ func _build_menu() -> void:
 	_sensitivity_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	sensitivity_row.add_child(_sensitivity_value)
 	_sensitivity.value_changed.connect(_on_sensitivity_changed)
+
+	var pad_row := _settings_row(options, "Stick Sensitivity")
+	_pad_sensitivity = HSlider.new()
+	_pad_sensitivity.min_value = 0.4
+	_pad_sensitivity.max_value = 2.4
+	_pad_sensitivity.step = 0.01
+	_pad_sensitivity.custom_minimum_size.x = 150
+	_pad_sensitivity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pad_sensitivity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pad_row.add_child(_pad_sensitivity)
+	_pad_sens_value = _label("", 16, GOLD)
+	_pad_sens_value.custom_minimum_size.x = 45
+	_pad_sens_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pad_row.add_child(_pad_sens_value)
+	_pad_sensitivity.value_changed.connect(_on_pad_sensitivity_changed)
 
 	var difficulty_row := _settings_row(options, "Difficulty")
 	_difficulty = OptionButton.new()
@@ -289,17 +437,6 @@ func _build_menu() -> void:
 		settings_changed.emit(_settings.duplicate())
 	)
 	guidance_row.add_child(_guidance)
-
-	var word_row := _settings_row(options, "Seal / Iron / Splice / Hour")
-	_word_key = OptionButton.new()
-	_word_key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for key in Saves.WORD_KEYS:
-		_word_key.add_item(OS.get_keycode_string(key) + "   /   RB")
-	_word_key.item_selected.connect(func(index:int):
-		_settings.last_word = Saves.WORD_KEYS[index]
-		settings_changed.emit(_settings.duplicate())
-	)
-	word_row.add_child(_word_key)
 
 	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	var graphics_row := HBoxContainer.new()
@@ -336,6 +473,37 @@ func _build_menu() -> void:
 			_graphics[key].disabled = true
 			_graphics[key].tooltip_text = "Requires Forward+"
 
+	_controls_page = VBoxContainer.new()
+	_controls_page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_controls_page.add_theme_constant_override("separation", 8)
+	_controls_page.hide()
+	columns.add_child(_controls_page)
+	_controls_page.add_child(_label("Controls", 24, GOLD, _heading_font))
+	_controls_page.add_child(_label("Select an action, then press a key or mouse button. Esc cancels.", 12, MUTED))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 1)
+	_controls_page.add_child(grid)
+	for entry: Dictionary in Controls.ACTIONS:
+		if bool(entry.get("hidden", false)):
+			continue
+		var action_id: String = entry["id"]
+		var action_label := _label(str(entry["label"]).to_upper(), 12, INK)
+		action_label.custom_minimum_size.x = 132
+		action_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		action_label.mouse_filter = Control.MOUSE_FILTER_STOP
+		action_label.gui_input.connect(_on_action_label_input.bind(action_id))
+		grid.add_child(action_label)
+		var key_button := _key_button(action_id)
+		grid.add_child(key_button)
+		_controls_rows[action_id] = key_button
+	var page_actions := HBoxContainer.new()
+	page_actions.add_theme_constant_override("separation", 10)
+	_controls_page.add_child(page_actions)
+	_action_button(page_actions, "Back", _show_settings_page)
+	_action_button(page_actions, "Reset to Default", _reset_controls)
+
 	var reference := PanelContainer.new()
 	reference.add_theme_stylebox_override("panel", _panel_style(Color("1c171b"), Color("493629"), 14.0))
 	body.add_child(reference)
@@ -344,9 +512,11 @@ func _build_menu() -> void:
 	controls.add_theme_constant_override("separation", 6)
 	reference.add_child(controls)
 	controls.add_child(_label("Controls", 19, GOLD, _heading_font))
-	controls.add_child(_label("WASD Move    •    Shift Run    •    C Dash    •    Space Jump    •    1–4 Weapons", 15, INK))
-	controls.add_child(_label("LMB Attack    •    RMB Frost    •    MMB / X Parry    •    Q Repulse    •    G Grasp / Hurl", 15, INK))
-	controls.add_child(_label("E Use    •    K Knock    •    F Heal    •    Tab Map    •    J Journal    •    F5 Save / F9 Load", 15, INK))
+	_reference_lines.clear()
+	for line_text: String in Controls.reference_lines(_settings):
+		var line_label := _label(line_text, 15, INK)
+		_reference_lines.append(line_label)
+		controls.add_child(line_label)
 
 func _add_volume(parent: VBoxContainer, key: String, caption: String) -> void:
 	var row := _settings_row(parent, caption, 64)
@@ -388,7 +558,26 @@ func _add_graphics_checkbox(parent: GridContainer, key: String, caption: String)
 	parent.add_child(checkbox)
 	_graphics[key] = checkbox
 
-func _action_button(parent: VBoxContainer, caption: String, action: Callable, primary: bool = false) -> Button:
+func _on_action_label_input(event: InputEvent, action_id: String) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_begin_capture(action_id)
+
+
+func _key_button(action_id: String) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(116, 22)
+	button.add_theme_font_size_override("font_size", 12)
+	button.add_theme_color_override("font_color", INK)
+	button.add_theme_stylebox_override("normal", _panel_style(Color("241d22"), Color("6f5641"), 2.0))
+	button.add_theme_stylebox_override("hover", _panel_style(Color("3a2a22"), GOLD, 2.0))
+	button.add_theme_stylebox_override("pressed", _panel_style(Color("231814"), GOLD, 2.0))
+	button.add_theme_stylebox_override("focus", _panel_style(Color.TRANSPARENT, GOLD, 2.0))
+	button.pressed.connect(_begin_capture.bind(action_id))
+	button.focus_entered.connect(func() -> void: touched.emit(1.4))
+	return button
+
+
+func _action_button(parent: Node, caption: String, action: Callable, primary: bool = false) -> Button:
 	var button := Button.new()
 	button.text = caption
 	button.custom_minimum_size.y = 44
@@ -429,21 +618,35 @@ func _panel_style(fill: Color, border: Color, padding: float) -> StyleBoxFlat:
 func _sync_controls() -> void:
 	_sensitivity.set_value_no_signal(_settings.mouse_sens)
 	_sensitivity_value.text = "%.2f×" % _sensitivity.value
+	_pad_sensitivity.set_value_no_signal(_settings.pad_sens)
+	_pad_sens_value.text = "%.2f×" % _pad_sensitivity.value
 	for key: String in _volumes:
 		_volumes[key].set_value_no_signal(_settings[key])
 		_volume_values[key].text = "%d%%" % roundi(_settings[key] * 100)
 	_fullscreen.set_pressed_no_signal(_settings.fullscreen)
-	_word_key.select(Saves.WORD_KEYS.find(_settings.last_word))
 	_guidance.select(Saves.GUIDANCE.find(_settings.guidance))
 	_difficulty.select(Saves.DIFFICULTIES.find(_settings.difficulty))
 	_preset.select(_preset.item_count - 1 if _settings.graphics_preset == "Custom" else Saves.GRAPHICS_PRESETS.keys().find(_settings.graphics_preset))
 	for key: String in _graphics:
 		_graphics[key].set_pressed_no_signal(_settings[key])
+	for action_id: String in _controls_rows:
+		var button: Button = _controls_rows[action_id]
+		button.text = "PRESS A KEY..." if action_id == _capture_action else Controls.binding_label(Controls.binding(_settings, action_id))
+	var ref_lines := Controls.reference_lines(_settings)
+	for i in mini(_reference_lines.size(), ref_lines.size()):
+		_reference_lines[i].text = ref_lines[i]
+	_new_warning.text = Controls.format_text(NEW_WARNING, _settings)
 
 func _on_sensitivity_changed(value: float) -> void:
 	_settings.mouse_sens = value
 	_sensitivity_value.text = "%.2f×" % value
 	settings_changed.emit(_settings.duplicate())
+
+func _on_pad_sensitivity_changed(value: float) -> void:
+	_settings.pad_sens = value
+	_pad_sens_value.text = "%.2f×" % value
+	settings_changed.emit(_settings.duplicate())
+
 
 func _on_difficulty_selected(index: int) -> void:
 	touched.emit(1.0)

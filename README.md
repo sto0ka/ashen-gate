@@ -54,6 +54,8 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## What's new
 
+- **Your own keys, or a gamepad.** Every action can be moved to another key or mouse button under **Controls** in the menu, and the prompts follow. Pick up a pad and they switch to its buttons.
+- **Saves keep more.** Pushed blocks, dropped flasks and what you were in the middle of are still there when you load.
 - **Signs belong to the streets now.** Words are carved, chalked, painted or printed on something you can walk up to, and none of them turn to follow you. The dead of the first three chapters are painted like everyone else.
 - **You can hear where you are.** Steps change on boards, iron, grass and water. A blow, a shield and a stone wall no longer sound alike, everyone who speaks has a voice, and the menus and the journal answer.
 - **Two rooms fight back.** In XI the water you let in is part of the fight, and in XIII so is the boiler. Watch the floor for the light before the steam.
@@ -627,12 +629,14 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 
 ## Controls
 
+These are the defaults. Change them under **Controls** in the pause or start menu.
+
 | Input | Action |
 | --- | --- |
 | `WASD` / Mouse | Move / Look |
 | `Shift` / `C` (`Alt`) / `Space` | Sprint / Aether Dash / Jump (coyote time + ledge mantle) |
 | Hold `Ctrl` | Tread carefully for precise footing and quieter landings from short jumps. Hard falls still make noise and deal normal damage. |
-| `5` / right bumper | Fire the Last Word in VI, throw an iron button in VIII, splice a signal in IX or turn the hour in XII. The chapter tool key is rebindable. |
+| `5` / right bumper | Fire the Last Word in VI, throw an iron button in VIII, splice a signal in IX or turn the hour in XII. |
 | `T` | Turn the hour in XII. |
 | `1` / `2` / `3` / `4` | Runed Cleaver-Axe / Briar Arbalest / Cinder Thurible / Voltaic Tuning Fork |
 | `LMB` | Attack / Fire / Hurl held object |
@@ -650,7 +654,23 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | `F5` / `F9` | Quicksave / Quickload (plus automatic milestone checkpoints) |
 | `R` | Reload latest checkpoint after death |
 | `F11` / `Alt+Enter` | Fullscreen on or off |
-| `Escape` | Pause & Settings Menu (volume, music, fullscreen, sensitivity, difficulty, graphics options) |
+| `Escape` | Pause & Settings Menu (volume, music, fullscreen, sensitivity, keys, difficulty, graphics options) |
+
+### Gamepad
+
+| Input | Action |
+| --- | --- |
+| Left stick / Right stick | Move / Look. A light touch on the left stick treads carefully. |
+| `A` / `B` / `L3` | Jump / Dash / Run |
+| `X` / `Y` | Use / Repulse |
+| `RT` / `LT` / `R3` | Attack / Frost Bolt / Parry |
+| `LB` / `RB` | Grasp / Chapter tool |
+| D-pad left / right | Change weapon, or move a grasped object closer / farther away |
+| D-pad up / down | Flask / Map |
+| `Back` + `X` / `RB` | Journal / Knock |
+| `Back` + `Y` / `B` | Quicksave / Quickload |
+| `A` after death | Reload latest checkpoint |
+| `Start` | Menu |
 
 ## Retaking the pictures
 

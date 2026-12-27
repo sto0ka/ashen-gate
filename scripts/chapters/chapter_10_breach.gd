@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Controls = preload("res://scripts/controls.gd")
+
 ## Chapter X — The Breach.
 ## Theme: Dark Messiah of Might and Magic. The environment is the weapon and
 ## Repulse (Q) is the hero verb. Spike palisades, drop-offs, forge vents and a
@@ -1020,5 +1022,5 @@ static func status(game) -> String:
 	var st: Dictionary = game._state()
 	if st.lord_dead:
 		return "THE BREACH IS HELD"
-	var kick := OS.get_keycode_string(KEY_Q)
+	var kick := Controls.key_label(game.settings, "repulse")
 	return "[ %s ] KICK   •   SPIKES %d   •   CRUSH %d   •   WALL %d   •   ASH %d" % [kick, st.spike_kills, st.crush_kills, st.drop_kills, st.ash_kills]
