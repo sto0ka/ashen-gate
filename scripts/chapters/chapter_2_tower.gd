@@ -903,6 +903,7 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 		st.malcor_balcony_done = true
 		world.malcor_mark = "malcor_vigil"
 	)
+	director.register_commit("malcor_spoken", func() -> void: world.malcor_spoken = true)
 	director.register_commit("wake_nave", func() -> void:
 		if not st.nave_woken:
 			st.nave_woken = true
@@ -929,7 +930,7 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 		_beat("handbell", 13.8, "foley", "malcor_live", {"sound": "bell", "pitch": 0.8}),
 		_beat("nave_resonance", 13.8, "resonance", "malcor_live", {"radius": 32.0, "speed": 22.0, "strength": 0.10, "mode": "inverted"}),
 		_beat("chain_slip", 14.15, "foley", "nave_chandelier", {"sound": "chain_strain"}),
-		_beat("find_chandelier", 14.2, "await_look", "nave_chandelier", {"cone_deg": 44.0, "timeout": 2.2, "timeout_cue": "chain_snap"}),
+		_beat("find_chandelier", 14.2, "await_look", "nave_chandelier", {"cone_deg": 55.0, "timeout": 2.2, "timeout_cue": "chain_snap"}),
 		_beat("release", 14.45, "chandelier_drop", "nave_chandelier", {
 			"wreck": "nave_chandelier_wreck", "impact_mark": "chandelier_land", "timeout": 1.8,
 			"state_key": "nave_chandelier_fallen", "commit": "chandelier_ignites",
@@ -946,7 +947,10 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 		beats.append(_beat(id + "_whip", t, "ward_chain", "malcor_live", {
 			"ward": id, "from": MALCOR_RAIL + Vector3.UP * 1.65, "to": id, "color": WARD_COLORS[id],
 		}))
-		beats.append(_voice(ward_lines[i][0], t, "malcor", ward_lines[i][1], ward_lines[i][2], "malcor_live"))
+		var binding := _voice(ward_lines[i][0], t, "malcor", ward_lines[i][1], ward_lines[i][2], "malcor_live")
+		# Nobody binds a ward that has already been broken.
+		binding.args.when = func() -> bool: return not st.wards.has(id)
+		beats.append(binding)
 		t += ward_lines[i][2]
 		i += 1
 	beats.append_array([
@@ -954,6 +958,7 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 		_beat("relink_seal", t, "ward_chain", "", {"ward": "*", "action": "reanchor", "to": "belfry_seal_center"}),
 		_beat("seal_ignites", t, "seal_ripple", "belfry_seal"),
 		_voice("c2.mal.07", t, "malcor", "Break them, and you break me. Then the bell is yours again. As it always was.", 5.2, "malcor_live"),
+		_action("spoken", t + 5.2, "malcor_spoken"),
 		_beat("return_to_loft", t + 5.2, "walk_to", "malcor_live", {
 			"route": [Vector3(-6.5, 6, -14.5), Vector3(0, 6, -17.2), Vector3(4.9, 6, -20.6), "malcor_vigil"],
 			"speed": 2.5, "state_key": "malcor_mark",
@@ -985,7 +990,7 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 	_seq(director, "tube_west", [
 		_voice("c2.ser.04", 0, "seraphina", "Pell’s workshop. He was your journeyman, wasn’t he?", 3.9),
 		_voice("c2.ser.05", 3.9, "seraphina", "He wrote to me near the end. I didn’t answer.", 3.4),
-	])
+	], func() -> bool: return st.malcor_balcony_done)
 	_seq(director, "pell_reply", [
 		_voice("c2.pell.01", 0, "seraphina", "His letter had one question. Could I hear him from the archive stair?", 4.8),
 		_voice("c2.pell.02", 5.1, "seraphina", "I thought if I answered, the Watch would hear me too.", 4.0),
@@ -994,7 +999,7 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 	_seq(director, "tube_east", [
 		_voice("c2.ser.06", 0, "seraphina", "The foundry. They cast the Great Bell here.", 3.4),
 		_voice("c2.ser.07", 3.4, "seraphina", "Don’t look at the table on the balcony. ...Please.", 3.9),
-	])
+	], func() -> bool: return st.malcor_balcony_done)
 	_volume(root, director, "tube_west", Vector3(-16, 1.5, 2.4), Vector3(3, 3, 7))
 	_volume(root, director, "tube_east", Vector3(16, 1.5, 5), Vector3(3, 3, 7))
 
@@ -1245,7 +1250,7 @@ static func _watch_story(game, root: Node3D, st: Dictionary, director: Node) -> 
 		if st.nave_woken and not director.is_sequence_completed(PREFIX + "tube_intro"):
 			sequence_state.intro_wait += timer.wait_time
 			var dead: Array = st.get("dead", [])
-			if sequence_state.intro_wait >= 25.0 or (dead.has("tower_nave_1") and dead.has("tower_nave_2")):
+			if sequence_state.intro_wait >= 6.0 or (dead.has("tower_nave_1") and dead.has("tower_nave_2")):
 				director.start_sequence(PREFIX + "tube_intro")
 
 		for id: String in st.wards:
@@ -1266,7 +1271,8 @@ static func _watch_story(game, root: Node3D, st: Dictionary, director: Node) -> 
 		if is_instance_valid(live):
 			var rig := live.get_child(0) as Node3D
 			Meshes.animate_npc_rig(rig, game.elapsed, false, float(rig.get_meta("walk_speed", 0.0)), str(rig.get_meta("gesture", "")))
-			if st.malcor_balcony_done and not world.malcor_departed and not director.is_sequence_running(PREFIX + "choir_departure"):
+			if st.malcor_balcony_done and not world.malcor_departed and not director.is_sequence_running(PREFIX + "choir_departure") \
+					and not director.is_sequence_running(PREFIX + "ward_3_broken"):
 				var loft_clear := pos.y > 5.75 and pos.distance_to(MALCOR_VIGIL) < 7.0 and _vigil_clear(game, pos)
 				if (loft_clear and not st.wards.is_empty()) or st.wards.size() >= WARD_ANCHORS.size():
 					director.start_sequence(PREFIX + "choir_departure")

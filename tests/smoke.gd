@@ -236,6 +236,9 @@ func _tower() -> bool:
 				break
 	assert(st.wards.has("ward_3") and game.wards.is_empty() and seal.collision_layer == 0)
 	await _frames(6)
+	# He answers for the third ward before he starts to leave.
+	_advance(6.0)
+	await _frames(12)
 	_advance(42.0)
 	assert(st.story_world.malcor_departed)
 	var altar: Node3D = game.level_root.get_meta("hesk_altar")
@@ -369,7 +372,11 @@ func _kiln() -> bool:
 	assert(not game.has_ashen_key)
 	_advance(0.05)
 	game._update_pickups(0.0)
-	assert(game.has_ashen_key and st.gauntlet_triggered and is_instance_valid(game.boss))
+	# He walks off before Seraphina has finished, and the Ladle stops waiting.
+	assert(game.has_ashen_key and st.meltdown_waits and not st.gauntlet_triggered)
+	game.player.global_position = Kiln.KEY_PICKUP + Vector3(0, -1.1, -12)
+	await _frames(8)
+	assert(st.gauntlet_triggered and is_instance_valid(game.boss))
 	assert(game.boss.get_meta("display_name") == Kiln.COLOSSUS_NAME)
 	assert(started.count(Kiln.SEQ_MELTDOWN) == 1)
 	game._damage_enemy(game.boss, 320)

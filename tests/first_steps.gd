@@ -107,7 +107,11 @@ func hints() -> void:
 	check(step() == "", "hidden by the menu")
 	g.pause_menu.close_menu()
 	g.player.global_position = p + Vector3(0, 0, -5)
-	check(step() == "" and int(st.taught) & Steps.WALK, "gone after a few steps")
+	check(step() == Steps.TEXT[Steps.JUMP] and int(st.taught) & Steps.WALK, "walking is learned, jumping is next")
+	g.jump_buffer = .1
+	step()
+	g.jump_buffer = 0.
+	check(step() == "" and int(st.taught) & Steps.JUMP, "gone after one jump")
 
 	st.fractured = true
 	var at := Vector3(0, .1, 24)
@@ -154,7 +158,9 @@ func saves() -> void:
 	g._state().taught = Steps.WALK | Steps.STRIKE
 	g._restore_game(JSON.parse_string(JSON.stringify(Save.serialize_game(g))), "")
 	await physics_frame
-	check(int(g._state().taught) == (Steps.WALK | Steps.STRIKE) and step() == "", "kept in a save")
+	check(int(g._state().taught) == (Steps.WALK | Steps.STRIKE) and step() == Steps.TEXT[Steps.JUMP], "kept in a save")
+	step(Steps.PATIENCE + .2)
+	check(step() == "" and int(g._state().taught) & Steps.JUMP, "nobody has to jump")
 	await mount({"coldopen_done": true, "fractured": true})
 	check(int(g._state().taught) == Steps.ALL and not g.level_root.has_meta(Steps.META), "an old save past the gatehouse is left alone")
 

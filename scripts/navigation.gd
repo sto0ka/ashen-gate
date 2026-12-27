@@ -98,20 +98,27 @@ static func _court(game, st: Dictionary) -> Dictionary:
 static func _tower(game, st: Dictionary) -> Dictionary:
 	if game.moving_lift.get("jammed", false):
 		return _go("LIFT JAMMED  ·  SHOOT THE BLUE PAWL", Vector3(.8, 4.65, -9.72))
+	# He is talking to Caelen. Nothing else is urgent until he has finished.
+	var at: Vector3 = game.player.global_position
+	if not st.malcor_balcony_done and not st.story_world.get("malcor_spoken", false) and not st.boss_dead and st.wards.is_empty() \
+			and absf(at.x) < 15.4:
+		if at.z > 19.3:
+			return _go("INTO THE NAVE", Vector3(0, 0, 16))
+		return _go("HEAR THE WARDEN OUT", Vector3(-6.5, 6, -10.65))
 	# The fork is also needed after the drop. A return via the Archive Stair
 	# must point back to the gallery if the player left it behind.
 	if not game.has_voltaic and not st.taken.has("tower_voltaic"):
-		return _go("WEST GALLERY  ·  FIND THE VOLTAIC FORK", Vector3(-22.5, 1.17, -7.2))
+		return _go("WEST GALLERY  ·  TAKE THE TUNING FORK", Vector3(-22.5, 1.17, -7.2))
 	if st.boss_dead:
 		if not st.story_world.belfry_shaft_open:
 			return _go("LISTEN TO MALCOR", Vector3(0, 9.5, -38))
 		return _go("DESCEND THE BELFRY SHAFT", Vector3(0, 7, -42))
 	if not st.wards.has("ward_1"):
 		if not st.gear_frozen:
-			return _go("WEST GALLERY  ·  STOP THE MOON-CLOCK", Vector3(-28, 2.2, .5))
+			return _go("WEST GALLERY  ·  FREEZE THE BIG CLOCK [RMB]", Vector3(-28, 2.2, .5))
 		return _go("BREAK THE WARD BEHIND THE CLOCK", Vector3(-31.1, 0, .5))
 	if not st.wards.has("ward_2") and is_instance_valid(game.tower_pendulum):
-		return _go("EAST FOUNDRY  ·  SWING THE CLAPPER", game.tower_pendulum.global_position)
+		return _go("EAST FOUNDRY  ·  PUSH THE BELL CLAPPER [Q]", game.tower_pendulum.global_position)
 	if not st.wards.has("ward_3"):
 		var p: Vector3 = game.player.global_position
 		var on_stairs := absf(absf(p.x) - 11.05) < 2.4 and p.z < 8 and p.y > .2
@@ -131,7 +138,7 @@ static func _kiln(game, st: Dictionary) -> Dictionary:
 	if st.act_complete:
 		return _go("CROSS THE GREAT GATE  ·  THE HOLLOW BEYOND", Vector3(0, 0, -41.55))
 	if st.great_gate_open:
-		return _go("APPROACH THE HOLLOW BEYOND", Kiln.MARKS.S5_edge.pos)
+		return _go("GO OUT THROUGH THE GATE", Kiln.MARKS.S5_edge.pos)
 	if game.has_ashen_key:
 		if st.get("meltdown_waits", false):
 			return _go("HEAR HER OUT  ·  OR HEAD FOR THE GATE", Kiln.GATE_APPROACH)
@@ -142,11 +149,13 @@ static func _kiln(game, st: Dictionary) -> Dictionary:
 		var hot: bool = game.level_root.has_meta("hot_key")
 		return _go("COOL THE KEY WITH FROST  ·  OR WAIT" if hot else "TAKE THE ASHEN KEY", Kiln.KEY_PICKUP)
 	if not st.trough_flooded:
+		if not st.vessels_seen and not st.aqueduct_powered and game.player.global_position.y > 5:
+			return _go("SERAPHINA  ·  COME TO THE RAIL", Vector3(0, 6.0, 15.2))
 		if not st.aqueduct_powered:
 			if not game.has_voltaic:
 				return _go("ARCHIVE STAIR  ·  RETURN FOR THE FORK", Vector3(7.4, 7.8, 31.9))
 			return _go("WEST AQUEDUCT  ·  POWER THE PUMP", Vector3(-19.05, 1.25, 7.25))
-		return _go("CLIMB THE FALLS TO THE VALVE", game.aqueduct_valve.global_position)
+		return _go("FREEZE THE FALLS  ·  JUMP UP TO THE VALVE", game.aqueduct_valve.global_position)
 	if not st.dam_broken:
 		return _go("EAST SMELTERY  ·  DRIVE THE ORE CART", game.ore_cart.global_position)
 	if game.level_root.has_meta("tempering"):
@@ -154,4 +163,4 @@ static func _kiln(game, st: Dictionary) -> Dictionary:
 	var blocker := Kiln.pour_blocker(game)
 	if blocker != null:
 		return _go("CLEAR THE CRUCIBLE FLOOR", blocker.global_position)
-	return _go("TEMPER THE KEY AT THE HOIST", game.hoist_lever.global_position)
+	return _go("LOWER THE MOLD AT THE HOIST", game.hoist_lever.global_position)

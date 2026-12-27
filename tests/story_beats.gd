@@ -26,7 +26,7 @@ func _run() -> void:
 	assert(await _safe_rockfall())
 	assert(_siege_hold())
 	assert(await _routes_and_bell_drop())
-	assert(_tempering_and_gate())
+	assert(await _tempering_and_gate())
 	assert(_confession_branches())
 	assert(_private_memorial())
 	assert(_unsigned_order())
@@ -182,9 +182,12 @@ func _tempering_and_gate() -> bool:
 	_advance(0.05)
 	game._update_pickups(0.0)
 	game._update_pickups(0.0)
-	assert(game.has_ashen_key and sequences.count(Kiln.SEQ_MELTDOWN) == 1)
-	assert(is_instance_valid(game.boss))
+	# Seraphina is still speaking. The Ladle waits until he walks away from her.
+	assert(game.has_ashen_key and game._state().meltdown_waits and sequences.count(Kiln.SEQ_MELTDOWN) == 0)
 	game.player.global_position = Kiln.GATE_APPROACH
+	await _frames(8)
+	assert(sequences.count(Kiln.SEQ_MELTDOWN) == 1)
+	assert(is_instance_valid(game.boss))
 	game._use()
 	assert(game._state().gate_turns == 0)
 	game._damage_enemy(game.boss, 640)

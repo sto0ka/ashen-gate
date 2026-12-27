@@ -1118,13 +1118,13 @@ static func _aqueduct(game, root: Node3D, st: Dictionary) -> void:
 		spout.set_meta("water_spout", true)
 		spout.set_meta("stream", stream)
 		spout.set_meta("frozen_timer", 0.0)
-		spout.set_meta("interact_hint", "WATER SPOUT — FREEZE WITH FROST [RMB] TO CLIMB")
+		spout.set_meta("interact_hint", "WATER SPOUT — FREEZE WITH FROST [RMB], THEN JUMP UP [SPACE]")
 		var mist := L.add_steam_jet(spout, Vector3(-0.62, 0.18, 0), Vector3(0.7, 0.6, 0.15), Color(0.75, 0.92, 1.0, 0.39))
 		spout.set_meta("mist", mist)
 		L.watch_puzzle(spout, func() -> void:
 			var frozen: bool = float(spout.get_meta("frozen_timer")) > 0.0
 			mist.emitting = not frozen
-			spout.set_meta("interact_hint", "FROZEN FALL — CLIMB BEFORE IT THAWS" if frozen else "WATER SPOUT — FREEZE WITH FROST [RMB] TO CLIMB")
+			spout.set_meta("interact_hint", "FROZEN FALL — JUMP UP [SPACE] BEFORE IT THAWS" if frozen else "WATER SPOUT — FREEZE WITH FROST [RMB], THEN JUMP UP [SPACE]")
 		)
 		game.water_spouts.append(spout)
 		game.shootable_targets.append(spout)
@@ -1904,8 +1904,8 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 	sd.call("register_commit", "kiln/checkpoint", func(p: Dictionary) -> void: _checkpoint(game, str(p.get("id", "")), str(p.get("label", ""))))
 	sd.call("register_commit", "kiln/revelation", func() -> void: _revelation(game, root))
 	sd.call("register_commit", "kiln/rim_objective", func() -> void:
-		if not bool(st.trough_flooded) or not bool(st.dam_broken):
-			game.labels.goal.text = "OBJECTIVE: FLOOD THE QUENCH TROUGH (WEST) · BREAK THE SLAG DAM (EAST)"
+		if not bool(st.trough_flooded) and not bool(st.dam_broken):
+			game._message("WEST: FLOOD THE QUENCH TROUGH   •   EAST: BREAK THE SLAG DAM", 6.0)
 	)
 	sd.call("register_commit", "kiln/meltwater", func() -> void: _apply_meltwater(root, true))
 	sd.call("register_commit", "kiln/wake_smeltery", func() -> void: _wake_smeltery(game, root, st, true))
@@ -1987,7 +1987,7 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 			"body": "A half-poured vessel in the frozen aqueduct, stamped VANT, ILSE — WITNESS. It sang: \"Sera...? Is that you on the stair?\""}}),
 		_v(9.1, "c3.ser.14", "", tube),
 	]})
-	sd.call("register_sequence", {"id": SEQ_TITHE, "once": true, "beats": [_v(0.0, "c3.ser.15", "", tube), _v(3.5, "c3.ser.16", "", tube)]})
+	sd.call("register_sequence", {"id": SEQ_TITHE, "once": true, "beats": [_v(0.0, "c3.ser.15", "", tube), _v(3.5, "c3.ser.16", "", tube.merged({"when": func() -> bool: return not st.trough_flooded}))]})
 	sd.call("register_sequence", {"id": SEQ_SURGE, "once": true, "beats": [
 		_b("wheel_turn", 0.0, "foley", "", {"sound": "lever", "pos": Vector3(-24.15, 4.2, -7.6)}),
 		_b("trough_rush", 0.2, "foley", "", {"sound": "flood_rush", "pos": Vector3(0, 0.8, -5), "max_dist": 50.0}),
@@ -2290,7 +2290,7 @@ static func frost_key(game, col: Object, hit_pos: Vector3) -> bool:
 	return true
 
 
-## A key quenched with frost is in hand while Seraphina is still talking. The Ladle
+## The key can be in hand while Seraphina is still talking. The Ladle
 ## waits until she has finished or the player has walked away from her.
 static func hold_meltdown(game) -> bool:
 	if not _confessing(game):
@@ -2302,7 +2302,7 @@ static func hold_meltdown(game) -> bool:
 static func _confessing(game) -> bool:
 	var root: Node3D = game.level_root
 	var sd: Object = _sd_live(game, root)
-	return sd != null and root.has_meta("key_frosted") and bool(sd.call("is_sequence_running", SEQ_TEMPER)) \
+	return sd != null and bool(sd.call("is_sequence_running", SEQ_TEMPER)) \
 		and game.player.global_position.distance_to(KEY_PICKUP) < 9.0
 
 
@@ -2663,6 +2663,11 @@ static func _drive(game, root: Node3D, st: Dictionary, mem: Dictionary) -> void:
 	var dt := clampf(now - float(mem.t), 0.0, 0.25)
 	mem.t = now
 	var sd: Object = _sd_live(game, root)
+	# He was at the rail before she asked him to it.
+	if sd != null and bool(st.rim_met) and not bool(st.vessels_seen):
+		var p: Vector3 = game.player.global_position
+		if p.y > 5.0 and p.z > 13.5 and p.z < 16.5 and absf(p.x) < 10.0:
+			sd.call("start_sequence", SEQ_VESSELS)
 	if _rose(mem, "trough_flooded", st):
 		_apply_meltwater(root, true)
 		if sd != null:

@@ -8,15 +8,17 @@ const STRIKE := 2
 const GUARD := 4
 const DRINK := 8
 const FROST := 16
-const ALL := 31
+const JUMP := 32
+const ALL := 63
 const TEXT := {
 	WALK: "W A S D   WALK      MOUSE   LOOK      SHIFT   RUN",
 	STRIKE: "LEFT MOUSE   SWING THE AXE",
 	GUARD: "C   DASH ASIDE      X   PARRY",
 	DRINK: "F   DRINK FROM THE FLASK",
-	FROST: "RIGHT MOUSE   FREEZE THEM WHERE THEY STAND"
+	FROST: "RIGHT MOUSE   FREEZE THEM WHERE THEY STAND",
+	JUMP: "SPACE   JUMP",
 }
-## These two help but nobody has to use them, so they give up after a while.
+## These help but nobody has to use them, so they give up after a while.
 const PATIENCE := 8.0
 const META := "first_steps"
 
@@ -58,7 +60,7 @@ static func step(game, root: Node3D, st: Dictionary, delta: float) -> void:
 	if hint == 0:
 		return
 	rt.shown[hint] = float(rt.shown.get(hint, 0.0)) + delta
-	if hint in [GUARD, FROST] and rt.shown[hint] > PATIENCE:
+	if hint in [GUARD, FROST, JUMP] and rt.shown[hint] > PATIENCE:
 		st.taught = int(st.taught) | hint
 		return
 	var view: Vector2 = game.get_viewport().get_visible_rect().size
@@ -80,6 +82,8 @@ static func _learn(game, rt: Dictionary, st: Dictionary) -> void:
 		known |= DRINK
 	if game.offhand_cooldown > 0.0:
 		known |= FROST
+	if known & WALK and game.jump_buffer > 0.0:
+		known |= JUMP
 	var p: Vector3 = game.player.global_position
 	if rt.start == Vector3.INF:
 		rt.start = p
@@ -100,7 +104,9 @@ static func _wanted(game, rt: Dictionary, st: Dictionary) -> int:
 			return GUARD
 		if near > 4.0 and near < 14.0 and known & STRIKE and not known & FROST and game.mana >= 10:
 			return FROST
-	return 0 if known & WALK else WALK
+	if not known & WALK:
+		return WALK
+	return JUMP if not known & JUMP and not st.fractured else 0
 
 
 ## Distance to the closest thing that can be seen and wants to hurt him.
