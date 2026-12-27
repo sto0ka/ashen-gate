@@ -12,7 +12,7 @@ Everything here has one of three labels.
 |---|---|
 | **Canon** | A player can read or hear it in the game today. Sections 1 to 7 are canon unless a line says otherwise. |
 | **Open** | The game contradicts itself, or leaves a gap. Listed in section 8. Do not build on an open point until it is decided. |
-| **Draft** | An idea nobody has approved. Listed in section 9 only. A draft moves up into canon when it is approved *and* the game text says it. |
+| **Draft** | An idea that is not in the game yet, approved or not. Listed in section 9 only, with its status. A draft moves up into canon when it is approved *and* the game text says it. |
 
 When this file and the game disagree, the game wins and this file gets fixed. When the game and an older design document disagree, the game wins too.
 
@@ -242,7 +242,13 @@ These carry plot. Do not reuse the patterns for anything else.
 
 ✗ *Bow before me, or be destroyed.*
 
-He last speaks at the end of Chapter V. See 8.1.
+**After Chapter V he only speaks when Caelen falls.** From VI to XVII he may say one line over the death screen (`king_voice`, in `scripts/depth/`). What he says depends on the Great Lock.
+
+- *Mark kept.* The lock knows its maker, so he knows who this is and he is glad. "You needn't hurry. I have kept your place. It is exactly your size." (`king_voice`)
+- *Mark filed off.* He can tell somebody is there and not who. He is polite to a stranger. "Who is that? ...Is it the baker? You needn't get up. Only tell me your name." (`king_voice`)
+- *Caelen gave his own name in Merrow.* He has lost it for good, on either route. "I went to pick it up and somebody was singing it." (`king_voice`)
+
+He knows only what a lock could tell him: a hand, a draught, a bolt, a sound through a door. He never mentions a choice, a rescue or a person he could not know about. Nobody else hears him and Caelen never writes it down. On the Isle there is a sea between them and he says nothing.
 
 ### Master Ansel Varrow
 
@@ -390,7 +396,7 @@ Later chapters may assume none of these. Read them through `scripts/depth/rememb
 - **Seraphina** is at the Register and can reach him through post-glass.
 - **Dead:** Ware, Malcor, the grafted patients if the grafts were cut. Varrow lives only inside his kept evening, and only if the House was kept. Torin is a vessel.
 - **Alive:** Brand, Noll, Eda, the Witness, and whoever came up from the Relay.
-- **Unknown:** the King, Tomas Hesk, the hearts still beating on the Line.
+- **Unknown:** what the King does next, Tomas Hesk, the hearts still beating on the Line.
 
 ---
 
@@ -400,7 +406,7 @@ Do not build on these until they are decided.
 
 **8.1 Threads that stop**
 
-- The King does not speak again after Chapter V.
+- The King now speaks after V, but only when Caelen falls. He still takes no part in the later story.
 - If Ilse rooted herself, she goes quiet after the middle chapters.
 - Tomas Hesk is still missing. Mara asks for him in X and nobody has answered.
 
@@ -442,9 +448,11 @@ All of these are in the game now. Kept here so nobody reopens them by accident.
 
 ---
 
-## 9. Drafts: not approved
+## 9. Drafts: not in the game
 
-None at the moment. Add new ideas here as a numbered row: what it settles, the proposal, and what it costs. Nothing in this section is true until it is approved and the game says it.
+Add new ideas here as a numbered row: what it settles, the proposal, and what it costs. Nothing in this section is true until it is approved and the game says it.
+
+None listed. Decisions that would spoil a scene nobody can play yet are kept out of this public file until the scene is in the game.
 
 ---
 

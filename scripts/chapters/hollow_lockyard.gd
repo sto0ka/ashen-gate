@@ -9,6 +9,7 @@ extends RefCounted
 ## douse the lantern barge, or file his own master's mark off the lock.
 const L = preload("res://scripts/level_builder.gd")
 const Notch = preload("res://scripts/chapters/hollow_notch.gd")
+const KingVoice = preload("res://scripts/depth/king_voice.gd")
 
 const META := "hollow_lockyard"
 const AMBER := Color("ffcc90")
@@ -399,6 +400,7 @@ static func _choose(game, st: Dictionary, room: Dictionary, choice: String) -> v
 	if not str(_sv(st, "lk_choice", "")).is_empty():
 		return
 	st["lk_choice"] = choice
+	KingVoice.forget()
 	st["lockyard_done"] = true
 	if choice == "barge":
 		st["barge_dark"] = true

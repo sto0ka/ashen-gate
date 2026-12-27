@@ -4,6 +4,7 @@ const CombatCatalog = preload("res://scripts/depth/combat_catalog.gd")
 const CombatCues = preload("res://scripts/depth/combat_cues.gd")
 const Echoes = preload("res://scripts/echoes/echoes.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
+const KingVoice = preload("res://scripts/depth/king_voice.gd")
 const Squad = preload("res://scripts/depth/squad.gd")
 const Resolve = preload("res://scripts/depth/resolve.gd")
 const ElementalComponent = preload("res://scripts/elemental.gd")
@@ -3693,6 +3694,7 @@ func _kill_player_by_fall(death_text: String, tint: Color) -> void:
 	_refresh_hud_numbers()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_message(death_text, 9999.0)
+	KingVoice.on_death(self, true)
 
 func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75, 0.1, 0.05), attacker: CharacterBody3D = null, spare: int = 0) -> void:
 	if CombatSystems.evaluate_parry(self, attacker, amount):
@@ -3719,6 +3721,7 @@ func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		labels.message.text = "YOU HAVE FALLEN  •  PRESS R TO LOAD CHECKPOINT"
 		message_time = 9999.0
+		KingVoice.on_death(self, false)
 
 func _heal() -> void:
 	if flasks <= 0 or hp >= max_hp or hp <= 0 or heal_anim_time > 0.0:
