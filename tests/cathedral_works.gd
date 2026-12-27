@@ -64,6 +64,7 @@ func _mount(initial_st: Dictionary) -> Dictionary:
 		game.remove_child(game.level_root)
 		game.level_root.free()
 	game.enemies.clear()
+	game.npc_nodes.clear()
 	game.pickups.clear()
 	game.breakables.clear()
 	game.pushable_blocks.clear()
@@ -172,12 +173,61 @@ func _check_footprint(holder: Node3D) -> void:
 	_check(ok, "All StaticBody3D solids must stay strictly inside x -61..-17, z -17..17")
 
 
+func _check_guard() -> void:
+	var st := _mount({})
+	_place(Works.VALVE_POS + Vector3.RIGHT)
+	await _frames(2)
+	_step_for(st, 1.0)
+	_check(game.enemies.size() == 4, "All four guards present before the valve")
+	for guard in game.enemies:
+		_check(guard.get_meta("dormant"), "Guard waits until the player chooses a route")
+		_check(guard.position.distance_to(Vector3(-28.8, 0, 0)) >= 8.0, "Leave the doorway clear")
+	var caster: CharacterBody3D = game.enemies.back()
+	Works.interact(game, true)
+	for i in 60:
+		await physics_frame
+		game._update_enemies(TICK)
+		Works.step(game, st, TICK)
+	for guard in game.enemies:
+		_check(not guard.get_meta("dormant"), "Valve wakes guard")
+		if guard != caster:
+			_check(guard.get_meta("stagger") > 0.0, "Brine interrupts the melee line")
+	_check(caster.position.y > 0.8, "Caster should ride up with the raft")
+	_check(caster.get_meta("stagger") > 0.0, "Raft jolt holds the caster through the lift")
+	_place(Vector3(-28.8, 0.05, 0))
+	var eye := game.player.position + Vector3.UP * 1.55
+	var arc := CombatSystems.fire_voltaic_arc(game, eye, eye.direction_to(Vector3(-33, 0, -7)))
+	_check(arc.hit_type == "water" and arc.chained == 2, "One fork cast through the grate should chain twice")
+	_check(game.enemies.size() == 2 and caster in game.enemies, "Wet chain should kill both shriekers")
+	for guard in game.enemies:
+		if guard != caster:
+			_check(guard.get_meta("hp") == 31 and not guard.get_meta("has_shield"), "Overload strips shield and deals 94")
+	for i in 113:
+		await physics_frame
+		game._update_enemies(TICK)
+		Works.step(game, st, TICK)
+	_check(caster.position.y > 2.5, "Caster reaches the top of the lift")
+
+	st = _mount(_json_roundtrip(st))
+	_step_for(st, 0.2)
+	_check(game.enemies.size() == 2, "Flooded reload respects the dead list")
+	for guard in game.enemies:
+		_check(guard.get_meta("stagger") == 0.0, "Reload does not replay the surge")
+		if guard.get_meta("kind") == "acolyte":
+			_check(guard.position.y > 2.5, "Reload caster above raised deck")
+	st = _mount({})
+	_step_for(st, 0.2)
+	for guard in game.enemies:
+		_check(not guard.get_meta("dormant"), "Dry approach also wakes guard")
+
+
 func _run() -> void:
 	game = TestGame.new()
 	root.add_child(game)
 	game.set_physics_process(false)
 	game.set_process(false)
 	await _frames(3)
+	await _check_guard()
 
 	# =========================================================================
 	# PASS 1: contract, drained defaults, routes, rise/drain toggle, no drowning

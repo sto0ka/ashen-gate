@@ -156,12 +156,59 @@ func _check_footprint(holder: Node3D) -> void:
 	_check(ok, "All StaticBody3D solids must stay strictly inside x -6..6, z -28..-4")
 
 
+func _check_blowdown() -> void:
+	var st := _mount({"freight_valves": [2, 0, 1]})
+	var rt := Freight.runtime(game)
+	var audio := game.audio_3d as TestAudio
+	_place(Vector3(1.5, 0.05, -10.4))
+	_step_for(st, 2.5)
+	_check(not rt.warning.visible and game.hp == game.max_hp, "Cold boiler stays safe")
+	_check(rt.watch.is_empty() and rt.frost.size() == 2, "First cock wakes only the watch")
+	var pair: Array = rt.frost.duplicate()
+	for guard in pair:
+		_check(guard.get_meta("dormant") and guard.position.distance_to(game.player.position) > 8, "Frost pair wait clear of controls")
+	audio.cues.clear()
+	Freight.interact(game, true)
+	_step_for(st, 0.1)
+	_check(st.freight_done and game.enemies.size() == 4, "Finish a legacy cock puzzle without adding enemies")
+	_check(rt.warning.visible and audio.cues.has("valve_breath"), "Both light and sound precede pressure")
+	_check(not pair[0].get_meta("dormant") and not pair[1].get_meta("dormant"), "Pressure wakes both sides")
+	pair[0].position = Vector3(-2.5, 0.05, -10)
+	pair[1].position = Vector3(2.5, Freight.CATWALK_Y, -10)
+	_step_for(st, Freight.WARNING_TIME - 0.2)
+	_check(rt.warning.visible and not rt.jets[0].emitting and game.hp == game.max_hp, "Time to step clear before scald")
+	_step_for(st, 0.3)
+	_check(not rt.warning.visible and rt.jets[0].emitting and audio.cues.has("steam_ram"), "Steam jets and release sound on burst")
+	_check(game.hp == game.max_hp - 12 and game.labels.message.text.contains("STEAM"), "First scald names the hazard")
+	_check(pair[0].get_meta("hp") == 30 and pair[0].get_meta("stagger") > 0, "Opposite jet scalds and interrupts a pursuer")
+	_check(pair[1].get_meta("hp") == 65, "Above the vent is safe")
+	_place(Vector3(0, 0.05, -10))
+	game.hurt_cooldown = 0
+	_step_for(st, Freight.VENT_PERIOD - Freight.WARNING_TIME)
+	_check(rt.warning.visible and audio.cues.count("valve_breath") == 2, "Second burst also warns")
+	_step_for(st, Freight.WARNING_TIME)
+	_check(game.hp == game.max_hp - 12 and pair[0] not in game.enemies, "Centre aisle stays safe, steam kills count")
+	_place(Vector3.ZERO)
+	Freight.step(game, st, TICK)
+	_check(rt.vent_time == 0.0 and not rt.jets[0].emitting, "Leaving resets pressure warning")
+	st = _mount(_json_roundtrip(st))
+	_place(Vector3(-1.5, 0.05, -10.4))
+	_step_for(st, Freight.WARNING_TIME - 0.2)
+	_check(game.hp == game.max_hp and Freight.runtime(game).warning.visible, "Full warning on a hot reload")
+	_check(game.enemies.size() == 3, "No respawn after a steam kill")
+	for guard in game.enemies.duplicate():
+		game._damage_enemy(guard, 1000, false)
+	_step_for(st, 5.5)
+	_check(game.hp == game.max_hp and not Freight.runtime(game).warning.visible, "Cleared wagon stays safe")
+
+
 func _run() -> void:
 	game = TestGame.new()
 	root.add_child(game)
 	game.set_physics_process(false)
 	game.set_process(false)
 	await _frames(3)
+	_check_blowdown()
 
 	# =========================================================================
 	# PASS 1: contract, JSON-safe defaults, footprint, no reference cycles

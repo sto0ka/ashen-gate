@@ -19,9 +19,9 @@ extends RefCounted
 ## Either route sets `st.freight_done = true`. The optional `st.freight_secret`
 ## is the stoker's cache behind a rotten panel on the west catwalk.
 ##
-## A catwalk at y = 3.6 loops the boiler — up the east stairs, around the south
+## A catwalk at y = 2.65 loops the boiler — up the east stairs, around the south
 ## and down the west — so the wagon reads as two levels. Restoring steam wakes a
-## pair of frost-touched shriekers (modest reactive combat).
+## pair of frost-touched shriekers and vents both sides of the firebox.
 ##
 ## Persistent state is JSON-safe and read via `.get`. Runtime node references
 ## live in `root` metadata under META_KEY with no reference cycles.
@@ -47,6 +47,10 @@ const RETURN_GUIDE := Vector3(0.0, 0.0, -5.5)
 const BOILER_POS := Vector3(0.0, 0.0, -16.0)
 const BOILER_R := 2.2
 const BOILER_FRONT := Vector3(0.0, 0.0, -11.0)
+# Mirrored across the centre aisle. The stairs and the middle cock stay clear.
+const VENT := AABB(Vector3(1.0, -0.2, -11.35), Vector3(2.6, 1.6, 3.1))
+const WARNING_TIME := 2.5
+const VENT_PERIOD := 5.0
 const GRATE_CENTER := Vector3(0.0, 0.0, -10.3)
 const GRATE_HALF_X := 1.7
 const GRATE_HALF_Z := 1.5
@@ -73,8 +77,8 @@ const ENEMY_SPAWNS := [
 	{"id": "iron_freight_shr_0", "kind": "shrieker", "armored": false, "pos": Vector3(-4.2, 0.05, -24.0)},
 ]
 const REACTIVE_SPAWNS := [
-	{"id": "iron_freight_frost_0", "kind": "shrieker", "armored": false, "pos": Vector3(4.5, 0.05, -17.0)},
-	{"id": "iron_freight_frost_1", "kind": "shrieker", "armored": false, "pos": Vector3(-4.5, 0.05, -17.0)},
+	{"id": "iron_freight_frost_0", "kind": "shrieker", "armored": false, "pos": Vector3(4.6, 0.05, -18.4)},
+	{"id": "iron_freight_frost_1", "kind": "shrieker", "armored": false, "pos": Vector3(-4.6, 0.05, -18.4)},
 ]
 
 # Palette
@@ -131,7 +135,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 		"holder": holder,
 		"mats": m,
 		"time": 0.0,
-		"reacted": false,
+		"vent_time": 0.0,
 	}
 	root.set_meta(META_KEY, rt)
 
@@ -143,7 +147,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_catwalk(holder, m, rt)
 	_build_secret(game, holder, m, rt, st)
 	_build_props(game, holder, m)
-	_build_enemies(game, st)
+	_build_enemies(game, rt)
 	_sync_valves(rt, st)
 	_sync_steam(rt, st)
 	_sync_visuals(rt, st)
@@ -168,6 +172,16 @@ static func step(game, st: Dictionary, delta: float) -> void:
 		if in_grate >= 2:
 			st["freight_stoked"] = true
 			_restore_steam(game, st, rt, "coal")
+		if in_grate > 0:
+			_wake(rt.watch, true)
+
+	# Either stoking or turning a cock draws the watch. Both groups can
+	# also be attacked before the boiler is hot.
+	var hot := bool(st.freight_done)
+	_wake(rt.watch, hot or game.player.position.z < -11.4 or st.freight_valves != [0, 0, 0])
+	_wake(rt.frost, hot)
+	if hot:
+		_step_vents(game, rt, dt)
 
 
 static func interact(game, use := false) -> String:
@@ -356,6 +370,29 @@ static func _build_firebox(holder: Node3D, m: Dictionary, rt: Dictionary) -> voi
 	L.box(holder, "firebox_door", fb + Vector3(0.0, -0.2, 0.72), Vector3(2.0, 2.0, 0.12), m.brass, false)
 	rt.fire_glow = L.box(holder, "fire_glow", fb + Vector3(0.0, 0.3, 0.78), Vector3(1.6, 1.4, 0.1), m.ember, false)
 	(rt.fire_glow as Node3D).visible = false
+	# Two relief outlets beside the existing brass door. Mark the exact
+	# footprint on the deck even when particles or local lights are reduced.
+	rt.warning = Node3D.new()
+	holder.add_child(rt.warning)
+	rt.warning.visible = false
+	rt.jets = []
+	for side in [-1, 1]:
+		var centre := VENT.get_center()
+		centre.x *= side
+		centre.y = 0.11
+		_light(rt.warning, centre + Vector3.UP * 0.65, EMBER, 3.6, 3.1)
+		for end in [-1, 1]:
+			L.box(rt.warning, "vent_edge", centre + Vector3.RIGHT * end * VENT.size.x * 0.5, Vector3(.055, .02, VENT.size.z), m.brass_lit, false)
+			L.box(rt.warning, "vent_end", centre + Vector3.BACK * end * VENT.size.z * 0.5, Vector3(VENT.size.x, .02, .055), m.brass_lit, false)
+		var outlet := Vector3(side * 1.56, 0.88, -11.27)
+		L.cylinder(holder, "relief", outlet, .14, .26, m.brass, false, 10).rotation.x = PI / 2
+		var jet := L.add_steam_jet(holder, outlet, Vector3(side * .38, -.15, 1), Color(0.9, 0.98, 1, 0.8))
+		# A short discharge needs a denser plume than the steady roof whistle.
+		jet.amount *= 3
+		var mist := (jet.draw_pass_1 as QuadMesh).material as ShaderMaterial
+		mist.set_shader_parameter("underglow", STEAM_CYAN * 0.65)
+		jet.emitting = false
+		rt.jets.append(jet)
 	# The grate — the floor target the coal is pushed onto.
 	L.box(holder, "firebox_grate", GRATE_CENTER + Vector3(0.0, 0.03, 0.0), Vector3(GRATE_HALF_X * 2.0, 0.06, GRATE_HALF_Z * 2.0), m.cinder, false)
 	for i in 12:
@@ -461,13 +498,67 @@ static func _build_props(game, holder: Node3D, m: Dictionary) -> void:
 	game._torch(Vector3(-5.4, 2.6, -26.0))
 
 
-static func _build_enemies(game, st: Dictionary) -> void:
-	# The frost-touched wake with the steam and stay awake on reload (unless dead).
-	if bool(st.get("freight_done", false)):
-		for spec: Dictionary in REACTIVE_SPAWNS:
-			game._enemy(spec.pos, bool(spec.armored), str(spec.id), false, str(spec.kind))
-	for spec: Dictionary in ENEMY_SPAWNS:
-		game._enemy(spec.pos, bool(spec.armored), str(spec.id), false, str(spec.kind))
+static func _build_enemies(game, rt: Dictionary) -> void:
+	# Place both ranks on the deck up front. No spawns at the player's back
+	# when a coal block settles or a save is resumed by the boiler.
+	rt.watch = []
+	rt.frost = []
+	for spec: Dictionary in ENEMY_SPAWNS + REACTIVE_SPAWNS:
+		if spec.id in game._state().dead:
+			continue
+		game._enemy(spec.pos, spec.armored, spec.id, false, spec.kind)
+		var enemy: CharacterBody3D = game.enemies.back()
+		enemy.set_meta("dormant", true)
+		var rank: Array = rt.watch if spec in ENEMY_SPAWNS else rt.frost
+		rank.append(enemy)
+
+
+static func _wake(rank: Array, wake: bool) -> void:
+	for enemy in rank:
+		if not is_instance_valid(enemy) or enemy.get_meta("hp") < enemy.get_meta("max_hp"):
+			wake = true
+	if wake:
+		for enemy in rank:
+			if is_instance_valid(enemy):
+				enemy.set_meta("dormant", false)
+		rank.clear()
+
+
+static func _in_vent(p: Vector3) -> bool:
+	p.x = absf(p.x)
+	return VENT.has_point(p)
+
+
+static func _step_vents(game, rt: Dictionary, dt: float) -> void:
+	# Re-entering the wagon or reloading always gives a full warning.
+	if not _in_bounds(game.player.position) or game.enemies.is_empty():
+		rt.vent_time = 0.0
+		rt.warning.visible = false
+		for jet in rt.jets:
+			jet.emitting = false
+		return
+	var t: float = rt.vent_time
+	if t == 0.0:
+		rt.warning.visible = true
+		_sound(game, "valve_breath", BOILER_FRONT, 0.95)
+		if _in_vent(game.player.position):
+			_msg(game, "STEAM VENTS  ·  STEP CLEAR OF THE LIGHT", WARNING_TIME)
+	if t < WARNING_TIME and t + dt >= WARNING_TIME:
+		rt.warning.visible = false
+		_sound(game, "steam_ram", BOILER_FRONT)
+		for jet in rt.jets:
+			jet.emitting = true
+		if _in_vent(game.player.position):
+			game._hurt(12, BOILER_FRONT, STEAM_CYAN, null, 1)
+			_msg(game, "SCALDING STEAM  ·  STEP CLEAR OF THE LIGHT", 2.0)
+		for enemy in game.enemies.duplicate():
+			if _in_vent(enemy.position):
+				game._damage_enemy(enemy, 35, false)
+				CombatSystems._stagger(enemy, 0.85)
+	if t < WARNING_TIME + 0.55 and t + dt >= WARNING_TIME + 0.55:
+		for jet in rt.jets:
+			jet.emitting = false
+	rt.vent_time = 0.0 if t + dt >= VENT_PERIOD else t + dt
 
 
 # =============================================================================
@@ -480,7 +571,6 @@ static func _restore_steam(game, st: Dictionary, rt: Dictionary, route: String) 
 	st["freight_done"] = true
 	st["freight_route"] = route
 	_sync_steam(rt, st)
-	_sound(game, "steam_ram", BOILER_POS, 1.1)
 	_sound(game, "iron_whistle", BOILER_POS + Vector3(0.0, 5.4, 0.0), 1.0)
 	_banner(game, "THE BOILER FINDS ITS VOICE", STEAM_CYAN)
 	if game.has_method("_story_event"):
@@ -492,11 +582,6 @@ static func _restore_steam(game, st: Dictionary, rt: Dictionary, route: String) 
 		)
 	else:
 		_msg(game, "STEAM RESTORED", 4.2)
-	# The returning steam wakes the frost-touched.
-	if not bool(rt.get("reacted", false)) and game.has_method("_enemy"):
-		rt["reacted"] = true
-		for spec: Dictionary in REACTIVE_SPAWNS:
-			game._enemy(spec.pos, bool(spec.armored), str(spec.id), false, str(spec.kind))
 
 
 static func _turn_valve(game, st: Dictionary, rt: Dictionary, i: int) -> void:

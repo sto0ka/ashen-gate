@@ -19,6 +19,7 @@ var body := PhysicsShapeQueryParameters3D.new()
 var nearest: Vector3i
 var nearest_gap := INF
 var first_gap := 0.0
+var wedged := false # Not even the first cell has a way out.
 
 
 func _init(who: CharacterBody3D, to: Vector3) -> void:
@@ -40,6 +41,7 @@ func step() -> bool:
 		# Not all the way. Closer is still better than leaning on a wall.
 		if nearest_gap < first_gap - 1.5:
 			_trace(nearest)
+		wedged = done.size() < 2
 		return true
 	var key: Vector3i = _pop()
 	if done.has(key):

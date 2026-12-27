@@ -219,6 +219,7 @@ func _run() -> void:
 	_check(bool(lst.gatehouse_open) and bool(lst.has_lever) and not bool(lst.culvert_gate_open) and not bool(lst.culvert_ossuary_open),
 		"Legacy save normalization should preserve progression and default culvert flags to false")
 
+	await _check_cistern_guard(rst)
 	game.audio_3d.stop_all()
 	await _physics_frames(4)
 	root.remove_child(game)
@@ -232,6 +233,37 @@ func _run() -> void:
 	else:
 		printerr("CH1 DROWNED CITY REDESIGN FAIL (%d checks)\n%s" % [failures.size(), "\n".join(failures)])
 		quit(1)
+
+
+func _check_cistern_guard(st: Dictionary) -> void:
+	# The armoured guard has the long way round. Keep a clear approach for
+	# first-time players while they deal with the two faster attackers.
+	var quay := Vector3(-11, 0.1, -1)
+	var count := 0
+	for enemy in game.enemies:
+		var id: String = enemy.get_meta("id")
+		if id in ["court_west_1", "court_west_2", "court_cistern_exec"]:
+			count += 1
+			_check(enemy.position.distance_to(quay) >= 8 and enemy.position.x < quay.x, "Cistern approach clear of " + id)
+			if id == "court_cistern_exec":
+				_check(enemy.position.x < -20, "Keep the shield behind the island")
+	_check(count == 3, "Only the original guard before the sluice")
+	game.player.position = Vector3(-24, 0.1, 10)
+	st.cistern_raised = true
+	var audio := game.audio_3d as TestAudio
+	audio.cues.clear()
+	Court._on_risen(game, st)
+	_check(audio.cues.count("splash") == 2, "Both risers give audible warning at the sluice")
+	for enemy in game.enemies.duplicate():
+		if enemy.get_meta("id") in Court.RISEN_IDS:
+			_check(enemy.get_meta("emerge_timer") >= 1.0, "Give the player time to turn")
+			if enemy.get_meta("id") == Court.RISEN_IDS[0]:
+				game._damage_enemy(enemy, 1000, false)
+
+	_check(Saves.write_save(game, false), "Save during the rise")
+	game._load_game()
+	await _physics_frames(2)
+	_check(not Court._alive(game, Court.RISEN_IDS[0]) and Court._alive(game, Court.RISEN_IDS[1]), "Restore only the living riser")
 
 
 func _walk_capsule(start: Vector3, end: Vector3) -> Vector3:

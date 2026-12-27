@@ -58,7 +58,7 @@ const RAFT_SIZE := Vector3(4.4, 0.4, 4.2)
 const PLANK_LENGTH := 7.0
 const RAFT_UP_Y := 2.4
 const RAFT_DOWN_Y := -0.20
-const WATER_FLOOD_Y := 2.2
+const WATER_FLOOD_Y := 1.1 # Keep heads and attack tells above the brine.
 const WATER_DRAIN_Y := -0.6
 const BULKHEAD_POS := Vector3(-46.0, 0.0, 0.0)
 const BULKHEAD_CLOSED_Y := 0.95
@@ -77,12 +77,12 @@ const CONDUIT_ID := "cathedral_turbine_conduit"
 const SECRET_BAR_ID := "cathedral_secret_bar"
 const WEIGHT_ID := "cathedral_ballast_weight"
 
-# Enemy patrol placements (grounded on y = 0, positioned around the raft / pan)
+# The line along the north grate is within one wet fork chain. The caster rides the raft.
 const ENEMY_SPAWNS := [
 	{"id": "cathedral_shr_0", "kind": "shrieker", "armored": false, "pos": Vector3(-33.0, 0.05, -8.0)},
-	{"id": "cathedral_shr_1", "kind": "shrieker", "armored": false, "pos": Vector3(-42.0, 0.05, 8.0)},
-	{"id": "cathedral_exe_0", "kind": "executioner", "armored": true, "pos": Vector3(-30.0, 0.05, 5.0)},
-	{"id": "cathedral_aco_0", "kind": "acolyte", "armored": false, "pos": Vector3(-43.0, 0.05, -7.0)},
+	{"id": "cathedral_shr_1", "kind": "shrieker", "armored": false, "pos": Vector3(-38.0, 0.05, -9.0)},
+	{"id": "cathedral_exe_0", "kind": "executioner", "armored": true, "pos": Vector3(-35.5, 0.05, -6.0)},
+	{"id": "cathedral_aco_0", "kind": "acolyte", "armored": false, "pos": RAFT_CENTER + Vector3(-1.0, 0.05, 1.0)},
 ]
 
 # Palette
@@ -134,7 +134,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_vestibule(game, holder, m, rt)
 	_build_basin(game, holder, m, rt, st)
 	_build_west_chamber(game, holder, m, rt, st)
-	_build_enemies_and_props(game, holder, m, st)
+	_build_enemies_and_props(game, rt)
 	_sync_visuals(rt, st)
 
 
@@ -148,13 +148,23 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.1)
 	rt.time = float(rt.time) + dt
 
+	# Let the player reach the valve before the guard pours through the arch.
+	# Crossing dry or firing through the arch also starts the fight.
+	if not rt.guards.is_empty():
+		var p: Vector3 = game.player.global_position
+		var wake := _in_bounds(p) and (p.x <= -26.0 or bool(st.get("flooded", false)))
+		for guard in rt.guards:
+			if not is_instance_valid(guard) or guard.get_meta("hp") < guard.get_meta("max_hp"):
+				wake = true
+		if wake:
+			for guard in rt.guards:
+				if is_instance_valid(guard):
+					guard.set_meta("dormant", false)
+			rt.guards.clear()
+
 	_step_ballast(game, st, rt, dt)
 	_step_turbine(game, st, rt, dt)
 	_step_seal(rt, st, dt)
-
-	var wet: Dictionary = rt.get("wet_zone", {})
-	if not wet.is_empty():
-		L.set_wet_zone_active(wet, bool(st.get("flooded", false)))
 
 
 static func interact(game, use := false) -> String:
@@ -578,9 +588,18 @@ static func _build_west_chamber(game, holder: Node3D, m: Dictionary, rt: Diction
 # Builders — Enemies & Tactical Props
 # =============================================================================
 
-static func _build_enemies_and_props(game, holder: Node3D, _m: Dictionary, _st: Dictionary) -> void:
+static func _build_enemies_and_props(game, rt: Dictionary) -> void:
+	rt.guards = []
 	for spec: Dictionary in ENEMY_SPAWNS:
-		game._enemy(spec.pos, bool(spec.armored), str(spec.id), false, str(spec.kind))
+		if spec.id in game._state().dead:
+			continue
+		var pos: Vector3 = spec.pos
+		if spec.kind == "acolyte":
+			pos.y += float(rt.raft_y) - RAFT_DOWN_Y
+		game._enemy(pos, bool(spec.armored), str(spec.id), false, str(spec.kind))
+		var guard: CharacterBody3D = game.enemies.back()
+		guard.set_meta("dormant", true)
+		rt.guards.append(guard)
 	game._pot(Vector3(-29.0, 0.0, 3.0), "cathedral_pot_0", "mana")
 	game._pot(Vector3(-43.0, 0.0, 11.0), "cathedral_pot_1", "flask")
 	game._pot(Vector3(-52.0, 0.0, -3.0), "cathedral_pot_2", "green")
@@ -603,6 +622,17 @@ static func _step_ballast(game, st: Dictionary, rt: Dictionary, dt: float) -> vo
 	var water: Node3D = rt.get("water")
 	if is_instance_valid(water):
 		water.position.y = float(rt.water_y)
+
+	# One jolt as the water breaks over the grate and lifts the deck. A
+	# flooded save starts wet, so returning never repeats the interruption.
+	var wet: Dictionary = rt.wet_zone
+	if not wet.active and rt.water_y >= 0.0:
+		for enemy in game.enemies:
+			var offset: Vector3 = enemy.global_position - wet.pos
+			if absf(offset.x) <= wet.half.x and absf(offset.z) <= wet.half.y and offset.y < 0.55:
+				CombatSystems._stagger(enemy, 2.5 if offset.y > 0.2 else 2.0)
+				_sound(game, "splash", enemy.global_position, 0.85)
+	L.set_wet_zone_active(wet, rt.water_y >= 0.0)
 
 	# Bulkhead: closed (covers the tunnel) when flooded, open (retracted) when drained.
 	var bulk_target := BULKHEAD_CLOSED_Y if flooded else BULKHEAD_OPEN_Y
@@ -700,7 +730,7 @@ static func _toggle_flood(game, st: Dictionary, rt: Dictionary, flooded: bool) -
 	st["valve_used"] = true
 	if flooded:
 		_banner(game, "THE WORKS FLOOD  ·  BRINE RISES", BRINE)
-		_msg(game, "TURBINE CHARGES  ·  THE BALLAST RAFT LIFTS", 3.2)
+		_msg(game, "RAFT RISING  ·  BRINE CARRIES THE FORK’S SPARK", 3.2)
 		_sound(game, "flood_rush", VALVE_POS, 1.0)
 	else:
 		_banner(game, "THE WORKS DRAIN  ·  BULKHEAD OPENS", BRINE)

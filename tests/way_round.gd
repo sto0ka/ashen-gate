@@ -134,6 +134,18 @@ func _run() -> void:
 		print(case[0], " comes in ", took)
 		_check(took < 20.0, case[0] + " reaches the quay")
 
+	# Knocked back into the gap between the altar rail and the crates it stood
+	# there for the rest of the fight.
+	var jammed: CharacterBody3D = game.enemies[0]
+	for spot: Vector3 in [Vector3(-19.796, -.799, 4.388), Vector3(-19.89, -.799, 4.47)]:
+		_stand(Vector3(-15.69, -.7, 3.29))
+		jammed.global_position = spot
+		jammed.velocity = Vector3.ZERO
+		jammed.remove_meta("way")
+		await _comes(jammed, 12.0)
+		print("out of the gap, now at ", jammed.global_position)
+		_check(jammed.global_position.distance_to(spot) > 1.2, "the executioner works its way out of a gap")
+
 	frames.sort()
 	print("thinking, ms a frame: half under %.2f, 99 of 100 under %.2f, slowest %.2f" % [
 		frames[frames.size() / 2], frames[int(frames.size() * .99)], frames.back()])
