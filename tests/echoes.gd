@@ -68,7 +68,8 @@ func _run():
 		shown += body.text.count("\n") + 1
 		var bottom := body.position.y + body.get_line_count() * (body.get_line_height() + body.get_theme_constant("line_spacing"))
 		check(bottom <= game.labels.journal_count.position.y, "ledger page %d ends above the count (%.0f)" % [page, bottom])
-	check(total == 17 and shown == total, "every decision is on a page")
+	# "offer" is private to Merrow and has no line.
+	check(total == Remembrance.FACTS.size() - 1 and shown == total, "every decision is on a page")
 	game.ledger_page = 99
 	game._refresh_journal()
 	check(game.ledger_page == pages - 1, "paging stops at the last page")
