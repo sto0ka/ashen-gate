@@ -277,7 +277,7 @@ static func _build_tide_lock_culvert(game, root: Node3D, st: Dictionary, ctx: Di
 	burst_pipe.rotation.x = PI * 0.5
 	var ch_pos := Vector3(14.0, -0.7, 8.0)
 	var ch_node := L.box(root, "culvert_seepage_channel", ch_pos + Vector3(0, 0.08, 0), Vector3(2.4, 0.14, 5.4), m.water, true, L.LAYER_TARGET)
-	ch_node.set_meta("interact_hint", "PRESSURIZED CULVERT SPILLWAY — FREEZE WITH FROST [RMB] TO UNLATCH GRATE")
+	ch_node.set_meta("interact_hint", "PRESSURISED CULVERT SPILLWAY — FREEZE WITH FROST [RMB] TO UNLATCH GRATE")
 	var spray := L.add_steam_jet(root, Vector3(14.0, 0.5, 3.35), Vector3(0, -0.15, 1.0), Color(0.68, 0.92, 1.0, 0.34))
 	spray.amount = 24
 	spray.emitting = not oss_open

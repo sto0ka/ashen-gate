@@ -966,7 +966,7 @@ static func interact(game, use := false) -> String:
 		if use:
 			var hint := "Roots as thick as my wrist, grown through the door. It is warm, and it is listening."
 			if st.get("hosp_met", false):
-				hint += " Ilse: “It's the same wood as the trees. Give every voice its own bed and it'll let go. Or shout at it while they're singing.”"
+				hint += " Ilse: \"It's the same wood as the trees. Give every voice its own bed and it'll let go. Or shout at it while they're singing.\""
 			game._message(hint, 6)
 		return "[ E ] THE ROOT KNOT  •  %d / 3 GRAFTS TRUE" % _match_count(st)
 	if choice.is_empty() and open and _near(p, WITNESS, 2.4):
@@ -985,8 +985,8 @@ static func _talk(game, st: Dictionary, room: Dictionary, use: bool) -> String:
 				Hesk.PRIVATE:
 					lead = "Somebody knocked on the Hesk raft and kept the answer to themselves. Thank you."
 			game._story_event("hosp_ilse", "ILSE VANT",
-				"Ilse Vant, Seraphina's sister, struck from the Roll and half-poured in the Kiln, was kneeling by a cot singing a lullaby that wasn't hers. She's more voice than girl now, and the voice is only half there. “They cut out what people said and planted it. The trees say it back wrong. The theatre's behind the knot. The other half of me is in there.”",
-				"ILSE  ·  “The other half of me is in there.”")
+				"Ilse Vant, Seraphina's sister, struck from the Roll and half-poured in the Kiln, was kneeling by a cot singing a lullaby that wasn't hers. She's more voice than girl now, and the voice is only half there. \"They cut out what people said and planted it. The trees say it back wrong. The theatre's behind the knot. The other half of me is in there.\"",
+				"ILSE  ·  \"The other half of me is in there.\"")
 			_say(room, [["ILSE", lead, 4.0, "keep"], ["ILSE", "Read their charts. Every tree is somebody in a bed.", 3.6]])
 			_objective(game)
 		return "[ E ] SPEAK TO ILSE"

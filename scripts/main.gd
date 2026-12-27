@@ -1118,7 +1118,8 @@ func _sound_at(sname: String, pos: Vector3, pitch_scale: float = 1.0) -> void:
 		audio_3d.play_at(level_root, sname, pos, pitch_scale)
 
 func _message(text_value: String, seconds: float = 3.0) -> void:
-	labels.message.text = text_value
+	# Down to the reticle, never across it.
+	_fit_text(labels.message, text_value, 185.0, 21)
 	message_time = seconds
 
 func _story_event(event_id: String, title: String, body: String, short_message: String = "") -> void:
@@ -1197,7 +1198,7 @@ func _activate_voltaic_conduit(target: Node3D) -> void:
 		narrative.say("SERAPHINA (RESONANT STONE)", "The central lift is live! Pull the call lever in the nave—and watch for jammed gear latches on the way up.", 4.8, Color("70d7df"))
 	elif cid == "conduit_aqueduct":
 		_state().aqueduct_powered = true
-		narrative.show_style_banner("AQUEDUCT PUMP ENERGIZED!", Color("6bf0ff"))
+		narrative.show_style_banner("AQUEDUCT PUMP ENERGISED!", Color("6bf0ff"))
 		_message("AQUEDUCT PUMP POWERED — FREEZE THE FALLS & TURN THE VALVE!", 3.2)
 
 func _toggle_grasp() -> void:
@@ -1341,30 +1342,43 @@ func _update_compass() -> void:
 	var height := "  ABOVE" if to_t.y > 3.0 else ("  BELOW" if to_t.y < -3.0 else "")
 	labels.compass.text = "%s%s  %d m%s" % ["PIN  " if pin != null else "", arrow if dist > 1 else "◆", dist, height]
 
+## Sets the text at the largest size at which all of it fits in `room` pixels.
+func _fit_text(label: Label, text_value: String, room: float, biggest: int, smallest := 16) -> void:
+	var font := label.get_theme_font("font")
+	var gap := label.get_theme_constant("line_spacing")
+	var font_size := biggest
+	while font_size > smallest:
+		var tall := font.get_multiline_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, label.size.x, font_size).y
+		if tall + gap * tall / font.get_height(font_size) <= room:
+			break
+		font_size -= 1
+	label.add_theme_font_size_override("font_size", font_size)
+	label.text = text_value
+
 func _refresh_journal() -> void:
 	labels.journal_keys.text = "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    L " + ("JOURNAL" if journal_ledger else "DECISIONS")
 	if journal_ledger:
 		var kept := Remembrance.ledger(self)
 		labels.journal_title.text = "WHAT THE CITY REMEMBERS"
 		if kept.is_empty():
-			labels.journal_body.text = "Nothing you've done has settled yet."
+			_fit_text(labels.journal_body, "Nothing you've done has settled yet.", 305.0, 24)
 			labels.journal_count.text = "NO DECISIONS"
 			return
 		ledger_page = clampi(ledger_page, 0, (kept.size() - 1) / LEDGER_ROWS)
 		var first := ledger_page * LEDGER_ROWS
 		var last := mini(first + LEDGER_ROWS, kept.size())
-		labels.journal_body.text = "\n".join(kept.slice(first, last))
+		_fit_text(labels.journal_body, "\n".join(kept.slice(first, last)), 305.0, 24)
 		labels.journal_count.text = "DECISIONS %d TO %d OF %d" % [first + 1, last, kept.size()]
 		return
 	if journal_entries.is_empty():
 		labels.journal_title.text = "NO ENTRIES"
-		labels.journal_body.text = ""
+		_fit_text(labels.journal_body, "", 305.0, 24)
 		labels.journal_count.text = ""
 		return
 	journal_index = clampi(journal_index, 0, journal_entries.size() - 1)
 	var entry: Dictionary = journal_entries[journal_index]
 	labels.journal_title.text = entry.title
-	labels.journal_body.text = entry.body
+	_fit_text(labels.journal_body, entry.body, 305.0, 24)
 	labels.journal_count.text = "ENTRY %d / %d" % [journal_index + 1, journal_entries.size()]
 
 func _refresh_hud_numbers() -> void:
@@ -3248,7 +3262,7 @@ func _update_pickups(delta: float) -> void:
 					mode = 3
 					_build_weapon()
 					narrative.show_style_banner("VOLTAIC TUNING FORK [4]", Color("6bf0ff"))
-					_story_event("voltaic_unlock", "THE VOLTAIC TUNING FORK", "Arcs chain-lightning (12 Blue Mana) across wet water and armor, strips shields/hoops, and powers clockwork conduits!", "")
+					_story_event("voltaic_unlock", "THE VOLTAIC TUNING FORK", "Arcs chain-lightning (12 Blue Mana) across wet water and armour, strips shields/hoops, and powers clockwork conduits!", "")
 				"relic_heart":
 					max_hp = 135
 					hp = max_hp
@@ -4013,7 +4027,7 @@ func _use_target() -> void:
 
 	for inscription in inscriptions:
 		if is_instance_valid(inscription.node) and player.global_position.distance_to(inscription.node.global_position + Vector3.UP) < 2.4:
-			_message("%s\n%s" % [inscription.title, inscription.writing], 5.5)
+			_message("%s\n%s" % [inscription.title, inscription.writing], clampf(str(inscription.writing).length() / 22.0, 5.5, 14.0))
 			_story_event("inscription_" + inscription.title.to_lower().replace(" ", "_"), inscription.title, inscription.writing)
 			var on_read: Callable = inscription.get("on_read", Callable())
 			if on_read.is_valid():

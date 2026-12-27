@@ -163,4 +163,4 @@ static func _kiln(game, st: Dictionary) -> Dictionary:
 	var blocker := Kiln.pour_blocker(game)
 	if blocker != null:
 		return _go("CLEAR THE CRUCIBLE FLOOR", blocker.global_position)
-	return _go("LOWER THE MOLD AT THE HOIST", game.hoist_lever.global_position)
+	return _go("LOWER THE MOULD AT THE HOIST", game.hoist_lever.global_position)

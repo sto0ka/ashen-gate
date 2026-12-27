@@ -177,7 +177,7 @@ const LINES := {
 	"c3.cho.09": ["hollow_choir", "…skull that paid it…", 2.4],
 	"c3.cho.record": ["hollow_choir", "…skull that paid it… Pip Hesk. Present.", 3.9],
 	"c3.cho.home": ["hollow_choir", "…skull that paid it… Three names. Four aboard.", 3.9],
-	"c3.ser.record": ["seraphina", "Pip Hesk. Tomorrow I’ll write it on the courthouse door. And sign my own name beneath it.", 5.8],
+	"c3.ser.record": ["seraphina", "Pip Hesk. Tomorrow I'll write it on the courthouse door. And sign my own name beneath it.", 5.8],
 	"c3.ser.home": ["seraphina", "I reached for my pen when I heard her. Look. Ink all over my hand.", 5.1],
 	"c3.ils.03": ["ilse", "Sera? You came down.", 2.6],
 	"c3.ser.41": ["seraphina", "Ilse...?", 1.6],
@@ -185,7 +185,7 @@ const LINES := {
 	"c3.vae.02": ["king", "You came back to finish your work. Good.", 3.4],
 	"c3.vae.03": ["king", "Come home, Caelen. The Choir needs its key.", 3.8],
 	"c3.ser.42": ["seraphina", "She answered me. Did you hear? She answered.", 3.2],
-	"c3.ser.promise": ["seraphina", "Go on. I’ll wait here till the fourth light crosses.", 3.4],
+	"c3.ser.promise": ["seraphina", "Go on. I'll wait here till the fourth light crosses.", 3.4],
 	"c3.ser.43": ["seraphina", "Go on, then. I'll be right behind you. I promise.", 3.4],
 }
 
@@ -799,7 +799,7 @@ static func _fresh_rack(game, root: Node3D, sd: Object) -> void:
 	_hitbox(root, "torin_vessel_hitbox", Vector3(-8.2, RIM_Y + 1.0, 21.5), Vector3(0.6, 0.8, 2.4), "NAME-VESSEL — \"TORIN, BELL-WATCH\" — STILL WARM")
 	_hitbox(root, "filling_mold_hitbox", Vector3(-8.0, RIM_Y + 0.25, 23.4), Vector3(0.7, 0.5, 0.6), "AN UNFINISHED VESSEL — THE NAME IS STILL ARRIVING")
 	_inspectable(game, root, "fresh_pour", Vector3(-7.0, RIM_Y, 22.2), "THE FRESH POUR",
-		"Three vessels still glow orange: TORIN, BELL-WATCH · WENDEL WARE, BELL-WATCH · AGNA OF THE STEPS. A fourth mold is filling as you watch. The letters have not finished arriving.",
+		"Three vessels still glow orange: TORIN, BELL-WATCH · WENDEL WARE, BELL-WATCH · AGNA OF THE STEPS. A fourth mould is filling as you watch. The letters have not finished arriving.",
 		"NAME-VESSEL — \"TORIN, BELL-WATCH\" — STILL WARM")
 
 
@@ -952,8 +952,8 @@ static func _crucible_hall(game, root: Node3D, st: Dictionary) -> void:
 	game.hoist_lever = L.lever(root, "chain_hoist_lever", Vector3(3.55, 0, -5), game.mats.dark, game.mats.brass,
 		"CHAIN HOIST — FLOOD THE TROUGH AND BREAK THE SLAG DAM FIRST")
 	_inspectable(game, root, "ashen_key_mold", Vector3(-1.3, 0, -6.9), "THE ASHEN KEY",
-		"Pattern & mold: Master C., Guild of Wards. DO NOT POUR.\nThe tag is in your own hand.",
-		"THE ASHEN KEY — MOLD TAG")
+		"Pattern & mould: Master C., Guild of Wards. DO NOT POUR.\nThe tag is in your own hand.",
+		"THE ASHEN KEY — MOULD TAG")
 	L.focus_light(root, Vector3(5.65, 6.8, -3.5), Vector3(3.55, 0.95, -5), FURNACE_LIGHT, 5.6, 24.0)
 	L.focus_light(root, Vector3(-3.8, 6.2, -6.55), Vector3(0, 0.66, -5), AQUEDUCT_LIGHT, 4.25, 22.0)
 	_add_slag_cauldron(game, root, st, Vector3(-4.0, 6.4, 2.0), "cauldron_0")
@@ -1656,7 +1656,7 @@ static func _update_hoist_hint(game, root: Node3D, st: Dictionary) -> void:
 	if bool(st.key_forged) or root.has_meta("tempering"):
 		hint = "CHAIN HOIST — THE KEY IS POURED"
 	elif bool(st.trough_flooded) and bool(st.dam_broken):
-		hint = "CHAIN HOIST — LOWER YOUR MOLD [E]"
+		hint = "CHAIN HOIST — LOWER YOUR MOULD [E]"
 	(lever as Node3D).set_meta("interact_hint", hint)
 	var pedestal := (lever as Node3D).get_node_or_null("lever_pedestal")
 	if pedestal != null:
@@ -2393,7 +2393,7 @@ static func pull_hoist_lever(game) -> String:
 	var root: Node3D = game.level_root
 	var st := L.chapter_state(game)
 	if bool(st.key_forged) or root.has_meta("tempering"):
-		return "THE MOLD IS ALREADY POURED"
+		return "THE MOULD IS ALREADY POURED"
 	if not bool(st.trough_flooded):
 		return "COOLING TROUGH IS DRY — OPEN THE AQUEDUCT VALVE FIRST"
 	if not bool(st.dam_broken):

@@ -870,7 +870,7 @@ static func _talk_cold(game, st: Dictionary, rt: Dictionary) -> void:
 			{"speaker": "OLLA", "line": "My brother took the winter train three years back. Sent a card from the Pilgrim Stair saying the snow stopped there and his debt was paid.", "duration": 5.4, "color": OLLA_COL},
 			{"speaker": "BRAM", "line": "No, missus. I laid sleepers north of Hoarfrost for twelve years. There is no Pilgrim Stair. The track ends in a snow-shed forty yards past the Halt, right over a warm vent in the ice.", "duration": 6.0, "color": BRAM_COL},
 			{"speaker": "OLLA", "line": "Then whose handwriting was on his card?", "duration": 3.0, "color": OLLA_COL},
-			{"speaker": "BRAM", "line": "Same hand as the timetable. Feel the floor grate under your boots. That draft isn't coal smoke. Something down the line breathes back up the pipes, and it only chokes if a ticket hits the firebox instead of the punch.", "duration": 6.4, "color": BRAM_COL},
+			{"speaker": "BRAM", "line": "Same hand as the timetable. Feel the floor grate under your boots. That draught isn't coal smoke. Something down the line breathes back up the pipes, and it only chokes if a ticket hits the firebox instead of the punch.", "duration": 6.4, "color": BRAM_COL},
 			{"speaker": "SORREL", "line": "He's right about the shed. My cousin waited at the Halt three Tuesdays running. The train went past it full, and came back down the grade before dawn with every blind pulled.", "duration": 5.8, "color": SORREL_COL},
 		])
 		if game.has_method("_story_event"):

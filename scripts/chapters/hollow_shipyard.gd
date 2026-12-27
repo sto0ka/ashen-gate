@@ -192,7 +192,7 @@ static func interact(game, use := false) -> String:
 				+ "Two ways to drop the hull into the drydock bulkhead. "
 				+ "Load both Iron Ballast Crates onto the North and South Scale Pans for a clean slip launch, "
 				+ "or climb the gantries and sever both red Tension Shackles to drop her nose-first. "
-				+ "When the sea overhead rises, keep clear of the open center trough."
+				+ "When the sea overhead rises, keep clear of the open centre trough."
 			)
 			game._story_event("hollow_shipyard_manifest", "BELL-SLIP IV MANIFEST", writing)
 			game._message("BELL-SLIP IV MANIFEST\nWeight both Scale Pans [G] — or sever both red Tension Shackles on the gantries.", 5.0)
@@ -647,7 +647,7 @@ static func _build_vault_and_payoff(
 		root,
 		SLIP_BELL_POS + Vector3(-0.4, 4.15, 0.0),
 		-PI * 0.5,
-		"BELL-SLIP RELEASED" if done else "HARBORMASTER'S SLIP-BELL",
+		"BELL-SLIP RELEASED" if done else "HARBOURMASTER'S SLIP-BELL",
 		TEAL if done else AMBER,
 		m
 	)
@@ -704,7 +704,7 @@ static func _step_sea_and_ships(game, st: Dictionary, yard: Dictionary, dt: floa
 		if _player_in_shipyard(game):
 			if phase == "warning":
 				game._sound_at("chain_strain", SHIP_PARK_POS, 0.92)
-				game._message("OVERHEAD SEA SWELLS  •  CLEAR THE CENTER SLIP-TROUGH", 2.8)
+				game._message("OVERHEAD SEA SWELLS  •  CLEAR THE CENTRE SLIP-TROUGH", 2.8)
 			elif phase == "rise":
 				game._sound_at("flood_rush", Vector3(41.0, 4.0, 0.0), 0.85)
 

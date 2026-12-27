@@ -642,7 +642,7 @@ static func _foundry_tableaux(game, root: Node3D) -> void:
 		L.cylinder(table, "founder_ash", Vector3(-0.13, 0.25, z), 0.19, 0.026, game.mats.dark, false, 12)
 		var tag := _label(table, Vector3(0.31, 0.093, z), memories[i], Color("e8cdac"), 0.0012)
 		tag.rotation = Vector3(-PI * 0.5, 0, -PI * 0.5)
-	game._inscription(Vector3(19.0, 3.5, -5.15), "THE FOUNDERS' OFFERING", "Before the bronze was poured, each Founder gave one memory freely, that the Bell might know its makers. — Ledger of the Casting")
+	game._inscription(Vector3(19.0, 3.5, -5.15), "THE FOUNDERS’ OFFERING", "Before the bronze was poured, each Founder gave one memory freely, that the Bell might know its makers. — Ledger of the Casting")
 	game._inscription(Vector3(24, 0, 9.6), "THE GREAT BELL OF VAELOR", "Cast in the Year of the Grey Tide. Bronze of the Crown, quenched in the Founders’ ash. Let it remember for us.")
 
 static func _vigil_altar(game, root: Node3D) -> void:

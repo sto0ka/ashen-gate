@@ -314,7 +314,7 @@ class Slip extends Control:
 			_line("One stove per door entered.", 84, 21)
 			_line("Count everyone who sleeps there.", 115)
 			_line("Leave a line empty and the cart goes by.", 143)
-			_line("“Everyone, dear. It's a form.”" if asked else "Six doors beyond the fountain", 198, 18, RUST)
+			_line("\"Everyone, dear. It's a form.\"" if asked else "Six doors beyond the fountain", 198, 18, RUST)
 		elif row[station] == "-":
 			draw_multiline_string(ThemeDB.fallback_font, Vector2(20, 69), ANSWERS[station], HORIZONTAL_ALIGNMENT_CENTER, 386, 16, 2, INK)
 			for j in 3:

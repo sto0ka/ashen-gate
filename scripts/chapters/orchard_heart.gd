@@ -1122,7 +1122,7 @@ static func _choose(game, st: Dictionary, room: Dictionary, choice: String) -> v
 			lines.append(["ILSE", "The patients are singing your last words back to you. You gave them theirs.", 4.6, ILSE_COL])
 		lines.append(["A VOICE BEYOND THE GATE", "Lock-smith. Now you are in the door.", 3.6, KING_GOLD])
 		lines.append(["ILSE", "There's a stair in the roots. It goes up to the Register. To Sera. I'll do the talking.", 5.0, ILSE_COL])
-		body = "I put my palm on the Key-and-Fork grown into the bark and said one more sentence out loud. “Ilse, go home.” The tree took the rest. I can't speak now. Every root in the orchard says it for me, and the Choir has stopped calling the city. Ilse came out of the iron warm on both sides. She'll talk for me now."
+		body = "I put my palm on the Key-and-Fork grown into the bark and said one more sentence out loud. \"Ilse, go home.\" The tree took the rest. I can't speak now. Every root in the orchard says it for me, and the Choir has stopped calling the city. Ilse came out of the iron warm on both sides. She'll talk for me now."
 	else:
 		game._sound_at("bell", ILSE_PLACE, .7)
 		lines.append(["ILSE", "Don't look like that. I've been half a song for forty nights. Now I get to be all of one.", 5.0, ILSE_COL])

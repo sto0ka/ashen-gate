@@ -108,7 +108,7 @@ func _draw() -> void:
 	_draw_markers(bounds, area, chapter_id, state)
 	_print("TAB CLOSE   •   CYAN ARROW YOU   •   GOLD RING OBJECTIVE   •   GOLD ARCH / SHAFT EXIT (DIM = LOCKED)   •   VIOLET WARD",
 		Vector2(26, size.y - 34), size.x - 52, 13, Color("c2beb3"))
-	_print("TEAL FONT   •   CYAN SERAPHINA   •   AMBER TORIN   •   BRONZE MALCOR   •   ROSE OTHER NPC   •   RED BOSS",
+	_print("TEAL FONT   •   CYAN SERAPHINA   •   AMBER TORIN   •   BRONZE MALCOR   •   ROSE EVERYONE ELSE   •   RED GREAT ENEMY",
 		Vector2(26, size.y - 16), size.x - 52, 13, Color("c2beb3"))
 
 func _chapter_id() -> String:
@@ -246,7 +246,7 @@ func _draw_landmarks(bounds: Rect2, area: Rect2, chapter_id: String, state: Dict
 	if chapter_id == "ch1_court" and state.get("culvert_gate_open", false):
 		var clear: bool = state.get("culvert_ossuary_open", false)
 		_draw_loop(bounds, area, [Vector2(9.8,5.4),Vector2(14,5.4),Vector2(14,8.5),Vector2(15.8,8.5)],
-			"Tide-Lock Culvert", clear, true, 24, "Ossuary flank open" if clear else "Grate pressurized")
+			"Tide-Lock Culvert", clear, true, 24, "Ossuary flank open" if clear else "Grate pressurised")
 	if chapter_id == "ch2_tower" and "bonaval_map" in flags:
 		var opened: bool = state.get("bonaval_open", false)
 		var hour := "First hour" if state.get("bonaval_past", false) else "After the fire"

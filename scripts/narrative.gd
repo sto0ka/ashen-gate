@@ -133,7 +133,7 @@ func setup(hud: Control, title_font: FontFile) -> void:
 	_style_label.offset_top = -18
 	_style_label.offset_bottom = 34
 	_style_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_style_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_style_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_style_label.hide()
 
 	_checkpoint_label = _make_label(hud, "", Vector2.ZERO, Vector2(360, 36), 15, Color("e9d2af"), title_font)
@@ -288,7 +288,14 @@ func show_style_banner(text: String, color: Color = Color("ffd875")) -> void:
 		return
 	if _style_tween != null:
 		_style_tween.kill()
-	_style_label.text = text
+	# A long banner breaks at its dots and stays up long enough to read. It keeps
+	# to the right of the reticle, so it grows in height and never in width.
+	var lines := text.replace("  •  ", "\n").replace("  ·  ", "\n").replace(" · ", "\n") if text.length() > 27 else text
+	var font_size := 21 if text.length() <= 27 else 18
+	var tall := maxf(52.0, _style_label.get_theme_font("font").get_multiline_string_size(lines, HORIZONTAL_ALIGNMENT_CENTER, 330.0, font_size).y + 20.0)
+	_style_label.add_theme_font_size_override("font_size", font_size)
+	_style_label.text = lines
+	_style_label.offset_bottom = tall - 18.0
 	_style_label.add_theme_color_override("font_color", color)
 	_style_label.add_theme_stylebox_override("normal", _callout_style(color, 24))
 	_style_label.offset_left = -326
@@ -299,7 +306,7 @@ func show_style_banner(text: String, color: Color = Color("ffd875")) -> void:
 	_style_tween.tween_property(_style_label, "offset_left", -384.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_style_tween.tween_property(_style_label, "offset_right", -24.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_style_tween.tween_property(_style_label, "modulate:a", 1.0, 0.14)
-	_style_tween.chain().tween_interval(1.05)
+	_style_tween.chain().tween_interval(clampf(text.length() * .055, 1.05, 3.2))
 	_style_tween.chain().tween_property(_style_label, "modulate:a", 0.0, 0.3)
 	_style_tween.tween_property(_style_label, "offset_left", -355.0, 0.3)
 	_style_tween.tween_property(_style_label, "offset_right", 5.0, 0.3)

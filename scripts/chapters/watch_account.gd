@@ -433,7 +433,7 @@ static func _read_account(game, rt: Dictionary) -> void:
 	if notch and mark:
 		line2 = "Under her signature she names you too: the hairline notch cut into the Great Lock's governor tooth, and your maker's mark filed clean off the brass."
 	elif notch:
-		line2 = "Under her signature she names you too: the hairline notch you filed into the Great Lock's governor tooth so it would slip after forty tolls."
+		line2 = "Under her signature she names you too: the hairline notch you filed into the Great Lock's governor tooth so it would slip after a few tolls."
 	elif mark:
 		line2 = "Under her signature she names you as the locksmith who built the Great Lock and filed his own mark off its plate."
 	else:

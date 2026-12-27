@@ -989,7 +989,7 @@ static func _apply_chorus_wind_to_player(game, mill: Dictionary, dt: float) -> v
 		var dmg := mini(7, maxi(0, int(game.hp) - 1))
 		if dmg > 0:
 			game._hurt(dmg, Vector3(47.0, 3.0, 0.0), WIND_CHORUS)
-		game._message("CHORUS WIND DRAFT  •  SHELTER BEHIND WINDBREAKS OR GALLERIES", 2.0)
+		game._message("CHORUS WIND DRAUGHT  •  SHELTER BEHIND WINDBREAKS OR GALLERIES", 2.0)
 
 
 static func _apply_chorus_wind_to_enemies(game) -> bool:

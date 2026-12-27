@@ -484,7 +484,7 @@ static func _read_almanac(game, st: Dictionary, yesterday: bool) -> void:
 	st["garden_almanac_read"] = true
 	_sound(game, "pickup", ALMANAC_POS, 0.84)
 	var body := (
-		"ENTRY XIV: The Living Key rests in the East Sanctuary above the rose window. The old wooden stair was taken down for repairs, and the north service stair stays latched from above. Yet an Ironwood cutting from the south potting bench, planted in the south-east cistern bed while the glass still holds the sunset, will grow iron-hard through a century of ash — strong enough to walk straight to the upper landing. And if the north brick wall ever cracks, step through the ruin before recalling the evening."
+		"ENTRY XIV: The Living Key rests in the East Conservatory above the rose window. The old wooden stair was taken down for repairs, and the north service stair stays latched from above. Yet an Ironwood cutting from the south potting bench, planted in the south-east cistern bed while the glass still holds the sunset, will grow iron-hard through a century of ash — strong enough to walk straight to the upper landing. And if the north brick wall ever cracks, step through the ruin before recalling the evening."
 	)
 	if game.has_method("_story_event"):
 		game._story_event(

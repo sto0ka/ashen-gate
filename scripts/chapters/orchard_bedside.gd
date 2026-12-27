@@ -202,7 +202,7 @@ static func interact(game, st: Dictionary, room: Dictionary, use := false) -> St
 	if rig.is_empty() or Vector2(p.x - STAND.x, p.z - STAND.z).length() > REACH or absf(p.y) > 1.2:
 		return ""
 	if rig.act != "":
-		return "MARLOW’S COUNT"
+		return "MARLOW'S COUNT"
 	var choice := _choice(st)
 	if not _is(st, STRAP):
 		if use:
