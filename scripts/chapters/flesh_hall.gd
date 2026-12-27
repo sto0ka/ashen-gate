@@ -26,8 +26,8 @@ static func _bulb(root: Node3D,p: Vector3,scale: Vector3,mat: Material) -> MeshI
 static func build(game,root: Node3D,st: Dictionary):
 	var m: Dictionary = game.mats
 	var bone: Material = game._material(Color("d0bb92"))
-	var vein: Material = game._material(Color("651836"))
-	vein.roughness = .34
+	var vein := ShaderMaterial.new()
+	vein.shader = preload("res://shaders/sinew.gdshader")
 	var air: Material = game._material(Color("86ffba"),true)
 	var nerve: Material = game._material(Color("71ddff"),true)
 	var amber: Material = game._material(Color("ff9d45"),true)

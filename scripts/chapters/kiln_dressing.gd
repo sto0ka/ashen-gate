@@ -186,13 +186,6 @@ static func _cart(game, m: Dictionary) -> void:
 		out.box("iron", Vector3(0, -.42, side * 1.24), Vector3(1.5, .2, .16))
 		for x: float in [-.5, .5]:
 			out.rod("brass", Vector3(x, -.42, side * 1.3), Vector3(x, -.42, side * 1.42), .11, 10)
-	# A heap in place of a flat slab: lumps of cast name-ash.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3011
-	for i in 46:
-		var at := Vector3(rng.randf_range(-.78, .78), 0, rng.randf_range(-.95, .95))
-		at.y = .62 + .24 * (1.0 - pow(maxf(absf(at.x) / .85, absf(at.z) / 1.05), 2))
-		out.box("ash", at, Vector3(rng.randf_range(.16, .34), rng.randf_range(.12, .24), rng.randf_range(.16, .34)), Basis.from_euler(Vector3(rng.randf() * TAU, rng.randf() * TAU, 0)))
 	out.build(cart, m, "ore_cart", true)
 
 

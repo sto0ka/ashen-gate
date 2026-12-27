@@ -76,6 +76,101 @@ static func _strip(out: SurfaceTool, low: Vector2, high: Vector2, sides: int) ->
 			out.add_vertex(way * p.x + Vector3.UP * p.y)
 
 
+## A heap of something shovelled: steep sides, a lumpy top. Fills its size.
+static func heap(size: Vector3, pick: int) -> ArrayMesh:
+	const ACROSS := 9
+	var rng := RandomNumberGenerator.new()
+	rng.seed = pick
+	var grid: Array[Vector3] = []
+	for z in ACROSS + 1:
+		for x in ACROSS + 1:
+			var u := Vector2(x, z) / ACROSS * 2.0 - Vector2.ONE
+			var rim := maxf(absf(u.x), absf(u.y))
+			var up := (1.0 - pow(rim, 3.0)) * (.62 + rng.randf() * .38)
+			var loose := Vector2.ZERO if rim >= 1.0 else Vector2(rng.randf() - .5, rng.randf() - .5) * .14
+			grid.append(Vector3((u.x + loose.x) * .5, up - .5, (u.y + loose.y) * .5) * size)
+	var out := SurfaceTool.new()
+	out.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for z in ACROSS:
+		for x in ACROSS:
+			var i := z * (ACROSS + 1) + x
+			var turn := (x + z) % 2 == 0
+			for tri: Array in [[i, i + 1, i + ACROSS + 2], [i, i + ACROSS + 2, i + ACROSS + 1]] if turn else [[i, i + 1, i + ACROSS + 1], [i + 1, i + ACROSS + 2, i + ACROSS + 1]]:
+				var side: Vector3 = (grid[tri[2]] - grid[tri[0]]).cross(grid[tri[1]] - grid[tri[0]])
+				for k: int in tri:
+					out.set_normal(side.normalized() if side.y > 0.0 else -side.normalized())
+					out.set_uv(Vector2(grid[k].x, grid[k].z) * .8)
+					out.add_vertex(grid[k])
+	return out.commit()
+
+
+## Canes that spring from one root, arch over and carry thorns. One mesh, about
+## a metre across and as high as `tall`.
+static func bramble(tall: float, pick: int) -> ArrayMesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = pick
+	var out := SurfaceTool.new()
+	out.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for cane in 11:
+		var way := Basis(Vector3.UP, TAU * cane / 11.0 + rng.randf_range(-.3, .3)) * Vector3.RIGHT
+		var far := rng.randf_range(.35, .75)
+		var high := tall * rng.randf_range(.55, 1.1)
+		var from := way * .05
+		for step in 7:
+			var t := (step + 1) / 7.0
+			var to := way * (.05 + far * t) + Vector3.UP * high * sin(t * 2.5) + Vector3(rng.randf() - .5, 0, rng.randf() - .5) * .09
+			Bells._shard(out, from, from.lerp(to, 1.12), lerpf(.026, .009, t))
+			if step > 0:
+				var thorn := (Vector3(rng.randf() - .5, rng.randf() - .2, rng.randf() - .5)).normalized() * .11
+				Bells._shard(out, to, to + thorn, .011)
+			from = to
+	return out.commit()
+
+
+## A sign cut right through its plate, for the light behind it: moon, crown, seal.
+static func cut_sign(kind: String) -> ImageTexture:
+	var key := "sign " + kind
+	if _made.has(key):
+		return _made[key]
+	const SIDE := 128
+	var img := Image.create(SIDE, SIDE, true, Image.FORMAT_RGBA8)
+	for y in SIDE:
+		for x in SIDE:
+			var p := Vector2(x + .5, y + .5) / SIDE * 2.0 - Vector2.ONE
+			var far := p.length()
+			# Below zero is inside the cut.
+			var edge := absf(far - .88) - .035
+			match kind:
+				"moon":
+					edge = minf(edge, maxf(far - .62, .56 - p.distance_to(Vector2(.3, -.08))))
+				"crown":
+					var up := .22 - .58 * absf(fposmod(p.x * 1.5 + .5, 1.0) - .5) * 2.0 * (1.0 if absf(p.x) < .62 else 0.0)
+					edge = minf(edge, maxf(maxf(absf(p.x) - .56, p.y - .22), -p.y - .42 + (.22 - up)))
+					edge = minf(edge, maxf(absf(p.x) - .56, absf(p.y - .36) - .045))
+				"seal":
+					var turned_p := p.rotated(PI * .25)
+					for q: Vector2 in [p, turned_p]:
+						edge = minf(edge, absf(maxf(absf(q.x), absf(q.y)) - .5) - .035)
+					edge = minf(edge, far - .16)
+			img.set_pixel(x, y, Color(1, 1, 1, clampf(.5 - edge * SIDE * .5, 0.0, 1.0)))
+	img.generate_mipmaps()
+	_made[key] = ImageTexture.create_from_image(img)
+	return _made[key]
+
+
+## Puts such a sign on a face, lit in the material's own colour.
+static func sign_plate(parent: Node3D, kind: String, wide: float, mat: StandardMaterial3D, at: Transform3D) -> MeshInstance3D:
+	mat.albedo_texture = cut_sign(kind)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mat.alpha_scissor_threshold = .5
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * wide
+	var look := _look(parent, "cut_sign", quad, mat)
+	look.transform = at
+	look.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return look
+
+
 static func _look(parent: Node3D, node_name: String, mesh: Mesh, mat: Material, pos := Vector3.ZERO) -> MeshInstance3D:
 	var look := MeshInstance3D.new()
 	look.name = node_name

@@ -441,6 +441,7 @@ static func _make_mats(game) -> Dictionary:
 		"dark": gm.get("dark", _mat(DARK)),
 		"moss": gm.get("moss", _mat(MOSS, 0.0, 1.0, 0.0, 0.85)),
 		"briar": _mat(BRIAR, 1.4),
+		"cane": _mat(Color("4a2a26"), 0.0, 1.0, 0.0, 0.8),
 		"thorn": _mat(THORN, 1.8),
 		"brass": gm.get("brass", _mat(BRASS, 0.0, 1.0, 0.8, 0.3)),
 		"iron": gm.get("iron", _mat(IRON, 0.0, 1.0, 0.8, 0.45)),
@@ -608,8 +609,12 @@ static func _build_props(game, holder: Node3D, rt: Dictionary) -> void:
 		L.cylinder(holder, "keep_court_barrel", Vector3(-24.0 - i * 2.0, 0.55, 10.0), 0.4, 1.1, m.dark, true, 8)
 	# Briar tufts for the theme.
 	for p: Vector3 in [Vector3(-16.0, 0.0, -6.0), Vector3(-38.0, 0.0, -8.0), Vector3(-50.0, RAM_Y, 6.0)]:
-		var tuft := L.cone(holder, "keep_briar", p + Vector3(0, 0.4, 0), 0.5, 0.05, 0.8, m.briar, 5)
-		tuft.rotation.y = randf_range(0.0, TAU)
+		var tuft := MeshInstance3D.new()
+		tuft.name = "keep_briar"
+		tuft.mesh = L.Vessels.bramble(0.95, int(p.x))
+		tuft.material_override = m.cane
+		tuft.position = p
+		holder.add_child(tuft)
 	# Pickups and a torch along the road.
 	game._pickup(Vector3(-16.0, 0.6, 2.0), "mana", "keep_mana_0")
 	game._pickup(Vector3(-26.0, 0.6, -14.0), "green", "keep_green_0")

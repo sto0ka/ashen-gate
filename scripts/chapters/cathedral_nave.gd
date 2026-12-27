@@ -1232,7 +1232,8 @@ static func _build_nave(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 		var side := -1.0 if id == "moon" else 1.0
 		var col_mat: Material = m.moon if id == "moon" else m.crown
 		var housing := L.box(nv, "%s_stop_housing" % id, at + Vector3(side * 0.15, 1.1, 0), Vector3(0.6, 2.2, 1.4), m.brass)
-		L.box(housing, "stop_face", Vector3(-side * 0.31, 0.2, 0), Vector3(0.02, 1.2, 1.0), col_mat, false)
+		L.box(housing, "stop_face", Vector3(-side * 0.31, 0.2, 0), Vector3(0.02, 1.2, 1.0), m.iron, false)
+		L.Vessels.sign_plate(housing, id, 0.94, col_mat.duplicate(), Transform3D(Basis(Vector3.UP, -side * PI * 0.5), Vector3(-side * 0.325, 0.2, 0)))
 		var handle := Node3D.new()
 		handle.name = "stop_handle"
 		handle.rotation.y = PI * 0.5 * side

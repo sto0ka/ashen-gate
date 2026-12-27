@@ -534,7 +534,8 @@ static func _build_west_chamber(game, holder: Node3D, m: Dictionary, rt: Diction
 	holder.add_child(seal)
 	L.cylinder(seal, "seal_plinth", Vector3(0.0, 0.45, 0.0), 0.9, 0.9, m.wet_stone, true, 12)
 	L.cylinder(seal, "seal_collar", Vector3(0.0, 0.96, 0.0), 0.7, 0.16, m.brass, false, 12)
-	rt.seal_sigil = L.cylinder(seal, "seal_sigil", Vector3(0.0, 1.15, 0.0), 0.5, 0.14, m.seal_lit, false, 8)
+	rt.seal_sigil = L.cylinder(seal, "seal_sigil", Vector3(0.0, 1.10, 0.0), 0.56, 0.12, m.iron, false, 8)
+	L.Vessels.sign_plate(rt.seal_sigil, "seal", 1.0, m.seal_lit, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.UP * 0.066))
 	rt.seal = seal
 	rt.seal_light = _light(holder, SEAL_POS + Vector3.UP * 1.7, SEAL_COLD, 1.4, 6.5)
 	_sign(holder, SEAL_POS + Vector3.UP * 2.45, "WEST SEAL", SEA_CYAN)

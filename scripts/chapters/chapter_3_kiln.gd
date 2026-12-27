@@ -1337,7 +1337,18 @@ static func _smeltery(game, root: Node3D, st: Dictionary) -> void:
 	cart.set_meta("impact_damage_owner", CHAPTER_ID)
 	cart.set_meta("interact_hint", "ORE CART — FULL OF NAME-ASH — REPULSE [Q] DOWN THE RAILS INTO THE SLAG DAM")
 	L.box(cart, "cart_body", Vector3.ZERO, Vector3(1.98, 1.16, 2.35), game.mats.iron, false)
-	L.box(cart, "cart_ore", Vector3(0, 0.58, 0), Vector3(1.65, 0.35, 1.95), _km(root, "name_ash"), false)
+	var ore := L.box(cart, "cart_ore", Vector3(0, 0.68, 0), Vector3(1.72, 0.42, 2.05), _km(root, "name_ash"), false)
+	# Grey ash, with the names still glowing somewhere inside the heap.
+	var ash := StandardMaterial3D.new()
+	ash.albedo_color = Color("4d4654")
+	ash.roughness = 1.0
+	ash.emission_enabled = true
+	ash.emission = Color("9a80f0")
+	ash.emission_energy_multiplier = 0.45
+	ash.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	ash.emission_texture = Visuals.inner_light()
+	(ore.get_child(0) as MeshInstance3D).material_override = ash
+	(ore.get_child(0) as MeshInstance3D).mesh = L.Vessels.heap(Vector3(1.72, 0.42, 2.05), int(cart.position.z * 10.0))
 	var glyphs := "AERNMSTHIOLW"
 	for i in 8:
 		var g := _label(cart, "name_ash_glyph", glyphs[i % glyphs.length()], Vector3(-0.6 + 0.17 * i, 0.78, -0.7 + 0.2 * float((i * 5) % 7)), 40, 0.005, Color(0.85, 0.78, 1.0, 0.7))
