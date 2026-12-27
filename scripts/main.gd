@@ -1062,6 +1062,7 @@ func _build_hud() -> void:
 		if pause_menu.visible:
 			unpick_held = false
 			_step_unpick(0.0)
+			WatchCity.Eye.release(self)
 	)
 	pause_menu.resume_requested.connect(func() -> void: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
 	pause_menu.load_checkpoint_requested.connect(func() -> void:
@@ -1362,10 +1363,25 @@ func _refresh_hud_numbers() -> void:
 	labels.flask.text = "FLASK  %d" % flasks
 	labels.weapon.text = "CLEAVER-AXE" if mode == 0 else "BRIAR ARBALEST" if mode == 1 else "CINDER THURIBLE" if mode == 2 else "VOLTAIC FORK"
 
+func _apply_mouse_look(turn: Vector2) -> void:
+	if map_overlay.visible or journal_panel.visible or pause_menu.visible or hp <= 0:
+		return
+	var sens: float = float(settings.get("mouse_sens", 1.0))
+	if chapter_id == "ch15_watch" and WatchCity.Eye.steer(self, turn * sens):
+		return
+	player.rotation.y -= turn.x * 0.0022 * sens
+	pitch = clampf(pitch - turn.y * 0.0022 * sens, -1.42, 1.42)
+	head.rotation.x = pitch
+	weapon_sway.x = clampf(weapon_sway.x - turn.x * 0.0018, -0.08, 0.08)
+	weapon_sway.y = clampf(weapon_sway.y - turn.y * 0.0014, -0.06, 0.06)
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode == KEY_E and not event.pressed:
 		unpick_held = false
 		_step_unpick(0.0)
+		if chapter_id == "ch15_watch":
+			WatchCity.Eye.release(self)
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		if map_overlay.visible or journal_panel.visible:
 			map_overlay.visible = false
@@ -1378,6 +1394,9 @@ func _input(event: InputEvent) -> void:
 			pause_menu.open_menu(settings, not chapter_entry.is_empty())
 		return
 	if pause_menu != null and pause_menu.visible:
+		return
+	# At a street eye both hands are on the brass: no dash, parry or push.
+	if chapter_id == "ch15_watch" and event is InputEventKey and event.pressed and not event.keycode in [KEY_E, KEY_TAB, KEY_J] and WatchCity.Eye.active(self):
 		return
 	if chapter_id in ["ch6_register","ch8_reach","ch9_glass","ch12_house"] and hp > 0 and not map_overlay.visible and not journal_panel.visible and not story_director.is_transitioning():
 		var key_fire: bool = event is InputEventKey and event.keycode == int(settings.get("last_word",KEY_5)) and event.pressed and not event.echo
@@ -1397,14 +1416,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.keycode == KEY_SPACE and not event.pressed and player.velocity.y > 0:
 		player.velocity.y *= 0.55
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not map_overlay.visible and not journal_panel.visible and hp > 0:
-		var sens: float = float(settings.get("mouse_sens", 1.0))
 		# The window's stretch scales `relative`. Aim must turn the same at 720p and 4K.
-		var turn: Vector2 = event.screen_relative
-		player.rotation.y -= turn.x * 0.0022 * sens
-		pitch = clampf(pitch - turn.y * 0.0022 * sens, -1.42, 1.42)
-		head.rotation.x = pitch
-		weapon_sway.x = clampf(weapon_sway.x - turn.x * 0.0018, -0.08, 0.08)
-		weapon_sway.y = clampf(weapon_sway.y - turn.y * 0.0014, -0.06, 0.06)
+		_apply_mouse_look(event.screen_relative)
 	if event is InputEventKey and event.pressed and not event.echo:
 		# The world stands still behind the journal and map, so nothing may be spent there.
 		if (map_overlay.visible or journal_panel.visible) and event.keycode not in OVERLAY_KEYS:
@@ -1415,6 +1428,8 @@ func _input(event: InputEvent) -> void:
 			KEY_TAB:
 				journal_panel.visible = false
 				map_overlay.visible = not map_overlay.visible
+				if map_overlay.visible and chapter_id == "ch15_watch":
+					WatchCity.Eye.release(self)
 				map_overlay.queue_redraw()
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if map_overlay.visible else Input.MOUSE_MODE_CAPTURED
 			KEY_J:
@@ -1422,6 +1437,8 @@ func _input(event: InputEvent) -> void:
 				journal_panel.visible = not journal_panel.visible
 				journal_ledger = false
 				if journal_panel.visible:
+					if chapter_id == "ch15_watch":
+						WatchCity.Eye.release(self)
 					journal_index = journal_entries.size() - 1
 					_refresh_journal()
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if journal_panel.visible else Input.MOUSE_MODE_CAPTURED
@@ -1586,6 +1603,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		unpick_held = false
 		_step_unpick(0.0)
+		if chapter_id == "ch15_watch":
+			WatchCity.Eye.release(self)
 	if hitstop_time > 0.0:
 		hitstop_time = maxf(0.0, hitstop_time - delta)
 		return
@@ -1663,15 +1682,19 @@ func _physics_process(delta: float) -> void:
 	if hp <= 0 or not hud_visible:
 		return
 
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and cooldown <= 0.0 and not is_instance_valid(held_body) and not is_instance_valid(grasp.charge):
+	var eye_locked := chapter_id == "ch15_watch" and WatchCity.Eye.active(self)
+	if not eye_locked and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and cooldown <= 0.0 and not is_instance_valid(held_body) and not is_instance_valid(grasp.charge):
 		_attack()
 
 	# Retro-FPS locomotion + Aether Dash
 	var move := Vector2.ZERO
-	if Input.is_key_pressed(KEY_A): move.x -= 1
-	if Input.is_key_pressed(KEY_D): move.x += 1
-	if Input.is_key_pressed(KEY_W): move.y -= 1
-	if Input.is_key_pressed(KEY_S): move.y += 1
+	if not eye_locked:
+		if Input.is_key_pressed(KEY_A): move.x -= 1
+		if Input.is_key_pressed(KEY_D): move.x += 1
+		if Input.is_key_pressed(KEY_W): move.y -= 1
+		if Input.is_key_pressed(KEY_S): move.y += 1
+	else:
+		jump_buffer = 0.0
 	move = move.normalized()
 	var careful := Input.is_key_pressed(KEY_CTRL)
 	var sprinting := not careful and Input.is_key_pressed(KEY_SHIFT) and move.length() > 0.1
@@ -2203,6 +2226,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	story_shake = 0.0
 	unpick_held = false
 	_step_unpick(0.0)
+	WatchCity.Eye.release(self)
 	if is_instance_valid(audio_3d):
 		_sound("portal")
 	if is_instance_valid(level_root):
@@ -3677,6 +3701,7 @@ func _apply_fall_damage(fall_dmg: int, death_msg: String = "YOU FELL TO YOUR DEA
 		_kill_player_by_fall(death_msg, tint)
 		return
 	hp -= fall_dmg
+	WatchCity.Eye.release(self)
 	flash = 1.0
 	flash_color = tint
 	camera_shake = maxf(camera_shake, 0.18)
@@ -3699,6 +3724,7 @@ func _kill_player_by_fall(death_text: String, tint: Color) -> void:
 	if hp <= 0:
 		return
 	hp = 0
+	WatchCity.Eye.release(self)
 	player.velocity = Vector3.ZERO
 	flash = 1.0
 	flash_color = tint
@@ -3728,6 +3754,7 @@ func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75
 	view_kick = 0.11
 	# Scenery passes spare = 1: it can hurt badly but never lands the killing blow.
 	hp = maxi(mini(hp, spare), hp - scaled)
+	WatchCity.Eye.release(self)
 	flash = 1.0
 	flash_color = tint
 	camera_shake = maxf(camera_shake, 0.18)

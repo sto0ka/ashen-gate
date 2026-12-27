@@ -3,6 +3,7 @@ const Road = preload("res://scripts/chapters/expedition_road.gd")
 const Lift = preload("res://scripts/chapters/watch_lift.gd")
 const Dressing = preload("res://scripts/chapters/watch_dressing.gd")
 const Square = preload("res://scripts/chapters/watch_square.gd")
+const Eye = preload("res://scripts/chapters/watch_eye.gd")
 const PARTS := {
 	"vista":preload("res://scripts/chapters/watch_vista.gd"),
 	"arsenal":preload("res://scripts/chapters/watch_arsenal.gd"),
@@ -14,6 +15,7 @@ const PARTS := {
 	"statue":preload("res://scripts/chapters/watch_statue.gd"),
 	"plate":preload("res://scripts/chapters/watch_plate.gd"),
 	"bet":preload("res://scripts/chapters/watch_bet.gd"),
+	"eye":Eye,
 }
 const CHECKS := {"ward_done":"The witness list","arsenal_done":"The command seal","verdict_done":"The City That Watches"}
 
@@ -100,7 +102,11 @@ static func interact(game,use := false) -> String:
 			_sync(game,game._state())
 		if hint.is_empty():
 			hint = PARTS.count.interact(game,use)
-		return PARTS.bet.interact(game,use) if hint.is_empty() else hint
+		if hint.is_empty():
+			hint = PARTS.bet.interact(game,use)
+		return Eye.interact(game,use) if hint.is_empty() else hint
+	if hint.is_empty() and key == "arsenal":
+		return Eye.interact(game,use)
 	if use and not hint.is_empty():
 		PARTS[key].interact(game,true)
 		_sync(game,game._state())
