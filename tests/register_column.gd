@@ -230,7 +230,7 @@ func _answer(heart: String, picked: String) -> void:
 	_tap()
 	_voices(heart, "ask")
 	_ticks(60)
-	var before: Quaternion = _c().rig.skeleton.get_bone_pose_rotation(_c().rig.SPINE)
+	var before: float = _c().rig.get_meta("eye_glow").position.y
 	_check(_prompt(spot).contains("HOLD E"), tag + "the hold is spelled out")
 	_hold(80)
 	_key(false)
@@ -255,14 +255,15 @@ func _answer(heart: String, picked: String) -> void:
 	_aftermath(picked, before, tag + "reloaded, ")
 
 
-func _aftermath(picked: String, before: Quaternion, tag: String) -> void:
+func _aftermath(picked: String, before: float, tag: String) -> void:
 	_ticks(60)
 	var c := _c()
 	var signed := picked == Column.SIGN
 	_check(_shown() == (c.strokes.size() if signed else 0), tag + "ink")
 	_check((c.blotter.position.distance_to(Column.BLOTTER_DOWN) < .01) != signed, tag + "blotter")
-	_check((c.rig.lift > .9) == signed, tag + "lantern")
-	var bowed: bool = before.angle_to(c.rig.skeleton.get_bone_pose_rotation(c.rig.SPINE)) > .2
+	var light: float = c.rig.get_meta("eye_glow").position.y - before
+	_check((light > .2) == signed, tag + "lantern")
+	var bowed: bool = c.rig.get_meta("body_pivot").scale.y < .95 and light < -.08
 	_check(bowed != signed, tag + "she bows over a blank line")
 
 

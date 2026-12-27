@@ -317,13 +317,8 @@ static func _pose(game, st: Dictionary, c: Dictionary) -> void:
 	var gesture := ""
 	if done == SIGN:
 		gesture = "lantern_raise"
-	elif done == "" and c.asked and c.arm == "":
-		gesture = "point"
-	c.rig.animate(c.clock, speaking, 0.0, gesture)
-	if done == BLANK:
-		# Bowed over the page with her free hand flat on the blotter.
-		c.rig.rotation.y = 0.0
-		c.rig._rotate(c.rig.SPINE, -.42)
-		c.rig._rotate(c.rig.HEAD, -.3)
-		c.rig._rotate(c.rig.ARM_L, 1.24, 0, .08)
-		c.rig._rotate(c.rig.ELBOW_L, .12)
+	elif done == BLANK:
+		gesture = "bow"
+	elif c.asked and c.arm == "":
+		gesture = "beckon"
+	Meshes3D.animate_npc_rig(c.rig, c.clock, speaking, 0.0, gesture)

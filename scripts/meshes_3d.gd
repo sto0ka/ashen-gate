@@ -1,7 +1,6 @@
 class_name Meshes3D
 extends RefCounted
 
-const Archivist = preload("res://scripts/seraphina.gd")
 const WeaponModels := preload("res://scripts/weapon_models.gd")
 const SPRITE_SHADER := preload("res://shaders/sprite_lit.gdshader")
 
@@ -12,7 +11,7 @@ const HOLLOWING_LANTERN: Array[float] = [1.8, 1.4, 1.0, 0.55, 0.25]
 const HOLLOWING_TINT := Color("c9a6ff")
 const NPC_GESTURES: Array[String] = [
 	"lantern_raise", "lantern_wave", "toll_handbell", "clutch_head", "kneel", "beckon", "winch",
-	"crank", "crawl", "rise", "stand", "sit", "unlock", "release_crank",
+	"crank", "crawl", "rise", "stand", "sit", "unlock", "release_crank", "bow",
 ]
 
 static var _soft_radial: ImageTexture
@@ -91,8 +90,8 @@ static func _enemy_rig(kind: String, mats: Dictionary) -> Node3D:
 			return _sprite_rig("shrieker", "res://art/wretch.png", 2.15, Vector2(0.55, 0.13), Color("ffb447"), 0.32, 1.4)
 
 
-static func build_npc_rig(npc_kind: String, _mats: Dictionary, use_3d: bool = true) -> Node3D:
-	var rig: Node3D = Archivist.new() if npc_kind == "seraphina" and use_3d else _npc_rig(npc_kind)
+static func build_npc_rig(npc_kind: String, _mats: Dictionary) -> Node3D:
+	var rig := _npc_rig(npc_kind)
 	rig.set_meta("npc_kind", npc_kind)
 	_tag_actor_layers(rig)
 	return rig
@@ -833,9 +832,6 @@ static func _animate_rig_accents(rig: Node3D, t: float, lift: float) -> void:
 # gesture is one of NPC_GESTURES or "". The rig sets "step_triggered" on footfalls and
 # "gesture_beat" on a handbell strike or a crank/winch turn so audio can sync to it.
 static func animate_npc_rig(rig: Node3D, t: float, is_speaking: bool = false, speed: float = 0.0, gesture: String = "") -> void:
-	if rig is Archivist:
-		rig.animate(t, is_speaking, speed, gesture)
-		return
 	if not rig.has_meta("sprite_mat"):
 		return
 	var body: Node3D = rig.get_meta("body_pivot")
@@ -927,6 +923,12 @@ static func animate_npc_rig(rig: Node3D, t: float, is_speaking: bool = false, sp
 			var k := smoothstep(0.0, 0.6, gt)
 			squash = lerpf(1.0, 0.76, k)
 			widen = lerpf(1.0, 1.06, k)
+		"bow":
+			var k := smoothstep(0.0, 0.8, gt)
+			squash = lerpf(1.0, 0.93, k)
+			roll += 0.05 * k
+			glow_shift = Vector2(0.0, -0.05 * height * k)
+			light_boost = 1.0 - 0.45 * k
 		"rise":
 			var k := smoothstep(0.0, 1.2, gt)
 			squash = lerpf(0.82, 1.0, k)

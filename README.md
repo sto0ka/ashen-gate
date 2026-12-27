@@ -84,7 +84,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 - **Two visits to Bonaval.** Change the hour inside the fictional abbey, then step through its south gateway to explore the full monastery as a separate level. The spiral stair, cloister, sacristy and chapter house are all accessible.
 - **The world remembers.** Brand, the Relay crews and Brannoc Tull turn up again, changed by what you did. Press **J**, then **L**, to read your decisions so far. For fewer markers, set **Guidance** to **Landmarks** in the pause menu. [Playtest route](docs/REMEMBERING_WORLD.md).
 - **Choices that travel with you.** Answer Torin’s rhyme, trace Pell’s order through the Stillhouse and Blind Post, or decide which rescue line to haul. The journal keeps the clues, and the survey map remembers the ground you’ve seen.
-- **Movement and characters.** Caelen eases into a run, carries momentum through jumps and can correct a landing in midair. His stride follows movement relative to the floor. Seraphina has a rigged 3D model, expressive gestures and a swinging lantern. Everyone else is painted. The light around them picks out their shape and they turn to face you.
+- **Movement and characters.** Caelen eases into a run, carries momentum through jumps and can correct a landing in midair. His stride follows movement relative to the floor. The people you meet are painted. The light around them picks out their shape and they turn to face you.
 
 ## Graphics
 

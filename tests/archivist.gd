@@ -1,7 +1,8 @@
 extends SceneTree
+## Seraphina is painted like everyone else, raises her lantern, bows over a page
+## and answers to every gesture her chapters ask of her.
 
 const Rigs = preload("res://scripts/meshes_3d.gd")
-const Archivist = preload("res://scripts/seraphina.gd")
 
 
 func _initialize() -> void:
@@ -9,60 +10,44 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 
+func _hold(rig: Node3D, from: float, frames: int, gesture := "", speed := 0.0) -> int:
+	var steps := 0
+	for i in frames:
+		Rigs.animate_npc_rig(rig, from + i / 30.0, false, speed, gesture)
+		steps += int(rig.get_meta("step_triggered"))
+	return steps
+
+
 func _run() -> void:
 	var camera := Camera3D.new()
 	root.add_child(camera)
 	camera.position = Vector3(1, 1.7, -2)
 	camera.make_current()
-	var rig := Rigs.build_npc_rig("seraphina", {}) as Archivist
 	var holder := Node3D.new()
 	root.add_child(holder)
+	var rig := Rigs.build_npc_rig("seraphina", {})
 	holder.add_child(rig)
-	var skin: MeshInstance3D = rig.get_node("Skeleton3D/Archivist")
-	assert(skin.mesh.get_surface_count() == 4)
-	assert(skin.skin.get_bind_count() == rig.skeleton.get_bone_count())
-	assert(skin.get_node(skin.skeleton) == rig.skeleton)
-	var second := Rigs.build_npc_rig("seraphina", {}) as Archivist
-	assert(second.skeleton != rig.skeleton and second.shared_mesh == skin.mesh)
-	second.free()
-	for i in 30:
-		Rigs.animate_npc_rig(rig, i / 30.0, true)
+	assert(rig.has_meta("sprite_mat") and rig.has_meta("lantern_light"))
+	assert(absf(float(rig.get_meta("sprite_height")) - 2.15) < .01)
+	assert(rig.find_children("*", "Skeleton3D", true, false).is_empty())
 	await process_frame
-	var idle := rig.lamp.global_position
-	assert(idle.y > .9 and idle.z < -.25)
-	assert(rig.gaze.y < -.3)
-	for i in 30:
-		Rigs.animate_npc_rig(rig, 1 + i / 30.0, false, 0, "lantern_raise")
-	await process_frame
-	assert(rig.lamp.global_position.y > idle.y + .24)
-	assert(rig.lamp.global_basis.y.dot(Vector3.UP) > .99)
-	var steps := 0
-	for i in 90:
-		Rigs.animate_npc_rig(rig, 2 + i / 30.0, false, 1.6)
-		if rig.get_meta("step_triggered"):
-			steps += 1
-	assert(steps == 5)
-	for i in 40:
-		Rigs.animate_npc_rig(rig, 5 + i / 30.0, false, 0, "kneel")
-	assert(rig.skeleton.get_bone_pose_position(Archivist.ROOT).y < .61)
-	camera.position = Vector3(-.3, 1.7, 2)
-	for i in 50:
-		Rigs.animate_npc_rig(rig, 7 + i / 30.0, true)
-	assert((-rig.basis.z).dot(Vector3.BACK) > .84)
-	holder.rotation.y = PI
-	for i in 40:
-		Rigs.animate_npc_rig(rig, 9 + i / 30.0, true)
-	assert(absf(rig.rotation.y) < .01, "Scripted look-at and idle turn must not stack")
-	holder.rotation.y = 0
-	for i in 40:
-		Rigs.animate_npc_rig(rig, 11 + i / 30.0, true)
-	for i in 40:
-		Rigs.animate_npc_rig(rig, 13 + i / 30.0, false, 1.5)
-	assert(absf(rig.rotation.y) < .01)
-	for kind in ["seraphina", "torin"]:
-		var sprite := Rigs.build_npc_rig(kind, {}, kind == "torin")
-		assert(sprite.has_meta("sprite_mat"))
-		sprite.free()
+	var glow: Node3D = rig.get_meta("eye_glow")
+	var body: Node3D = rig.get_meta("body_pivot")
+	_hold(rig, 0, 30)
+	var idle := glow.position.y
+	_hold(rig, 1, 30, "lantern_raise")
+	assert(glow.position.y > idle + .2, "the light goes up with the lantern")
+	_hold(rig, 2, 40, "bow")
+	assert(body.scale.y < .95 and glow.position.y < idle - .08, "she bows and the light sinks")
+	_hold(rig, 4, 40)
+	assert(body.scale.y > .98 and absf(glow.position.y - idle) < .01, "and stands again")
+	assert(_hold(rig, 6, 90, "", 1.6) >= 3)
+	for side in [Vector3(-.3, 1.7, 2), Vector3(2, 1.7, 0), Vector3(0, 1.7, -2)]:
+		camera.position = side
+		await process_frame
+		_hold(rig, 10, 30)
+		var there := Vector3(side.x, 0, side.z).normalized()
+		assert(absf(body.global_basis.z.normalized().dot(there)) > .8, "she faces whoever looks")
 	holder.free()
 	camera.free()
 	await _campaign()
@@ -84,15 +69,15 @@ func _campaign() -> void:
 			if entry.kind != "seraphina":
 				continue
 			count += 1
-			var rig := entry.rig as Archivist
-			assert(is_instance_valid(rig))
-			assert(rig.lamp.is_inside_tree())
+			var rig: Node3D = entry.rig
+			assert(is_instance_valid(rig) and rig.has_meta("sprite_mat"))
+			assert((rig.get_meta("lantern_light") as Node3D).is_inside_tree())
 			rig.set_meta("gesture", "winch")
 			for frame in 40:
 				game.elapsed += 1.0 / 30
 				preload("res://scripts/enemy_ai.gd").update_npcs(game, 1.0 / 30)
-			assert(rig.reach.x > .5)
-			assert(rig.gesture_name == "winch")
+			assert(str(rig.get_meta("gesture_name")) == "winch")
+			assert(float(rig.get_meta("gesture_arm")) > .15)
 		assert(count > 0)
 	game.audio_3d.stop_all()
 	game.free()

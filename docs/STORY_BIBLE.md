@@ -404,16 +404,16 @@ Later chapters may assume none of these. Read them through `scripts/depth/rememb
 
 ## 8. Open: still to settle
 
-Do not build on these until they are decided.
+Do not build on these until they are decided. 8.2 and 8.3 are settled: ask before writing near them.
 
 **8.1 Threads that stop**
 
 - The King speaks after V, but he still does little in the later story.
 - Tomas Hesk is still missing. Mara asks for him in X. What a player can find out there is kept out of this file.
 
-**8.2 How Mara Hesk got out of the iron.** A player can now follow her: the vessel in III, the woman at the wicket in X, the well in Merrow in XI, the train in XIII, the dock in XV. How she left the iron is still a mystery on purpose. Decide the answer before anyone in the story starts asking.
+**8.2 How Mara Hesk got out of the iron.** A player can now follow her: the vessel in III, the woman at the wicket in X, the well in Merrow in XI, the train in XIII, the dock in XV. How she left the iron is a mystery on purpose. The answer is settled and kept out of this file. Nobody in the story states it.
 
-**8.3 How Pell came to be in the Tower.** He counts tolls there during the forty nights, seven years after he crossed the Watch. No line says how he got there or who took him.
+**8.3 How Pell came to be in the Tower.** He counts tolls there during the forty nights, seven years after he crossed the Watch. No line says how he got there. The answer is settled and kept out of this file.
 
 **8.4 Names used twice**
 

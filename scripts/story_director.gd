@@ -1668,8 +1668,8 @@ func _animate_actor(actor: Dictionary, speed: float) -> void:
 		return
 	(rig as Node3D).set_meta("walk_speed", speed)
 	# The Archivist is registered in the NPC list in both chapters. Advance
-	# her skeleton once there, on the same clock as speech and footsteps.
-	if rig is Meshes3D.Archivist:
+	# her once there, on the same clock as speech and footsteps.
+	if str((rig as Node3D).get_meta("npc_kind", "")) == "seraphina":
 		return
 	var info := _method_info(Meshes3D, "animate_npc_rig")
 	if info.is_empty():
