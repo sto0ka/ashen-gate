@@ -20,6 +20,8 @@ const BOX := Color(5.0, 4.4, 3.8)
 var _settings: Dictionary
 var _heading_font: FontFile
 var _heading: Label
+var _premise: Label
+var _reference: PanelContainer
 var _starting := false
 var _resume: Button
 var _restart: Button
@@ -92,8 +94,24 @@ func open_start(current_settings: Dictionary, chapter_title: String) -> void:
 	if is_inside_tree():
 		_load_checkpoint.grab_focus()
 
+# Shown at the very first launch: who he is, and a chance to set the game up.
+func open_first(current_settings: Dictionary) -> void:
+	open_menu(current_settings)
+	_heading.text = "Ashen Gate"
+	_premise.show()
+	_reference.hide() # Chapter I teaches these as they come up.
+	_resume.text = "Begin"
+	_load_checkpoint.hide()
+	_restart.hide()
+
 func close_menu() -> void:
 	hide()
+	if _premise.visible:
+		_premise.hide()
+		_reference.show()
+		_heading.text = "Paused"
+		_resume.text = "Resume Game"
+		_load_checkpoint.show()
 	if _starting:
 		_starting = false
 		_heading.text = "Paused"
@@ -172,6 +190,10 @@ func _build_menu() -> void:
 	_heading = _label("Paused", 37, GOLD, _heading_font)
 	_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(_heading)
+	_premise = _label("You are Caelen. You cut the locks of this city, and seven years ago it put you out.\nThree days ago a letter came. The great bell is ringing flat.", 18, INK)
+	_premise.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_premise.hide()
+	body.add_child(_premise)
 	var rule := HSeparator.new()
 	var rule_style := StyleBoxLine.new()
 	rule_style.color = Color("70523c")
@@ -315,6 +337,7 @@ func _build_menu() -> void:
 	var reference := PanelContainer.new()
 	reference.add_theme_stylebox_override("panel", _panel_style(Color("1c171b"), Color("493629"), 14.0))
 	body.add_child(reference)
+	_reference = reference
 	var controls := VBoxContainer.new()
 	controls.add_theme_constant_override("separation", 6)
 	reference.add_child(controls)

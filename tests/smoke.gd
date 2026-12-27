@@ -75,7 +75,8 @@ func _court() -> bool:
 	await _enter_volume(Vector3(0, 0.1, 47))
 	assert(started.has("ch1_court/torin_hail"))
 	await _enter_volume(Vector3(0, 0.1, 33.6))
-	_advance(46.0)
+	# Torin finishes his introduction before Seraphina starts.
+	_advance(60.0)
 	assert(st.fractured and st.outer_arch_collapsed and st.gatehouse_open)
 	_defeat_enemies("court_coldopen")
 	_advance(56.0)

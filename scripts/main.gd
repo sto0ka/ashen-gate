@@ -278,6 +278,8 @@ func _ready() -> void:
 	var kept := SaveSystem.latest_save()
 	if not kept.is_empty():
 		pause_menu.open_start(settings, str(ChapterRegistry.get_chapter_meta(kept.chapter_id).title).capitalize())
+	elif get_tree().current_scene == self and DisplayServer.get_name() != "headless":
+		pause_menu.open_first(settings)
 
 func _apply_device_settings() -> void:
 	Audio3D.set_volumes(float(settings.volume), float(settings.music))
@@ -993,7 +995,7 @@ func _build_hud() -> void:
 	labels.hitmarker = _hud_label(hud, "X", Vector2(610, 338), Vector2(60, 60), 34, Color("ffaf7b"))
 	labels.hitmarker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	labels.hitmarker.visible = false
-	_hud_label(hud, "WASD • SHIFT RUN • CTRL TREAD • C DASH • 1-4 WEAPONS • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
+	_hud_label(hud, "WASD • SHIFT RUN • CTRL TREAD • C DASH • 1-4 WEAPONS • LMB STRIKE • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
 
 	for item: Control in hud.get_children():
 		_pin_hud(item)

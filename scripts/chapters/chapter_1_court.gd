@@ -30,6 +30,7 @@ const Seats = preload("res://scripts/chapters/court_seats.gd")
 const Promise = preload("res://scripts/chapters/court_promise.gd")
 const CourtRoutes = preload("res://scripts/chapters/court_routes.gd")
 const Dressing = preload("res://scripts/chapters/court_dressing.gd")
+const FirstSteps = preload("res://scripts/depth/first_steps.gd")
 
 const SEQ := "ch1_court/"
 const AMBER := Color("ffbd70")
@@ -156,6 +157,7 @@ static func default_state() -> Dictionary:
 		"ward_vault_bolt_unpicked": false, "ward_vault_open": false,
 		"culvert_gate_open": false, "culvert_ossuary_open": false,
 		"siege_stage": 0, "portcullis_height": 0.0, "keep_doors_open": false, "basin_checkpoint_done": false,
+		"taught": 0,
 		"story_world": {
 			"gatehouse_arch_collapsed": false, "seraphina_mark": "gatehouse_grate",
 			"torin_mark": "torin_wicket", "torin_hollowing": 0,
@@ -367,6 +369,7 @@ static func build(game, st: Dictionary) -> void:
 	_actors(game, root, st, ctx, d)
 	for scene in [Ware, Seats, Promise]:
 		scene.build(game, root, st, ctx)
+	FirstSteps.build(game, root, st)
 	if d != null:
 		_register_story(game, root, st, ctx, d, landmarks)
 	else:
@@ -1871,6 +1874,8 @@ static func _seq(d: SD, id: String, beats: Array, extra: Dictionary = {}) -> voi
 static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 	var cistern_present := func() -> bool: return not bool(_world(st).get("seraphina_cistern_left", false))
 	var not_fractured := func() -> bool: return not bool(st.fractured)
+	# Torin finishes introducing himself before Seraphina speaks. _tick_story starts her if the player got there first.
+	var hail_over := func() -> bool: return not bool(st.fractured) and not d.is_sequence_running(SEQ + "torin_hail")
 	var after_coldopen := func() -> bool: return bool(st.coldopen_done)
 	var gate_is_open := func() -> bool: return bool(st.gate_open)
 	var torin_awake := func() -> bool: return not bool(st.torin_hollowed)
@@ -1922,7 +1927,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_b("third_comes_early", 22.7, "chain", "", {"sequence": SEQ + "gatehouse_fracture"}),
 		_journal(1.0, "story_ch1_meeting", "THE ARCHIVIST BEHIND THE GRATE",
 			"Seraphina Vant, Keeper of the Register, barred in the gatehouse cell. \"Entry: the exile returns. Three days after the writ.\""),
-	], {"when": not_fractured})
+	], {"when": hail_over})
 	_seq(d, "gatehouse_fracture", [
 		_b("lull_stop", 0.0, "stop_loop", "", {"loop_id": "court_lull"}),
 		_toll("crack_toll", 0.0, "inverted", {"shake_amount": 0.06}),
@@ -2488,6 +2493,7 @@ static func _tick(game, st: Dictionary, ctx: Dictionary, delta: float) -> void:
 	_tick_npcs(game, st, ctx)
 	for scene in [Ware, Seats, Promise]:
 		scene.step(game, st, ctx, delta)
+	FirstSteps.step(game, root, st, delta)
 	var d := _director(game)
 	if d == null:
 		return
@@ -2520,6 +2526,8 @@ static func _tick_story(game, st: Dictionary, ctx: Dictionary, d: SD, delta: flo
 			d.start_sequence(SEQ + "torin_hail")
 		if d.is_sequence_completed(SEQ + "torin_hail") and float(ctx.hail_done_t) < 0.0:
 			ctx.hail_done_t = float(ctx.t)
+		if float(ctx.hail_done_t) >= 0.0 and pp.z < 35.4 and absf(pp.x) < 3.8 and not _started(d, "gatehouse_meeting"):
+			d.start_sequence(SEQ + "gatehouse_meeting")
 		if float(ctx.hail_done_t) >= 0.0 and float(ctx.t) - float(ctx.hail_done_t) > 35.0 and not _started(d, "gatehouse_meeting"):
 			d.start_sequence(SEQ + "gatehouse_meeting")
 	if float(ctx.collapse_wait) >= 0.0:
