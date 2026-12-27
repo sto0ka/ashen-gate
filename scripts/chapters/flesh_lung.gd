@@ -34,6 +34,7 @@ extends RefCounted
 ## mid-level ledge catches the worst of it. State is JSON-safe, prefixed lung_,
 ## read with defaults; runtime node references live in root metadata (META_KEY).
 
+const Rings = preload("res://scripts/chapters/cathedral_crossing.gd")
 const L = preload("res://scripts/level_builder.gd")
 
 const CHAPTER := "ch14_flesh"
@@ -648,11 +649,11 @@ static func _build_windway(holder: Node3D, rt: Dictionary) -> void:
 	valve.rotation = Vector3(PI * 0.5, 0, 0)
 	holder.add_child(valve)
 	rt.valve_wheel = valve
-	L.cylinder(valve, "valve_wheel", Vector3.ZERO, 0.55, 0.1, m.brass, false, 18)
-	L.cylinder(valve, "valve_hub", Vector3(0, 0, 0.07), 0.14, 0.08, m.iron, false, 8)
-	for i in 4:
-		var a := float(i) * PI * 0.5
-		L.box(valve, "valve_spoke", Vector3(cos(a) * 0.3, sin(a) * 0.3, 0.02), Vector3(0.5, 0.08, 0.06), m.brass, false)
+	L.cylinder(holder, "valve_stem", VALVE_POS + Vector3(0, 0, 0.05), 0.07, 0.5, m.iron, false, 8).rotation.x = PI * 0.5
+	Rings._ring(valve, Vector3.ZERO, 0.5, m.brass, 0.05)
+	L.cylinder(valve, "valve_hub", Vector3.ZERO, 0.13, 0.14, m.iron, false, 10)
+	for i in 3:
+		L.box(valve, "valve_spoke", Vector3.ZERO, Vector3(0.96, 0.05, 0.07), m.brass, false).rotation.y = i * PI / 3.0
 	rt.valve_light = _omni(holder, VALVE_POS + Vector3(0, 0, 1.0), BIOLUME, 1.1, 5.0)
 	rt.valve_label = _label(holder, VALVE_POS + Vector3(0, 1.1, 0.6), 0.0, "WINDWAY", BIOLUME, 30)
 

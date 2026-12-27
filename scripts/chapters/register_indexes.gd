@@ -404,6 +404,8 @@ static func _build_shell_and_vestibule(game, root: Node3D, m: Dictionary, idx: D
 	L.box(desk, "desk_base", Vector3(0.0, 0.55, 0.0), Vector3(1.5, 1.1, 0.9), m.iron, true)
 	L.box(desk, "desk_top", Vector3(0.0, 1.14, 0.0), Vector3(1.66, 0.12, 1.04), m.brass, false)
 	L.box(desk, "desk_sheet", Vector3(0.0, 1.22, 0.0), Vector3(0.85, 0.03, 0.55), m.ash, false)
+	for side: float in [-0.7, 0.7]:
+		L.cylinder(root, "sign_rod", COMPOSITOR_DESK_POS + Vector3(cos(PI * 0.25) * side, 1.5, sin(PI * 0.25) * side), 0.03, 0.7, m.iron, false, 6)
 	_sign(root, COMPOSITOR_DESK_POS + Vector3(0.0, 2.05, 0.0), -PI * 0.25, "ROUTING DESK  ·  READ [E]", EMBER_GOLD, m)
 
 	_sign(root, Vector3(37.2, 3.6, -13.0), -PI * 0.5, "NORTH: PROOFREADERS' BALCONIES", EMBER_GOLD, m)

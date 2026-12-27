@@ -1043,6 +1043,7 @@ static func _build_room(game, h: Node3D, rt: Dictionary) -> void:
 			var lamp: OmniLight3D = _lamp(h, Vector3(x, CEIL - 0.9, z), AMBER, 1.8, 11)
 			rt.lamps.append(lamp)
 			L.cylinder(h, "lamp_shade", Vector3(x, CEIL - 0.6, z), 0.36, 0.25, m.brass, false, 12)
+			L.cylinder(h, "lamp_stem", Vector3(x, CEIL - 0.25, z), 0.03, 0.5, m.brass, false, 6)
 			L.cylinder(h, "lamp_globe", Vector3(x, CEIL - 0.85, z), 0.2, 0.3, m.glass, false, 10)
 	# Overhead pipe runs: the city's tubes crossing the ceiling to the trunk.
 	for x: float in [-11.0, -5.5, 5.5, 11.0]:

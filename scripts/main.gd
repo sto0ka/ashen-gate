@@ -665,8 +665,8 @@ func _light(pos: Vector3, color: Color, energy: float, reach: float) -> OmniLigh
 	return light
 
 func _torch(pos: Vector3, group_tag: String = "") -> void:
-	LevelBuilder.cylinder(level_root, "torch_bracket", pos, 0.14, 0.75, mats.iron)
-	LevelBuilder.cylinder(level_root, "torch_bowl", pos + Vector3(0, 0.38, 0), 0.32, 0.2, mats.brass)
+	LevelBuilder.cylinder(level_root, "torch_bracket", pos, 0.14, 0.75, mats.iron).set_meta(&"torch", "bracket")
+	LevelBuilder.cylinder(level_root, "torch_bowl", pos + Vector3(0, 0.38, 0), 0.32, 0.2, mats.brass).set_meta(&"torch", "bowl")
 	var flame_mesh := MeshInstance3D.new()
 	flame_mesh.name = "torch_flame_shader"
 	var quad := QuadMesh.new()
@@ -2431,6 +2431,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	preload("res://scripts/stonework.gd").dress(level_root, chapter_id, mats)
 	preload("res://scripts/surfaces.gd").dress_boxes(level_root)
 	preload("res://scripts/signs.gd").dress(level_root, chapter_id)
+	preload("res://scripts/torch_mounts.gd").fit(level_root, mats)
 	preload("res://scripts/render_budget.gd").finish_chapter(level_root, chapter_id)
 	if is_instance_valid(render_pace):
 		render_pace.rest()

@@ -253,7 +253,7 @@ static func _tally(game, root: Node3D) -> void:
 	L.box(root, "tally_board", board + Vector3(0, 1.7, 0), Vector3(1.7, 1.0, 0.08), m.timber, false)
 	for row in 4:
 		for i in 9 - row * 2:
-			var mark := L.box(root, "tally_mark", board + Vector3(-0.7 + 0.15 * float(i), 2.05 - 0.22 * float(row), 0.05), Vector3(0.02, 0.15, 0.01), m.stone, false)
+			var mark := L.box(root, "tally_mark", board + Vector3(-0.56 + 0.14 * float(i), 2.05 - 0.22 * float(row), 0.05), Vector3(0.02, 0.15, 0.01), m.stone, false)
 			if i % 5 == 4:
 				mark.rotation.z = 1.1
 	L.box(root, "tally_mitten", board + Vector3(0.6, 1.35, 0.06), Vector3(0.12, 0.16, 0.03), m.ember, false)

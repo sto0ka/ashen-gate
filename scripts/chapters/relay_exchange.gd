@@ -547,6 +547,10 @@ static func _build_pneumatic_infrastructure(game, root: Node3D, m: Dictionary, r
 		g_holder.position = gs.pos
 		g_holder.rotation.y = float(gs.yaw)
 		root.add_child(g_holder)
+		if gs.pos.y < HIGH_Y and gs.yaw == 0.0:
+			# No wall behind this one. It stands on its own feed pipe.
+			L.cylinder(g_holder, "gauge_pipe", Vector3(0, -gs.pos.y * 0.5, -0.05), 0.07, gs.pos.y, m.brass, false, 10)
+			L.cylinder(g_holder, "gauge_foot", Vector3(0, 0.06 - gs.pos.y, -0.05), 0.2, 0.12, m.iron, false, 10)
 		var dial := L.cylinder(g_holder, "dial_face", Vector3.ZERO, 0.78, 0.14, m.brass, false, 16)
 		dial.rotation.x = PI * 0.5
 		var glass := L.cylinder(g_holder, "dial_core", Vector3(0.0, 0.0, 0.06), 0.64, 0.06, m.mana if done else m.ember, false, 16)

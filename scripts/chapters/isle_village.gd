@@ -75,7 +75,7 @@ const GUARD_SPAWNS := [
 	{"id": "village_guard_a", "pos": Vector3(-34.0, 0.05, 24.0), "kind": "acolyte"},
 	{"id": "village_guard_b", "pos": Vector3(-28.0, 0.05, 32.0), "kind": "shrieker"},
 	{"id": "village_guard_c", "pos": Vector3(-42.0, 0.05, 26.0), "kind": "shrieker"},
-	{"id": "village_guard_d", "pos": Vector3(-30.0, 0.05, 38.0), "kind": "acolyte"},
+	{"id": "village_guard_d", "pos": Vector3(-31.5, 0.05, 39.2), "kind": "acolyte"},
 ]
 
 const REINFORCEMENT_SPAWNS := [

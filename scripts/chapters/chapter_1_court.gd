@@ -1223,7 +1223,7 @@ static func _tithe_wall(game, root: Node3D) -> void:
 			if (side < 0.0) != (i < 5):
 				continue
 			var col := i % 5 if side < 0.0 else (i - 5)
-			var notice := L.box(root, "tithe_notice", Vector3(side * (6.6 + 0.72 * col), 2.2 + 0.9 * float(i % 2), 15.43), Vector3(0.58, 0.8, 0.02), paper, false)
+			var notice := L.box(root, "tithe_notice", Vector3(side * (6.85 + (0.52 if side < 0.0 else 0.48) * col), 2.2 + 0.9 * float(i % 2), 15.43), Vector3(0.58, 0.8, 0.02), paper, false)
 			notice.rotation.z = 0.06 * float((i * 7) % 5 - 2)
 		for k in 3:
 			var handprint := L.box(root, "child_handprint", Vector3(side * (7.0 + 0.5 * k), 0.85 + 0.08 * k, 15.43), Vector3(0.11, 0.13, 0.01), hand, false)
