@@ -93,7 +93,8 @@ static func build(game, st: Dictionary):
 			"arrival_id": "from_reach",
 			"safe_return_id": "from_glass",
 			"direction_local": Vector3.RIGHT,
-			"is_open": func() -> bool: return st.reach_home
+			"is_open": func() -> bool: return st.reach_home,
+			"hears_out": true
 		}
 	)
 	for side in [-1, 1]:

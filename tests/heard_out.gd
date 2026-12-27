@@ -195,7 +195,8 @@ func exits() -> void:
 
 
 func outfall() -> void:
-	var st := await mount("ch7_relay", {"shift_done": true, "exchange_done": true, "line_revealed": true})
+	var st := await mount("ch7_relay", {"shift_done": true, "exchange_done": true, "line_revealed": true,
+		"line_charges": 0, "line_lifted": ["sorters", "runners"]})
 	g.narrative.say("ORRIN", "They are still down there.", 3.0)
 	listen(.1)
 	var before := str(st)

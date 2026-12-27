@@ -190,6 +190,7 @@ func _run():
 			await _walk(Court.PRESS_USE)
 		else:
 			await _walk(Court.WITNESS_USE)
+		preload("res://tests/smoke.gd").hear_out(game)
 		game._use()
 		check(not st.verdict_done,"press twice")
 		game._use()

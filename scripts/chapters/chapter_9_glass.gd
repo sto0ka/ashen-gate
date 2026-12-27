@@ -75,7 +75,8 @@ static func build(game, st: Dictionary):
 			"arrival_id": "from_parish",
 			"safe_return_id": "from_breach",
 			"direction_local": Vector3.FORWARD,
-			"is_open": func() -> bool: return bool(st.get("crown_done", false))
+			"is_open": func() -> bool: return bool(st.get("crown_done", false)),
+			"hears_out": true
 		}
 	)
 	_build_breach_gate(game, root, st)

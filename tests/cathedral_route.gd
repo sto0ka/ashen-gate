@@ -7,6 +7,7 @@ const N = preload("res://scripts/chapters/cathedral_nave.gd")
 
 func _use_at(pos: Vector3):
 	game.player.position = pos
+	preload("res://tests/smoke.gd").hear_out(game)
 	game._use()
 
 

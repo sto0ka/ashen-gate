@@ -31,7 +31,7 @@ static func build(game, field: bool):
 		"id":id,"destination":"ch16_expedition" if field else "ch17_briars",
 		"label":"THE BLACK EXPEDITION" if field else "THE CROWN OF BRIARS",
 		"arrival_id":"from_briars" if field else "from_expedition","safe_return_id":here,
-		"direction_local":-inward,"is_open":func(): return field or game._state().get("expedition_done",false)})
+		"direction_local":-inward,"hears_out":not field,"is_open":func(): return field or game._state().get("expedition_done",false)})
 
 
 static func interact(game,use: bool,field: bool) -> String:
@@ -39,6 +39,8 @@ static func interact(game,use: bool,field: bool) -> String:
 		return ""
 	if not field and not game._state().expedition_done:
 		return "LAST MILE  •  SETTLE THE SIGNAL"
+	if not field and game.story_director.must_wait("to_briars"):
+		return "LAST MILE  •  LET THEM FINISH"
 	if use:
 		game.story_director.request_transition("to_expedition" if field else "to_briars")
 	return "[ E ] RETURN TO THE EXPEDITION" if field else "[ E ] CROSS THE LAST MILE"

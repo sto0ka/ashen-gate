@@ -101,6 +101,7 @@ func _tick(st: Dictionary, seconds: float) -> void:
 
 func _use(at: Vector3) -> String:
 	_place(at)
+	preload("res://tests/smoke.gd").hear_out(game)
 	var prompt := Core.interact(game, false)
 	Core.interact(game, true)
 	return prompt

@@ -464,6 +464,8 @@ static func _choice_prompt(game, st: Dictionary, rt: Dictionary, choice: String,
 		return "THE CONDUCTOR HAS THE TICKET" if choice == "ride" else "THE FIREBOX  •  IT IS NOT HUNGRY FOR COAL"
 	if not bool(st.engine_regulator):
 		return "THE TIMETABLE IS STILL SHUT  •  SET THE REGULATOR"
+	if game.narrative.is_speaking():
+		return "THE PUNCH STAND  •  LET THEM FINISH" if choice == "ride" else "THE FIREBOX  •  LET THEM FINISH"
 	var label := "RIDE  •  PUNCH HIS TICKET FOR YOU" if choice == "ride" else "BURN  •  FEED HIS TICKET TO THE FIRE"
 	if use:
 		if str(rt.pending) == choice and float(rt.time) - float(rt.pending_t) <= CONFIRM_TIME:

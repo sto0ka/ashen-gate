@@ -429,6 +429,7 @@ func register_transition(area: Area3D, marker: Marker3D, route: Dictionary) -> v
 		"direction_local": (direction as Vector3).normalized(),
 		"safe_return_id": str(route.get("safe_return_id", "")),
 		"is_open": open_pred if open_pred is Callable else Callable(),
+		"hears_out": bool(route.get("hears_out", false)),
 		"area": area,
 		"marker": marker,
 		"armed": false,
@@ -2379,15 +2380,39 @@ func _update_routes() -> void:
 		var prev := float(r.prev_d)
 		r.prev_d = d
 		if inside and is_finite(prev) and prev < 0.0 and d >= 0.0 and _route_open(r):
+			if must_wait(str(r.id)):
+				_hold_at(r, p, d)
+				continue
 			if request_transition(str(r.id)):
 				return
+
+
+## A way onward stays put while somebody is still speaking, so a chapter never
+## closes on an unfinished sentence. Ways back never wait.
+func must_wait(route_id: String) -> bool:
+	var r: Variant = _routes.get(route_id, null)
+	if r == null or not bool(r.hears_out):
+		return false
+	var g: Object = _g()
+	var n: Variant = g.get("narrative") if g != null else null
+	return is_instance_valid(n) and n.has_method("is_speaking") and bool(n.is_speaking())
+
+
+## Stops the player at the threshold: beyond it there may be no floor.
+func _hold_at(r: Dictionary, p: Node3D, d: float) -> void:
+	var dir := ((r.area as Area3D).global_basis * (r.direction_local as Vector3)).normalized()
+	p.global_position -= dir * (d + 0.04)
+	r.prev_d = -0.04
+	var g: Object = _g()
+	if g != null and g.has_method("_message"):
+		g.call("_message", "LET THEM FINISH", 1.2)
 
 
 func request_transition(route_id: String) -> bool:
 	if not _travel.is_empty() or not _built:
 		return false
 	var r: Variant = _routes.get(route_id, null)
-	if r == null or not _route_open(r):
+	if r == null or not _route_open(r) or must_wait(route_id):
 		return false
 	var g: Object = _g()
 	if g == null:

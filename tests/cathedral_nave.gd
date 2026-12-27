@@ -106,6 +106,7 @@ func _tick(st: Dictionary, seconds: float) -> void:
 
 func _use(at: Vector3) -> String:
 	_place(at)
+	preload("res://tests/smoke.gd").hear_out(game)
 	var prompt := Nave.interact(game, false)
 	Nave.interact(game, true)
 	return prompt
@@ -343,6 +344,7 @@ func _run() -> void:
 	Nave.interact(game, true)
 	_check(str(st.cathedral_offer) == "", "double tap at the drum pinned a name")
 	_tick(st, 0.5)
+	preload("res://tests/smoke.gd").hear_out(game)
 	var p := Nave.interact(game, false)
 	_check(p.contains("PIN YOUR NAME") and p.contains("CANNOT BE UNDONE"), "name prompt wrong: %s" % p)
 	_place(Nave.ROLL_USE)
@@ -385,6 +387,7 @@ func _run() -> void:
 	_check(str(Nave.guide(st).text).contains("KEEP OR RISE"), "tide guide wrong")
 	p = Nave.interact(game, false)
 	_place(Nave.KEEP_USE)
+	preload("res://tests/smoke.gd").hear_out(game)
 	p = Nave.interact(game, false)
 	_check(p.contains("KEEP") and p.contains("CANNOT BE UNDONE"), "keep prompt wrong: %s" % p)
 	_place(Nave.RISE_USE)

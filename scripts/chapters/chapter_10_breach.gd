@@ -166,7 +166,7 @@ static func _bell_landing(game, root: Node3D, st: Dictionary):
 	game.story_director.register_transition(zone,zone.get_meta("aperture"),{
 		"id":"to_cathedral","destination":"ch11_cathedral","label":"THE DROWNED CATHEDRAL",
 		"arrival_id":"from_breach","safe_return_id":"from_cathedral",
-		"direction_local":Vector3.FORWARD,"is_open":func():return bool(st.get("rampart_done",false))})
+		"direction_local":Vector3.FORWARD,"hears_out":true,"is_open":func():return bool(st.get("rampart_done",false))})
 	var m: Dictionary = game.mats
 	var lamp: Material = game._material(Color("52dfcb"),true)
 	for side in [-1,1]:
@@ -951,6 +951,8 @@ static func interact(game, use: bool = false) -> String:
 	if p.distance_to(Cathedral.BOARD) < 2.6:
 		if not st.rampart_done:
 			return "DIVING BELL  •  HOLD THE RAMPART FIRST"
+		if game.story_director.must_wait("to_cathedral"):
+			return "DIVING BELL  •  LET THEM FINISH"
 		if use:
 			game.story_director.request_transition("to_cathedral")
 		return "[ E ] DESCEND TO THE DROWNED CATHEDRAL"

@@ -84,6 +84,7 @@ func _run():
 		await walk(x,-48.5)
 		game._use()
 		check(not st.expedition_done,"confirm required")
+		preload("res://tests/smoke.gd").hear_out(game)
 		game._use()
 		check(st.expedition_done and st.signal_choice==("road" if x<0 else "walk"),"branch")
 		game._load_game(true)

@@ -170,6 +170,7 @@ func _run() -> void:
 	_place(E.CHOICES[1] + Vector3(0.0, 0.05, 1.5))
 	E.interact(game, true)
 	_check(not bool(st.expedition_done), "Confirm still required at choice post")
+	preload("res://tests/smoke.gd").hear_out(game)
 	E.interact(game, true)
 	_check(bool(st.expedition_done) and str(st.signal_choice) == "walk", "Signal choice 'walk' must remain untouched")
 
@@ -255,6 +256,7 @@ func _run() -> void:
 	# Choose wagons ("road") at CHOICES[0] and ask Eda once in camp.
 	_place(E.CHOICES[0] + Vector3(0.0, 0.05, 1.5))
 	E.interact(game, true)
+	preload("res://tests/smoke.gd").hear_out(game)
 	E.interact(game, true)
 	_check(bool(st.expedition_done) and str(st.signal_choice) == "road", "Signal choice 'road' must remain untouched")
 	_check((rt.camp_weight as Node3D).visible, "Camp record should show City brass weight on road choice")

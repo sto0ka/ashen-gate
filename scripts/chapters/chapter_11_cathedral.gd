@@ -70,7 +70,7 @@ static func build(game, st: Dictionary):
 	game.story_director.register_transition(door,door.get_meta("aperture"),{
 		"id":"to_house","destination":"ch12_house","label":"THE HOUSE OF YESTERDAY",
 		"arrival_id":"from_cathedral","safe_return_id":"from_house",
-		"direction_local":Vector3.FORWARD,"is_open":func():return st.cathedral_done})
+		"direction_local":Vector3.FORWARD,"hears_out":true,"is_open":func():return st.cathedral_done})
 	for part in PARTS.values():
 		part.build(game,root,st)
 	Slit.build(game,root,st)
@@ -171,6 +171,8 @@ static func interact(game,use := false) -> String:
 			_descend(game,st,rt,1.)
 		return "[ E ] SKIP THE DESCENT"
 	if st.cathedral_done and p.distance_to(Estate.MIRROR)<2.45:
+		if game.story_director.must_wait("to_house"):
+			return "THE EAST MIRROR  •  LET THEM FINISH"
 		if use:
 			game.story_director.request_transition("to_house")
 		return "[ E ] STEP THROUGH TO YESTERDAY"

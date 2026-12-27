@@ -46,7 +46,7 @@ static func train(game,st: Dictionary,rt: Dictionary):
 	game.story_director.register_transition(area,area.get_meta("aperture"),{
 		"id":"to_flesh","destination":"ch14_flesh","label":"THE FLESHWORKS",
 		"arrival_id":"from_iron","safe_return_id":"from_flesh","direction_local":Vector3.FORWARD,
-		"is_open":func():return st.engine_stopped and (st.engine_choice=="ride" or st.pipe_primed)})
+		"hears_out":true,"is_open":func():return st.engine_stopped and (st.engine_choice=="ride" or st.pipe_primed)})
 
 
 static func below(game):
@@ -72,6 +72,8 @@ static func use_train(game,st: Dictionary,use: bool) -> String:
 			game._story_event("pipe_primed","A BORROWED BEAT","The pump took my weight. Something below took a breath. I let go of the handle and it came up under my hand again.","THE PIPE IS WARM  •  DESCEND")
 			game._objective()
 		return "[ E ] PRIME THE COLD FEED PIPE"
+	if game.story_director.must_wait("to_flesh"):
+		return "THE FEED PIPE  •  LET THEM FINISH"
 	if use:
 		game.story_director.request_transition("to_flesh")
 	return "[ E ] DESCEND TO THE FLESHWORKS"

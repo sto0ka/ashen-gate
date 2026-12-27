@@ -533,6 +533,8 @@ static func _choice_prompt(game, st: Dictionary, rt: Dictionary, choice: String,
 		return "THE EYES ARE OPEN  •  READ THE VALVE FIRST"
 	if not bool(st.core_assessor):
 		return "THE OPTIC CABLE  •  HEAR THE ASSESSOR FIRST" if choice == "blind" else "YOUR WARD  •  HEAR THE ASSESSOR FIRST"
+	if game.narrative.is_speaking():
+		return "THE OPTIC CABLE  •  LET THEM FINISH" if choice == "blind" else "YOUR WARD  •  LET THEM FINISH"
 	var label := "BLIND  •  NOTCH THE OPTIC VALVE" if choice == "blind" else "KEY  •  RECUT THE VALVE IN YOUR MARK"
 	if use:
 		if str(rt.pending) == choice and float(rt.time) - float(rt.pending_t) <= CONFIRM_TIME:

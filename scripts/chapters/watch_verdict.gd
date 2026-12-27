@@ -524,6 +524,8 @@ static func _choice_prompt(game, st: Dictionary, rt: Dictionary, choice: String,
 		return "THE WITNESS STAND  •  HEAR THE DOCK FIRST" if choice == "witness" else "THE SEALING PRESS  •  HEAR THE DOCK FIRST"
 	if not bool(st.verdict_rusk):
 		return "THE WITNESS STAND  •  HEAR THE MAGISTRATE FIRST" if choice == "witness" else "THE SEALING PRESS  •  HEAR THE MAGISTRATE FIRST"
+	if game.narrative.is_speaking():
+		return "THE WITNESS STAND  •  LET THEM FINISH" if choice == "witness" else "THE SEALING PRESS  •  LET THEM FINISH"
 	var label := "WITNESS  •  LAY THE WARD'S LIST BEFORE THE BENCH" if choice == "witness" else "SEAL  •  STAMP THE STAND-DOWN, BURN THE LIST"
 	if use:
 		if str(rt.pending) == choice and float(rt.time) - float(rt.pending_t) <= CONFIRM_TIME:
@@ -589,7 +591,7 @@ static func _complete(game, st: Dictionary, rt: Dictionary, choice: String) -> v
 	game._story_event("verdict_" + choice, "THE VERDICT", body, "")
 	_north(game, choice)
 	_banner(game, "THE WARD BEARS WITNESS" if choice == "witness" else "THE WATCH STANDS DOWN", LAMP if choice == "witness" else SWEEP_COL)
-	game._message("RETURN BY THE OPTIC LIFT", 5.0)
+	game._message("THE COURT HAS HEARD YOU  •  NORTH ROAD OPEN", 5.0)
 	_sync(st, rt)
 
 

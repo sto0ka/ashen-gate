@@ -85,7 +85,8 @@ static func build(game, st: Dictionary):
 			"arrival_id": "from_garden",
 			"safe_return_id": "from_relay",
 			"direction_local": Vector3.RIGHT,
-			"is_open": func() -> bool: return st.press_done and "register_home" in game.story_flags
+			"is_open": func() -> bool: return st.press_done and "register_home" in game.story_flags,
+			"hears_out": true
 		}
 	)
 	L.cylinder(root, "mail_pillar", MAIL + Vector3.UP * 1.55, .24, 3.1, game.mats.brass, true)

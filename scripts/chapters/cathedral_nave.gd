@@ -645,6 +645,7 @@ static func _wake_drum(game, st: Dictionary, rt: Dictionary) -> void:
 	var body := "The Undertoll turned once, slowly, all of Merrow riding on its pins, and stopped with one hole facing me: a single empty place in seven centuries of names. Old script around it: LEFT FOR WHOEVER COMES DOWN TO ASK. The Cantor says it is mine to fill, once, and Merrow will sing whatever I set in it. Two pin-plates wait on either side of the drum. West, a plate for a name: my own, given, never to be taken by a King or a Choir. East, a plate for a list: the Tithe Roll, three thousand and eleven names that were taken without asking, for Merrow to sing as if they had been given."
 	game._story_event("cathedral_pin", "THE EMPTY PIN", body, "THE EMPTY PIN  •  YOUR NAME (WEST) OR THE ROLL (EAST)")
 	_say(game, rt, "THE CANTOR", "One place was left empty, for whoever came down and asked why. It is yours. Choose what we sing.", 4.6, CANTOR_COL)
+	_say(game, rt, "THE CANTOR", "West, your own name. Given, so nobody can ever take it. East, the Tithe Roll. Three thousand and eleven, sung as if they had been asked.", 6.4, CANTOR_COL)
 	_sync(st, rt)
 
 
@@ -671,6 +672,8 @@ static func _offer_prompt(game, st: Dictionary, rt: Dictionary, offer: String, u
 		return "%s  •  WAKE THE UNDERTOLL FIRST" % label
 	if not _choice_armed(game, rt):
 		return "%s  •  STEP OFF, THEN CHOOSE" % label
+	if game.narrative.is_speaking():
+		return "%s  •  HEAR THE CANTOR OUT" % label
 	if use:
 		_set_offer(game, st, rt, offer)
 		return "YOUR NAME IS IN THE DRUM" if offer == "name" else "THE ROLL IS IN THE DRUM"
@@ -746,6 +749,8 @@ static func _tide_prompt(game, st: Dictionary, rt: Dictionary, tide: String, use
 		return "THE TIDE WHEEL  •  THE EMPTY PIN COMES FIRST"
 	if float(st.cathedral_round) > 0.0:
 		return "THE TIDE WHEEL  •  MERROW IS STILL SINGING"
+	if game.narrative.is_speaking():
+		return "THE TIDE WHEEL  •  HEAR THE CANTOR OUT"
 	if use:
 		_complete(game, st, rt, tide)
 		return "MERROW KEEPS ITS VOW" if tide == "keep" else "MERROW HAS RISEN"

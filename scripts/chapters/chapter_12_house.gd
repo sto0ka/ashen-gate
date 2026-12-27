@@ -37,7 +37,7 @@ static func build(game, st: Dictionary):
 	game.story_director.register_transition(train,train.get_meta("aperture"),{
 		"id":"to_iron","destination":"ch13_iron","label":"THE IRON PILGRIMAGE",
 		"arrival_id":"from_house","safe_return_id":"from_iron","direction_local":Vector3.BACK,
-		"is_open":func():return st.house_done})
+		"hears_out":true,"is_open":func():return st.house_done})
 	Keepsake.build(game,rt,st)
 	var marker := Marker3D.new()
 	root.add_child(marker)
@@ -169,6 +169,8 @@ static func interact(game, use := false) -> String:
 	var p: Vector3 = game.player.position
 	var st: Dictionary = game._state()
 	if st.house_done and p.distance_to(TRAIN)<2.35:
+		if game.story_director.must_wait("to_iron"):
+			return "THE IRON LINE  •  LET THEM FINISH"
 		if use:
 			game.story_director.request_transition("to_iron")
 		return "[ E ] BOARD THE IRON LINE"

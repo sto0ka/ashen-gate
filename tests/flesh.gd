@@ -114,6 +114,7 @@ func _run():
 			check(st.core_assessor,"assessor testimony")
 			await _walk(Vector3(-11.8,0,-31))
 			await _walk(F.Core.BLIND_USE)
+			preload("res://tests/smoke.gd").hear_out(game)
 			game._use()
 			check(not st.core_done,"decision needs confirmation")
 			game._use()

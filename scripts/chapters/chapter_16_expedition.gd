@@ -243,6 +243,10 @@ static func interact(game,use := false) -> String:
 			return "HEAR THE SIGNAL HAND FIRST"
 		var confirm: bool = rt.armed==i and rt.timeout>0
 		var choice := "CALL THE WAGONS" if i==0 else "BURN THE MAP"
+		# The second press counts from the end of her answer.
+		if confirm and game.narrative.is_speaking():
+			rt.timeout = 4.
+			return "EDA IS SPEAKING  •  "+choice
 		if use:
 			if confirm:
 				st.signal_choice = "road" if i==0 else "walk"

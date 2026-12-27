@@ -35,7 +35,7 @@ static func build(game, field: bool):
 		"id":id,"destination":"ch17_briars" if field else "ch18_isle",
 		"label":"THE CROWN OF BRIARS" if field else "THE ISLE OF TWO BLADES",
 		"arrival_id":"from_isle" if field else "from_briars","safe_return_id":here,
-		"direction_local":-inward,"is_open":func(): return field or game._state().get("briars_done",false)})
+		"direction_local":-inward,"hears_out":not field,"is_open":func(): return field or game._state().get("briars_done",false)})
 
 
 static func interact(game,use: bool,field: bool) -> String:
@@ -43,6 +43,8 @@ static func interact(game,use: bool,field: bool) -> String:
 		return ""
 	if not field and not game._state().briars_done:
 		return "FERRY  •  SETTLE THE CROWN"
+	if not field and game.story_director.must_wait("to_isle"):
+		return "FERRY  •  LET THEM FINISH"
 	if use:
 		game.story_director.request_transition("to_briars" if field else "to_isle")
 	return "[ E ] SAIL BACK TO THE BRIARS" if field else "[ E ] SAIL TO THE ISLE"

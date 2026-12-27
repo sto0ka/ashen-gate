@@ -32,6 +32,16 @@ class TestAudio extends "res://scripts/audio_3d.gd":
 var game
 var started: Array[String] = []
 
+## Doors onward and final choices wait until nobody is speaking. Suites that
+## press ahead call this first.
+static func hear_out(g) -> void:
+	g.narrative.set_gameplay_hud_visible(true)
+	for i in 1200:
+		if not g.narrative.is_speaking():
+			return
+		g.narrative.tick(.1)
+
+
 func _initialize() -> void:
 	call_deferred("_run")
 

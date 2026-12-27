@@ -483,6 +483,7 @@ func _test_ch7(tag: String, c: Dictionary) -> void:
 			[Ch7.RETURN, "REGISTER"],
 		]:
 			_place(spec[0])
+			preload("res://tests/smoke.gd").hear_out(game)
 			var main_p := _record_prompt(Ch7.interact(game, false))
 			_check(str(spec[1]) in main_p, "%s ch7: main prompt '%s' shadowed at %s (got '%s')" % [tag, spec[1], spec[0], main_p])
 			_check(RG.interact(game, false) == "", "%s ch7: relay_game prompt leaked at main spot %s" % [tag, spec[0]])
@@ -612,6 +613,7 @@ func _test_ch9(tag: String, c: Dictionary) -> void:
 		[GlassCheckpoint.STAND_READER, ""],
 	]:
 		_place(spec[0])
+		preload("res://tests/smoke.gd").hear_out(game)
 		var mp := _record_prompt(Ch9.interact(game, false))
 		if not str(spec[1]).is_empty():
 			_check(str(spec[1]) in mp, "%s ch9: main prompt '%s' shadowed at %s (got '%s')" % [tag, spec[1], spec[0], mp])

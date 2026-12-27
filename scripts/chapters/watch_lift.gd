@@ -40,7 +40,7 @@ static func build(game, st: Dictionary, above: bool):
 		"id":id,"destination":"ch14_flesh" if above else "ch15_watch",
 		"label":"THE FLESHWORKS" if above else "THE CITY THAT WATCHES",
 		"arrival_id":"from_watch" if above else "from_flesh","safe_return_id":here,
-		"direction_local":-inward,"is_open":func(): return above or st.get("core_done",false)})
+		"direction_local":-inward,"hears_out":not above,"is_open":func(): return above or st.get("core_done",false)})
 
 
 static func interact(game,use: bool,above: bool) -> String:
@@ -48,6 +48,8 @@ static func interact(game,use: bool,above: bool) -> String:
 		return ""
 	if not above and not game._state().core_done:
 		return "OPTIC LIFT  •  AWAITING THE MOTHER VALVE"
+	if not above and game.story_director.must_wait("to_watch"):
+		return "OPTIC LIFT  •  LET THEM FINISH"
 	if use:
 		game.story_director.request_transition("to_flesh" if above else "to_watch")
 	return "[ E ] DESCEND TO THE FIRST ENGINE" if above else "[ E ] ASCEND TO THE CITY THAT WATCHES"

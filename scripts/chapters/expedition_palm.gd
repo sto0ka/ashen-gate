@@ -710,9 +710,13 @@ static func on_choice_armed(game, st: Dictionary, choice_idx: int) -> void:
 	normalize(st)
 	var line := float(st.palm_line)
 	var route := str(st.palm_route)
-	if line <= 0.001 and route == "":
-		return
 	game.narrative.cancel_group(GROUP)
+	if line <= 0.001 and route == "":
+		if choice_idx == 0:
+			_eda_say(game, "They'd have us home tonight. They'd copy the lines off my hands before we were warm.", 4.6)
+		else:
+			_eda_say(game, "Burn it and nobody cuts a road through us. Then we walk. All of us, all the way.", 4.6)
+		return
 	if choice_idx == 0:
 		if line > 0.01:
 			_eda_say(game, "The wagons will follow what's already on my arm. They'll ask for the rest of it by noon.", 4.4)

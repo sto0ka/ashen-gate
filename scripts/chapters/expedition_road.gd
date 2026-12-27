@@ -31,7 +31,7 @@ static func build(game, field: bool):
 		"id":id,"destination":"ch15_watch" if field else "ch16_expedition",
 		"label":"THE CITY THAT WATCHES" if field else "THE BLACK EXPEDITION",
 		"arrival_id":"from_expedition" if field else "from_city","safe_return_id":here,
-		"direction_local":-inward,"is_open":func(): return field or game._state().get("verdict_done",false)})
+		"direction_local":-inward,"hears_out":not field,"is_open":func(): return field or game._state().get("verdict_done",false)})
 
 
 static func interact(game,use: bool,field: bool) -> String:
@@ -39,6 +39,8 @@ static func interact(game,use: bool,field: bool) -> String:
 		return ""
 	if not field and not game._state().verdict_done:
 		return "NORTH ROAD  •  AWAITING THE VERDICT"
+	if not field and game.story_director.must_wait("to_expedition"):
+		return "NORTH ROAD  •  LET THEM FINISH"
 	if use:
 		game.story_director.request_transition("to_city" if field else "to_expedition")
 	return "[ E ] RETURN TO THE CITY" if field else "[ E ] FOLLOW THE BLACK EXPEDITION"

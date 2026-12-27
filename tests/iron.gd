@@ -76,6 +76,7 @@ func _run():
 		game._use()
 	check(game._state().engine_regulator,"testimony and clock")
 	game.player.position = Chapel.RIDE_USE
+	preload("res://tests/smoke.gd").hear_out(game)
 	game._use()
 	check(not game._state().engine_done,"confirm ticket")
 	game._use()
