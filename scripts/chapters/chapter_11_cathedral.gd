@@ -13,6 +13,9 @@ const PARTS := {
 }
 const HEIGHT := 14.0
 const DURATION := 12.0
+## Seconds into the descent when the bell below starts its three notes.
+const CODE_AT := [2.6,6.0,9.4]
+const PITCHES := [.59,.78,1.17]
 const BELL := Vector3(0,0,48)
 const GATE := Vector3(0,0,-15)
 const BOARD := Vector3(0,0,-50)
@@ -95,7 +98,15 @@ static func _descend(game, st: Dictionary, rt: Dictionary, amount: float):
 		game._story_event("cathedral_diver","THE SOUNDING LINE",
 			"Someone below rang the salvage bell. I know the code. High, deep, middle. It means a diver has air to spare. We stopped teaching it the winter the last boat came up empty.",
 			"THE SOUNDING LINE  •  HIGH, DEEP, MIDDLE")
+	var was: float = st.descent*DURATION
 	st.descent = minf(1.,st.descent + amount)
+	# The salvage bell keeps ringing its code from below, nearer each time.
+	if amount < 1.:
+		for k in CODE_AT.size():
+			for i in 3:
+				var at: float = CODE_AT[k]+i*.75
+				if was<at and st.descent*DURATION>=at:
+					game._sound_at("bell",rt.bell.global_position+Vector3.DOWN*(16.-k*5.),PITCHES[Crossing.ANSWER[i]])
 	var height := _height(st)
 	rt.bell.position.y = height
 	# Move the whole cabin and passenger together, preserving walking and jumps.
@@ -142,7 +153,7 @@ static func _lamps(st: Dictionary, rt: Dictionary):
 
 
 static func _note(game,st: Dictionary,rt: Dictionary,i: int):
-	game._sound_at("bell",Crossing.TUBES[i],[.59,.78,1.17][i])
+	game._sound_at("bell",Crossing.TUBES[i],PITCHES[i])
 	if st.divers_cache:
 		return
 	if Crossing.ANSWER[st.soundings] != i:

@@ -344,7 +344,7 @@ func _build_menu() -> void:
 	controls.add_child(_label("Controls", 19, GOLD, _heading_font))
 	controls.add_child(_label("WASD Move    •    Shift Run    •    C Dash    •    Space Jump    •    1–4 Weapons", 15, INK))
 	controls.add_child(_label("LMB Attack    •    RMB Frost    •    MMB / X Parry    •    Q Repulse    •    G Grasp / Hurl", 15, INK))
-	controls.add_child(_label("E Use    •    F Heal    •    Tab Map    •    J Journal    •    F5 Save / F9 Load", 15, INK))
+	controls.add_child(_label("E Use    •    K Knock    •    F Heal    •    Tab Map    •    J Journal    •    F5 Save / F9 Load", 15, INK))
 
 func _add_volume(parent: VBoxContainer, key: String, caption: String) -> void:
 	var row := _settings_row(parent, caption, 64)

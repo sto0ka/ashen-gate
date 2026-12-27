@@ -636,6 +636,7 @@ Press **J** to reread clues. **F5** saves your game and **F9** restores it, incl
 | Mouse wheel | Move a grasped object closer or farther away |
 | `G` on an incoming spell | Catch it within 8 m. Aim and press `LMB` or `Q` within four seconds to send it back. |
 | `E` | Interact (NPCs, unpicking locks, levers — including portcullis and capstone drops in X — valves, alchemical fonts, inscriptions) |
+| `K` | Knock on whatever is in front of you. It sounds like what it's made of, and anything awake nearby hears it. |
 | `F` | Alchemical Flask (+45 HP, refilled at Alchemical Fonts) |
 | `Tab` / `J` | Automap / Story Journal |
 | `F7` / `F8` | Debug builds only — nearby combatants / Chapter IV Quay state |

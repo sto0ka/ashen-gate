@@ -5,6 +5,7 @@ const CombatCues = preload("res://scripts/depth/combat_cues.gd")
 const Echoes = preload("res://scripts/echoes/echoes.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
 const KingVoice = preload("res://scripts/depth/king_voice.gd")
+const Knock = preload("res://scripts/depth/knock.gd")
 const Squad = preload("res://scripts/depth/squad.gd")
 const Resolve = preload("res://scripts/depth/resolve.gd")
 const ElementalComponent = preload("res://scripts/elemental.gd")
@@ -997,7 +998,7 @@ func _build_hud() -> void:
 	labels.hitmarker = _hud_label(hud, "X", Vector2(610, 338), Vector2(60, 60), 34, Color("ffaf7b"))
 	labels.hitmarker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	labels.hitmarker.visible = false
-	_hud_label(hud, "WASD • SPACE JUMP • SHIFT RUN • CTRL TREAD • C DASH • 1-4 WEAPONS • LMB STRIKE • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
+	_hud_label(hud, "WASD • SPACE JUMP • SHIFT RUN • CTRL TREAD • C DASH • 1-4 WEAPONS • LMB STRIKE • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • K KNOCK • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
 
 	for item: Control in hud.get_children():
 		_pin_hud(item)
@@ -1497,6 +1498,9 @@ func _input(event: InputEvent) -> void:
 					_repulse()
 			KEY_G:
 				_toggle_grasp()
+			KEY_K:
+				if not journal_panel.visible and not map_overlay.visible and not event.echo:
+					Knock.press(self)
 			KEY_C, KEY_ALT:
 				_dash()
 			KEY_X:
@@ -1981,6 +1985,7 @@ func _bonded_action(action: String) -> bool:
 func _update_puzzles(delta: float) -> void:
 	var st := _state()
 	Echoes.step(self, delta)
+	Knock.step(self, delta)
 
 	if chapter_id == "ch4_hollow":
 		Hollow.step(self, st, delta)

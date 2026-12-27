@@ -285,4 +285,4 @@ static func guide(game,st: Dictionary) -> Dictionary:
 static func status(st: Dictionary) -> String:
 	if st.notes==3:
 		return "THE WALL  •  OPEN"
-	return "HORNS  "+str(st.notes)+"/3  •  "+("STAND STILL" if st.cycle>=8 else "LISTEN")
+	return "HORNS  "+str(st.notes)+"/3  •  "+("STAND STILL  %d" % ceili(12.-st.cycle) if st.cycle>=8 else "LISTEN  %d" % ceili(8.-st.cycle))

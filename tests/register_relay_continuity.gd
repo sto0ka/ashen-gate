@@ -386,7 +386,9 @@ func _optional_drawing_and_manual_path():
 	_at(Shift.CLOCK_USE, "PUNCH")
 	_at(Shift.CART, "LONG BAR")
 	for id in Shift.CARRIERS:
-		_at(Shift.HOPPER - Vector3.RIGHT, "TAKE CARRIER")
+		# The first two come out of the hopper together.
+		if id != "magistrate":
+			_at(Shift.HOPPER - Vector3.RIGHT, "TAKE")
 		if id == "well":
 			_at(Shift.WELL_RIM, "DROP")
 		else:

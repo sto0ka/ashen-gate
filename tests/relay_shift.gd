@@ -152,7 +152,7 @@ func _run() -> void:
 	_check(st.carry == "quay" and int(st.get("carriers", 0)) == 0, "wrong tube accepted the carrier")
 	_check(Relay.guide(st).text.contains("QUAY POST"), "guide should point to Quay Post tube")
 	_use(Relay.BOARD.quay.pos + Vector3(0.9, 0, 0))
-	_check(int(st.carriers) == 1 and st.carry == "", "quay delivery failed")
+	_check(int(st.carriers) == 1 and st.carry == "magistrate", "quay delivery failed, or the second carrier went missing")
 	_use(Relay.HOPPER + Vector3(-0.8, 0, 0))
 	_use(Relay.BOARD.magistrate.pos + Vector3(0.9, 0, 0))
 	_use(Relay.HOPPER + Vector3(-0.8, 0, 0))

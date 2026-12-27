@@ -1,4 +1,5 @@
 shader_type spatial;
+uniform float dry : hint_range(0.0, 1.0) = 0.0;
 varying vec2 ground;
 float hash(vec2 p) {
 	vec3 q=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
@@ -20,6 +21,7 @@ void fragment(){
 	float road=1.-smoothstep(1.8,3.9,lane+hill);
 	float ruts=1.-smoothstep(.07,.27,abs(lane-1.05)+grit*.1);
 	float wet=smoothstep(.57,.61,hill+grit*.05+ruts*.1);
+	wet*=1.-dry;
 	vec3 earth=mix(vec3(.061,.066,.029),vec3(.155,.11,.066),road);
 	ALBEDO=mix(earth*(.5+grit*.87+hill*.35),vec3(.035,.059,.061),wet*.87);
 	ROUGHNESS=mix(.82,.13,wet);

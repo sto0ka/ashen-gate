@@ -337,6 +337,8 @@ static func step(game,st: Dictionary,delta: float):
 	var flat := Vector3(p.x,0,p.z)
 	var done: bool = st.get("isle_done",false)
 	var witness: bool = st.get("witness_done",false)
+	if done and flat.distance_to(GATE)<9. and _once(rt,"keeper_call"):
+		_say(game,"THE FERRY-KEEPER","Wind's turned! You can hear me from up there, can't you? First time in years!",KEEPER_COL)
 	if flat.distance_to(KEEPER)<6.:
 		if done:
 			if _once(rt,"keeper_after"):

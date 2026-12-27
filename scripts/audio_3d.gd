@@ -45,6 +45,7 @@ const STORY_LENGTHS := {
 	"glass_burst": 0.90, "door_groan": 2.00, "door_slam": 0.80, "wind_gust": 3.00,
 	"thunder_far": 3.50, "chain_strain": 1.20, "chain_snap": 0.60, "timber_groan": 1.60,
 	"impact_deep": 2.40, "gear_grind": 1.00, "hollow_rise": 1.10, "steam_ram": 1.50,
+	"knock_wood": 0.40, "knock_metal": 0.70, "knock_stone": 0.30, "knock_glass": 0.50,
 	"quench_hiss": 2.20, "key_turn": 0.50, "iron_release": 1.60, "gate_grind": 4.00,
 	"slag_surge": 2.00, "choir_whisper": 2.80, "flood_rush": 2.20, "underwater_bell": 2.60,
 	"cue_seraphina": 0.55, "cue_guard": 0.40, "cue_malcor": 1.20, "cue_choir": 0.90,
@@ -1475,6 +1476,19 @@ static func _render_story(sname: String, duration: float, rate_i: int) -> Packed
 				_add_noise(buf, r, at, 0.02, 180.0, 0.4, 8000.0, 1500.0, rng)
 			_add_thump(buf, r, 0.33, 130.0, 60.0, 30.0, 20.0, 0.8, 0.17)
 			_add_bell(buf, r, 0.33, 410.0, PackedFloat32Array([1.0, 2.39, 3.7]), PackedFloat32Array([0.4, 0.22, 0.1]), 16.0, 0.6, 0.17)
+		"knock_wood":
+			_add_thump(buf, r, 0.0, 190.0, 118.0, 40.0, 26.0, 0.9, 0.22)
+			_add_tone(buf, r, 0.0, 412.0, 46.0, 0.34, 0.14)
+			_add_noise(buf, r, 0.0, 0.02, 200.0, 0.28, 2600.0, 260.0, rng)
+		"knock_metal":
+			_add_bell(buf, r, 0.0, 296.0, PackedFloat32Array([1.0, 2.71, 4.33]), PackedFloat32Array([0.5, 0.24, 0.1]), 9.0, 0.7, 0.6)
+			_add_noise(buf, r, 0.0, 0.015, 240.0, 0.25, 5200.0, 700.0, rng)
+		"knock_stone":
+			_add_thump(buf, r, 0.0, 128.0, 84.0, 60.0, 42.0, 0.8, 0.14)
+			_add_noise(buf, r, 0.0, 0.03, 150.0, 0.34, 1500.0, 160.0, rng)
+		"knock_glass":
+			_add_bell(buf, r, 0.0, 1180.0, PackedFloat32Array([1.0, 2.3, 3.8]), PackedFloat32Array([0.4, 0.2, 0.08]), 16.0, 0.5, 0.4)
+			_add_noise(buf, r, 0.0, 0.01, 300.0, 0.18, 7000.0, 1800.0, rng)
 		"iron_release":
 			_add_thump(buf, r, 0.0, 72.0, 40.0, 14.0, 5.0, 1.0, 1.0)
 			_add_bell(buf, r, 0.0, 180.0, PackedFloat32Array([1.0, 2.4, 3.9, 5.63]), PackedFloat32Array([0.45, 0.3, 0.18, 0.1]), 2.2, 0.55, 1.6)

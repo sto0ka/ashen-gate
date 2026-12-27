@@ -357,11 +357,14 @@ static func _routine_prompt(game, st: Dictionary, rt: Dictionary, p: Vector3, us
 		if done < CARRIERS.size():
 			var next: String = CARRIERS[done]
 			if use:
+				# Quay and Magistrate's hang on the same wall, so they go in one trip.
 				st.carry = next
 				_sound(game, "pickup", HOPPER)
 				_sync(game, st, rt)
 				if next == "well":
 					_say(game, "ABNER QUILL", "That one's Nell's gasket rope. Down the fitter's well, north-west corner.", 3.6, C_QUILL)
+			if next == "quay":
+				return "[ E ] TAKE TWO CARRIERS  ·  QUAY POST, MAGISTRATE'S STEPS"
 			return "[ E ] TAKE CARRIER  ·  " + CARRIER_NAMES[next]
 	# West routing board.
 	for key: String in BOARD:
@@ -403,7 +406,7 @@ static func _routine_prompt(game, st: Dictionary, rt: Dictionary, p: Vector3, us
 
 
 static func _deliver(game, st: Dictionary, rt: Dictionary, key: String) -> void:
-	st.carry = ""
+	st.carry = "magistrate" if key == "quay" else ""
 	st.carriers = int(st.get("carriers", 0)) + 1
 	var at: Vector3 = WELL_RIM if key == "well" else BOARD[key].pos
 	_sound(game, "pipe", at)

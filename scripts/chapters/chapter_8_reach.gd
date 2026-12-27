@@ -56,6 +56,7 @@ static func build(game, st: Dictionary):
 		"clock": 0.0,
 	}
 	root.set_meta("reach", r)
+	preload("res://scripts/depth/knock.gd").low_door(game, root)
 	var marker := Marker3D.new()
 	root.add_child(marker)
 	marker.position = Vector3(0, .08, 47)
@@ -190,6 +191,12 @@ static func step(game, st: Dictionary, delta: float):
 	for part in PARTS.values():
 		part.step(game, st, delta, sky)
 	EchoCall.step(game, st, delta, sky)
+	# The same words come out of the wreck, if anybody is close enough to hear.
+	if not st.coil_done and not st.station_done and not st.get("wreck_voice", false) \
+			and game.player.position.distance_to(Field.COIL) < 14 and not game.narrative.is_busy():
+		st["wreck_voice"] = true
+		game._sound_at("iron_release", Field.COIL, 1.55)
+		game.narrative.say("STRAY WIRE", EchoCall.DISTRESS_LINE, 4.6, EchoCall.STRAY_COL)
 	var after := [st.coil_done, st.reed_done, st.station_done]
 	if before != after:
 		checkpoint(game, st)
