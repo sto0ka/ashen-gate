@@ -8,6 +8,7 @@ const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
 const Rig = preload("res://scripts/meshes_3d.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
+const IlseRoots = preload("res://scripts/depth/ilse_roots.gd")
 const FieldSound = preload("res://scripts/physics_sandbox.gd")
 const LOG := Vector3(-2,0,27)
 const LENS := Vector3(-22,3.2,16)
@@ -22,7 +23,7 @@ const SECRET := Vector3(-23,0,17)
 static func default_state() -> Dictionary:
 	return {"survey":false,"decoded":false,"notes":0,"alarm":false,"rescued":false,
 		"expedition_done":false,"signal_choice":"","campfire":false,"cycle":0.0,
-		"palm_line":0.0,"palm_route":""}
+		"palm_line":0.0,"palm_route":"","ilse_heard":false,"ilse_knocked":false}
 
 
 static func _post(root: Node3D,p: Vector3,m: Dictionary,title: String):
@@ -91,6 +92,7 @@ static func build(game,st: Dictionary):
 		_reinforce(game)
 	_pose(st,rt,0.)
 	Palm.build(game,root,st)
+	IlseRoots.build(game,root,st)
 
 
 static func _reinforce(game):
@@ -151,6 +153,7 @@ static func step(game,st: Dictionary,delta: float):
 	rt.previous_radius = offset
 	_pose(st,rt,delta)
 	Palm.step(game,st,delta)
+	IlseRoots.step(game,st,delta)
 
 
 static func _save(game,id: String,title: String):
@@ -218,6 +221,9 @@ static func interact(game,use := false) -> String:
 				game._message("DISCORD  •  TRY THE WEST LENS",3.)
 			game._objective()
 		return "[ E ] SOUND "+NAMES[i]
+	var root_hint := IlseRoots.interact(game,use)
+	if not root_hint.is_empty():
+		return root_hint
 	if st.notes!=3:
 		return ""
 	var palm_moved: bool = st.expedition_done and (float(st.get("palm_line",0.0))>0.001 or str(st.get("palm_route",""))!="")

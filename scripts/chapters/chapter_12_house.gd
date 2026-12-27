@@ -4,6 +4,7 @@ const L = preload("res://scripts/level_builder.gd")
 const Court = preload("res://scripts/chapters/house_court.gd")
 const Keepsake = preload("res://scripts/chapters/house_keepsake.gd")
 const TrialCut = preload("res://scripts/chapters/house_trial_cut.gd")
+const IlseRoots = preload("res://scripts/depth/ilse_roots.gd")
 const PARTS := {
 	"vista":preload("res://scripts/chapters/house_vista.gd"),
 	"workshop":preload("res://scripts/chapters/house_workshop.gd"),
@@ -19,7 +20,7 @@ const NORTH := Vector3(0,0,-15.5)
 static func default_state() -> Dictionary:
 	return {"yesterday":false,"workshop_done":false,"garden_done":false,"house_done":false,
 		"house_choice":"","house_keepsake":false,"house_arrived":false,
-		"trial_cut":false,"trial_read":false}
+		"trial_cut":false,"trial_read":false,"ilse_heard":false,"ilse_knocked":false}
 
 
 static func build(game, st: Dictionary):
@@ -49,6 +50,7 @@ static func build(game, st: Dictionary):
 	for part in PARTS.values():
 		part.build(game,root,st)
 	TrialCut.build(game,root,st)
+	IlseRoots.build(game,root,st)
 	preload("res://scripts/chapters/house_dressing.gd").build(game,root,rt.past,rt.ash)
 	for flag in LABELS:
 		rt[flag] = st[flag]
@@ -130,6 +132,7 @@ static func shift(game) -> bool:
 		if part.has_method("set_era"):
 			part.set_era(game,st)
 	TrialCut.set_era(game,st)
+	IlseRoots.set_era(game,st)
 	game._sound("key_turn",.88)
 	game._sound_at("bell",p+Vector3.UP*2,1.3 if st.yesterday else .72)
 	game._message("YESTERDAY  •  BEFORE THE FIRE" if st.yesterday else "TODAY  •  AFTER THE FIRE",1.65)
@@ -150,6 +153,7 @@ static func step(game,st: Dictionary,delta: float):
 	for part in PARTS.values():
 		part.step(game,st,delta)
 	TrialCut.step(game,st,delta)
+	IlseRoots.step(game,st,delta)
 	_sync(game,st,rt)
 
 
@@ -188,6 +192,9 @@ static func interact(game, use := false) -> String:
 			_sync(game,st,game.level_root.get_meta("house"))
 		if not prompt.is_empty():
 			return prompt
+	var root_hint := IlseRoots.interact(game,use)
+	if not root_hint.is_empty():
+		return root_hint
 	return TrialCut.interact(game,use)
 
 

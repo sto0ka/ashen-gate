@@ -207,6 +207,8 @@ These carry plot. Do not reuse the patterns for anything else.
 
 **If she rooted herself (Chapter V).** Lowercase, trailing dots, and "love": "...my roots run along these mains, love. i can feel them breathing down there." (`relay_line`) She is still funny: "...your patients are singing harmony. badly. i love them..." (`orchard_heart`)
 
+In XII, XIV and XVI thin pale roots come up through the floor where she can reach (`ilse_roots`): under the cistern kerb in the grown garden, out of a drain in the Fleshworks, which she hates, and from the last crack before open country. Caelen may answer with the family knock. Her reach stops at the city's edge: "...i said every tree in the city, love. the road out isn't in the city..." She knows only what a root can feel or what he tells her.
+
 **Reference lines**
 
 - "I won't choose for them. I'm not on any list. You are." (`orchard_hospital`)
@@ -407,7 +409,6 @@ Do not build on these until they are decided.
 **8.1 Threads that stop**
 
 - The King speaks after V, but he still does little in the later story.
-- If Ilse rooted herself, she goes quiet after the middle chapters.
 - Tomas Hesk is still missing. Mara asks for him in X. What a player can find out there is kept out of this file.
 
 **8.2 How Mara Hesk got out of the iron.** A player can now follow her: the vessel in III, the woman at the wicket in X, the well in Merrow in XI, the train in XIII, the dock in XV. How she left the iron is still a mystery on purpose. Decide the answer before anyone in the story starts asking.

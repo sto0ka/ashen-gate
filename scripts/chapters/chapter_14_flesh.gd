@@ -5,6 +5,7 @@ const Pipe = preload("res://scripts/chapters/flesh_pipe.gd")
 const Hall = preload("res://scripts/chapters/flesh_hall.gd")
 const Core = preload("res://scripts/chapters/flesh_core.gd")
 const Mark = preload("res://scripts/chapters/flesh_mark.gd")
+const IlseRoots = preload("res://scripts/depth/ilse_roots.gd")
 const Dressing = preload("res://scripts/chapters/flesh_dressing.gd")
 const PARTS := {
 	"lung":preload("res://scripts/chapters/flesh_lung.gd"),
@@ -19,6 +20,7 @@ static func default_state() -> Dictionary:
 	var st := {"pulse":0.0,"hand_set":false,"hand_found":false,
 		"lung_done":false,"loom_done":false,"core_done":false}
 	st.merge(Mark.default_state())
+	st.merge(IlseRoots.default_state())
 	for part in PARTS.values():
 		if part.has_method("default_state"):
 			st.merge(part.default_state())
@@ -47,6 +49,7 @@ static func build(game,st: Dictionary):
 	for part in PARTS.values():
 		part.build(game,root,st)
 	Mark.build(game,root,st)
+	IlseRoots.build(game,root,st)
 	Dressing.build(game,root)
 	for key in CHECKS:
 		rt[key] = st[key]
@@ -76,6 +79,7 @@ static func step(game,st: Dictionary,delta: float):
 		Core.arrival(game,st)
 	Hall.step(game,st,delta)
 	Mark.step(game,st,delta)
+	IlseRoots.step(game,st,delta)
 	for part in PARTS.values():
 		part.step(game,st,delta)
 	_sync(game,st)
@@ -109,7 +113,10 @@ static func interact(game,use := false) -> String:
 		if use:
 			_sync(game,st)
 		return hint
-	return Hall.interact(game,st,use)
+	var hall_hint := Hall.interact(game,st,use)
+	if not hall_hint.is_empty():
+		return hall_hint
+	return IlseRoots.interact(game,use)
 
 
 static func guide(game,st: Dictionary) -> Dictionary:
