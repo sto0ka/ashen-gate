@@ -13,6 +13,7 @@ const PARTS := {
 	"count":preload("res://scripts/chapters/watch_count.gd"),
 	"statue":preload("res://scripts/chapters/watch_statue.gd"),
 	"plate":preload("res://scripts/chapters/watch_plate.gd"),
+	"bet":preload("res://scripts/chapters/watch_bet.gd"),
 }
 const CHECKS := {"ward_done":"The witness list","arsenal_done":"The command seal","verdict_done":"The City That Watches"}
 
@@ -97,7 +98,9 @@ static func interact(game,use := false) -> String:
 		if use and not hint.is_empty():
 			PARTS.account.interact(game,true)
 			_sync(game,game._state())
-		return PARTS.count.interact(game,use) if hint.is_empty() else hint
+		if hint.is_empty():
+			hint = PARTS.count.interact(game,use)
+		return PARTS.bet.interact(game,use) if hint.is_empty() else hint
 	if use and not hint.is_empty():
 		PARTS[key].interact(game,true)
 		_sync(game,game._state())
