@@ -137,7 +137,7 @@ static func interact(game,use:=false) -> String:
 static func guide(game,st:Dictionary) -> Dictionary:
 	var p: Vector3 = game.player.position
 	if st.isle_done:
-		return {"text":"SAIL BACK TO THE BRIARS","target":Ferry.SHORE}
+		return {"text":"TAKE THE FERRY HOME" if Ferry.Ending.due(game) else "SAIL BACK TO THE BRIARS","target":Ferry.SHORE}
 	if st.witness_done:
 		return PARTS.story.guide(st)
 	if st.village_done and st.forge_done:

@@ -225,7 +225,7 @@ static func interact(game,use := false) -> String:
 				if not st.alarm:
 					st.alarm = true
 					_reinforce(game)
-				game._message("DISCORD  •  TRY THE WEST LENS",3.)
+				game._message("DISCORD  •  NOW ANSWER "+NAMES[ORDER[st.notes]] if st.decoded else "DISCORD  •  TRY THE WEST LENS",3.)
 			game._objective()
 		return "[ E ] SOUND "+NAMES[i]
 	var root_hint := IlseRoots.interact(game,use)

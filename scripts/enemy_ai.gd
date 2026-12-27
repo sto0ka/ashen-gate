@@ -7,6 +7,7 @@ const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const CombatSystems = preload("res://scripts/combat_systems.gd")
 const Visuals = preload("res://scripts/visuals.gd")
 const Squad = preload("res://scripts/depth/squad.gd")
+const Pathfinder = preload("res://scripts/depth/pathfinder.gd")
 
 const GRAVITY := 18.0
 const LAYER_WORLD := CombatSystems.LAYER_WORLD
@@ -31,6 +32,7 @@ const SQUAD_MEMORY_SECONDS := 4.5    # bounded sensed-memory lifetime
 const SQUAD_WOUNDED_RATIO := 0.34    # retreat/regroup below this HP fraction
 const SQUAD_RETREAT_SECONDS := 2.6   # wounded retreat/regroup commitment
 const SQUAD_CHASE_SPEED := 3.1       # sensed-target pursuit speed
+const CHASERS := ["shrieker", "executioner", "ash_sentinel"]
 const SQUAD_ARRIVE_RANGE := 1.3      # close enough to a sensed target to stop
 
 
@@ -363,6 +365,15 @@ static func _update_tactics(game, enemy: CharacterBody3D, player: CharacterBody3
 			if distance < 2.5:
 				attack = "melee"
 
+	# Whoever has to come close looks for a way round what stands between.
+	var led := false
+	if kind in CHASERS and distance > 2.2 and Squad.eligible(enemy) and float(enemy.get_meta("sensed_time", 0.0)) > 0.0:
+		var lead := Pathfinder.lead(enemy, player.global_position, delta)
+		if lead != Vector3.ZERO:
+			desired = lead * desired.length()
+			facing = lead
+			led = true
+
 	_face(enemy, facing, delta)
 	# Slice 2 — cap the group to one melee + one ranged windup at a time so a
 	# pack can't all telegraph at once; a denied attacker keeps repositioning.
@@ -376,7 +387,10 @@ static func _update_tactics(game, enemy: CharacterBody3D, player: CharacterBody3
 	else:
 		desired += _separation(game.enemies, enemy)
 		if not desired.is_zero_approx():
-			desired = _steer(enemy, desired, strafe)
+			if not led:
+				desired = _steer(enemy, desired, strafe)
+			if kind == "acolyte" and enemy.is_on_floor():
+				desired = _keep_footing(enemy, desired)
 	_move(enemy, desired * slow, delta, airborne)
 
 
@@ -565,6 +579,16 @@ static func _steer(enemy: CharacterBody3D, desired: Vector3, side: float) -> Vec
 		if not _ray_blocked(enemy, from, from + around * 1.3):
 			return around * desired.length()
 	return direction.rotated(Vector3.UP, side * PI * 0.5) * desired.length() * 0.65
+
+
+## A caster keeps the balcony it was posted on.
+static func _keep_footing(enemy: CharacterBody3D, desired: Vector3) -> Vector3:
+	var direction := desired.normalized()
+	for turn: float in [0.0, PI * 0.5, -PI * 0.5]:
+		var way := direction.rotated(Vector3.UP, turn)
+		if Pathfinder.footing(enemy, way):
+			return way * desired.length() * (1.0 if turn == 0.0 else 0.6)
+	return Vector3.ZERO
 
 
 static func _try_blink(game, enemy: CharacterBody3D, side: Vector3, preferred: float) -> bool:
@@ -924,7 +948,11 @@ static func _squad_chase_sensed(game, enemy: CharacterBody3D, delta: float, airb
 		return false
 	enemy.set_meta("tactical_mode", "investigate")
 	var desired := to_sensed.normalized() * SQUAD_CHASE_SPEED
-	_face(enemy, to_sensed, delta)
-	desired = _steer(enemy, desired, 1.0)
+	var lead := Pathfinder.lead(enemy, sensed_pos, delta) if str(enemy.get_meta("kind", "")) in CHASERS else Vector3.ZERO
+	if lead != Vector3.ZERO:
+		desired = lead * SQUAD_CHASE_SPEED
+	else:
+		desired = _steer(enemy, desired, 1.0)
+	_face(enemy, desired, delta)
 	_move(enemy, desired * slow, delta, airborne)
 	return true

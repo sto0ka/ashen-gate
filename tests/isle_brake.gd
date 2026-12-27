@@ -225,7 +225,7 @@ func _run() -> void:
 	await _tick(st, .1)
 	check(Isle.interact(game, false).contains("LET THEM FINISH"), "the ferry cut the hoist off")
 	game.narrative.clear_chapter()
-	check(Isle.interact(game, false).contains("SAIL BACK") and _entry("isle_seed").contains("ferry-keeper"), "leaving without the hoist lost the letter")
+	check(Isle.interact(game, false).contains("FERRY HOME") and _entry("isle_seed").contains("ferry-keeper"), "leaving without the hoist lost the letter")
 	check(not st.brake_done, "leaving should not empty the hoist")
 
 	# Old and odd saves.

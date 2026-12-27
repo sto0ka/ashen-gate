@@ -546,7 +546,7 @@ static func guide(game, st: Dictionary) -> Dictionary:
 		return {"text": "KNOCK AT THE ORCHARD DOOR", "target": Lockyard.ORCHARD_DOOR}
 	if p.z > 17:
 		return {"text": "CROSS THE WIND STAIR", "target": Vector3(0, 0, 12)}
-	if p.x <= -22 and (not st.customs_done or not st.get("customs_route", false)):
+	if p.x <= -22 and (not st.customs_done or not (st.shipyard_done or st.get("customs_route", false))):
 		return Customs.guide(st)
 	if p.x >= 22 and not st.shipyard_done:
 		return Shipyard.guide(st)

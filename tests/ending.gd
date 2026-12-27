@@ -87,7 +87,7 @@ func _run() -> void:
 	st = g._state()
 	check(Ending.due(g), "it is due")
 	g.player.position = Ferry.SHORE + Vector3(0, .1, -1)
-	check(Isle.interact(g, false).contains("SAIL BACK") and not paused, "looking at the ferry opens nothing")
+	check(Isle.interact(g, false).contains("FERRY HOME") and not paused, "looking at the ferry opens nothing")
 	# Nobody is cut off by the book, whoever is on the hoist.
 	g.narrative.say("A VOICE", "Is anybody up there?", 3.0)
 	check(Isle.interact(g, true).contains("LET THEM FINISH") and not paused, "the ferry waits for whoever is speaking")

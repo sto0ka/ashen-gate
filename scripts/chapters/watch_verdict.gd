@@ -53,6 +53,7 @@ extends RefCounted
 
 const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
+const Locks = preload("res://scripts/locks.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 
 const CHAPTER := "ch15_watch"
@@ -1069,7 +1070,7 @@ static func _build_dock(root: Node3D, rt: Dictionary) -> void:
 	root.add_child(hinge)
 	for k in 5:
 		L.cylinder(hinge, "verdict_gate_bar", Vector3(0, 1.45, 0.2 + float(k) * 0.4), 0.04, 2.7, m.iron, false, 6)
-	L.box(hinge, "verdict_gate_lock", Vector3(0.06, 1.3, 1.8), Vector3(0.12, 0.3, 0.24), m.brass, false)
+	Locks.rim(hinge, "verdict_gate_lock", Vector3(0.08, 1.3, 1.7), PI * 0.5, m)
 	rt.dock_gate = hinge
 	# Prisoners' bench, chained to the back wall.
 	L.box(root, "verdict_dock_bench", Vector3(b.position.x + 0.6, 0.5, b.get_center().z), Vector3(0.6, 0.1, b.size.z - 0.6), m.wood, false)

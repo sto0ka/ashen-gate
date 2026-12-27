@@ -26,6 +26,8 @@ const BARGE_LINE := Vector3(12.6, 0, -30)
 const KEY_BED := Vector3(0, 0, -58.5)
 const MARK_PLATE := Vector3(4.2, 0, -61.6)
 const ORCHARD_DOOR := Vector3(-11.5, 0, -62.4)
+const WAVE_SPOTS := [Vector3(-13, 0, -40), Vector3(13, 0, -40), Vector3(-13, 0, -49), Vector3(13, 0, -49),
+	Vector3(-8, 0, -55), Vector3(8, 0, -55), Vector3(-4, 0, -39), Vector3(4, 0, -39)]
 const TUMBLERS := [Vector3(-10, 0, -44), Vector3(0, 0, -51), Vector3(10, 0, -44)]
 const TUMBLER_NAMES := ["MOON", "CROWN", "SKULL"]
 const TUMBLER_VERSE := ["One for the moon that saw it.", "One for the crown that willed it.", "One for the skull that paid it."]
@@ -189,15 +191,19 @@ static func _wave_ids(i: int) -> Array:
 	return ids
 
 
+static func _flat(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
 static func _spawn_wave(game, room: Dictionary, i: int) -> void:
-	var base: Vector3 = TUMBLERS[i]
 	var ids := _wave_ids(i)
+	# They come from the edge of the yard, a few steps away at the least.
+	var here: Vector3 = game.player.global_position
+	var spots := WAVE_SPOTS.filter(func(s: Vector3) -> bool: return _flat(s, here) >= 7.5)
+	spots.sort_custom(func(a: Vector3, b: Vector3) -> bool: return _flat(a, here) < _flat(b, here))
 	for j in ids.size():
 		var id: String = ids[j]
-		var a := j * 2.1 + i
-		var pos := base + Vector3(cos(a) * 4.2, .1, sin(a) * 3.0)
-		pos.x = clampf(pos.x, -14, 14)
-		pos.z = clampf(pos.z, -56, -38)
+		var pos: Vector3 = spots[j % spots.size()] + Vector3.UP * .1
 		if id == "lk_keeper":
 			game._enemy(Vector3(0, .1, -55), true, id, false, "executioner")
 		else:

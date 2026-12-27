@@ -55,6 +55,7 @@ extends RefCounted
 ## State is JSON-safe and read with defaults; runtime refs live in root meta.
 
 const L = preload("res://scripts/level_builder.gd")
+const Locks = preload("res://scripts/locks.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 const Papers = preload("res://scripts/chapters/glass_checkpoint.gd")
 
@@ -1504,7 +1505,7 @@ static func _build_roof(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	_slider(root, rt, "sky", Vector3(h.get_center().x, ROOF_Y + 0.08, h.get_center().y), Vector3(2.1, 0.16, 2.1), Vector3(0, 0, -2.2), m.iron)
 	L.box(root, "sky_track", Vector3(h.get_center().x, ROOF_Y + 0.02, h.position.y - 1.1), Vector3(2.2, 0.04, 2.2), m.dark, false)
 	_neon(root, rt, "sky_glow", Vector3(h.get_center().x, ROOF_Y + 0.25, h.end.y + 0.12), Vector3(2.0, 0.04, 0.04), m.neon_violet)
-	L.box(root, "padlock", SKY_USE + Vector3(-0.4, 0.25, 0), Vector3(0.12, 0.16, 0.1), m.brass, false)
+	Locks.padlock(root, "padlock", SKY_USE + Vector3(-0.4, 0.25, 0), 0.0, m, 0.09)
 	_junction(root, rt, m, "motor", SKY_MOTOR, Vector3.RIGHT)
 	# Exterior stair from the Drain Yard.
 	L.staircase(root, "roof_stair", STAIR_FOOT, STAIR_TOP, 2.0, m.iron, m.dark)

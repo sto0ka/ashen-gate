@@ -20,6 +20,7 @@ extends RefCounted
 ##   * use `Court.objective_text(state)` / `Court.objective_target(state)`.
 
 const L = preload("res://scripts/level_builder.gd")
+const Locks = preload("res://scripts/locks.gd")
 const Visuals = preload("res://scripts/visuals.gd")
 const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const Meshes3D = preload("res://scripts/meshes_3d.gd")
@@ -566,7 +567,7 @@ static func _cell(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> void:
 		L.box(wicket, "wicket_bar", Vector3(0, 1.75, 0.27 + j * 0.52), Vector3(0.17, 3.5, 0.13), m.iron, false)
 	for y: float in [0.5, 3.0]:
 		L.box(wicket, "wicket_brace", Vector3(0, y, 0.8), Vector3(0.12, 0.12, 1.45), m.brass, false)
-	L.box(wicket, "wicket_lock", Vector3(0.12, 1.3, 1.42), Vector3(0.14, 0.3, 0.2), m.brass, false)
+	Locks.rim(wicket, "wicket_lock", Vector3(0.12, 1.3, 1.34), PI * 0.5, m)
 	var wcs := CollisionShape3D.new()
 	var wbox := BoxShape3D.new()
 	wbox.size = Vector3(0.2, 3.5, 1.45)
@@ -757,9 +758,8 @@ static func _cistern(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 	padlock.position = Vector3(-0.06, 0.32, 0)
 	sluice.add_child(padlock)
 	for i in 5:
-		var link := L.cylinder(padlock, "sluice_chain_link", Vector3(0.0, 0.35 + i * 0.16, 0.38), 0.06, 0.04, m.iron, false, 8)
-		link.rotation.x = PI * 0.5 if i % 2 == 0 else 0.0
-	L.box(padlock, "padlock_body", Vector3(0.0, 0.25, 0.42), Vector3(0.22, 0.2, 0.08), m.brass, false)
+		Locks.link(padlock, "sluice_chain_link", Vector3(0.0, 0.42 + i * 0.1, 0.4), 0.0 if i % 2 == 0 else PI * 0.5, m.iron)
+	Locks.padlock(padlock, "padlock_body", Vector3(0.0, 0.25, 0.42), 0.0, m)
 	_chalk(padlock, "C", Vector3(0, 0.25, 0.47), Vector3.ZERO, 20, Color(0.2, 0.15, 0.1, 1))
 	padlock.visible = not bool(st.sluice_lock_unpicked) and not bool(st.cistern_raised)
 	ctx["padlock"] = padlock
@@ -1312,7 +1312,7 @@ static func _ward_vault(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> 
 	var padlock := Node3D.new()
 	padlock.name = "ward_vault_padlock"
 	bolt.add_child(padlock)
-	L.box(padlock, "bolt_lock_plate", Vector3(0, 0.75, -0.37), Vector3(0.24, 0.22, 0.08), m.brass, false)
+	Locks.padlock(padlock, "bolt_lock_plate", Vector3(0, 0.75, -0.37), PI, m, 0.12)
 	_chalk(padlock, "C", Vector3(0, 0.75, -0.42), Vector3(0, PI, 0), 20, Color(0.2, 0.15, 0.1, 1.0))
 	padlock.visible = not opened
 	_set_hint(bolt, "BYPASS BOLT — DRAWN (COURT OF SEALS OPEN)" if opened else "BYPASS BOLT — YOUR MASTER'S MARK — UNPICK [HOLD E]", not opened, "ward_vault_bolt")

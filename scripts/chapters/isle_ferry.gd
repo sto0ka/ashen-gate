@@ -51,4 +51,6 @@ static func interact(game,use: bool,field: bool) -> String:
 		Ending.open(game, func() -> void: game.story_director.request_transition("to_briars", true))
 	elif use:
 		game.story_director.request_transition("to_briars" if field else "to_isle")
+	if field and Ending.due(game):
+		return "[ E ] TAKE THE FERRY HOME"
 	return "[ E ] SAIL BACK TO THE BRIARS" if field else "[ E ] SAIL TO THE ISLE"

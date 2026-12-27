@@ -1120,7 +1120,13 @@ func _sound_at(sname: String, pos: Vector3, pitch_scale: float = 1.0) -> void:
 func _message(text_value: String, seconds: float = 3.0) -> void:
 	# Down to the reticle, never across it.
 	_fit_text(labels.message, text_value, 185.0, 21)
-	message_time = seconds
+	message_time = maxf(seconds, reading_time(text_value)) if seconds >= 1.0 else seconds
+
+
+## Long enough to notice a line and read it to the end. Anything shorter than a
+## second is a state that is being renewed as it goes, and is left alone.
+static func reading_time(line: String) -> float:
+	return minf(.6 + line.length() / 18.0, 7.5)
 
 func _story_event(event_id: String, title: String, body: String, short_message: String = "") -> void:
 	if story_flags.has(event_id):

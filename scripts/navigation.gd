@@ -79,7 +79,7 @@ static func _court(game, st: Dictionary) -> Dictionary:
 		return _go(Court.objective_text(st), Court.objective_target(st))
 	if st.siege_stage > 0:
 		return _go("DEFEND TORIN AT THE GEARBOX", game.switch_node.global_position)
-	if not game.has_arbalest and not st.cage_dropped:
+	if not game.has_arbalest and not st.cistern_raised:
 		return _go("WEST CISTERN  ·  FIND THE ARBALEST", Vector3(-17.8, .95, -1.2))
 	if not st.cistern_raised:
 		return _go("WEST CISTERN  ·  RAISE THE SLUICE", game.cistern_sluice_lever.global_position)
@@ -87,6 +87,8 @@ static func _court(game, st: Dictionary) -> Dictionary:
 		return _go("EAST OSSUARY  ·  FIND THE CRANK", Court.objective_target(st))
 	if not st.lever_inserted:
 		return _go("FIT THE CRANK AT THE NORTH GEARBOX", game.switch_node.global_position)
+	if not st.cage_dropped and not game.has_arbalest:
+		return _go("WEST CISTERN  ·  FIND THE ARBALEST", Vector3(-17.8, .95, -1.2))
 	if not st.cage_dropped:
 		return _go("COURT  ·  FREE THE HANGING WEIGHT", Vector3(3.8, 7.2, -9.5))
 	var empty: Array = game.pressure_plates.filter(func(plate: Dictionary) -> bool: return not plate.pressed)
@@ -154,7 +156,7 @@ static func _kiln(game, st: Dictionary) -> Dictionary:
 		if not st.aqueduct_powered:
 			if not game.has_voltaic:
 				return _go("ARCHIVE STAIR  ·  RETURN FOR THE FORK", Vector3(7.4, 7.8, 31.9))
-			return _go("WEST AQUEDUCT  ·  POWER THE PUMP", Vector3(-19.05, 1.25, 7.25))
+			return _go("WEST AQUEDUCT  ·  POWER THE PUMP [4]", Vector3(-19.05, 1.25, 7.25))
 		return _go("FREEZE THE FALLS  ·  JUMP UP TO THE VALVE", game.aqueduct_valve.global_position)
 	if not st.dam_broken:
 		return _go("EAST SMELTERY  ·  DRIVE THE ORE CART", game.ore_cart.global_position)

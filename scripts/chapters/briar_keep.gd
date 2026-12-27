@@ -79,8 +79,8 @@ const ENEMY_SPAWNS := [
 	{"id": "keep_court_shrieker_0", "pos": Vector3(-24.0, 0.05, -4.0), "kind": "shrieker"},
 	{"id": "keep_court_shrieker_1", "pos": Vector3(-28.0, 0.05, 8.0), "kind": "shrieker"},
 	{"id": "keep_court_stalker", "pos": Vector3(-22.0, 0.05, 12.0), "kind": "stalker"},
-	{"id": "keep_rampart_acolyte_0", "pos": Vector3(-47.0, RAM_Y + 0.05, 7.0), "kind": "acolyte"},
-	{"id": "keep_rampart_acolyte_1", "pos": Vector3(-54.0, RAM_Y + 0.05, 0.0), "kind": "acolyte"},
+	{"id": "keep_rampart_acolyte_0", "pos": Vector3(-54.0, RAM_Y + 0.05, 6.8), "kind": "acolyte"},
+	{"id": "keep_rampart_acolyte_1", "pos": Vector3(-54.0, RAM_Y + 0.05, -2.0), "kind": "acolyte"},
 	{"id": "keep_crown_sentinel", "pos": Vector3(-56.0, CROWN_Y + 0.05, -15.0), "kind": "ash_sentinel"},
 ]
 

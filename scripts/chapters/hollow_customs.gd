@@ -586,7 +586,7 @@ static func _near(p: Vector3, target: Vector3, reach: float) -> bool:
 
 static func guide(st: Dictionary) -> Dictionary:
 	if st.get("customs_done", false):
-		return {"text": "QUARTERMASTER’S STAIR  ·  TAKE THE ROUTE", "target": ROUTE}
+		return {"text": "QUARTERMASTER’S STAIR  ·  THE SHORT WAY OUT", "target": ROUTE}
 	if not st.get("customs_met", false):
 		return {"text": "BONDED CAGE  ·  SPEAK TO THE QUARTERMASTER", "target": QUARTERMASTER}
 	var carry := str(st.get("customs_carry", ""))

@@ -786,9 +786,22 @@ static func lever(parent: Node3D, node_name: String, pos: Vector3, base_mat: Mat
 	assembly.position = pos
 	parent.add_child(assembly)
 	var pedestal := box(assembly, "lever_pedestal", Vector3(0, 0.55, 0), Vector3(0.7, 1.1, 0.7), base_mat)
-	var arm := box(assembly, "lever_arm", Vector3(0, 1.28, 0.14), Vector3(0.16, 0.65, 0.16), trim_mat, false)
+	box(assembly, "lever_foot", Vector3(0, 0.06, 0), Vector3(0.8, 0.12, 0.8), base_mat, false)
+	box(assembly, "lever_cap", Vector3(0, 1.08, 0), Vector3(0.78, 0.07, 0.78), base_mat, false)
+	# The rod runs in the slot between two toothed cheeks.
+	for x: float in [-0.085, 0.085]:
+		cylinder(assembly, "lever_cheek", Vector3(x, 1.08, 0.08), 0.25, 0.045, trim_mat, false, 18).rotation.z = PI * 0.5
+		cylinder(assembly, "lever_pin", Vector3(x * 1.4, 1.2, 0.08), 0.035, 0.03, base_mat, false, 8).rotation.z = PI * 0.5
+	var arm := Node3D.new()
+	arm.name = "lever_arm"
+	arm.position = Vector3(0, 1.28, 0.14)
 	arm.rotation.x = 0.4
-	box(arm, "handle", Vector3(0, 0.3, 0), Vector3(0.48, 0.13, 0.16), trim_mat, false)
+	assembly.add_child(arm)
+	cone(arm, "rod", Vector3(0, -0.05, 0), 0.048, 0.03, 0.7, base_mat, 8)
+	cylinder(arm, "collar", Vector3(0, 0.22, 0), 0.05, 0.05, trim_mat, false, 8)
+	cylinder(arm, "handle", Vector3(0, 0.31, 0), 0.036, 0.42, trim_mat, false, 8).rotation.z = PI * 0.5
+	for x: float in [-0.21, 0.21]:
+		cylinder(arm, "handle_end", Vector3(x, 0.31, 0), 0.052, 0.045, trim_mat, false, 8).rotation.z = PI * 0.5
 	assembly.set_meta("lever_arm", arm)
 	assembly.set_meta("interact_hint", hint)
 	pedestal.set_meta("interact_hint", hint)

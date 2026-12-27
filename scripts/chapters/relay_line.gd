@@ -532,7 +532,7 @@ static func _build_shell(root: Node3D, m: Dictionary) -> void:
 	_label(root, Vector3(30.2, 4.9, -22.0), PI * 0.5, "THE LONG RELAY", LIFT_GOLD)
 	_label(root, Vector3(52.0, 5.9, 1.9), PI, "OUTFALL", LIFT_GOLD)
 	Signs.board(
-		_label(root, Vector3(52.0, 6.35, 3.08), 0.0, "OUTFALL  •  TO THE REGISTER", LIFT_GOLD, 48),
+		_label(root, Vector3(44.6, 3.1, 3.08), 0.0, "OUTFALL  •  TO THE REGISTER", LIFT_GOLD, 48),
 		0.0,
 		m,
 		{"hand": "plain", "mat": m.iron}

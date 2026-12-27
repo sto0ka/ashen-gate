@@ -235,7 +235,7 @@ static func guide(st: Dictionary) -> Dictionary:
 		return {"text": "READ THE MOTHER VALVE ON THE OUTBREATH", "target": VALVE_USE}
 	if not bool(st.get("core_assessor", false)):
 		return {"text": "HEAR THE CITY'S ASSESSOR", "target": ASSESSOR_USE}
-	return {"text": "BLIND THE CITY OR KEY THE VALVE", "target": Vector3(0.0, 0.0, -35.0)}
+	return {"text": "BLIND THE CITY  WEST  •  KEY IT  EAST", "target": Vector3(0.0, 0.0, -35.0)}
 
 
 static func runtime(game) -> Dictionary:
