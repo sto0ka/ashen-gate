@@ -1,6 +1,7 @@
 extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
+const Ending = preload("res://scripts/ending.gd")
 const PIER := Vector3(0,0,-63)
 const SHORE := Vector3(0,0,59)
 
@@ -45,6 +46,9 @@ static func interact(game,use: bool,field: bool) -> String:
 		return "FERRY  •  SETTLE THE CROWN"
 	if not field and game.story_director.must_wait("to_isle"):
 		return "FERRY  •  LET THEM FINISH"
-	if use:
+	if use and field and Ending.due(game):
+		# The first crossing home after the blade is settled.
+		Ending.open(game, func() -> void: game.story_director.request_transition("to_briars"))
+	elif use:
 		game.story_director.request_transition("to_briars" if field else "to_isle")
 	return "[ E ] SAIL BACK TO THE BRIARS" if field else "[ E ] SAIL TO THE ISLE"
