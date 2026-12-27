@@ -152,7 +152,20 @@ static func build(game, root: Node3D, st: Dictionary):
 		var canopy: Node3D = w.upper
 		L.cylinder(canopy, "handle", Vector3(-.34, 1.57, .19), .021, 1.32, m.brass)
 		L.cone(canopy, "umbrella", Vector3(0, 2.08, 0), .79, .075, .35, m.copper if i % 2 else m.iron, 12)
-		L.cylinder(canopy, "hem", Vector3(0, 1.91, 0), .792, .028, r.cyan if i % 2 else r.pink, false, 12)
+		# A lit thread round the hem: from beneath, the cloth itself stays dark.
+		var thread := MeshInstance3D.new()
+		thread.name = "hem"
+		thread.mesh = TorusMesh.new()
+		thread.mesh.inner_radius = .778
+		thread.mesh.outer_radius = .806
+		thread.mesh.rings = 12
+		thread.mesh.ring_segments = 6
+		thread.material_override = r.cyan if i % 2 else r.pink
+		thread.position.y = 1.91
+		canopy.add_child(thread)
+		for k in 6:
+			var way := Vector3(sin(TAU * k / 6.0), 0, cos(TAU * k / 6.0))
+			Art.beam(canopy, Vector3(0, 1.88, 0), way * .76 + Vector3.UP * 1.895, .012, m.brass)
 		r.walkers.append(w)
 	crowd(r)
 	(
