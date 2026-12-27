@@ -3,6 +3,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const Garden = preload("res://scripts/chapters/register_garden.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Supper = preload("res://scripts/chapters/register_supper.gd")
 const PARTS = {
 	"floor": preload("res://scripts/chapters/register_floor.gd"),
 	"indexes": preload("res://scripts/chapters/register_indexes.gd"),
@@ -28,6 +29,9 @@ const CHUTES := [
 
 static func default_state() -> Dictionary:
 	return {
+		"supper": "",
+		"supper_arm": "",
+		"supper_wrong": 0,
 		"column_choice": "",
 		"proof_stage": 0,
 		"page": 0.0,
@@ -91,6 +95,7 @@ static func build(game, st: Dictionary):
 	if "register_home" in game.story_flags:
 		r.mail_sign.text = "MAIL   •   THE LONG RELAY"
 	Garden.build(game, root, st, r)
+	Supper.build(game, root, st)
 	var m: Dictionary = game.mats
 	L.slab(root, "index_crossing", Rect2(22, -4, 4, 8), 0, m.iron)
 	L.slab(root, "press_crossing", Rect2(-4, -32, 8, 10), 0, m.iron)
@@ -175,6 +180,9 @@ static func interact(game, use := false) -> String:
 	var page := Garden.interact(game, st, r, use)
 	if page != "":
 		return page
+	var supper := Supper.interact(game, use)
+	if supper != "":
+		return supper
 	if not st.word_taken and p.distance_to(WEAPON) < 2.65:
 		if use:
 			st.word_taken = true
@@ -238,6 +246,7 @@ static func step(game, st: Dictionary, delta: float):
 		game.player.position = r.lift.position + Vector3.UP * .08 if p.z > 27 else Vector3(0, .08, 18)
 		game._reset_arrival_motion()
 	Garden.step(game, st, r, delta)
+	Supper.step(game, st, delta)
 	r.combat = maxf(0, r.combat - delta)
 	for part in PARTS.values():
 		part.step(game, st, delta)
