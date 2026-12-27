@@ -62,6 +62,7 @@ static func interact(game, st: Dictionary, use: bool) -> String:
 		return ""
 	if p.distance_to(Court.MAIL)<=1.9:
 		if use:
+			game._sound("page", 1.0, -17.0)
 			game._story_event("house_dead_letter","THE UNCLAIMED PARCEL",
 				"One parcel for a clockmaker from the southern isles. Leave behind the coal screen, west of the drive, before the lamps are lit. A second hand has written under it, 'If you miss him, try yesterday.'","A DEAD LETTER  •  JOURNAL")
 		return "[ E ] READ THE UNCLAIMED PARCEL"
@@ -69,6 +70,7 @@ static func interact(game, st: Dictionary, use: bool) -> String:
 		return "A HOUSE IN ASH" if st.yesterday else "A HOUSE WITH EVERY WINDOW LIT"
 	if not st.yesterday:
 		if use:
+			game._sound("key_turn", 0.8)
 			game._message("THE HINGE MELTED IN THE FIRE.",2.)
 		return "[ E ] EXAMINE THE FUSED WATCH"
 	if use:

@@ -258,6 +258,7 @@ static func interact(game, use := false) -> String:
 		if p.distance_to(clue[0]) < 2.2:
 			if use:
 				st["account_" + str(i)] = true
+				game._sound("page", 1.0, -17.0)
 				game._story_event("monastery_account_" + str(i), clue[1], clue[2])
 				game._message(clue[2], 6)
 				game._objective()

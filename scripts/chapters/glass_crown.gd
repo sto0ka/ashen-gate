@@ -497,6 +497,7 @@ static func _talk_teller(game, st: Dictionary, rt: Dictionary) -> void:
 
 static func _read_roll(game, st: Dictionary) -> void:
 	st.crown_roll = true
+	game._sound("page", 1.0, -17.0)
 	var body := "The Roll of Leases runs floor to vault in neon script. Most lines are numbers. Some are names with a weekly price: a dock porter's face, two shillings. A dead grandmother's name, leased to a girl who needed a guardian on paper, four. A transit seal, eleven, recalled."
 	var station := _station(game)
 	if station == "open":

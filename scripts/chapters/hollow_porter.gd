@@ -17,6 +17,7 @@ extends RefCounted
 ## with safe defaults so old saves hydrate silently. Wired internally through
 ## hollow_stores.gd; Neon owns everything outside the quay.
 
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 const Skyline = preload("res://scripts/chapters/hollow_skyline.gd")
@@ -139,6 +140,9 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	# Always refresh visibility/pose from persisted state (also re-syncs after
 	# stage 0->1, stage 1->2 and reloads).
 	_sync(st, rt)
+	var noll: Variant = rt.get("noll")
+	if noll is Node3D and is_instance_valid(noll):
+		Footfalls.walk(game, rt, "noll", (noll as Node3D).global_position, delta if (noll as Node3D).visible else 0.0)
 
 
 static func interact(game, use := false) -> String:

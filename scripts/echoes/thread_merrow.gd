@@ -37,5 +37,6 @@ static func interact(game, use: bool = false) -> String:
 	if game.player.position.distance_to(CENTER) > REACH:
 		return ""
 	if use:
+		game._sound("page", 1.0, -17.0)
 		game._story_event(CORD_ID, TITLE, BODY, SHORT)
 	return "[ E ] READ THE KNOTS"

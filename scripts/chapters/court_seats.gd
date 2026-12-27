@@ -225,11 +225,15 @@ static func interact(game, use: bool = false) -> String:
 	if not st.get("has_lever", false) and jam == idx and st.ware_outcome == "braced":
 		return remote_lure(game, st, ctx) if use else "SEAT %d WEDGED — PLUCK THE TENSION LINE [E]" % idx
 	if jam != 0 and jam != idx and not st.get("has_lever", false):
+		if use:
+			game._sound("refuse", 1.0, -16.0)
 		return "YOUR WEDGE IS ALREADY IN SEAT %d." % jam
 	if use:
 		if bool(st.get("has_lever", false)):
+			game._sound("refuse", 1.0, -16.0)
 			return "THE CRANK IS GONE — THE SEATS HAVE ALREADY RISEN."
 		if jam == idx:
+			game._sound("refuse", 1.0, -16.0)
 			return "SEAT %d IS ALREADY WEDGED." % idx
 		st["jammed_seat"] = idx
 		_sync_wedges(game, st, ctx)

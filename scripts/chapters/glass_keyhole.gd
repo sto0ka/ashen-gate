@@ -99,6 +99,7 @@ static func interact(game, use := false) -> String:
 			_release(game, rt, st)
 		return "[ E ] DROP THE SHORT SPAN   •   THE GUARDS CAN HEAR IT"
 	if use:
+		game._sound("page", 1.0, -17.0)
 		game.narrative.submit_line({
 			"id": "keyhole_order", "group_id": META, "speaker": "PALACE ORDER   •   INSIDE THE LATCH",
 			"line": ORDER, "duration": 9.0, "color": GOLD,

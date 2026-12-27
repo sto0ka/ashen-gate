@@ -2,6 +2,7 @@ extends RefCounted
 
 ## The stove billets, along the south wall behind the Last Round. This is the
 ## Assessor's cart detail, separate from the Ward's recallable foot patrols.
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Cast = preload("res://scripts/cast.gd")
 const Count = preload("res://scripts/chapters/glass_count.gd")
@@ -203,6 +204,14 @@ static func _position(game, rt: Dictionary, st: Dictionary) -> void:
 		wheel.rotation.y = ride * 45.
 
 
+static func _guard_steps(game, rt: Dictionary, dt: float) -> void:
+	var guards: Array = rt.get("guards", [])
+	for j in guards.size():
+		var guard: Node3D = guards[j]
+		if is_instance_valid(guard):
+			Footfalls.walk(game, rt, "guard_%d" % j, guard.global_position, dt if guard.visible else 0.0)
+
+
 static func _limit(st: Dictionary) -> float:
 	return SEARCH if st.winter_out.contains("t") else FIRST_LOOK
 
@@ -239,8 +248,15 @@ static func step(game, st: Dictionary, delta: float) -> void:
 		return
 	var i := _target(rt, st)
 	if i < 0 and st.winter_out.contains("t") and st.winter_ride < RIDE:
+		var was_ride := float(st.winter_ride)
 		st.winter_ride = minf(RIDE, float(st.winter_ride) + dt)
 		_position(game, rt, st)
+		_guard_steps(game, rt, dt)
+		if rt.has("cart"):
+			if was_ride <= 0.0:
+				game._sound_at("timber_groan", rt.cart.global_position, 0.85)
+			if was_ride < RIDE and float(st.winter_ride) >= RIDE:
+				game._sound_at("iron_release", rt.cart.global_position, 0.7)
 	if not _inside(p):
 		if st.winter_seen and game.narrative.is_group_live("winter_cart"):
 			game.narrative.cancel_group("winter_cart")
@@ -261,6 +277,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 		return
 	st.winter_time = float(st.winter_time) + dt
 	_position(game, rt, st)
+	_guard_steps(game, rt, dt)
 	if st.winter_time >= _limit(st):
 		_settle(game, rt, st, i, "t")
 

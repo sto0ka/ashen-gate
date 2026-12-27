@@ -210,6 +210,9 @@ static func step(game, st: Dictionary, delta: float):
 			gate.leaf.position.y = move_toward(gate.leaf.position.y, 9, delta * 3.5)
 			if gate.leaf.position.y > 5.2:
 				gate.leaf.collision_layer = 0
+			if gate.leaf.position.y >= 9 and not bool(gate.get("settled", false)):
+				gate["settled"] = true
+				game._sound_at("iron_release", gate.leaf.global_position, 0.75)
 
 
 static func interact(game, use := false) -> String:

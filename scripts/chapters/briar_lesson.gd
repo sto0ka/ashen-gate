@@ -31,6 +31,7 @@ extends RefCounted
 ##
 ## Runtime nodes and timers live in root metadata (META_KEY), never in st.
 
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const Oath = preload("res://scripts/chapters/briar_oath.gd")
 const Duel = preload("res://scripts/chapters/briar_duel.gd")
 const Keep = preload("res://scripts/chapters/briar_keep.gd")
@@ -246,10 +247,11 @@ static func _hold(game, rt: Dictionary) -> bool:
 
 
 ## Walks him out to OPEN_POS. True once he is there.
-static func _walk_out(boss: CharacterBody3D, dt: float) -> bool:
+static func _walk_out(game, rt: Dictionary, boss: CharacterBody3D, dt: float) -> bool:
 	boss.velocity = Vector3.ZERO
 	boss.rotation.y = PI
 	boss.global_position = boss.global_position.move_toward(OPEN_POS, WALK_SPEED * dt)
+	Footfalls.walk(game, rt, "lesson_knight", boss.global_position, dt)
 	return boss.global_position.distance_to(OPEN_POS) < 0.02
 
 
@@ -337,7 +339,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 				_store_cooldown(game, rt)
 				return
 		if gate_open:
-			if not _walk_out(boss, dt):
+			if not _walk_out(game, rt, boss, dt):
 				if not _engaged(st, p):
 					_abort_phase(game, rt, boss)
 				_rest_pose(boss, dt)

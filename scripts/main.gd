@@ -4105,7 +4105,7 @@ func _use_target() -> void:
 			return
 		if is_instance_valid(switch_node) and not gate_open and player.position.distance_to(switch_node.position + Vector3(0, 1.2, 0)) < 2.8:
 			if not st.get("has_lever", false):
-				_message("THE GEARBOX NEEDS THE IRON LEVER FROM THE EAST OSSUARY", 2.8)
+				_refuse("THE GEARBOX NEEDS THE IRON LEVER FROM THE EAST OSSUARY", 2.8)
 				return
 			if not st.gearbox_unpicked:
 				return
@@ -4125,12 +4125,12 @@ func _use_target() -> void:
 				_sound("lever")
 				narrative.show_style_banner("CLOISTER SHORTCUT UNBARRED!", Color("ffd875"))
 			else:
-				_message("BARRED FROM THE EAST OSSUARY SIDE", 2.0)
+				_refuse("BARRED FROM THE EAST OSSUARY SIDE", 2.0)
 			return
 	elif chapter_id == "ch2_tower":
 		if is_instance_valid(lift_call_lever) and not st.get("lift_completed", false) and player.position.distance_to(lift_call_lever.position + Vector3(0, 1.0, 0)) < 2.8:
 			if not st.get("lift_powered", false):
-				_message("LIFT UNPOWERED — ZAP THE COPPER CONDUIT IN THE CLOCKWORK GALLERY [4]", 3.0)
+				_refuse("LIFT UNPOWERED — ZAP THE COPPER CONDUIT IN THE CLOCKWORK GALLERY [4]", 3.0)
 				return
 			moving_lift["active"] = true
 			_sound("lever")
@@ -4140,7 +4140,7 @@ func _use_target() -> void:
 	elif chapter_id == "ch3_kiln":
 		if is_instance_valid(aqueduct_valve) and not st.get("trough_flooded", false) and player.position.distance_to(aqueduct_valve.position + Vector3(0, 1.0, 0)) < 2.8:
 			if not st.get("aqueduct_powered", false):
-				_message("AQUEDUCT PUMP UNPOWERED — ZAP THE CONDUIT WITH VOLTAIC FORK [4]!", 3.0)
+				_refuse("AQUEDUCT PUMP UNPOWERED — ZAP THE CONDUIT WITH VOLTAIC FORK [4]!", 3.0)
 				return
 			st.trough_flooded = true
 			if is_instance_valid(trough_water):

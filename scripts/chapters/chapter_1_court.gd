@@ -2427,6 +2427,7 @@ static func _open_portcullis(game, st: Dictionary, ctx: Dictionary) -> void:
 		(gate as StaticBody3D).position.y = 5.2
 		(gate as StaticBody3D).collision_layer = 0
 	game._sound_at("lever", Vector3(0, 4.0, -19.0), 0.6)
+	game._sound_at("iron_release", Vector3(0, 4.0, -19.0), 0.75)
 	for jet: Variant in ctx.ram_jets:
 		if jet is GPUParticles3D and is_instance_valid(jet):
 			(jet as GPUParticles3D).emitting = false

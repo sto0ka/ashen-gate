@@ -330,6 +330,7 @@ static func _open_postern(game, st: Dictionary, rt: Dictionary) -> void:
 	st.keep_postern = true
 	_sync(st, rt)
 	game._sound_at("iron_release", POSTERN_WINCH + Vector3.UP * 0.6, 1.0)
+	game._sound_at("gate_grind", POSTERN_GATE + Vector3.UP * 2.0, 0.85)
 	_banner(game, "THE POSTERN GATE RISES", BRASS)
 	var body := "The winch turns and the postern comes up out of the dark, rattling like a chain of bells. Beyond it a long stair drops straight down the north face of the keep to the sunken court beside the east door. No more circling the wall-walk. From here I can come and go as I please."
 	game._story_event("keep_postern", "THE POSTERN GATE", body, "POSTERN  •  THE NORTH STAIR OPENS")

@@ -1,4 +1,5 @@
 extends RefCounted
+
 ## Chapter XVIII: the landing hoist, and who holds when Caelen lets go.
 ##
 ## A cradle hangs outside the south sea wall, twelve metres above the water. Its
@@ -19,6 +20,7 @@ extends RefCounted
 ## bar never comes down on anyone: it stays up while someone is under it or while
 ## Caelen is on the cradle. Skipping it all is fine. The ferry is always open.
 
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Story = preload("res://scripts/chapters/isle_story.gd")
@@ -97,7 +99,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_crowd(root, m, rt, st)
 	_helpers(root, m, rt)
 	rt.bar = _want(game, rt, st)
-	_pose(rt, st, 0.0)
+	_pose(game, rt, st, 0.0)
 
 
 ## The landing's south sea wall, with the gap the hoist loads through.
@@ -316,7 +318,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 			Story.letter(game, st, false)
 	rt.jolt = move_toward(float(rt.jolt), 0.0, delta * .5)
 	rt.swing = move_toward(float(rt.swing), 0.0, delta * .5)
-	_pose(rt, st, delta)
+	_pose(game, rt, st, delta)
 
 
 ## Chain, then bell, at one unhurried interval, whether or not anybody crosses.
@@ -368,6 +370,7 @@ static func _people(game, st: Dictionary, rt: Dictionary, delta: float) -> void:
 	for w: Dictionary in rt.walkers:
 		var fig: Node3D = w.node
 		if w.stage != "walking":
+			Footfalls.walk(game, rt, "ferry_%d" % int(w.i), fig.global_position, 0.0)
 			continue
 		var path := [Vector3(GATE.x, 0, 62.7), Vector3(GATE.x, 0, 60.2), _rest(w.i)]
 		# Wait at the lip if the bar has come down in the meantime.
@@ -380,6 +383,7 @@ static func _people(game, st: Dictionary, rt: Dictionary, delta: float) -> void:
 		var pace := WALK * (.62 if w.i == LAST else 1.0) * (1.35 if absf(flat.z - GATE.z) < 1.2 else 1.0)
 		var to := flat.move_toward(goal, pace * delta)
 		fig.position = to + Vector3.UP * absf(sin(rt.clock * 7 + w.i)) * .035
+		Footfalls.walk(game, rt, "ferry_%d" % int(w.i), fig.global_position, delta)
 		if goal.distance_to(flat) > .05:
 			fig.rotation.y = lerp_angle(fig.rotation.y, atan2(goal.x - flat.x, goal.z - flat.z), minf(1.0, delta * 9))
 		if to.distance_to(goal) < .05:
@@ -487,7 +491,7 @@ static func _say(game, voice: String, line: String, seconds: float, color := CRE
 
 # -------------------------------------------------------------------- pose --
 
-static func _pose(rt: Dictionary, st: Dictionary, delta: float) -> void:
+static func _pose(game, rt: Dictionary, st: Dictionary, delta: float) -> void:
 	var here: bool = st.get("isle_done", false)
 	var live := active(st)
 	var sway: float = rt.jolt if live else 0.0
@@ -530,6 +534,8 @@ static func _pose(rt: Dictionary, st: Dictionary, delta: float) -> void:
 	var witness := EAST + Vector3(0, 0, -.85) if gone else EAST + Vector3(1.9, 0, -2.4)
 	_stroll(rt.smith, smith, delta, 0.0 if not gone else PI)
 	_stroll(rt.witness, witness, delta * 1.5, 0.0)
+	Footfalls.walk(game, rt, "ferry_smith", rt.smith.global_position, delta)
+	Footfalls.walk(game, rt, "ferry_witness", rt.witness.global_position, delta * 1.5)
 
 
 static func _stroll(fig: Node3D, goal: Vector3, delta: float, facing: float) -> void:

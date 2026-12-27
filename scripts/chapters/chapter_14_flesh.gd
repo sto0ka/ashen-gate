@@ -63,7 +63,7 @@ static func _sync(game,st: Dictionary):
 			if key=="core_done":
 				game.level_root.get_meta("optic_lamp").visible = true
 			Hall.step(game,st,0.)
-			if st.lung_done and st.loom_done and key!="core_done":
+			if st.lung_done and st.loom_done and key!="core_done" and key!="lung_done":
 				game._sound_at("iron_release",Hall.NORTH,1.)
 			game._objective()
 			game._on_checkpoint_reached(key,CHECKS[key])

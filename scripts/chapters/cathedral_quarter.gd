@@ -344,6 +344,7 @@ static func _read_board(game, st: Dictionary, rt: Dictionary) -> void:
 	if game.story_flags.has("quarter_board"):
 		game._message("QUARTER NOTICE  •  'THE TIDE RHYME KEEPS THE LOCK'", 3.0)
 		return
+	game._sound("page", 1.0, -17.0)
 	game._story_event("quarter_board", "QUARTER NOTICE",
 		"House of Gillwright: masters of the tide-gills. 'We keep the quarter breathing. Ask at the lockhouse, but mind the pressure door — it dropped last spring tide and hasn't been the same since.' Below, a child's hand has written: come quick.",
 		"THE PRESSURE DOOR DROPPED  •  THE FAMILY IS INSIDE")
@@ -355,6 +356,7 @@ static func _read_rhyme(game, st: Dictionary, rt: Dictionary) -> void:
 		game._message("THE TIDE RHYME  •  TWO DRINK, ONE SLEEPS", 3.0)
 		return
 	st.quarter_clue = true
+	game._sound("page", 1.0, -17.0)
 	game._story_event("quarter_rhyme", "THE TIDE RHYME",
 		"Painted on the lockhouse wall beside the Tide Bell: 'WHEN THE TIDE IS FULL / THE ENDS DRINK DEEP / THE MIDDLE GILL / IS BID TO SLEEP.' The three gill levers stand in a row on the north wall.",
 		"TIDE RHYME  •  OPEN THE TWO OUTER GILLS, LEAVE THE MIDDLE SHUT")
@@ -546,10 +548,12 @@ static func _crate_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> St
 static func _relic_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
 	if bool(st.quarter_secret):
 		if use:
+			game._sound("pickup", 1.1)
 			game._message("THE BELL-TUNER'S NICHE  •  THE NAME'S SAFE", 3.0)
 		return "[ E ] SET THE NICHE TO RIGHTS"
 	if use:
 		st.quarter_secret = true
+		game._sound_at("pickup", NICHE_RELIC_USE + Vector3.UP, 1.2)
 		_sync(st, rt)
 		game._story_event("quarter_secret", "THE BELL-TUNER'S NICHE",
 			"A crawlspace behind the salt store, dry as a shell. A drowned bell-tuner's kit hangs on a peg: tuning forks, waxed thread, and a name carved under a little brass bell — the one they never cut into the public roll. Someone in this quarter has been keeping names out of the water for a long time.",

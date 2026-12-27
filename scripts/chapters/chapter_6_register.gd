@@ -160,6 +160,7 @@ static func interact(game, use := false) -> String:
 	var line: Dictionary = game.level_states.get("ch7_relay", {})
 	if line.get("relay_home", false) and p.distance_to(Vector3(-2.8, 12, 43)) < 2.3:
 		if use and not "night_roll" in game.story_flags:
+			game._sound("page", 1.0, -17.0)
 			var note := "Nell has ruled a fourth column in Sera's book. Beside each name she writes who will be waiting when they come off shift."
 			if not line.get("nell_saved", false):
 				note = "Somebody has ruled a fourth column in Sera's book, the way Nell ruled hers. Beside each name it says who will be waiting when they come off shift."
@@ -267,6 +268,9 @@ static func step(game, st: Dictionary, delta: float):
 		r.gate.position.y = move_toward(r.gate.position.y, 13, delta * 5)
 		if r.gate.position.y >= 7:
 			r.gate.collision_layer = 0
+		if r.gate.position.y >= 13 and not bool(r.get("gate_settled", false)):
+			r.gate_settled = true
+			game._sound_at("iron_release", GATE, 0.85)
 	if st.press_done and not st.get("voided", false):
 		r.exit.show()
 		st.voided = true

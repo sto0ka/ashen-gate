@@ -145,6 +145,8 @@ static func interact(game,use := false) -> String:
 	var p: Vector3 = game.player.position
 	if p.distance_to(CAIRN)<2.35:
 		if _rests(st)<=0:
+			if use:
+				game._sound("wind_gust", 0.8)
 			return "CAIRN COLD  •  EACH THORN KINDLES A REST" if not (st.keep_done and st.barrow_done) else "THE CAIRN IS COLD"
 		if use:
 			st.rests += 1

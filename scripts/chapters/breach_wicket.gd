@@ -27,6 +27,7 @@ extends RefCounted
 ## The chapter supplies the default; everything here reads it with .get().
 ## Runtime refs live in root metadata under META_KEY and are never saved.
 
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
@@ -202,6 +203,9 @@ static func step(game, st: Dictionary, delta: float) -> void:
 				wheel.rotation.x += dt * 7.0
 
 	_sync(game, st, refs)
+	var walker: Node3D = refs.get("walker")
+	if is_instance_valid(walker):
+		Footfalls.walk(game, refs, "wicket_walker", walker.global_position, dt if walker.visible else 0.0)
 
 
 static func interact(game, use: bool = false) -> String:
@@ -223,6 +227,7 @@ static func interact(game, use: bool = false) -> String:
 		return ""
 	if p.x > RATCHET_X_MAX:
 		if use:
+			game._sound("page", 1.0, -17.0)
 			if done == ADMIT:
 				game._message("TWO NAMES ARE CHALKED. ONE LINE IS LEFT EMPTY", 3.2)
 			else:

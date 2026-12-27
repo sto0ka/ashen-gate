@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const Blossoms = preload("res://scripts/chapters/orchard_blossoms.gd")
 const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 const Bedside = preload("res://scripts/chapters/orchard_bedside.gd")
@@ -634,7 +635,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	else:
 		_witness(game, st, room, p)
 		_play_queue(game, room)
-		_move_ilse(st, room, delta)
+		_move_ilse(game, st, room, delta)
 	_animate(game, st, room, local, now)
 	Bedside.step(game, st, room, delta)
 
@@ -731,12 +732,17 @@ static func _hear(game, st: Dictionary, room: Dictionary, pos: Vector3, strength
 static func _resolve_echoes(game, st: Dictionary, room: Dictionary) -> void:
 	var now: float = room.clock
 	var keep: Array = []
+	var sounded := {}
 	for e: Dictionary in room.echoes:
 		if float(e.t) > now:
 			keep.append(e)
 			continue
 		var pos: Vector3 = e.pos
-		game._sound_at("bell" if e.bell else "choir_whisper", pos, .75 + randf() * .3)
+		var cue := "bell" if e.bell else "choir_whisper"
+		var pitch := .75 + randf() * .3
+		if not sounded.has(cue):
+			sounded[cue] = true
+			game._sound_at(cue, pos, pitch)
 		game.noise_events.append({"pos": pos, "radius": 16.0, "strength": 1.8, "ttl": 3.5, "hosp_echo": true})
 		if room.trees.has(e.tree):
 			var t: Dictionary = room.trees[e.tree]
@@ -858,7 +864,7 @@ static func _ilse_goal(st: Dictionary, room: Dictionary) -> Vector3:
 	return room.ilse_spot
 
 
-static func _move_ilse(st: Dictionary, room: Dictionary, delta: float) -> void:
+static func _move_ilse(game, st: Dictionary, room: Dictionary, delta: float) -> void:
 	var ilse: Node3D = room.ilse
 	var goal := _ilse_goal(st, room)
 	var path: Array = room.ilse_path
@@ -868,12 +874,14 @@ static func _move_ilse(st: Dictionary, room: Dictionary, delta: float) -> void:
 			# Walk out to the aisle, along it, then across: she never walks through a wall.
 			path.append_array([Vector3(ilse.position.x, 0, 1.0), Vector3(goal.x, 0, 1.0), goal])
 	if path.is_empty():
+		Footfalls.walk(game, room, "ilse", ilse.global_position, 0.0)
 		return
 	var next: Vector3 = path[0]
 	var dir := next - ilse.position
 	if dir.length() > .05:
 		ilse.rotation.y = lerp_angle(ilse.rotation.y, atan2(dir.x, dir.z), minf(1.0, delta * 6.0))
 	ilse.position = ilse.position.move_toward(next, delta * 2.2)
+	Footfalls.walk(game, room, "ilse", ilse.global_position, delta)
 	if ilse.position.distance_to(next) < .05 and path.size() > 1:
 		path.pop_front()
 
@@ -944,6 +952,7 @@ static func interact(game, use := false) -> String:
 		return _talk(game, st, room, use)
 	if _near(p, BOOK, 1.6):
 		if use:
+			game._sound("page", 1.0, -17.0)
 			game._story_event("hosp_case_book", "THE SURGEONS' CASE BOOK",
 				"Requisition, from the Register to the Hospital of the Graft: the voices of those who will not keep quiet, for the Orchard, so the Roll is read aloud at every chorus and the count holds. Graft to sound wood. Keep the bodies: a voice with no body to go home to does not wander. Signed for the Crown. Countersigned, small and neat: S.V.",
 				"THE CASE BOOK  •  COUNTERSIGNED S.V.")

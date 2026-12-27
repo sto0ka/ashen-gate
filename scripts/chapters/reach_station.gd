@@ -430,6 +430,7 @@ static func _arrive(game, st: Dictionary) -> void:
 
 static func _read_log(game, st: Dictionary) -> void:
 	st.station_log = true
+	game._sound("page", 1.0, -17.0)
 	game._story_event("station_log", "THE LAST OPERATOR'S LOG",
 		"Night 212. Wardens took the coil for the Wall posts and the reed went to drive the east pump. 'Listening is enough,' they said. Night 219. A family on the band, asking the way. I had no way to answer. Night 220. I am going out to find them. If you read this, the receiver still hears. Put a coil and a reed in her and she will speak.",
 		"THE OPERATOR'S LOG  •  JOURNAL")

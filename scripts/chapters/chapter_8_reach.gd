@@ -244,6 +244,7 @@ static func interact(game, use := false) -> String:
 			return "[ E ] SIGN THE WATCH LOG"
 		if use:
 			st.briefed = true
+			game._sound("page", 1.0, -17.0)
 			(
 				game
 				. _story_event(

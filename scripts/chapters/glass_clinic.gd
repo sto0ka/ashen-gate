@@ -54,6 +54,7 @@ extends RefCounted
 ## {text, target}, splice(game, point) -> bool for the ranged splicing tool.
 ## State is JSON-safe and read with defaults; runtime refs live in root meta.
 
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Locks = preload("res://scripts/locks.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
@@ -221,7 +222,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_lenses(holder, m, rt)
 	_build_people(holder, m, rt)
 	_sync(st, rt)
-	_animate(st, rt, 0.0)
+	_animate(game, st, rt, 0.0)
 
 
 static func step(game, st: Dictionary, delta: float, phase: String = "live") -> void:
@@ -249,7 +250,7 @@ static func step(game, st: Dictionary, delta: float, phase: String = "live") -> 
 	_step_knocks(game, st, rt)
 	_step_pick(game, st, rt, p, dt)
 	_step_watch(game, st, rt, p, dt)
-	_animate(st, rt, dt)
+	_animate(game, st, rt, dt)
 
 
 static func interact(game, use := false) -> String:
@@ -822,6 +823,7 @@ static func _kett_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> Str
 
 static func _read_board(game, st: Dictionary, rt: Dictionary) -> void:
 	st.clinic_board = true
+	game._sound("page", 1.0, -17.0)
 	var body := "Kett's board of seals: rows of little glass discs on hooks, each with a paper tag. TAILOR, NORTH QUAY, HONEST FACE. CLERK, NO DEBTS. And at the bottom, under a strip of black tape, the dead: seals whose owners drowned or walked into the Reach and never came back."
 	if _station(game) == "private":
 		body += " One tag reads W. CROFT, DROWNED FARMS, PRESUMED. Wenna Croft, who asked the open band for a road and got silence. Her face is for sale for nine crowns."
@@ -857,6 +859,7 @@ static func _wenna_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> St
 
 static func _read_chalk(game, st: Dictionary, rt: Dictionary) -> void:
 	st.clinic_hint = true
+	game._sound("page", 1.0, -17.0)
 	game._message("CHALK ON THE BOOTH: KNOCK LIKE FAMILY", 3.6)
 	_caelen(game, rt, "Knock like family. Once, twice, once. The supper knock I taught Sera and Ilse.",
 		"He's tracing the chalk. He knocks on the air: once, twice, once.")
@@ -878,6 +881,7 @@ static func _read_drawer(game, st: Dictionary, rt: Dictionary) -> void:
 		game._message("THE DRAWER OF NAMES  •  YOU'VE SEEN ENOUGH", 2.4)
 		return
 	st.clinic_secret = true
+	game._sound("page", 1.0, -17.0)
 	var body := "A narrow drawer in the passage wall, wet with condensation. Inside, packed in sawdust, two hundred seals, all of them cut from the hands of the drowned that the Reach gives back each spring. Vey doesn't make blanks. She harvests them. Every 'new' name in the Glass Parish was somebody's."
 	if _station(game) == "private":
 		body += " Wenna Croft's tag isn't here. Hers made it as far as Kett's board."
@@ -945,6 +949,7 @@ static func _lathe_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> St
 	if float(rt.time) - float(rt.get("lathe_t", -INF)) > LATHE_ARMED:
 		if use:
 			rt.lathe_t = rt.time
+			game._sound("key_turn", 0.9)
 			var price := "Two hands with one name. The Wall's lenses will read them both, and some night one of them will be the wrong one."
 			if bool(rt.open_road):
 				price += " They check couriers twice now."
@@ -1043,7 +1048,7 @@ static func _sync(st: Dictionary, rt: Dictionary) -> void:
 		(seal as Node3D).visible = not (bool(st.clinic_done) and str(st.clinic_choice) == "lend")
 
 
-static func _animate(st: Dictionary, rt: Dictionary, dt: float) -> void:
+static func _animate(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
 	var t := float(rt.time)
 	var phase := str(rt.phase)
 	var dark := phase == "blackout"
@@ -1109,15 +1114,18 @@ static func _animate(st: Dictionary, rt: Dictionary, dt: float) -> void:
 		if float(rt.clerk_away) > 0.0:
 			to = CLERK_SIGN if str(rt.clerk_by) == "sign" else Vector3(-40.6, 0.0, -14.0)
 		(clerk as Node3D).position = (clerk as Node3D).position.move_toward(to, maxf(dt, 0.0) * 3.0) if dt > 0.0 else to
+		Footfalls.walk(game, rt, "clerk", (clerk as Node3D).global_position, dt)
 	var wenna: Variant = rt.get("wenna")
 	if wenna is Node3D and is_instance_valid(wenna):
 		var wto := WENNA
 		if float(rt.clerk_away) > 0.0 and str(rt.clerk_by) == "wenna":
 			wto = WENNA_COUNTER
 		(wenna as Node3D).position = (wenna as Node3D).position.move_toward(wto, dt * 4.0) if dt > 0.0 else wto
+		Footfalls.walk(game, rt, "wenna", (wenna as Node3D).global_position, dt)
 	var vey: Variant = rt.get("vey")
 	if vey is Node3D and is_instance_valid(vey):
 		(vey as Node3D).position = _vey_pos(float(rt.vey_t))
+		Footfalls.walk(game, rt, "vey", (vey as Node3D).global_position, dt)
 	# The seal in its cradle breathes cold light; the lathe hums.
 	var seal: Variant = rt.get("seal_node")
 	if seal is Node3D and is_instance_valid(seal):

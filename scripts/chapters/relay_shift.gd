@@ -44,6 +44,7 @@ extends RefCounted
 ## the player can always retrace. All state is JSON-safe and read with .get
 ## defaults; the parent owns music, checkpoints and gates.
 
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 
@@ -961,6 +962,10 @@ static func _animate(game, st: Dictionary, rt: Dictionary, delta: float, p: Vect
 			_face(dot, DOT_POS)
 		else:
 			dot.rotation.y = PI
+	for id: String in people:
+		var who: Node3D = people[id]
+		if is_instance_valid(who):
+			Footfalls.walk(game, rt, "relay_" + id, who.global_position, delta if who.visible else 0.0)
 
 
 static func _face(who: Node3D, at: Vector3) -> void:

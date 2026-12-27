@@ -455,6 +455,7 @@ static func _enter(game, st: Dictionary, rt: Dictionary) -> void:
 
 static func _read_spines(game, st: Dictionary, rt: Dictionary) -> void:
 	st.house_spines = true
+	game._sound("page", 1.0, -17.0)
 	game._story_event("house_spines", "THE MASTER'S BOOKCASE",
 		"Ledgers, one for every year, each spine stamped with the Key-and-Fork. The newest are in a child's hand that gets steadier shelf by shelf. Stock lists. Wards cut. A recipe for a stew. The bookcase stands too close to the wall, as if it were put there to cover something.",
 		"THE MASTER'S BOOKCASE  •  JOURNAL")

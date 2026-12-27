@@ -198,6 +198,7 @@ static func interact(game,use := false) -> String:
 		if st.watch_writ:
 			if use:
 				st.toll_method = "writ"
+				game._sound("key_turn", 0.9)
 				game._story_event("watch_writ","UNDER NEW MANAGEMENT","He glanced at my borrowed badge. Then he pushed two empty bottles towards me for collection.","DELIVERY ADMITTED")
 				step(game,st,0.)
 			return "[ E ] SHOW THE TAVERN BADGE"
@@ -220,6 +221,10 @@ static func interact(game,use := false) -> String:
 		return "[ E ] SPEAK TO THE GUARD"
 	if p.distance_to(BAR)<2.25:
 		if use:
+			if st.watch_writ:
+				game._sound("page", 1.0, -17.0)
+			else:
+				game._sound("pickup", 1.2)
 			st.watch_writ = true
 			st.watch_bill = true
 			game._story_event("watch_bill","THE LAST ROUND","A delivery badge under the till. The optician upstairs pays in kind. His locker combination is his bar bill in order. No ales, four pies, five pickled eggs and one bitter.","BORROWED THE DELIVERY BADGE")

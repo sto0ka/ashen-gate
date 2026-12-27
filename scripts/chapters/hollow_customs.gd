@@ -460,6 +460,7 @@ static func interact(game, use := false) -> String:
 		var drawer: String = spec[1]
 		if not _filed(st, drawer).is_empty():
 			if use:
+				game._sound("page", 1.0, -17.0)
 				game._message(_docket_text(game, id), 6)
 			return "[ E ] READ %s  •  %s DRAWER FULL" % [spec[2], drawer.to_upper()]
 		if not carry.is_empty():

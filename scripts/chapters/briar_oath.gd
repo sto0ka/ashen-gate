@@ -387,6 +387,15 @@ static func _pose(game,st: Dictionary,rt: Dictionary,delta: float):
 		leaf.position.y = move_toward(leaf.position.y,target,delta*3.2) if delta>0 else target
 		leaf.collision_layer = 0 if open else L.LAYER_WORLD
 		leaf.visible = leaf.position.y>-4.4
+	if rt.leaves.size()>0:
+		var leaf0: StaticBody3D = rt.leaves[0]
+		if absf(leaf0.position.y-target)<0.01:
+			if not bool(rt.get("gate_settled",false)):
+				rt.gate_settled = true
+				if delta>0. and open:
+					game._sound_at("iron_release",GATE+Vector3.UP*2.,.75)
+		else:
+			rt.gate_settled = false
 	var duel: bool = st.get("duel_done",false)
 	var choice: String = st.get("briars_choice","")
 	rt.crown.visible = duel and choice!="wear"
@@ -467,7 +476,7 @@ static func step(game,st: Dictionary,delta: float):
 	if gate_open(st):
 		if rt.gate_open<0.:
 			rt.gate_open = 0.
-			if delta>0. and to_gate<14.:
+			if delta>0.:
 				game._sound_at("iron_release",GATE+Vector3.UP*2.,.7)
 		if to_gate<9.:
 			game._story_event("briars_gate","THE HEDGE GATE","I set the iron thorn in the west post and the silver in the east. The hedge did not open so much as remember it was a gate. The briars drew back along the ground like a tide going out. Behind them the field had been mown flat in a ring, the way a squire readies a yard before a bout.","THE BRIAR GATE OPENS")
@@ -519,12 +528,14 @@ static func interact(game,use := false) -> String:
 	if flat.distance_to(IRON_MARK)<2.2:
 		if use:
 			st.briars_iron_read = true
+			game._sound("page", 1.0, -17.0)
 			var tail := " The socket on top holds an iron thorn now. The briars have loosened a little." if st.get("keep_done",false) else ""
 			game._story_event("briars_hold","HOLD","A waystone pointing west, toward the keep. One word in the old script, and the briars have grown into the letters until it reads like a wound: HOLD. Under it, newer, in a hand that pressed too hard: who for?"+tail,"HOLD  •  WHO FOR?")
 		return "[ E ] READ THE WEST WAYSTONE"
 	if flat.distance_to(SILVER_MARK)<2.2:
 		if use:
 			st.briars_silver_read = true
+			game._sound("page", 1.0, -17.0)
 			var tail := " A silver thorn sits in the socket on top. It is cold enough to fog." if st.get("barrow_done",false) else ""
 			game._story_event("briars_remember","REMEMBER","A waystone pointing east, toward the barrows. REMEMBER, cut deep, briar in every groove. Under it, scratched with something small: everything?"+tail,"REMEMBER  •  EVERYTHING?")
 		return "[ E ] READ THE EAST WAYSTONE"

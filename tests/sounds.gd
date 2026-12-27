@@ -62,6 +62,7 @@ func _run() -> void:
 	_check("page" in _after(func() -> void: _key(KEY_TAB)), "the map opens")
 	_key(KEY_TAB)
 	await _floors()
+	_walkers()
 	_death()
 	game.pause_menu.open_menu(game.settings)
 	_check("tick" in _after(func() -> void: game.pause_menu.touched.emit(1.0)), "the menu ticks")
@@ -89,6 +90,21 @@ func _floors() -> void:
 		await physics_frame
 		game.player.global_position = at + Vector3.UP * .2
 		_check(spec[1] in _after(func() -> void: game._footstep(false)), "a step sounds like " + spec[1])
+
+
+## Somebody who walks past is heard, somebody who sways or is far away is not.
+func _walkers() -> void:
+	const Footfalls = preload("res://scripts/chapters/footfalls.gd")
+	var here: Vector3 = game.player.global_position
+	for spec: Array in [["walks", 1.5, 3.0, 4, 8], ["sways", 0.0, 3.0, 0, 0], ["is far off", 1.5, 40.0, 0, 0]]:
+		var rt := {}
+		ear.heard.clear()
+		for i in 180:
+			var at := here + Vector3(spec[2] + sin(i * .05) * .02, 0, spec[1] * i / 60.0)
+			rt.foot_frame = -1  # each turn of this loop stands for a new frame
+			Footfalls.walk(game, rt, "someone", at, 1.0 / 60.0)
+		var steps := ear.heard.count("step")
+		_check(steps >= spec[3] and steps <= spec[4], "somebody who %s makes %d to %d steps, not %d" % [spec[0], spec[3], spec[4], steps])
 
 
 func _death() -> void:

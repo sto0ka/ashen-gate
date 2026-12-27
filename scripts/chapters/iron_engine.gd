@@ -378,6 +378,7 @@ static func _witness_prompt(game, st: Dictionary, rt: Dictionary, w: String, use
 		return "THEY WAIT FOR THE CONDUCTOR"
 	var label := {"stoker": "THE STOKER", "widow": _widow_name(game), "cantor": "THE CANTOR OF THE LINE"}[w] as String
 	if use:
+		game._sound_at("iron_whistle", (WITNESSES[w].use as Vector3) + Vector3.UP, 0.7)
 		var first := not heard.has(w)
 		if first:
 			heard.append(w)

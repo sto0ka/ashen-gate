@@ -160,6 +160,16 @@ static func step(game, delta: float) -> void:
 	var rig: Dictionary = game.level_root.get_meta("kiln_impressions")
 	var front: Node3D = rig.front
 	front.position.x = move_toward(front.position.x, _offset(_notch(game)), delta * .6)
+	var slag: Variant = game.get("rising_slag_node")
+	if slag is Node3D and is_instance_valid(slag) and bool(L.chapter_state(game).get("gauntlet_triggered", false)):
+		var node: Node3D = slag
+		var raised: float = node.get_meta("raised_y", -0.14)
+		if absf(node.position.y - raised) < 0.01:
+			if not bool(rig.get("slag_sounded", true)):
+				rig.slag_sounded = true
+				game._sound_at("slag_surge", node.global_position + Vector3(0, 0.5, -3.4), 0.8)
+		else:
+			rig.slag_sounded = false
 
 
 ## One entry point for the prompt and the action.
@@ -192,6 +202,8 @@ static func _plates(game, p: Vector3, use: bool) -> String:
 		var next := notch + side
 		var word := "RIGHT" if side > 0 else "LEFT"
 		if next < 0 or next > LAST:
+			if use:
+				game._sound("refuse", 1.0, -16.0)
 			return "THE FRONT PLATE IS AGAINST ITS %s STOP" % word
 		if use:
 			L.chapter_state(game)["impression_notch"] = next

@@ -287,6 +287,7 @@ static func _animate(game, r: Dictionary, mode: String, delta: float) -> void:
 		for bulb: MeshInstance3D in r.roots[r.next]:
 			if bulb.get_meta("humming"):
 				game._sound_at("chime", bulb.global_position, .5)
+				break
 
 
 ## Where Ilse stands during the walk: just past the board she trusts, and on the

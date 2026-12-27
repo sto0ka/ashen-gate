@@ -438,6 +438,7 @@ static func interact(game,use := false) -> String:
 				return "THE BLADE  •  "+("MENDED, IN ONE HAND" if i==0 else "SHARED, IN MANY HANDS")
 			rt.armed = i
 			rt.timeout = CONFIRM_TIME
+			game._sound("key_turn", 0.8)
 			game._message(("MEND" if i==0 else "SHARE")+" IT?  •  PRESS AGAIN TO CONFIRM",CONFIRM_TIME)
 			return "[ E ] CONFIRM  •  "+label
 		return "[ E ] "+("CONFIRM  •  " if confirm else "")+label

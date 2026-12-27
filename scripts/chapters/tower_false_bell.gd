@@ -190,6 +190,7 @@ static func _use_bell(game, id: String, use: bool) -> String:
 	# Reading waits for a quiet moment. The wedge itself always answers.
 	if id == FALSE_BELL and held == id and not game.story_flags.has(TAG) and not _hunted(game):
 		if use:
+			game._sound("page", 1.0, -17.0)
 			_read_tag(game)
 		return "[ E ] READ THE TAG BEHIND THE CLAPPER"
 	if use:

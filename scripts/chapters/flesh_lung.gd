@@ -118,7 +118,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	holder.name = "FleshLung"
 	root.add_child(holder)
 	var rt := {
-		"holder": holder, "time": 0.0, "pulse": 0.0, "lift_t": 0.0,
+		"holder": holder, "time": 0.0, "pulse": clampf(float(st.get("pulse", 0.0)), 0.0, 1.0), "lift_t": 0.0,
 		"mats": _make_mats(game),
 	}
 	root.set_meta(META_KEY, rt)
@@ -140,10 +140,16 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	_defaults(st)
 	var dt := clampf(delta, 0.0, 0.1)
 	rt.time = float(rt.time) + dt
+	var before_inhale := float(rt.pulse) < 0.5
 	_read_pulse(st, rt)
-	if not bool(st.lung_seen) and _inside(_player_pos(game)):
+	var after_inhale := float(rt.pulse) < 0.5
+	var p := _player_pos(game)
+	if before_inhale != after_inhale and _inside(p):
+		game._sound_at("valve_breath", Vector3(clampf(p.x, X_MIN + 2.0, X_MAX - 2.0), 3.0, clampf(p.z, Z_MIN + 2.0, Z_MAX - 2.0)), 0.82 if after_inhale else 1.1)
+	if not bool(st.lung_seen) and _inside(p):
 		_enter(game, st, rt)
 	_animate(st, rt, dt)
+	_breathe_sounds(game, st, rt)
 
 
 static func interact(game, use := false) -> String:
@@ -354,6 +360,44 @@ static func _claim_secret(game, st: Dictionary, rt: Dictionary) -> void:
 # =============================================================================
 # Runtime visuals
 # =============================================================================
+
+static func _breathe_sounds(game, st: Dictionary, rt: Dictionary) -> void:
+	var p := _player_pos(game)
+	var rise := _breath_rise(float(rt.pulse))
+	var up := float(rt.get("piston_up", -1.0))
+	if up < 0.0:
+		rt.piston_up = 1.0 if rise > 0.5 else 0.0
+	elif rise > 0.99 and up == 0.0:
+		rt.piston_up = 1.0
+		_piston_sound(game, rt, p, 0.8)
+	elif rise < 0.01 and up == 1.0:
+		rt.piston_up = 0.0
+		_piston_sound(game, rt, p, 0.65)
+	var lift: AnimatableBody3D = rt.get("lift")
+	if is_instance_valid(lift):
+		var ly := lift.position.y
+		if bool(st.lung_done) and rt.has("lift_y") and (float(rt.lift_y) < 3.0) != (ly < 3.0):
+			game._sound_at("lift", lift.global_position, 0.9)
+		rt.lift_y = ly
+
+
+static func _piston_sound(game, rt: Dictionary, p: Vector3, pitch: float) -> void:
+	var nearest := Vector3((PISTON_X[0] + PISTON_X[2]) * 0.5, 0.0, PISTON_Z)
+	var best := INF
+	for body_v: Variant in rt.get("pistons", []):
+		if body_v is Node3D and is_instance_valid(body_v):
+			var d := (body_v as Node3D).global_position.distance_to(p)
+			if d < best:
+				best = d
+				nearest = (body_v as Node3D).global_position
+	if best > 14.0:
+		return
+	var now := float(rt.time)
+	if now - float(rt.get("piston_sounded", -10.0)) < 1.0:
+		return
+	rt.piston_sounded = now
+	game._sound_at("iron_release", nearest, pitch)
+
 
 static func _animate(st: Dictionary, rt: Dictionary, dt: float) -> void:
 	var pulse := float(rt.pulse)

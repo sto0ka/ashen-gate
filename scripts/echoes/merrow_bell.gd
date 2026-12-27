@@ -110,6 +110,7 @@ static func _claim(game, _root: Node3D, meta: Dictionary) -> void:
 	if not Remembrance.claim(game, CLAIM_ID):
 		return
 	meta["claimed"] = true
+	game._sound_at("bell", ANCHOR + Vector3.UP, 0.9)
 	var quarter := str(meta.get("quarter", ""))
 	var tide := str(meta.get("tide", ""))
 	var body := "A little Gillwright bell, carried up from Merrow and set down on the east side of the camp. "

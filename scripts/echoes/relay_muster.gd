@@ -176,6 +176,7 @@ static func _read(game, line: String) -> void:
 	if not Remembrance.claim(game, CLAIM_ID):
 		return
 	var hint := _hint_text(line)
+	game._sound("page", 1.0, -17.0)
 	game._message(hint, 4.0)
 	game._story_event("echo_muster_" + line.trim_prefix("left_"), "THE RELAY MUSTER", _journal(line, _posted(game)), hint)
 	var rt := _rt(game)

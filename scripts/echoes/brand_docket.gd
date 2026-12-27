@@ -85,6 +85,7 @@ static func _wronged(game, root: Node3D, m: Dictionary, room: Dictionary) -> voi
 
 static func _docket(game, use: bool) -> String:
 	if use:
+		game._sound("page", 1.0, -17.0)
 		game._story_event("brand_watch_docket", DOCKET_TITLE, DOCKET_BODY)
 		game._message(DOCKET_SHORT, 4.5)
 		if Remembrance.room_for(game, "mana") and Remembrance.claim(game, "brand_docket"):
@@ -98,6 +99,7 @@ static func _notice(game, use: bool) -> String:
 	var settled := Remembrance.claimed(game, "brand_bill")
 	var flask_left := Remembrance.claimed(game, "brand_watch_left")
 	if use:
+		game._sound("page", 1.0, -17.0)
 		game._story_event("brand_watch_notice", NOTICE_TITLE, NOTICE_BODY, NOTICE_SHORT)
 		if settled and not flask_left and Remembrance.room_for(game, "flask") and Remembrance.claim(game, "brand_watch_left"):
 			_taken(game, "brand_watch_left")

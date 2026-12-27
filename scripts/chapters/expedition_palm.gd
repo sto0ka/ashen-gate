@@ -652,6 +652,7 @@ static func interact(game, use := false) -> String:
 			return "[ E ] ASK EDA ABOUT HER WRIST"
 		if _flat_dist(p, CAMP_TABLE) < 2.4:
 			if use:
+				game._sound("page", 1.0, -17.0)
 				game._message(_camp_rubbing_note(st), 3.6)
 			return "[ E ] INSPECT THE WRIST RUBBING"
 		if _flat_dist(p, CAMP_EDA) < CAMP_REACH:
@@ -695,6 +696,7 @@ static func interact(game, use := false) -> String:
 	# 4. Palm Shelter interior lintel (only when committed solid).
 	if route == "palm" and _flat_dist(p, SHELTER_PLATE) < PLATE_REACH:
 		if use:
+			game._sound("page", 1.0, -17.0)
 			game._message("THE LINES IN THE BEAM MATCH EDA'S WRIST, BRANCH FOR BRANCH", 3.6)
 		return "[ E ] READ THE SHELTER LINTEL"
 

@@ -200,6 +200,7 @@ static func interact(game, use := false) -> String:
 			if use:
 				rt.read = true
 				rt.last = i
+				game._sound("page", 1.0, -17.0)
 				game.narrative.play_sequence([{"speaker": Clerk.SPEAKER_CLERK, "line": "I'm two hands short, dear. Six doors past the fountain. Just heads. No number, no stove.", "duration": 5.5}], "winter_clerk")
 			return "[ E ] READ THE STOVE SHEET WITH HALLOWAY"
 		if p.x < DESK.x - .25:
@@ -211,6 +212,7 @@ static func interact(game, use := false) -> String:
 			return "‹  ASK WHO READS IT     /     TAKE THE SHEET  ›"
 		if use:
 			st.winter_taken = true
+			game._sound("pickup", 1.2)
 			game._message("SIX DOORS   •   NORTH OF THE FOUNTAIN", 4.)
 		return "[ E ] TAKE THE STOVE SHEET"
 	if not st.winter_taken:

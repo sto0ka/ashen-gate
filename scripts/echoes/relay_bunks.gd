@@ -168,6 +168,7 @@ static func interact(game, use: bool) -> String:
 static func _take(game, line: String) -> void:
 	if not Remembrance.claim(game, CLAIM_ID):
 		return
+	game._sound("pickup", 1.0)
 	Remembrance.give(game, GIFTS[line][0], GIFTS[line][1])
 	match line:
 		"left_sorters":

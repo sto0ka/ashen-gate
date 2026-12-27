@@ -207,6 +207,7 @@ static func interact(game, st: Dictionary, use: bool) -> String:
 		if use:
 			st.coil_done = true
 			r.coil.hide()
+			game._sound_at("pickup", COIL, 1.0)
 			(
 				game
 				. _story_event(
@@ -223,6 +224,7 @@ static func interact(game, st: Dictionary, use: bool) -> String:
 		if use:
 			st.badge = true
 			r.badge.hide()
+			game._sound_at("pickup", BADGE, 1.15)
 			game.hp = mini(game.max_hp, game.hp + 35)
 			game._refresh_hud_numbers()
 			(

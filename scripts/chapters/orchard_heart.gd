@@ -993,6 +993,7 @@ static func _optional(game, st: Dictionary, room: Dictionary, use: bool) -> Stri
 				line = "The patients whose voices I gave back sit on the high tiers in their hospital whites. They hum under the Choir, off-key, on purpose. It covers my footsteps. A little."
 			elif graft == "keep":
 				line = "The seats are empty. Their bodies sleep in the hospital. Their voices hang in the tree, heavy as fruit. They remember where the Choir sang a long time after it stops."
+			game._sound("page", 1.0, -17.0)
 			game._story_event("heart_gallery", "THE PATIENTS' GALLERY", line, "")
 			game._message(line, 6.0)
 		return "[ E ] LOOK UP AT THE PATIENTS' GALLERY"
@@ -1001,6 +1002,7 @@ static func _optional(game, st: Dictionary, room: Dictionary, use: bool) -> Stri
 			var line := "The water in the pool is black all the way down. No barge on it any more. I did that."
 			if not _barge_dark(game):
 				line = "In the pool, far down and upside-down, the lantern barge still burns. Five sparks of it. Ilse says she watched it every night from the iron."
+			game._sound("page", 1.0, -17.0)
 			game._story_event("heart_pool", "THE REFLECTING POOL", line, "")
 			game._message(line, 5.5)
 		return "[ E ] LOOK INTO THE POOL"

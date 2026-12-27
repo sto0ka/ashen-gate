@@ -323,6 +323,7 @@ static func _stock_chair(game) -> void:
 static func _row_interaction(game, row: Dictionary, p: Vector3, use: bool) -> String:
 	if p.distance_to(CHALK) < 1.65 and p.z < CHALK.z and p.distance_to(DESK) >= 2.5:
 		if use:
+			game._sound("page", 1.0, -17.0)
 			game._story_event("post_drawing", "FIVE CHALK MARKS",
 				"On the back of a Watch order a child drew five pulls. One, three and five smudged with a thumb. Beneath them, in Pell’s hand, “That works too.”")
 			if game.story_flags.has(REPAIRED):

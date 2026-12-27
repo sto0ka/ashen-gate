@@ -36,7 +36,8 @@ static func _post(root: Node3D,p: Vector3,m: Dictionary,title: String):
 
 static func build(game,st: Dictionary):
 	var root: Node3D = game.level_root
-	var rt := {"time":0.,"strings":-1.,"previous_radius":-1.,"exposed":false,"armed":-1,"timeout":0.,"heads":[],"labels":[]}
+	var rt := {"time":0.,"strings":-1.,"previous_radius":-1.,"exposed":false,"armed":-1,"timeout":0.,"heads":[],"labels":[],
+		"gates_rising":false,"gates_stopped":false}
 	root.set_meta("expedition",rt)
 	st.notes = clampi(int(st.notes),0,3)
 	st.cycle = fposmod(float(st.cycle),12.)
@@ -97,6 +98,9 @@ static func build(game,st: Dictionary):
 	if st.alarm:
 		_reinforce(game)
 	_pose(st,rt,0.)
+	if st.notes==3:
+		rt.gates_rising = true
+		rt.gates_stopped = true
 	Palm.build(game,root,st)
 	IlseRoots.build(game,root,st)
 
@@ -159,6 +163,13 @@ static func step(game,st: Dictionary,delta: float):
 			game._message("THE GLASS REPEATS YOUR FOOTSTEPS",1.8)
 	rt.previous_radius = offset
 	_pose(st,rt,delta)
+	var gate: StaticBody3D = rt.gates[0]
+	if st.notes==3 and not bool(rt.gates_rising) and gate.position.y>4.9:
+		rt.gates_rising = true
+		game._sound_at("gate_grind",Vector3(0,5.,-24.),.9)
+	if bool(rt.gates_rising) and not bool(rt.gates_stopped) and gate.position.y>=14.9:
+		rt.gates_stopped = true
+		game._sound_at("iron_release",Vector3(0,15.,-24.),.75)
 	Palm.step(game,st,delta)
 	IlseRoots.step(game,st,delta)
 
@@ -186,6 +197,7 @@ static func interact(game,use := false) -> String:
 			st.survey = true
 			var torn: bool = game.level_states.get("ch15_watch",{}).get("verdict_choice","")=="seal"
 			var entry := "My order lies here in two halves. The captain took volunteers north." if torn else "The prison cart is empty. Forty-two neighbours spoke for Orla. Nobody spoke for the men in these chains."
+			game._sound("page", 1.0, -17.0)
 			game._story_event("column_log","WARM SNOW",entry+" The first column marked three horns. A second tap draws the hunters. Their last note reads: What falls from the sky feeds what sleeps underfoot. Then dawn. The lens above the west stair can read their marks.","WHEN THE RING REACHES YOU, STAND STILL")
 			game._message("RAIN FEEDS THE ROOT BEFORE SUNRISE",5.)
 		return "[ E ] READ THE CAPTAIN'S FIELD BOOK"
@@ -218,6 +230,8 @@ static func interact(game,use := false) -> String:
 				st.notes += 1
 				game._sound_at("bell",HORNS[i],.65+i*.2)
 				if st.notes==3:
+					rt.gates_rising = true
+					game._sound_at("gate_grind",Vector3(0,5.,-24.),.9)
 					game._story_event("first_column","THE FOURTH INTERVAL","A fourth voice comes through the stone. It takes a breath before each note. A woman on the other side has been answering us all this time.","THE LISTENING WALL OPENS")
 					_save(game,"wall_open","The Listening Wall")
 			else:
@@ -225,7 +239,8 @@ static func interact(game,use := false) -> String:
 				if not st.alarm:
 					st.alarm = true
 					_reinforce(game)
-				game._message("DISCORD  •  NOW ANSWER "+NAMES[ORDER[st.notes]] if st.decoded else "DISCORD  •  TRY THE WEST LENS",3.)
+				game._sound_at("bell",HORNS[i],.5)
+				game._refuse("DISCORD  •  NOW ANSWER "+NAMES[ORDER[st.notes]] if st.decoded else "DISCORD  •  TRY THE WEST LENS",3.)
 			game._objective()
 		return "[ E ] SOUND "+NAMES[i]
 	var root_hint := IlseRoots.interact(game,use)

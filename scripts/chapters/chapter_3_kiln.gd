@@ -2408,12 +2408,16 @@ static func pull_hoist_lever(game) -> String:
 	var root: Node3D = game.level_root
 	var st := L.chapter_state(game)
 	if bool(st.key_forged) or root.has_meta("tempering"):
+		game._sound("refuse", 1.0, -16.0)
 		return "THE MOULD IS ALREADY POURED"
 	if not bool(st.trough_flooded):
+		game._sound("refuse", 1.0, -16.0)
 		return "COOLING TROUGH IS DRY — OPEN THE AQUEDUCT VALVE FIRST"
 	if not bool(st.dam_broken):
+		game._sound("refuse", 1.0, -16.0)
 		return "HOIST UNPOWERED — SEND THE ORE-CART THROUGH THE SLAG DAM"
 	if pour_blocker(game) != null:
+		game._sound("refuse", 1.0, -16.0)
 		return "CLEAR THE CRUCIBLE FLOOR BEFORE YOU POUR  •  FOLLOW THE COMPASS"
 	var sd: Object = _sd_live(game, root)
 	if sd != null and bool(sd.call("start_sequence", SEQ_TEMPER)):
@@ -2578,11 +2582,14 @@ static func turn_great_gate(game) -> String:
 	if bool(st.great_gate_open):
 		return "THE GREAT GATE STANDS OPEN"
 	if not bool(game.has_ashen_key):
+		game._sound("refuse", 1.0, -16.0)
 		return "THE GREAT GATE IS SEALED — TEMPER THE ASHEN KEY"
 	if not bool(st.colossus_dead):
+		game._sound("refuse", 1.0, -16.0)
 		return "THE LADLE STILL GUARDS THE GATE"
 	var now := float(game.elapsed)
 	if now - float(root.get_meta("gate_turn_at", -100.0)) < GATE_TURN_GAP:
+		game._sound("refuse", 1.0, -16.0)
 		return "THE KEY RESISTS — LET THE IRON SETTLE"
 	root.set_meta("gate_turn_at", now)
 	var turn := int(st.gate_turns) + 1

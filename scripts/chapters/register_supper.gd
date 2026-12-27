@@ -15,6 +15,7 @@ extends RefCounted
 ## supper_arm: the strokes on the drum, some of "f", "i", "s".
 ## supper_wrong: how many times the arm has served nobody.
 
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Cast = preload("res://scripts/cast.gd")
 
@@ -323,6 +324,11 @@ static func step(game, st: Dictionary, delta: float) -> void:
 			_run_dry(game, st, rt, delta)
 		"true":
 			_run_true(game, st, rt, delta)
+	if rt.has("people"):
+		for i in rt.people.size():
+			var person: Node3D = rt.people[i]
+			if is_instance_valid(person):
+				Footfalls.walk(game, rt, "supper_%d" % i, person.global_position, delta if person.visible else 0.0)
 	if rt.run == "" and st.supper == "" and not rt.greeted and game.hp > 0 \
 			and game.player.position.y > 11 and game.player.position.distance_to(TABLE) < EARSHOT \
 			and not game.narrative.is_busy() and game.narrative.chapter_timer <= 0.0 and not game.story_director.is_transitioning():

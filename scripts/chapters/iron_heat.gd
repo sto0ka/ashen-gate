@@ -25,6 +25,7 @@ extends RefCounted
 ##   heat_heard = Array of "warm", "cold" (default [])
 ## Runtime nodes live only in root metadata under META_KEY with no cycles.
 
+const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Dressing = preload("res://scripts/chapters/iron_dressing.gd")
 const Trim = preload("res://scripts/chapters/cathedral_crossing.gd")
@@ -850,6 +851,7 @@ static func _talk_warm(game, st: Dictionary, rt: Dictionary) -> void:
 
 static func _talk_cold(game, st: Dictionary, rt: Dictionary) -> void:
 	rt.talk_origin = GRATE_POS
+	game._sound_at("valve_breath", GRATE_POS + Vector3.UP, 0.8)
 	if bool(st.get("engine_done", false)):
 		if str(st.get("engine_choice", "")) == "ride":
 			_play(game, rt, [
@@ -904,8 +906,8 @@ static func _play(game, rt: Dictionary, lines: Array) -> void:
 static func _step_passengers(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
 	var warm := is_sleeper_warm(st)
 	var red_motion := _reduced_motion(game)
-	for actor_v: Variant in rt.actors:
-		var actor: Dictionary = actor_v
+	for i in rt.actors.size():
+		var actor: Dictionary = rt.actors[i]
 		var goal := 0.0 if warm else float(actor.total_len)
 		var cur := float(actor.route_t)
 		var dist := absf(goal - cur)
@@ -915,6 +917,9 @@ static func _step_passengers(game, st: Dictionary, rt: Dictionary, dt: float) ->
 			actor.route_t = move_toward(cur, goal, WALK_SPEED * dt)
 			actor.walk_phase = float(actor.walk_phase) + dt * 7.2
 		_apply_actor_transform(actor, float(rt.time), red_motion)
+		var node: Node3D = actor.node
+		if is_instance_valid(node):
+			Footfalls.walk(game, rt, "passenger_%d" % i, node.global_position, dt if bool(actor.walking) else 0.0)
 
 
 static func _apply_actor_transform(actor: Dictionary, t: float, red_motion: bool) -> void:

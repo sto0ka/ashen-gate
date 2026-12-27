@@ -114,6 +114,7 @@ static func interact(game, st, p: Vector3, use: bool) -> String:
 		var key: String = "shift_west" if west else "shift_east"
 		if use:
 			st[key] = true
+			game._sound("key_turn", 0.9)
 			var line := (
 				"They rent my eyes to the night watch. I close them and I’m still on duty. Ask the exchange behind the skyrail how to sign me out."
 				if west
