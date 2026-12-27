@@ -328,7 +328,7 @@ func _build_menu() -> void:
 	_add_graphics_checkbox(graphics_grid, "ssao", "SSAO")
 	_add_graphics_checkbox(graphics_grid, "msaa", "4× MSAA")
 	_add_graphics_checkbox(graphics_grid, "ssil", "Indirect Lighting")
-	_add_graphics_checkbox(graphics_grid, "upscale", "FSR (75%)" if forward_plus else "Bilinear (75%)")
+	_add_graphics_checkbox(graphics_grid, "upscale", "Upscaling (FSR)" if forward_plus else "Upscaling")
 	if not forward_plus:
 		for key in ["volumetric_fog", "ssr", "ssao", "ssil"]:
 			_graphics[key].disabled = true

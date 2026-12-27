@@ -197,6 +197,7 @@ var unpick_lock: Node3D
 var unpick_time := 0.0
 var unpick_tumblers := 0
 var jump_buffer := 0.0
+var render_pace: Node
 var coyote_time := 0.0
 var stride_phase := 0.0
 var gait_motion := Vector2.ZERO
@@ -258,6 +259,7 @@ func _ready() -> void:
 	_build_player()
 	_build_hud()
 	_setup_audio()
+	_setup_pace()
 	story_director = StoryDirector.new()
 	add_child(story_director)
 	# Setup connects Narrative's speaker cue to Audio3D for the mounted chapter.
@@ -995,7 +997,7 @@ func _build_hud() -> void:
 	labels.hitmarker = _hud_label(hud, "X", Vector2(610, 338), Vector2(60, 60), 34, Color("ffaf7b"))
 	labels.hitmarker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	labels.hitmarker.visible = false
-	_hud_label(hud, "WASD • SHIFT RUN • CTRL TREAD • C DASH • 1-4 WEAPONS • LMB STRIKE • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
+	_hud_label(hud, "WASD • SPACE JUMP • SHIFT RUN • CTRL TREAD • C DASH • 1-4 WEAPONS • LMB STRIKE • RMB FROST • X/MMB PARRY • Q REPULSE • G GRASP/HURL • E USE • F HEAL • TAB MAP • J JOURNAL • ESC MENU", Vector2(16, 622), Vector2(1248, 35), 11, Color("9aa9a5"))
 
 	for item: Control in hud.get_children():
 		_pin_hud(item)
@@ -1083,6 +1085,13 @@ func _build_hud() -> void:
 		_update_compass()
 	)
 	pause_menu.quit_requested.connect(func() -> void: get_tree().quit())
+
+func _setup_pace() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	render_pace = preload("res://scripts/render_pace.gd").new()
+	render_pace.name = "render_pace"
+	add_child(render_pace)
 
 func _setup_audio() -> void:
 	audio_3d = Audio3D.new()
@@ -2292,6 +2301,8 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	preload("res://scripts/stonework.gd").dress(level_root, chapter_id, mats)
 	preload("res://scripts/surfaces.gd").dress_boxes(level_root)
 	preload("res://scripts/render_budget.gd").finish_chapter(level_root, chapter_id)
+	if is_instance_valid(render_pace):
+		render_pace.rest()
 	if is_instance_valid(map_overlay):
 		map_overlay.queue_redraw()
 
@@ -2542,7 +2553,7 @@ func _update_prompt() -> void:
 			return
 	elif chapter_id == "ch2_tower":
 		if is_instance_valid(lift_call_lever) and not st.get("lift_completed", false) and player.position.distance_to(lift_call_lever.position + Vector3(0, 1.0, 0)) < 2.8:
-			labels.prompt.text = "[ E ] ACTIVATE ASCENDING LIFT" if st.get("lift_powered", false) else "LIFT UNPOWERED — ZAP CONDUIT IN CLOCKWORK GALLERY [4]"
+			labels.prompt.text = "[ E ] ACTIVATE ASCENDING LIFT" if st.get("lift_powered", false) else ("LIFT UNPOWERED — ZAP CONDUIT IN CLOCKWORK GALLERY [4]" if has_voltaic else "THE LIFT HAS NO POWER")
 			return
 	elif chapter_id == "ch3_kiln":
 		if is_instance_valid(aqueduct_valve) and not st.get("trough_flooded", false) and player.position.distance_to(aqueduct_valve.position + Vector3(0, 1.0, 0)) < 2.8:

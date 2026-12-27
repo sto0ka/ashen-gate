@@ -420,7 +420,7 @@ static func apply_graphics_settings(env: Environment, viewport: Viewport, settin
 		var upscale := bool(settings["upscale"])
 		preload("res://scripts/render_budget.gd").configure_shadows(viewport, upscale)
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if forward_plus and upscale else Viewport.SCALING_3D_MODE_BILINEAR
-		viewport.scaling_3d_scale = 0.75 if upscale else 1.0
+		preload("res://scripts/render_pace.gd").apply(viewport, upscale)
 	if settings.has("msaa"):
 		viewport.msaa_3d = Viewport.MSAA_4X if bool(settings["msaa"]) else Viewport.MSAA_DISABLED
 		viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if settings.msaa else Viewport.SCREEN_SPACE_AA_FXAA

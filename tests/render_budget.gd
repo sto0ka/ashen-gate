@@ -20,6 +20,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_settings()
+	_pace()
 	_geometry()
 	if failures == 0:
 		print("RENDER BUDGET PASS")
@@ -61,6 +62,35 @@ func _settings() -> void:
 	check(kept.graphics_preset == "Custom" and kept.ssil and not kept.msaa, "custom survives reload")
 	moon.free()
 	menu.free()
+
+
+func _pace() -> void:
+	const Pace = preload("res://scripts/render_pace.gd")
+	check(is_equal_approx(Pace.scale_for(720), .75) and is_equal_approx(Pace.scale_for(1080), .6) and is_equal_approx(Pace.scale_for(1440), .45), "the same work on a bigger screen")
+	check(Pace.scale_for(2160) == Pace.LOWEST and Pace.scale_for(400) == .75, "within what FSR can take")
+	var pace := Pace.new()
+	root.add_child(pace)
+	Pace.apply(root, false)
+	pace.watch(30., 10., true)
+	pace.watch(30., 10., true)
+	check(Pace.lines == Pace.LINES and root.scaling_3d_scale == 1.0, "a full picture is never touched")
+	Pace.apply(root, true)
+	pace.rest()
+	for i in 30:
+		pace.watch(.1, 10., true)
+	check(Pace.lines == Pace.LINES, "loading is not being slow")
+	for i in 100:
+		pace.watch(.1, 10. if i % 40 else 60., true)
+	check(Pace.lines == Pace.LINES, "nor is one bad moment")
+	for i in 100:
+		pace.watch(.1, 10., false)
+	check(Pace.lines == Pace.LINES, "nor is another window")
+	for i in 60:
+		pace.watch(.1, 20., true)
+	check(Pace.lines == Pace.FEWER and Pace.scale_for(1080) == .5, "five slow seconds: one step fewer")
+	Pace.lines = Pace.LINES
+	Pace.apply(root, false)
+	pace.free()
 
 
 func _geometry() -> void:
