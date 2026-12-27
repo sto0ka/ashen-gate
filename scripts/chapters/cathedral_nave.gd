@@ -69,6 +69,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const Dressing = preload("res://scripts/chapters/cathedral_dressing.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Whale = preload("res://scripts/chapters/cathedral_whale.gd")
 
 const CHAPTER := "ch11_cathedral"
 const META_KEY := &"cathedral_nave"
@@ -841,6 +842,9 @@ static func _step_surge(game, st: Dictionary, rt: Dictionary, dt: float) -> void
 			(sheet as Node3D).visible = false
 		return
 	var prev := fmod(float(rt.surge_t), SURGE_PERIOD)
+	# The sea waits while its largest neighbour goes by.
+	if prev < SURGE_IDLE - dt * 2.0 and Whale.overhead(game):
+		return
 	rt.surge_t = float(rt.surge_t) + dt
 	var c := fmod(float(rt.surge_t), SURGE_PERIOD)
 	if c < prev:

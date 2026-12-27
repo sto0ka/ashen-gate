@@ -47,7 +47,7 @@ const STORY_LENGTHS := {
 	"impact_deep": 2.40, "gear_grind": 1.00, "hollow_rise": 1.10, "steam_ram": 1.50,
 	"knock_wood": 0.40, "knock_metal": 0.70, "knock_stone": 0.30, "knock_glass": 0.50,
 	"quench_hiss": 2.20, "key_turn": 0.50, "iron_release": 1.60, "gate_grind": 4.00,
-	"slag_surge": 2.00, "choir_whisper": 2.80, "flood_rush": 2.20, "underwater_bell": 2.60,
+	"slag_surge": 2.00, "choir_whisper": 2.80, "flood_rush": 2.20, "underwater_bell": 2.60, "whale_call": 4.40,
 	"cue_seraphina": 0.55, "cue_guard": 0.40, "cue_malcor": 1.20, "cue_choir": 0.90,
 	"cue_ilse": 0.85, "vo_chime_echo": 0.60, "vo_chime_king": 2.00,
 }
@@ -82,7 +82,7 @@ const MAJOR_CUES := {
 	"bell_crack": true, "resonance_wave": true, "collapse": true, "impact_deep": true,
 	"chain_snap": true, "iron_release": true, "gate_grind": true, "slag_surge": true,
 	"flood_rush": true, "thunder_far": true, "door_slam": true, "alarm": true,
-	"vo_chime_king": true, "bell": true,
+	"vo_chime_king": true, "bell": true, "whale_call": true,
 }
 ## Synth profiles loop every four bars. Later chapters also use rendered 32-bar stems.
 const CHAPTERS := {
@@ -1587,6 +1587,21 @@ static func _render_story(sname: String, duration: float, rate_i: int) -> Packed
 				buf[i] = l2
 			for e in 6:
 				_add_blub(buf, r, rng.randf_range(0.1, 2.0), rng.randf_range(300.0, 500.0), rng.randf_range(700.0, 1100.0), 0.05)
+		"whale_call":
+			# Two long calls, the second sliding under the first.
+			var ph := 0.0
+			var l1 := 0.0
+			var a := _coef(620.0, r)
+			for i in n:
+				var t := i / r
+				var second := t > 2.0
+				var u := (t - 2.0) / 2.4 if second else t / 1.9
+				var f := lerpf(118.0, 58.0, _smooth(u)) if second else 74.0 + 52.0 * sin(PI * clampf(u, 0.0, 1.0))
+				ph += (f + 1.6 * sin(TAU * 4.3 * t)) / r
+				var env := sin(PI * clampf(u, 0.0, 1.0))
+				var x := (sin(TAU * ph) + 0.42 * sin(TAU * ph * 2.0) + 0.2 * sin(TAU * ph * 3.0) + 0.1 * sin(TAU * ph * 5.0)) * env * env
+				l1 += (x - l1) * a
+				buf[i] = l1
 		"cue_seraphina":
 			_add_bell(buf, r, 0.0, 880.0, PackedFloat32Array(GLASS_RATIOS), PackedFloat32Array(GLASS_AMPS), 7.0, 0.9, 0.55)
 			_add_tone(buf, r, 0.0, 1764.0, 9.0, 0.16, 0.55)

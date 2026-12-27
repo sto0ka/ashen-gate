@@ -205,6 +205,8 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	_step_gate(rt, st, dt)
 	_step_burst_car(rt, dt)
 	Voices.step(game, st, rt, dt)
+	if not bool(st.get("line_main_seen", false)) and game.player.global_position.distance_to(REGISTER_MAIN) < 7.0:
+		st["line_main_seen"] = true
 	if bool(st.line_quiet):
 		for e: Array in ENEMIES:
 			if (st.dead as Array).has(e[0]):
@@ -364,7 +366,9 @@ static func guide(st: Dictionary) -> Dictionary:
 	if bool(st.get("line_nell_called", false)) and not bool(st.get("line_nell_feed", false)):
 		return {"text": "OPEN THE OUTFALL CROSS-FEED", "target": CROSS_FEED + Vector3.UP}
 	if rem.size() == 1:
-		return {"text": "THE LUNG IS EMPTY  •  BLEED THE REGISTER MAIN, OR SEAL THE LINE", "target": GATE_PANEL + Vector3.UP}
+		# Show where the other way is before asking for a decision.
+		var seen := bool(st.get("line_main_seen", false))
+		return {"text": "THE LUNG IS EMPTY  •  BLEED THE REGISTER MAIN, OR SEAL THE LINE", "target": (GATE_PANEL if seen else REGISTER_MAIN) + Vector3.UP}
 	return {"text": "FIND MORE PRESSURE", "target": LUNG + Vector3.UP}
 
 

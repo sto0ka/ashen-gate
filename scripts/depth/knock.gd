@@ -84,6 +84,7 @@ static func press(game) -> bool:
 	game._sound_at(CUES[kind], hit.position, 0.95 + 0.03 * (taps.size() % 4))
 	game.weapon_sway.y = clampf(game.weapon_sway.y - 0.03, -0.06, 0.06)
 	Sandbox.emit_noise(game.noise_events, hit.position, HEARD, 1.0)
+	game.noise_events.back()["on"] = kind
 	return true
 
 

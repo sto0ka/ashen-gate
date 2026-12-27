@@ -262,7 +262,13 @@ static func interact(game, use := false) -> String:
 
 static func guide(game, st: Dictionary) -> Dictionary:
 	if st.crown_done:
-		return {"text": "THE BREACH   •   NORTH WALL GATE", "target": BREACH_EXIT}
+		var at: Vector3 = game.player.position
+		var way := BREACH_EXIT
+		if at.y > .6 and at.z < -30:
+			way = Vector3(0, 0, -30) if absf(at.x) < 9 else Vector3(signf(at.x) * 18.5, 0, -29.5)
+		elif at.x > -17 and at.z < -26:
+			way = Vector3(-21, 0, -28.5)
+		return {"text": "THE BREACH   •   NORTH WALL GATE", "target": way}
 	var p: Vector3 = game.player.position
 	if not st.clinic_done and not st.rail_done and absf(p.x) < 5 and p.z > 11:
 		return {"text": "CLINIC WEST   •   SKYRAIL EAST", "target": Vector3(0, 0, 1)}

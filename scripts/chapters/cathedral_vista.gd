@@ -254,14 +254,14 @@ static func _apply_runtime(runtime: Dictionary) -> void:
 		var wmat: ShaderMaterial = runtime[wkey]
 		wmat.set_shader_parameter("u_time", t)
 		wmat.set_shader_parameter("u_done", done_eased)
-		wmat.set_shader_parameter("u_swim_phase", t * 1.35)
+		wmat.set_shader_parameter("u_swim_phase", (t + float(runtime.get("whale_swim", 0.0))) * 1.35)
 
 	for key: String in ["flora_mat", "fish_mat", "shafts_mat", "motes_mat"]:
 		var mat: ShaderMaterial = runtime[key]
 		mat.set_shader_parameter("u_time", t)
 		mat.set_shader_parameter("u_done", done_eased)
 
-	_animate_whale(runtime.whale_rig, runtime.whale_body_mat, t, done_eased)
+	_animate_whale(runtime.whale_rig, runtime.whale_body_mat, t + float(runtime.get("whale_time", 0.0)), t + float(runtime.get("whale_swim", 0.0)), done_eased)
 
 
 # --- Asset Caching & Spatial Safety Helpers ---------------------------------
@@ -1157,14 +1157,11 @@ static func _build_whale_rig(parent: Node3D, whale_body_mat: Material, whale_par
 	}
 
 
-static func _animate_whale(whale_rig: Dictionary, whale_body_mat: ShaderMaterial, t: float, done_eased: float) -> void:
+static func _animate_whale(whale_rig: Dictionary, whale_body_mat: ShaderMaterial, along: float, t: float, done_eased: float) -> void:
 	if whale_rig.is_empty():
 		return
-	var total: float = float(_whale_spline.total_length)
 	# Start right approaching the hero overhead glass tunnel pass at t = 0!
-	var speed_mult := 1.0 + done_eased * 0.14
-	var start_s := total * 0.045
-	var snout_s := start_s + (t * speed_mult / WHALE_LOOP_SECONDS) * total
+	var snout_s := _snout(along, done_eased)
 
 	var swim_freq := 1.38
 	var swim_phase := t * swim_freq
@@ -1245,6 +1242,37 @@ static func _animate_whale(whale_rig: Dictionary, whale_body_mat: ShaderMaterial
 	tail_sock.transform = Transform3D(_whale_basis(tail_fwd, station_roll[11]), station_pos[11])
 	var fluke: Node3D = whale_rig.fluke
 	fluke.rotation.x = cos(swim_phase - 11.0 * 0.56) * 0.36
+
+
+static func _snout(along: float, done_eased: float) -> float:
+	var total: float = float(_whale_spline.total_length)
+	return total * 0.045 + (along * (1.0 + done_eased * 0.14) / WHALE_LOOP_SECONDS) * total
+
+
+## For cathedral_whale.gd: how long the round is, how far along it the snout
+## is, where that is in the world, and which part of the round passes nearest.
+static func whale_path() -> float:
+	return float(_whale_spline.total_length)
+
+
+static func whale_arc(runtime: Dictionary) -> float:
+	return fposmod(_snout(float(runtime.time) + float(runtime.get("whale_time", 0.0)), _smoothstep(0.0, 1.0, float(runtime.done))), whale_path())
+
+
+static func whale_position(runtime: Dictionary) -> Vector3:
+	return _sample_whale_spline(whale_arc(runtime)).pos
+
+
+static func nearest_arc(from: Vector3) -> float:
+	var pts: PackedVector3Array = _whale_spline.points
+	var best := INF
+	var arc := 0.0
+	for i in pts.size():
+		var away := Vector2(pts[i].x - from.x, pts[i].z - from.z).length()
+		if away < best:
+			best = away
+			arc = _whale_spline.lengths[i]
+	return arc
 
 
 static func _whale_basis(fwd: Vector3, roll: float) -> Basis:

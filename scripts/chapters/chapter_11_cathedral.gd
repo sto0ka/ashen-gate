@@ -4,6 +4,7 @@ const Estate = preload("res://scripts/chapters/house_court.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Crossing = preload("res://scripts/chapters/cathedral_crossing.gd")
 const Diver = preload("res://scripts/chapters/cathedral_diver.gd")
+const Whale = preload("res://scripts/chapters/cathedral_whale.gd")
 const Slit = preload("res://scripts/chapters/cathedral_slit.gd")
 const PARTS := {
 	"works":preload("res://scripts/chapters/cathedral_works.gd"),
@@ -77,6 +78,7 @@ static func build(game, st: Dictionary):
 	for part in PARTS.values():
 		part.build(game,root,st)
 	Slit.build(game,root,st)
+	Whale.build(game,root)
 	preload("res://scripts/chapters/cathedral_dressing.gd").build(game,root)
 	for flag in LABELS:
 		rt[flag] = st.get(flag,false)
@@ -141,6 +143,7 @@ static func step(game,st: Dictionary,delta: float):
 		_descend(game,st,rt,delta/DURATION)
 		PARTS.vista.step(game,st,delta)
 		return
+	Whale.step(game,st,delta,PARTS.vista)
 	for part in PARTS.values():
 		part.step(game,st,delta)
 	Slit.step(game,st,delta)
