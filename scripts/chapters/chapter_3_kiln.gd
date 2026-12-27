@@ -948,8 +948,15 @@ static func _crucible_hall(game, root: Node3D, st: Dictionary) -> void:
 	_target(sd, "key_mold", mold)
 	_target(sd, "trough", _marker(root, "trough_center", Vector3(0, 0.8, -5)))
 	if st.key_forged and not game.has_ashen_key:
-		game._pickup(KEY_PICKUP, "ashen_key", "kiln_ashen_key")
-		_tag_key_pickup(game, false)
+		# A reload during the cooling wait keeps the key too hot to take.
+		var tempered_at := float(st.get("key_tempered_at", 0.0))
+		var remaining := KEY_COOL_TIME - (float(game.elapsed) - tempered_at)
+		if tempered_at > 0.0 and remaining > 0.05 and remaining <= KEY_COOL_TIME:
+			root.set_meta("tempering", true)
+			_make_hot_key(game, root, remaining)
+		else:
+			game._pickup(KEY_PICKUP, "ashen_key", "kiln_ashen_key")
+			_tag_key_pickup(game, false)
 	game.hoist_lever = L.lever(root, "chain_hoist_lever", Vector3(3.55, 0, -5), game.mats.dark, game.mats.brass,
 		"CHAIN HOIST — FLOOD THE TROUGH AND BREAK THE SLAG DAM FIRST")
 	_inspectable(game, root, "ashen_key_mold", Vector3(-1.3, 0, -6.9), "THE ASHEN KEY",
@@ -2259,13 +2266,19 @@ static func _spawn_hot_key(game, root: Node3D, st: Dictionary) -> void:
 	root.set_meta("tempering", true)
 	if is_instance_valid(game.key_mold):
 		game.key_mold.visible = false
+	_make_hot_key(game, root, KEY_COOL_TIME)
+	game._objective()
+
+
+## The cooling prop itself. `seconds` is the full wait, or what is left of it after a reload.
+static func _make_hot_key(game, root: Node3D, seconds: float) -> void:
 	if root.has_meta("hot_key"):
 		return
 	var hot := Node3D.new()
 	hot.name = "ashen_key_tempering"
 	hot.position = KEY_PICKUP
 	hot.set_meta("too_hot", true)
-	hot.set_meta("cool_at", float(game.elapsed) + KEY_COOL_TIME)
+	hot.set_meta("cool_at", float(game.elapsed) + seconds)
 	root.add_child(hot)
 	var mat := _glow(Color("ff3a10"), 4.0, Color("ff6a3a"))
 	_key_mesh(hot, mat)
@@ -2276,12 +2289,11 @@ static func _spawn_hot_key(game, root: Node3D, st: Dictionary) -> void:
 	_hitbox(hot, "hot_key_hitbox", Vector3.ZERO, Vector3(0.5, 0.4, 1.2), "THE ASHEN KEY — TOO HOT  •  COOL IT WITH FROST [RMB]")
 	var tw := hot.create_tween().set_parallel()
 	hot.set_meta("fade", tw)
-	tw.tween_property(mat, "emission", Color("5a2a1a"), KEY_COOL_TIME)
-	tw.tween_property(mat, "emission_energy_multiplier", 0.5, KEY_COOL_TIME)
-	tw.tween_property(mat, "albedo_color", Color("6a6a70"), KEY_COOL_TIME)
-	tw.tween_property(light, "light_energy", 0.4, KEY_COOL_TIME)
+	tw.tween_property(mat, "emission", Color("5a2a1a"), seconds)
+	tw.tween_property(mat, "emission_energy_multiplier", 0.5, seconds)
+	tw.tween_property(mat, "albedo_color", Color("6a6a70"), seconds)
+	tw.tween_property(light, "light_energy", 0.4, seconds)
 	root.set_meta("hot_key", hot)
-	game._objective()
 
 
 ## Frost quenches the key early. Returns true when the bolt was spent on it.
@@ -2694,7 +2706,7 @@ static func _drive(game, root: Node3D, st: Dictionary, mem: Dictionary) -> void:
 			Visuals.spawn_glyph_drift(root, Vector3(18.9, 2.6, -9.5), 40, 20.0, Color("e5dcff"))
 	if _rose(mem, "key_forged", st) and not root.has_meta("tempering") and not root.has_meta("hot_key"):
 		_legacy_hot_key(game, root, st)
-	if root.has_meta("key_frosted") and root.has_meta("hot_key"):
+	if root.has_meta("hot_key"):
 		var hot: Variant = _meta(root, "hot_key")
 		if is_instance_valid(hot) and now >= float(hot.get_meta("cool_at")):
 			_cool_key(game, root, st)

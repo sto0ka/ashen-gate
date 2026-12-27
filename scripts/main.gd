@@ -2503,6 +2503,47 @@ func _act_one_interaction(use := false) -> String:
 		"ch3_kiln": return ChapterKiln.Impressions.interact(self, use)
 	return ""
 
+## Line of sight for inscriptions and people. A plaque may sit on a wall, on a
+## plinth or behind bars; accept the thing if any of a few points on it is in
+## clear view, if the ray reaches the thing's own body, or stops within 0.3 m
+## of the thing on the player's side. Call only for things already within reach.
+func _interact_in_view(target: Node3D, anchor: Vector3, own: Array = []) -> bool:
+	if not is_instance_valid(target) or not is_instance_valid(player) or not is_instance_valid(camera):
+		return true
+	var eye: Vector3 = camera.global_position
+	var to_eye: Vector3 = eye - anchor
+	var flat := Vector2(to_eye.x, to_eye.z)
+	var gap := flat.length()
+	var toward := Vector3(flat.x / gap, 0.0, flat.y / gap) if gap > 0.05 else Vector3.ZERO
+	var near := minf(0.35, gap * 0.5)
+	var points: Array[Vector3] = [anchor, anchor + Vector3.UP * 0.45]
+	if toward != Vector3.ZERO:
+		var side := Vector3(-toward.z, 0.0, toward.x)
+		points.append(anchor + toward * near)
+		points.append(anchor + toward * near + Vector3.UP * 0.45)
+		points.append(anchor + side * 0.3)
+		points.append(anchor - side * 0.3)
+	var bodies: Array[Node] = [target]
+	for extra: Variant in own:
+		if extra is Node and is_instance_valid(extra):
+			bodies.append(extra)
+	var exclude: Array[RID] = [player.get_rid()]
+	var space := get_world_3d().direct_space_state
+	for point: Vector3 in points:
+		var query := PhysicsRayQueryParameters3D.create(eye, point, LAYER_WORLD)
+		query.exclude = exclude
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			return true
+		if (hit.get("position") as Vector3).distance_to(anchor) <= 0.3:
+			return true
+		var col: Variant = hit.get("collider")
+		if col is Node:
+			for body: Node in bodies:
+				if col == body or body.is_ancestor_of(col) or (col as Node).is_ancestor_of(body):
+					return true
+	return false
+
 func _update_prompt() -> void:
 	labels.prompt.text = ""
 	if unpick_tumblers == 3 or _find_unpick_lock() != null:
@@ -2628,10 +2669,14 @@ func _update_prompt() -> void:
 			return
 	for inscription in inscriptions:
 		if is_instance_valid(inscription.node) and player.global_position.distance_to(inscription.node.global_position + Vector3.UP) < 2.4:
+			if not _interact_in_view(inscription.node, inscription.node.global_position + Vector3.UP, [inscription.get("mural"), inscription.get("hitbox")]):
+				continue
 			labels.prompt.text = str(inscription.get("interact_hint", "[ E ] READ %s" % inscription.title))
 			return
 	for npc in npc_nodes:
 		if is_instance_valid(npc.node) and npc.node.is_visible_in_tree() and player.global_position.distance_to(npc.node.global_position + Vector3(0, 1.2, 0)) < 4.0:
+			if not _interact_in_view(npc.node, npc.node.global_position + Vector3(0, 1.2, 0), [npc.get("rig")]):
+				continue
 			labels.prompt.text = "[ E ] SPEAK WITH %s" % str(npc.speaker).to_upper()
 			return
 
@@ -4034,6 +4079,8 @@ func _use_target() -> void:
 
 	for inscription in inscriptions:
 		if is_instance_valid(inscription.node) and player.global_position.distance_to(inscription.node.global_position + Vector3.UP) < 2.4:
+			if not _interact_in_view(inscription.node, inscription.node.global_position + Vector3.UP, [inscription.get("mural"), inscription.get("hitbox")]):
+				continue
 			_message("%s\n%s" % [inscription.title, inscription.writing], clampf(str(inscription.writing).length() / 22.0, 5.5, 14.0))
 			_story_event("inscription_" + inscription.title.to_lower().replace(" ", "_"), inscription.title, inscription.writing)
 			var on_read: Callable = inscription.get("on_read", Callable())
@@ -4048,6 +4095,8 @@ func _use_target() -> void:
 			return
 	for npc in npc_nodes:
 		if is_instance_valid(npc.node) and npc.node.is_visible_in_tree() and player.global_position.distance_to(npc.node.global_position + Vector3(0, 1.2, 0)) < 4.0:
+			if not _interact_in_view(npc.node, npc.node.global_position + Vector3(0, 1.2, 0), [npc.get("rig")]):
+				continue
 			_trigger_npc_dialogue(npc)
 			return
 
