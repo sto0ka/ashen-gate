@@ -57,7 +57,7 @@ static func configure_shadows(viewport: Viewport, upscale: bool) -> void:
 	RenderingServer.directional_shadow_atlas_set_size(2048 if upscale else 4096, false)
 
 
-static func finish_chapter(level: Node3D, _chapter: String) -> void:
+static func finish_chapter(level: Node3D, chapter: String) -> void:
 	# Instances hold their own references once the build finishes.
 	_boxes.clear()
 	_rounds.clear()
@@ -80,3 +80,6 @@ static func finish_chapter(level: Node3D, _chapter: String) -> void:
 				continue
 			sphere.radial_segments = 24
 			sphere.rings = 12
+
+	if chapter in ["ch1_court", "ch3_kiln"]:
+		preload("res://scripts/static_batch.gd").apply(level)
