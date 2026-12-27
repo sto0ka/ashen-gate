@@ -12,7 +12,7 @@ Everything to paste into the project form at <https://itch.io/game/new>. Build t
 | Kind of project | Downloadable |
 | Release status | In development |
 | Pricing | No payments |
-| Uploads | `dist/itch/ashen-gate-linux.zip`, marked Linux. Add `ashen-gate-windows.zip`, marked Windows, once it has been tried on a Windows PC |
+| Uploads | `dist/itch/ashen-gate-linux.zip`, marked Linux, and `ashen-gate-windows.zip`, marked Windows |
 | Genre | Action |
 | Tags | first-person, dark-fantasy, singleplayer, story-rich, 3d, godot, atmospheric |
 | AI generation disclosure | Yes. Tick all four: graphics, sound, text and code. |
@@ -45,7 +45,7 @@ Freeze falling water and walk across it. Pull a shield off its owner. Catch a sp
 
 ### Your answers are remembered
 
-What you keep, burn or give back decides who speaks to you later.
+What you keep, burn or give back decides who speaks to you later. Cut a small mistake into a brass plate in one chapter and you may find it again two chapters on. Every chapter has something you can walk straight past.
 
 ## What inspired it
 
@@ -61,11 +61,9 @@ One place is real. The abbey of **Bonaval** is based on a 3D reconstruction of S
 
 ## This is a playtest
 
-**Linux is ready now. Windows is coming soon:** it's built and being tested. Follow me on itch to hear when it's up.
-
 Expect rough edges. I'm one person, and I'd love to hear where you stopped, where you got lost and which fight felt unfair. Leave a comment, even a short one.
 
-**You need** a 64-bit Linux PC (Windows coming soon), a graphics card with Vulkan, a mouse and a keyboard. Gamepads barely work yet and keys can't be rebound. The first start can take up to a minute while your graphics card prepares.
+**You need** a 64-bit Linux or Windows PC, a graphics card with Vulkan, a mouse and a keyboard. Gamepads barely work yet and keys can't be rebound. The first start can take up to a minute while your graphics card prepares. If it runs slowly, press Esc and set Graphics to Low.
 
 **Made with AI tools.** The art, story, music and code were created with AI under my direction. The ideas and the design are mine, and I kept sending things back until they matched what I had in mind.
 
@@ -75,7 +73,6 @@ Expect rough edges. I'm one person, and I'd love to hear where you stopped, wher
 
 ### Check before you publish
 
-- When Windows goes up, take out the two "coming soon" notes and mark the page as Windows too.
 - "A game I love", "I'm one person" and the reasons behind each inspiration are written in your voice, from the chapter notes and your development post. Change anything that isn't true.
 - Keep the other games' names out of the title and tags. In the text they explain the game. In the tags they look like bait.
 
@@ -86,7 +83,7 @@ Expect rough edges. I'm one person, and I'd love to hear where you stopped, wher
 | Picture | Caption |
 | --- | --- |
 | `01-glass-parish.jpg` | The Glass Parish. Travel as someone they trust. |
-| `02-breach.jpg` | The Breach. He's standing under the capstone. You're near the lever. |
+| `02-breach.jpg` | The Breach. He's a few steps from the mark. You're near the lever. |
 | `03-sunken-court.jpg` | The Sunken Court. Seven years away, and somebody left the lamps on. |
 | `04-drowned-cathedral.jpg` | The Drowned Cathedral. The city that chose to sink. |
 | `05-bonaval.jpg` | Santa María de Bonaval, from the reconstruction by javierb507. |
@@ -108,11 +105,21 @@ A short clip sells a first-person game better than any still. The first one to r
 >
 > I've played it far too often to judge it any more, so I need people who haven't. Play for as long as it holds you, then tell me where you stopped. "I quit at the second door because I was bored" is the most useful thing you could write.
 >
-> Free. Linux today, Windows soon.
+> Free, on Linux and Windows.
+
+**Devlog on itch.io, the December update**
+
+> **Every chapter has a new look and something new to find**
+>
+> I rebuilt the look of the whole game. Stone looks like stone, every chapter has its own light and sky, and eighty townspeople who used to be plain 3D figures are now painted. There are Low, Medium and High graphics settings too. If it ran badly for you before, try Low.
+>
+> Every chapter also has something new you can walk straight past. Compare two telegraph callers and work out which one is alive. Watch a knight through a hole in a hedge before you fight him. Some of what you do comes back several chapters later.
+>
+> Your old saves should still load. If one doesn't, please tell me which chapter it was in. I'd also like to know what you found, and whether anything you did earlier came back.
 
 **Reddit, Discord or Mastodon**
 
-> I've been making a first-person dark fantasy in Godot: Hexen's looping levels, Half-Life's no-cutscene rule and Dark Messiah's kick. Eighteen chapters, free, on Linux now with Windows to follow. I'm looking for a few people to play the first one and tell me where they'd stop. [link]
+> I've been making a first-person dark fantasy in Godot: Hexen's looping levels, Half-Life's no-cutscene rule and Dark Messiah's kick. Eighteen chapters, free, on Linux and Windows. I'm looking for a few people to play the first one and tell me where they'd stop. [link]
 
 Read each community's rules on self-promotion first. Some only allow it on certain days.
 

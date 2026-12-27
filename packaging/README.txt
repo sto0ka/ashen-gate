@@ -10,8 +10,7 @@ START
 
 YOU NEED
   A 64-bit PC and a graphics card with Vulkan support. Mouse and keyboard.
-  Running slowly? Press Esc and turn off SSAO, SSR Reflections, Indirect Lighting
-  and Volumetric Fog, or turn on FSR.
+  Running slowly? Press Esc and set Graphics to Low.
   Black screen or no window? Start it with:  --rendering-method gl_compatibility
 
 CONTROLS
