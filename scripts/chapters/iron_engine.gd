@@ -393,11 +393,11 @@ static func _widow_name(game) -> String:
 static func _testimony(game, st: Dictionary, rt: Dictionary, w: String, first: bool) -> void:
 	match w:
 		"stoker":
-			_say(game, rt, "THE STOKER", "I haven't shovelled coal since the Hollow rose. The fire doesn't want it.", 4.4, WITNESS_COL)
+			_say(game, rt, "THE STOKER", "I haven't shovelled coal since the second rising. The fire doesn't want it.", 4.4, WITNESS_COL)
 			_say(game, rt, "THE STOKER", "It wants tickets. One at every stop. It reads the name and it goes like a horse that's smelled home.", 4.8, WITNESS_COL)
 			if first:
 				game._story_event("engine_stoker", "THE STOKER'S TESTIMONY",
-					"The stoker's hands are clean. Seven years on the plate and not a speck of coal on them. The firebox burns tickets, he says, and each ticket is a line of the Roll. The train isn't carrying pilgrims north. It's carrying the Roll, and the pilgrims are what's written on it.",
+					"The stoker's hands are clean. Seven years on the plate and not a speck of coal on them. The firebox burns tickets, he says, and each ticket is a line of the Roll. The train isn't carrying pilgrims north. It's carrying the Roll, and the pilgrims are what's written on it. He calls it the second rising, the one we're living in. Merrow's was the first.",
 					"THE STOKER  •  JOURNAL")
 		"widow":
 			var hesk := _hesk(game)

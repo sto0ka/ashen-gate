@@ -457,12 +457,12 @@ static func _choose(game,st: Dictionary,rt: Dictionary,choice: String):
 			"plant":
 				body += " I tucked the white bloom into the new wrap of the grip. It is the only soft thing on it."
 	else:
-		body = "We ground the halves down at the Ash House wheel, side by side, until neither could be a sword again: two long knives. The reed knife I gave back to the fishers, the ash knife to the smiths, and each house sent someone after me with it on a cord round their neck. Tamsin from Reed House, who mends nets and argues. Brannoc from Ash House, who does neither. The Witness came last, without her sword. \"Nobody on this island was meant to fight alone,\" she said. \"You least of all.\""
+		body = "We ground the halves down at the Ash House wheel, side by side, until neither could be a sword again: two long knives. The reed knife I gave back to the fishers, the ash knife to the smiths, and each house sent someone after me with it on a cord round their neck. Tamsin from Reed House, who mends nets and argues. Corm from Ash House, who does neither. The Witness came last, without her sword. \"Nobody on this island was meant to fight alone,\" she said. \"You least of all.\""
 		if mute:
 			body += " Tamsin has already started answering for me. She is wrong about half of it. I let her."
 		match _crown(game):
 			"wear":
-				body += " Brannoc asked to see the crown. I let him hold it. He gave it back quicker than he meant to."
+				body += " Corm asked to see the crown. I let him hold it. He gave it back quicker than he meant to."
 			"plant":
 				body += " I gave the white bloom to the Witness. She put it behind her ear and dared any of us to mention it."
 	body += _hesk_line(game,choice)

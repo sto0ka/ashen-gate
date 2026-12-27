@@ -256,7 +256,7 @@ static func _tally(game, root: Node3D) -> void:
 				mark.rotation.z = 1.1
 	L.box(root, "tally_mitten", board + Vector3(0.6, 1.35, 0.06), Vector3(0.12, 0.16, 0.03), m.ember, false)
 	_inspectable(game, root, "stokers_tally", board + Vector3(0, 0, 0.9), TALLY_TITLE,
-		"Chalk strokes in fives, one row for each stoking crew that climbed to the Charging Bridge. Third Bell night: FORTY-ONE HANDS UP. Beside it someone began the down-tally and stopped at nothing.\nPinned at the corner: a child's mitten, a canteen token, and a note in a big careful hand — 'MAM I WENT UP THE BRIDGE WITH DA. TAM.'",
+		"Chalk strokes in fives, one row for each stoking crew that climbed to the Charging Bridge. Third Bell night: FORTY-ONE HANDS UP. Beside it someone began the down-tally and stopped at nothing.\nPinned at the corner: a child's mitten, a canteen token, and a note in a big careful hand — 'MAM I WENT UP THE BRIDGE WITH DA. PERRIN.'",
 		"THE STOKERS' TALLY — READ [E]")
 
 
@@ -354,7 +354,7 @@ static func _trip_hammer(game, root: Node3D, st: Dictionary, works: Dictionary) 
 	works.hiss = hiss
 	L.focus_light(root, Vector3(HX - 3.0, 7.5, HZ + 2.5), Vector3(HX, 0.5, HZ), Color("ff9a5a"), 3.6, 30.0, 0.4)
 	var anvil := _inspectable(game, root, "hammermen_anvil", Vector3(15.8, 0, HZ + 1.6), ANVIL_TITLE,
-		"Chalked round the anvil-block at a child's height: JORY. TAM. LUCE. LITTLE WILLA. The hammermen wrote their children here 'so the hammer knows whose father stands beside it.'\nThe stroke never stopped for a name. The chalk ends in a scorch.",
+		"Chalked round the anvil-block at a child's height: COLL. PERRIN. LUCE. LITTLE WILLA. The hammermen wrote their children here 'so the hammer knows whose father stands beside it.'\nThe stroke never stopped for a name. The chalk ends in a scorch.",
 		"THE HAMMERMEN'S ANVIL — READ [E]")
 
 	if "bonaval_return" in game.story_flags and not st.get("steam_main_shut", false):

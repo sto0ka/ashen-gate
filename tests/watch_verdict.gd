@@ -375,7 +375,7 @@ func _run() -> void:
 	_check(_journal("verdict_arrival").contains("NOTCHER") and _journal("verdict_arrival").contains("escapement"), "blind/burn arrival missing")
 	_check(_journal("verdict_hall").contains("shuttered in tin"), "blind hall missing")
 	_check(_journal("verdict_dock").contains("LIGHTING AFTER CURFEW") and _journal("verdict_dock").contains("I did that"), "blind dock missing")
-	_check(_said().contains("Notcher") and _said().contains("Thirty-one"), "blind magistrate missing")
+	_check(_said().contains("Notcher") and _said().contains("Nine dead tonight") and not _said().contains("fortnight"), "blind magistrate should count tonight, the first blind night")
 	_check(not _speakers().has("CAELEN") and _speakers().has("ILSE") and _said().contains("Doesn't talk"), "mute Caelen should not speak")
 	_check(_speakers().has("MARA HESK") and _journal("verdict_rusk").contains("HESK, MARA"), "public Hesk not named")
 	_check(V.runtime(game).wanted.visible and not V.runtime(game).eyes[0].visible and V.runtime(game).shutters[0].visible, "blind visuals wrong")

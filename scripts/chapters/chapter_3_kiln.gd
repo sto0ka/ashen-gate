@@ -112,7 +112,7 @@ const HALL_RACKS := [
 	["rack_w0", -6.6, 9.3, 10, PI * 0.5, ["HESK, MARA", "HESK, TOMAS", "HESK, ANNA", "HESK — INFANT, UNNAMED"]],
 	["rack_w1", -6.6, -1.0, 9, PI * 0.5, ["DORREL, NET-MENDER", "OSK OF THE QUAY", "BRENNA SALT", "VANT, I. — POUR INCOMPLETE"]],
 	["rack_w2", -6.6, -5.8, 8, PI * 0.5, ["AVUN, OSSUARY KEEPER", "MAEVE CORDWAIN", "ELSBET PELL"]],
-	["rack_w3", -6.6, -15.3, 10, PI * 0.5, ["THE LANTERN-WIFE", "JORY TALLOW", "NINE-YEAR TAM"]],
+	["rack_w3", -6.6, -15.3, 10, PI * 0.5, ["THE LANTERN-WIFE", "COLL TALLOW", "NINE-YEAR PERRIN"]],
 	["rack_e0", 6.6, 9.3, 10, -PI * 0.5, ["CALLUM WARE", "ISOLDE BRINE", "OLD MOTHER FENN"]],
 	["rack_e1", 6.6, -1.0, 9, -PI * 0.5, ["ROWAN HASK", "TAMSIN WARE", "LUCE OF THE STEPS"]],
 	["rack_e2", 6.6, -5.8, 8, -PI * 0.5, ["GARRET ORME", "WILLA KEEL"]],
@@ -189,7 +189,7 @@ const LINES := {
 	"c3.ser.43": ["seraphina", "Go on, then. I'll be right behind you. I promise.", 3.4],
 }
 
-const TITHE_ROLL_TEXT := "THE TITHE ROLL OF THE LOWER WARD — compiled for the Crown by S. Vant, Archivist of the Register. Three thousand and eleven entries, in a fair hand.\nEntry 1: VANT, ILSE — struck through. Beside it, the same hand: Replaced — HESK, Mara · HESK, Tomas · HESK, Anna · HESK, infant (unnamed).\nBelow, in another hand: Witness brought down after the Third Bell: VANT, ILSE. Hand-pour, by order. — O."
+const TITHE_ROLL_TEXT := "THE TITHE ROLL OF THE LOWER WARD — compiled for the Crown by S. Vant, Archivist of the Register. Three thousand and eleven entries, in a fair hand.\nEntry 1: VANT, ILSE — struck through. Beside it, the same hand: Replaced — HESK, Mara · HESK, Tomas · HESK, Anna · HESK, infant (unnamed). One hearth for one hearth.\nBelow, in another hand: Witness brought down after the Third Bell: VANT, ILSE. Hand-pour, by order. — O."
 
 
 static func default_state() -> Dictionary:

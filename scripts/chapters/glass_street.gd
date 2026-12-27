@@ -161,7 +161,7 @@ static func build(game, root: Node3D, st: Dictionary):
 			Vector3(3.07, 0, 37.5),
 			"bellwatch_guard",
 			"night_porter",
-			"TALLIS • NIGHT PORTER",
+			"HOBDAY • NIGHT PORTER",
 			[
 				(
 					"Six more bowls tonight. The road's open. The Wardens came in behind them."

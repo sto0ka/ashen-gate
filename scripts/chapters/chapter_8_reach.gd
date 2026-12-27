@@ -230,7 +230,7 @@ static func interact(game, use := false) -> String:
 				. _story_event(
 					"reach_note",
 					"THE WATCH FIRE",
-					"Mara left me her iron buttons. Throw one through the shimmer to quiet a fold. It draws the blind ones, too. The west mail wreck has a copper coil. The east pumps have a reed. Take both north to the listening station. There is no right order.",
+					"Hild left me her iron buttons. Throw one through the shimmer to quiet a fold. It draws the blind ones, too. The west mail wreck has a copper coil. The east pumps have a reed. Take both north to the listening station. There is no right order.",
 					"COIL WEST   •   REED EAST"
 				)
 			)
@@ -238,14 +238,14 @@ static func interact(game, use := false) -> String:
 				game
 				. narrative
 				. say(
-					"MARA • FIELD NOTE",
+					"HILD • FIELD NOTE",
 					"I used to count the men back in. Now I count the coats. Take a handful of buttons. See what the air does to them.",
 					5,
 					Color("ebbd84")
 				)
 			)
 			game._objective()
-		return "[ E ] READ MARA’S FIELD NOTE"
+		return "[ E ] READ HILD’S FIELD NOTE"
 	var result := Field.interact(game, st, use)
 	if result != "":
 		return result
@@ -269,7 +269,7 @@ static func finish(game, st: Dictionary):
 		else "Only the lamps we asked for came back. At the fire a stranger offered me his wedding ring for the frequency. I made him tea. I never told him."
 	)
 	if st.get("badge", false):
-		note += " I put Mara’s badge on the peg. The coat beneath it was warm."
+		note += " I put Hild’s badge on the peg. The coat beneath it was warm."
 	game._story_event("reach_home", "THE WATCH LOG", note, "CHAPTER VIII COMPLETE   •   THE GREY REACH")
 	game._on_checkpoint_reached("reach_home", "Grey Reach")
 

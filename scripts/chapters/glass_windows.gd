@@ -106,7 +106,7 @@ static func interact(game, st, p: Vector3, use: bool) -> String:
 				if west
 				else "Room forty-one? Two tenants on the same pair of eyes. Cut the pink current and punch out at the parcel slot north of the west booth."
 			)
-			game.narrative.say("MARA’S NEIGHBOUR" if west else "EXCHANGE", line, 6., Color("ffe29a"))
+			game.narrative.say("HILD’S NEIGHBOUR" if west else "EXCHANGE", line, 6., Color("ffe29a"))
 			game._story_event(key, "ROOM 41   •   WEST" if west else "ROOM 41   •   EAST", line)
 		return "[ E ] ANSWER THE NIGHT LINE"
 	if p.distance_to(ANSWER) < 2.1:

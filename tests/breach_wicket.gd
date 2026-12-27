@@ -18,6 +18,7 @@ extends SceneTree
 const Breach = preload("res://scripts/chapters/chapter_10_breach.gd")
 const Wicket = preload("res://scripts/chapters/breach_wicket.gd")
 const Save = preload("res://scripts/save_system.gd")
+const Hesk = preload("res://scripts/hesk_vigil.gd")
 const L = preload("res://scripts/level_builder.gd")
 
 const CH := "ch10_breach"
@@ -150,6 +151,13 @@ func _journal_count(id: String) -> int:
 		if str(entry.get("id", "")) == id:
 			n += 1
 	return n
+
+
+func _journal_body(id: String) -> String:
+	for entry: Dictionary in game.journal_entries:
+		if str(entry.get("id", "")) == id:
+			return str(entry.get("body", entry.get("text", "")))
+	return ""
 
 
 func _plain(v: Variant) -> bool:
@@ -524,6 +532,21 @@ func _admit_flow() -> void:
 	var helper_light: OmniLight3D = refs.get("helper_light")
 	_check(is_instance_valid(helper_light) and helper_light.visible, "helper lantern should be lit")
 
+	# The woman with the dented palm: seen before she is explained, never named here.
+	var mother_stand := Vector3(6.30, 0.1, 14.95)
+	_check(await _walk_to(mother_stand) or _can_walk(Vector3(6.4, 0.95, 14.2), Vector3(6.30, 0.95, 14.95)), "the woman at the wicket should be reachable on foot")
+	_place(mother_stand)
+	_ticks(1)
+	game._update_prompt()
+	_check(str(game.labels.prompt.text) == "[ E ] SPEAK TO THE WOMAN WITH THE LANTERN", "mother prompt, got '%s'" % str(game.labels.prompt.text))
+	_tap()
+	_check(_journal_count("breach_dented_palm") == 1, "speaking to her should write one journal page")
+	_check(_journal_body("breach_dented_palm").contains("crescent") and not _journal_body("breach_dented_palm").contains("Tomas") and not _journal_body("breach_dented_palm").to_lower().contains("hesk"), "an unrecorded family must stay unnamed: %s" % _journal_body("breach_dented_palm"))
+	game._update_prompt()
+	_check(str(game.labels.prompt.text) == "SHE IS WATCHING WHO COMES IN", "she should have a resting prompt")
+	_tap()
+	_check(_journal_count("breach_dented_palm") == 1, "her page must not repeat")
+
 	# Nobody asks for help once resolved.
 	_place(RATCHET_STAND)
 	_ticks(1)
@@ -639,6 +662,17 @@ func _guide_flow() -> void:
 	_check(absf(guided_pos.z - 53.5) < 6.0, "guided arrivals wait near the lift lamps")
 	_check(_clear_line(Vector3(0.0, 1.35, 14.0), Vector3(Wicket.GUIDED_SPOT.x, 1.25, Wicket.GUIDED_SPOT.z)), "guided arrivals should be visible through the open breach from the courtyard")
 	_check(_clear_line(Vector3(0.0, 0.1, 13.0), Vector3(0.0, 0.1, 47.0)), "the centre of the gate yard is a clear walk")
+
+	# She is with the guided group too, and says his name when the family is public.
+	game.story_flags.append(Hesk.PUBLIC)
+	_place(Vector3(3.35, 0.1, 47.2))
+	_ticks(1)
+	game._update_prompt()
+	_check(str(game.labels.prompt.text) == "[ E ] SPEAK TO THE WOMAN WITH THE LANTERN", "guided mother prompt, got '%s'" % str(game.labels.prompt.text))
+	_tap()
+	_check(_journal_body("breach_dented_palm").contains("a Tomas") and not _journal_body("breach_dented_palm").contains("Pip"), "a public family should be asked after by name")
+	_place(Breach.RETURN_EXIT + Vector3(0.0, 0.1, 0.0))
+	_check(Breach.interact(game, false) == "[ E ] LIFT BACK TO THE GLASS PARISH", "she must not cover the lift prompt")
 
 	# Resolved: no more asking, blank slate, nothing repeated.
 	_place(RATCHET_STAND)

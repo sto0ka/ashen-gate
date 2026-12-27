@@ -504,7 +504,7 @@ static func _assessor_prompt(game, st: Dictionary, rt: Dictionary, use: bool) ->
 
 
 static func _assessor(game, st: Dictionary, rt: Dictionary, first: bool) -> void:
-	_say(game, rt, "ASSESSOR RUSK", "The City is under martial law. Has been since the Hollow rose.", 4.2, WATCH_COL)
+	_say(game, rt, "ASSESSOR RUSK", "The City is under martial law. Has been since the second rising.", 4.2, WATCH_COL)
 	_say(game, rt, "ASSESSOR RUSK", "Every lamp-post up there has an eye in it, and every eye came from this room.", 4.6, WATCH_COL)
 	_say(game, rt, "ASSESSOR RUSK", "We doubled the lease. Order costs sight. Don't touch my cable.", 4.2, WATCH_COL)
 	var hesk := _hesk(game)

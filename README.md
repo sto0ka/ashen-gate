@@ -140,7 +140,7 @@ Above the nave, **Porters’ Crossing** links the Gallery to the Foundry. Read t
 
 #### The Stillhouse
 
-Follow the steam at the south end of the Clockwork Gallery. There are two ways through the pressure lock. Beyond it, trace the brass speaking tubes to hear what Pell did on the night of the Tithe. Listen at the bench before taking the shortcut back to the Lower Nave.
+Follow the steam at the south end of the Clockwork Gallery. There are two ways through the pressure lock. Beyond it, trace the brass speaking tubes to hear how Pell sent the Watch to the wrong street. Listen at the bench before taking the shortcut back to the Lower Nave.
 
 | The Stillhouse entrance | Pell’s relay |
 | :---: | :---: |

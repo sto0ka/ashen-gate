@@ -17,6 +17,8 @@ extends RefCounted
 ##   * Tap the pipe beside the wicket -> st.wicket_choice = "guide".
 ##     The lights beyond the grille slide away along the wall and turn up safe
 ##     at the south lift end of the yard, where the player later sees them.
+## Either way one of them is a woman with a crescent pressed into her palm. She
+## can be spoken to, and asks after her husband. Chapter XIII explains the mark.
 ##   * Silence -> the knocking tires and stops. Nothing changes; a later lull
 ##     can bring it back while nothing has been decided.
 ##
@@ -26,6 +28,8 @@ extends RefCounted
 ## Runtime refs live in root metadata under META_KEY and are never saved.
 
 const L = preload("res://scripts/level_builder.gd")
+const Remembrance = preload("res://scripts/depth/remembrance.gd")
+const Hesk = preload("res://scripts/hesk_vigil.gd")
 const META_KEY := "breach_wicket"
 
 const ADMIT := "admit"
@@ -58,6 +62,11 @@ const ARRIVAL_WALK := [Vector3(6.95, 0.0, 16.55), Vector3(6.95, 0.0, 12.0), Vect
 # Guided stragglers arrive safe at the south end of the yard, by the lift lamps.
 const GUIDED_SPOT := Vector3(3.35, 0.0, 48.0)
 const GUIDED_OFFSETS := [Vector3(-0.80, 0.0, -0.50), Vector3(0.0, 0.0, 0.10), Vector3(0.80, 0.0, -0.50)]
+
+# The woman among them, wherever they ended up.
+const MOTHER_REACH := 1.15
+const MOTHER_FLAG := "breach_dented_palm"
+const MOTHER_COL := Color("ffd9a8")
 
 const HOLD_TIME := 1.25
 const KNOCKS := 5
@@ -204,6 +213,12 @@ static func interact(game, use: bool = false) -> String:
 	var st: Dictionary = game._state()
 	var done := choice(st)
 	var p: Vector3 = game.player.global_position
+	if _near_mother(refs, done, p):
+		if game.story_flags.has(MOTHER_FLAG):
+			return "SHE IS WATCHING WHO COMES IN"
+		if use:
+			_meet_mother(game)
+		return "[ E ] SPEAK TO THE WOMAN WITH THE LANTERN"
 	if not _at_wall(p):
 		return ""
 	if p.x > RATCHET_X_MAX:
@@ -226,6 +241,33 @@ static func interact(game, use: bool = false) -> String:
 	if bool(refs.get("arm", false)):
 		return "WORKING THE WICKET RATCHET  •  LET GO TO STOP"
 	return "[ HOLD E ] WORK THE WICKET RATCHET"
+
+
+## She stands by the wicket when they were let in, or by the lift when guided.
+static func _near_mother(refs: Dictionary, done: String, p: Vector3) -> bool:
+	if absf(p.y) > 1.6:
+		return false
+	if done == ADMIT:
+		return float(refs.open_t) >= 1.0 and _flat_dist(p, ADMIT_SPOTS[1]) < MOTHER_REACH
+	if done == GUIDE:
+		return float(refs.guide_t) >= GUIDE_TOTAL and _flat_dist(p, GUIDED_SPOT + GUIDED_OFFSETS[1]) < MOTHER_REACH
+	return false
+
+
+## Her husband is named only if the family was recorded in public.
+static func _meet_mother(game) -> void:
+	var named: bool = Remembrance.hesk(game) == Hesk.PUBLIC
+	game._sound_at("pickup", game.player.global_position + Vector3.UP, 0.7)
+	game.narrative.say("THE WOMAN WITH THE LANTERN",
+		"Has a Tomas come through? He had hold of this hand." if named else "Has my husband come through? He had hold of this hand.",
+		4.4, MOTHER_COL)
+	if Remembrance.mute(game):
+		game.narrative.say("ILSE", "He's shaking his head. He keeps looking at your palm.", 3.8, Color("e6d5ff"))
+	else:
+		game.narrative.say("CAELEN", "Not that I saw. I'll ask along the wall.", 3.6, Color("c8dcff"))
+	game._story_event("breach_dented_palm", "THE HAND SHE KEPT CLOSED",
+		"One of them kept her right hand shut the whole time. She opened it to show me where her husband had been holding on. There is a small crescent pressed into the palm, too clean for a scar. I have seen that curve before, on the edge of something. I asked along the wall. Nobody had seen %s." % ("a Tomas" if named else "him"),
+		"THE HAND SHE KEPT CLOSED  •  JOURNAL")
 
 
 ## Read by chapter_10_breach._update_capstone: the admitted arrival holds the winch.

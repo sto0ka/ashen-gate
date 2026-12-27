@@ -7,6 +7,7 @@ const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
 const Rig = preload("res://scripts/meshes_3d.gd")
+const Remembrance = preload("res://scripts/depth/remembrance.gd")
 const FieldSound = preload("res://scripts/physics_sandbox.gd")
 const LOG := Vector3(-2,0,27)
 const LENS := Vector3(-22,3.2,16)
@@ -223,7 +224,9 @@ static func interact(game,use := false) -> String:
 	if not palm_moved and p.distance_to(GUIDE)<2.4:
 		if use and not st.rescued:
 			st.rescued = true
-			game._story_event("survey_eda","THE FIRST COLUMN","Eda, signal hand, first column. She holds out her palm. There is a street plan growing under her skin. The builders left no bones because they became the roads. The City wants to cut a road through Eda and the other survivors. The west horn can call the wagons and get them home tonight. The east can burn the map. Then they must walk.","EDA  •  Ask us before you make us into a road.")
+			var tune: String = {"free": " She hums while she talks. It is the lullaby Orrin finished the night I cut the grafts. I had thought it ended with her.",
+				"keep": " She hums while she talks. It is Orrin's lullaby, the one I sealed into a tree. Up here somebody can still get to the end of it."}.get(Remembrance.fact(game,"graft"),"")
+			game._story_event("survey_eda","THE FIRST COLUMN","Eda, signal hand, first column. She holds out her palm. There is a street plan growing under her skin. The builders left no bones because they became the roads. The City wants to cut a road through Eda and the other survivors. The west horn can call the wagons and get them home tonight. The east can burn the map. Then they must walk."+tune,"EDA  •  Ask us before you make us into a road.")
 		return "EDA  •  THE HORNS ARE YOURS" if st.rescued else "[ E ] LISTEN TO EDA"
 	for i in 2:
 		if p.distance_to(CHOICES[i])>2.35:

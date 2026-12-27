@@ -14,7 +14,7 @@ extends RefCounted
 ##
 ## THE STORY. Master Ansel Varrow, the Guild master who copied Merrow's drum,
 ## lived in this house, which keeps every day that ever happened. He took in a
-## foundling who became his apprentice: Caelen. The Cathedral (name offer)
+## boy written down as a foundling who became his apprentice: Caelen. The Cathedral (name offer)
 ## took Caelen's memory of the house; (roll offer) it showed him Varrow's name
 ## written onto the Tithe Roll. Here, in control, Caelen finds his own height
 ## marks behind a burned bookcase and, in a strongbox only today's fire
@@ -96,7 +96,7 @@ const ILSE_COL := Color("e6d5ff")
 const CAELEN_COL := Color("c8dcff")
 
 const MASTER_LINES := [
-	"Every evening I sit here and you come in late with your hands black. Every evening I pretend to be cross.",
+	"Every evening I sit here and you come in late with your hands black. Every evening I pretend to be cross. I've lost count of the evenings.",
 	"A key is a promise the lock agrees to. Don't cut one you won't keep.",
 	"The fire came this morning. Today, I mean. In here it is still yesterday, and I am in no hurry.",
 ]
@@ -447,6 +447,8 @@ static func _enter(game, st: Dictionary, rt: Dictionary) -> void:
 	var body := "The north wing is the master's: a long gallery, then his study behind a door with the Key-and-Fork cut into the lock plate. At sunset the gallery smells of oil and beeswax. Tonight it smells of the fire, and the moon comes down through the roof."
 	if _offer(game) == "name":
 		body += " I've never been here. My hand went to the light switch before I found it."
+	elif _offer(game) == "roll":
+		body += " I grew up in this house. When the Cantor said a Guild master lived here, I knew whose door that was. Seven hundred years, I told myself, so it had to be somebody else."
 	game._story_event("house_north", "THE MASTER'S WING", body, "THE MASTER'S WING")
 
 
@@ -540,7 +542,7 @@ static func _master_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> S
 	if use:
 		var i := int(st.house_master)
 		st.house_master = i + 1
-		_say(game, rt, "MASTER VARROW", MASTER_LINES[i % MASTER_LINES.size()], 4.6, MASTER_COL)
+		_say(game, rt, "MASTER VARROW", MASTER_LINES[i % MASTER_LINES.size()], 5.4, MASTER_COL)
 		if i == 0:
 			match _tide(game):
 				"keep":
@@ -562,17 +564,17 @@ static func _open_box(game, st: Dictionary, rt: Dictionary) -> void:
 	var first := not bool(st.house_roll)
 	st.house_roll = true
 	game._sound_at("iron_release", BOX_USE + Vector3(0, 1.0, -1.4), 0.9)
-	var body := "The tapestry burned away and showed an iron strongbox in the wall, warm to the touch. Inside, one page of the King's Roll, the cliff page, the year I was nine. Ninth line: CAELEN, FOUNDLING, KEPT AT THE HOUSE OF YESTERDAY. Struck through. Over it, in the hand from the drum: ANSEL VARROW, MASTER. He didn't write himself onto a list he never had to be on. He wrote himself over me."
+	var body := "The tapestry burned away and showed an iron strongbox in the wall, warm to the touch. Inside, one page of the King's Roll, the cliff page, the year I was nine. Ninth line: CAELEN, FOUNDLING, KEPT AT THE HOUSE OF YESTERDAY. Struck through. Over it, in the hand from the drum: ANSEL VARROW, MASTER. He didn't write himself onto a list he never had to be on. He wrote himself over me. And I was never a foundling. I had a mother and a father. He must have told the Register I had neither, so nobody would go and knock on their door."
 	if _offer(game) == "roll":
 		body += " That's the name I saw under the Roll in Merrow. Now I know whose place it took."
 	elif _offer(game) == "name":
 		body += " The Cathedral took my memory of this house to make room for my name. It couldn't take the page."
 	var hesk := _hesk(game)
 	if hesk == Hesk.PUBLIC:
-		body += " Two lines up: PIP HESK. Already struck by the Register's board. Out loud, where it belongs."
+		body += " A newer slip is tucked behind the page: PIP HESK. Already struck by the Register's board. Out loud, where it belongs."
 	elif hesk == Hesk.PRIVATE:
-		body += " One family higher up the page is written in a hand only Merrow reads. I left it that way."
-	body += " Under the page, a pilgrim's ticket on the Iron Line, punched for one passage north, in his name."
+		body += " A newer slip is tucked behind the page, in a hand only Merrow reads. I left it that way."
+	body += " Under the page, a pilgrim's ticket on the Iron Line, made out for one passage north, in his name."
 	game._story_event("house_roll", "THE ROLL PAGE", body, "THE ROLL PAGE  •  JOURNAL")
 	if first:
 		_caelen(game, rt, "He took my place. He was supposed to come for me and he went instead.",
@@ -640,7 +642,7 @@ static func _complete(game, st: Dictionary, rt: Dictionary, choice: String) -> v
 
 ## The thread toward the Iron Pilgrimage. Story only: no transition.
 static func _pilgrimage(game, choice: String) -> void:
-	var body := "His ticket was for the Iron Line: one passage north, across the frozen wastes, to wherever the Hollow first rose. He was going to ride it the morning the fire came. A train whistle sounded on the cliff road below the estate, long and low as a cathedral organ. The pilgrim train stops here at moonrise. It's stopping tonight."
+	var body := "His ticket was for the Iron Line: one passage north, across the frozen wastes, to wherever the Hollow rose this time. He was going to ride it the morning the fire came. A train whistle sounded on the cliff road below the estate, long and low as a cathedral organ. The pilgrim train stops here at moonrise. It's stopping tonight."
 	if choice == "keep":
 		body += " Every clock aboard will run his evening's time. If I need him, I'll know which one to listen to."
 	else:

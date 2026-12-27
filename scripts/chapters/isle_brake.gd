@@ -7,9 +7,9 @@ extends RefCounted
 ##
 ##   MEND:  Caelen puts the one blade through the west wheel and holds it himself
 ##          (hold E). People cross on the bell. He can't leave the wheel to cross.
-##   SHARE: Tamsin and Brannoc pin a wheel each. Four cross by themselves. The
+##   SHARE: Tamsin and Corm pin a wheel each. Four cross by themselves. The
 ##          last needs an arm, so Caelen walks under the bar and back while other
-##          people hold it. The Witness takes Brannoc's wheel when he leaves it.
+##          people hold it. The Witness takes Corm's wheel when he leaves it.
 ##
 ## The chain always takes the strain just before the bell. In the Court the third
 ## bell came without its chain. Here it never does.
@@ -211,7 +211,7 @@ static func _figure(root: Node3D, m: Dictionary, coat: Material, hood: Material,
 		L.box(sleeve, "hand", Vector3(0, 0, .25), Vector3(.09, .09, .1), m.skin, false)
 		L.box(fig, "boot", Vector3(side * .13, .05, .12), Vector3(.14, .1, .3), m.dark, false)
 	L.cylinder(fig, "belt", Vector3(0, .84, 0), .235, .07, m.dark, false, 8)
-	Cast.swap(fig, {"tamsin_of_reed": "tamsin", "brannoc_of_ash": "smith_brannoc", "witness_at_the_hoist": "hoist_witness"}.get(title, title), 1.68)
+	Cast.swap(fig, {"tamsin_of_reed": "tamsin", "corm_of_ash": "smith_brannoc", "witness_at_the_hoist": "hoist_witness"}.get(title, title), 1.68)
 	return fig
 
 
@@ -251,7 +251,7 @@ static func _coat(color: Color) -> StandardMaterial3D:
 
 static func _helpers(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	rt.tamsin = _figure(root, m, _coat(Color("3f5a30")), _coat(Color("2c4022")), "tamsin_of_reed", 1.08, .3)
-	rt.smith = _figure(root, m, _coat(Color("4d4843")), _coat(Color("2b2826")), "brannoc_of_ash", 1.2, .3)
+	rt.smith = _figure(root, m, _coat(Color("4d4843")), _coat(Color("2b2826")), "corm_of_ash", 1.2, .3)
 	rt.witness = _figure(root, m, _coat(Color("5e1c16")), _coat(Color("22262a")), "witness_at_the_hoist", 1.12, .3)
 	rt.tamsin.position = WEST + Vector3(0, 0, -.85)
 	rt.smith.position = EAST + Vector3(0, 0, -.85)
@@ -310,7 +310,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 			_say(game, "A VOICE ON THE HOIST", "Brake's slipping! There's five of us on this. Is anybody up there?", 4.6)
 			_say(game, "A VOICE ON THE HOIST", "I've put the lamp under. Can you see the lamp?", 3.8)
 			if shared(st):
-				_say(game, "TAMSIN", "Reed side's mine. Brannoc, take the other wheel. Caelen, say when.", 4.4, Story.REED_COL)
+				_say(game, "TAMSIN", "Reed side's mine. Corm, take the other wheel. Caelen, say when.", 4.4, Story.REED_COL)
 		# Leaving without touching the hoist still gets the mail.
 		if _flat(p, Story.FERRY) < 1.8:
 			Story.letter(game, st, false)
@@ -360,7 +360,7 @@ static func _send(game, st: Dictionary, rt: Dictionary) -> void:
 	if w.i == LAST and not shared(st) and _once(rt, "after_you"):
 		_say(game, "THE LAST ONE ABOARD", "After you, I'd say. But you can't, can you?", 3.8)
 	if w.i == CRATE and shared(st) and _once(rt, "crate"):
-		_say(game, "BRANNOC OF ASH HOUSE", "She'll drop that. Somebody take my—", 2.2, Story.ASH_COL)
+		_say(game, "CORM OF ASH HOUSE", "She'll drop that. Somebody take my—", 2.2, Story.ASH_COL)
 		_say(game, "THE LAST WITNESS", "I have it.", 2.0, Story.WITNESS_COL)
 
 
@@ -421,7 +421,7 @@ static func _finish(game, st: Dictionary, rt: Dictionary) -> void:
 	game._sound_at("iron_release", GATE + Vector3.UP * 2, .8)
 	var body := ""
 	if shared(st):
-		body = "The hoist at the landing slipped its brake with five people on it. Tamsin stopped one wheel and Brannoc the other. When Brannoc went to help with a crate, the Witness had his wheel before the chain could move. I walked under the bar and came back with an old woman on my arm. I didn't look round to see if they were still holding."
+		body = "The hoist at the landing slipped its brake with five people on it. Tamsin stopped one wheel and Corm the other. When Corm went to help with a crate, the Witness had his wheel before the chain could move. I walked under the bar and came back with an old woman on my arm. I didn't look round to see if they were still holding."
 		_say(game, "TAMSIN", "Nobody let go. Write that down somewhere.", 3.4, Story.REED_COL)
 	else:
 		body = "The hoist at the landing slipped its brake with five people on it. I put the blade through the wheel and leaned. Every time, the chain took the strain and then the bell rang, and somebody walked under the bar. It held as long as I did. I never got to see the far side of it."
@@ -524,7 +524,7 @@ static func _pose(rt: Dictionary, st: Dictionary, delta: float) -> void:
 	if not share:
 		return
 	rt.tamsin.rotation.y = 0.0
-	# Brannoc leaves for the crate. The Witness is on the wheel before it turns.
+	# Corm leaves for the crate. The Witness is on the wheel before it turns.
 	var gone: bool = rt.walkers[CRATE].stage != "aboard"
 	var smith := Vector3(-5.1, 0, 57.8) if gone else EAST + Vector3(0, 0, -.85)
 	var witness := EAST + Vector3(0, 0, -.85) if gone else EAST + Vector3(1.9, 0, -2.4)

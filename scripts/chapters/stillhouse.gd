@@ -172,5 +172,5 @@ static func _route(game, st: Dictionary, i: int) -> void:
 	game._message("PELL  ·  “%s”" % WORDS[i], 4.0)
 	if st.stillhouse_step == 3:
 		game._story_event("stillhouse_relay", "THE WRONG STREET",
-			"I taught Pell to leave a bypass in every listening plate. On the night of the Tithe he sent the Watch to an empty street. From the homes beyond the quay came the sound of a hundred bolts sliding shut. All this time I’ve been telling people he died trying to mend a clock.")
+			"I taught Pell to leave a bypass in every listening plate. The winter before my exile he sent the Watch to an empty street. From the homes beyond the quay came the sound of a hundred bolts sliding shut. All this time I’ve been telling people he died trying to mend a clock.")
 		game.narrative.show_style_banner("NAVE SHORTCUT OPEN  •  SERAPHINA IS CALLING THE BENCH", COLD)

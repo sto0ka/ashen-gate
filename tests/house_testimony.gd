@@ -322,6 +322,8 @@ func _run() -> void:
 	_check(bool(st.house_roll) and bool(st.yesterday), "playthrough helper failed")
 	_check(_journal("house_roll").contains("PIP HESK") and _journal("house_roll").contains("whose place"), "public Hesk / roll offer not reflected")
 	_check(_journal("house_door").contains("filed this sign"), "lk mark not reflected")
+	_check(_journal("house_north").contains("I grew up in this house") and not _journal("house_north").contains("never been here"), "on the Roll route he should own up to knowing the house")
+	_check(_journal("house_roll").contains("never a foundling") and _journal("house_roll").contains("newer slip") and _journal("house_roll").contains("made out for one passage"), "roll page contradicts his parents, Pip's age or the unpunched ticket")
 	_check(not _speakers().has("CAELEN") and _speakers().has("ILSE"), "mute Caelen should not speak")
 	_check(_use(House.MASTER_USE).contains("SIGN TO THE MASTER") and _said().contains("came up singing") and _said().contains("crown of names"), "master ignores tide/crown/mute")
 	_use(House.BURN_USE)
@@ -334,6 +336,7 @@ func _run() -> void:
 	# 8. Private Hesk stays unnamed; name-offer burn returns the memory.
 	st = await _play_to_choice("name", "", [Hesk.PRIVATE])
 	_check(not _journal("house_roll").contains("HESK") and _journal("house_roll").contains("only Merrow reads"), "private Hesk leaked")
+	_check(_journal("house_north").contains("never been here") and not _journal("house_north").contains("I grew up in this house"), "a man who gave his name must not remember the house")
 	_use(House.BURN_USE)
 	House.interact(game, true)
 	_check(_journal("house_burn").contains("the house came back"), "name-offer burn should return the memory")

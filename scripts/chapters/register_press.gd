@@ -1061,7 +1061,7 @@ static func _apply_done_visual(game, refs: Dictionary, m: Dictionary, st: Dictio
 
 static func _read_roll(game, st: Dictionary) -> void:
 	game._sound_at("key_turn", LECTERN_POS + Vector3.UP, 1.0)
-	var lead := "The roll of the missing. 3,011 entries carried up from the Kiln, every one answered PRESENT in the same small slanted hand. Seraphina's. She has been answering for them for years so the press would have nothing to print. Tonight the press learned her handwriting, and every line she wrote has stood up as a collector."
+	var lead := "The roll of the missing. 3,011 entries carried up from the Kiln, every one answered PRESENT in the same small slanted hand. Seraphina's. She has answered for them every night since the Tithe so the press would have nothing to print. Tonight the press learned her handwriting, and every line she wrote has stood up as a collector."
 	var hesk := Hesk.result(game)
 	if hesk == Hesk.PUBLIC:
 		lead += " Near the bottom: Pip Hesk, in brass-cut letters that aren't Seraphina's. Mine."

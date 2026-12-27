@@ -224,8 +224,8 @@ static func interact(game, st: Dictionary, use: bool) -> String:
 				. _story_event(
 					"reach_badge",
 					"THE NINTH COAT",
-					"A tin badge sewn to a little bag of dried pears. Mara, ninth relief. She had put eight portions aside and eaten the bruised one.",
-					"MARA’S BADGE   •   +35 HEALTH"
+					"A tin badge sewn to a little bag of dried pears. Hild, ninth relief. She had put eight portions aside and eaten the bruised one.",
+					"HILD’S BADGE   •   +35 HEALTH"
 				)
 			)
 		return "[ E ] OPEN THE POSTWOMAN’S BAG"

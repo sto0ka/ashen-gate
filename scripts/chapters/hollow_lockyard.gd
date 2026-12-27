@@ -332,7 +332,7 @@ static func _read_bench(game, st: Dictionary, room: Dictionary) -> void:
 	room.file.hide()
 	room.tooth.material_override = game.mats.mana
 	game._sound_at("lever", BENCH, .7)
-	var memory := "My bench. My file, still in the groove I wore for my thumb. I filed the notch here the night of the final fitting, by one candle, with the shutters shut. I'd read the pins. HESK. VANT. Fishers' names, cistern names. A hairline in the governor tooth so it would slip after a few tolls. I told myself it was enough. Then I argued with the Crown in the open so they would exile me and not look at the bell. It held for forty nights. I did not stay to see what it cost."
+	var memory := "My bench. My file, still in the groove I wore for my thumb. I filed the notch here the night of the final fitting, by one candle, with the shutters shut. I'd read the pins. VANT. Fishers' names, cistern names. A hairline in the governor tooth so it would slip after a few tolls. I told myself it was enough. Then I argued with the Crown in the open so they would exile me and not look at the bell. That was seven years ago. When they rang it, the bell held for forty nights. I did not stay to see what it cost."
 	if Notch.found_first(game):
 		memory = "My thumb already knew. " + memory
 	game._story_event("lockyard_mercy_notch", "THE MERCY NOTCH", memory, "THE MASTER'S FILE  •  YOUR NOTCH WAS CUT HERE")

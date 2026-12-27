@@ -481,7 +481,7 @@ static func _rusk(game, st: Dictionary, rt: Dictionary, first: bool) -> void:
 	if _blind(st):
 		_say(game, rt, "MAGISTRATE RUSK", "The Notcher. In my court. Every soldier I own has your face in his pocket.", 4.4, WATCH_COL)
 		_say(game, rt, "MAGISTRATE RUSK", "And you hold the command seal, so every one of them must stand and watch you hold it.", 4.6, WATCH_COL)
-		_say(game, rt, "MAGISTRATE RUSK", "Thirty-one dead in a fortnight since the eyes closed. Robbed, fallen, taken off the walls. I count them.", 4.8, WATCH_COL)
+		_say(game, rt, "MAGISTRATE RUSK", "Nine dead tonight, since the eyes closed. Robbed, fallen, taken off the walls. I count them.", 4.8, WATCH_COL)
 	else:
 		_say(game, rt, "MAGISTRATE RUSK", "Odd. The eyes say this court holds the bench, the dock and forty neighbours. Not you.", 4.6, WATCH_COL)
 		_say(game, rt, "MAGISTRATE RUSK", "You carry the command seal. The guards obey whoever holds it, seen or not.", 4.4, WATCH_COL)
@@ -508,8 +508,8 @@ static func _rusk(game, st: Dictionary, rt: Dictionary, first: bool) -> void:
 		body += " One line on his docket just says UNKNOWN. He hasn't asked her again."
 	game._story_event("verdict_rusk", "THE MAGISTRATE OF THE SWEEP", body, "THE MAGISTRATE  •  JOURNAL")
 	if _blind(st):
-		_caelen(game, rt, "Thirty-one. I made that number.",
-			"He heard the number. Thirty-one. He hasn't said anything since.")
+		_caelen(game, rt, "Nine. I made that number.",
+			"He heard the number. Nine. He hasn't said anything since.")
 	else:
 		_caelen(game, rt, "Ninety. And every one of them was watched.",
 			"He asked how many of the ninety were watched when they died. Rusk didn't answer.")

@@ -72,6 +72,20 @@ func _run() -> void:
 	_check(E.interact(game, false) == "[ E ] LISTEN TO EDA", "Existing Eda prompt must be unchanged")
 	E.interact(game, true)
 	_check(bool(st.rescued), "Listening to Eda sets rescued")
+	var eda_page := func() -> String:
+		for entry: Dictionary in game.journal_entries:
+			if str(entry.id) == "survey_eda":
+				return str(entry.body)
+		return ""
+	_check(not (eda_page.call() as String).contains("lullaby"), "No graft choice, no lullaby")
+	for graft: Array in [["free", "I cut the grafts"], ["keep", "I sealed into a tree"]]:
+		game.level_states["ch5_orchard"]["graft_choice"] = graft[0]
+		st.rescued = false
+		game.story_flags.erase("survey_eda")
+		game.journal_entries = game.journal_entries.filter(func(entry: Dictionary) -> bool: return str(entry.id) != "survey_eda")
+		E.interact(game, true)
+		_check((eda_page.call() as String).contains("Orrin") and (eda_page.call() as String).contains(graft[1]), "Eda should carry Orrin's lullaby after '%s'" % graft[0])
+	game.level_states["ch5_orchard"]["graft_choice"] = ""
 	_check(E.interact(game, false) == "EDA  •  THE HORNS ARE YOURS", "Skipped palm beat keeps Eda's default post-rescue prompt")
 
 	# Hold alignment partway (~1.6s of 4.0s -> ~0.40), verify shelter + map + wrist line advance.
