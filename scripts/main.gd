@@ -3492,6 +3492,7 @@ func _axe_contact() -> void:
 			shield_chip = CombatSystems.SHIELD_HP
 			hit_color = Color("88e9f5")
 			elem.clear_all()
+			enemy.set_meta("shattered", true)
 			_sound_at("frost", enemy.global_position)
 			narrative.show_style_banner("FROZEN SHATTER!", hit_color)
 		elif had_counter:
@@ -3507,6 +3508,7 @@ func _axe_contact() -> void:
 		var spray := (forward * 0.55 + (Vector3.DOWN if heavy else across) * 0.55).normalized()
 		_spell_impact(contact, hit_color, spray)
 		_apply_warden_hit(enemy, int(base_damage * damage_mult), shield_chip, "")
+		enemy.remove_meta("shattered")
 		if heavy and (shield_broken or not enemies.has(enemy)):
 			narrative.show_style_banner("EXECUTION CLEAVE!", Color("ffd875"))
 
@@ -3617,8 +3619,10 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 		var away_dir := enemy.global_position - player.global_position
 		away_dir.y = 0
 		away_dir = away_dir.normalized() if away_dir.length() > 0.01 else -player.global_transform.basis.z
-		var gib_mat: Material = mats.ice if enemy.get_meta("elemental").is_frozen() else mats.cinder if (kind == "ash_sentinel" or kind == "colossus") else mats.blood
-		var dec_kind := "frost" if enemy.get_meta("elemental").is_frozen() else "scorch" if (kind == "ash_sentinel" or kind == "colossus") else "blood"
+		# A cleave thaws what it shatters before the blow lands.
+		var iced: bool = enemy.has_meta("shattered") or enemy.get_meta("elemental").is_frozen()
+		var gib_mat: Material = mats.ice if iced else mats.cinder if (kind == "ash_sentinel" or kind == "colossus") else mats.blood
+		var dec_kind := "frost" if iced else "scorch" if (kind == "ash_sentinel" or kind == "colossus") else "blood"
 		Visuals.spawn_gibs(level_root, enemy.global_position + Vector3(0, 0.9, 0), away_dir, gib_mat, rng, 12 if enemy.get_meta("boss") else 9, dec_kind)
 
 		if kind == "warden":

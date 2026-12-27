@@ -24,6 +24,7 @@ const WAYS := [
 	["ch15_watch", {"verdict_done": true, "verdict_choice": "witness"}, "to_expedition"],
 	["ch16_expedition", {"notes": 3, "rescued": true, "expedition_done": true, "signal_choice": "walk"}, "to_briars"],
 	["ch17_briars", {"briars_done": true, "briars_choice": "plant"}, "to_isle"],
+	["ch18_isle", {"village_done": true, "forge_done": true, "witness_done": true, "isle_done": true, "isle_choice": "mend", "passage_book": true}, "to_briars"],
 ]
 
 var g

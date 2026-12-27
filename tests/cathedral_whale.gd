@@ -81,6 +81,15 @@ func _run() -> void:
 		check(until(st, "idle", 12.0) < 12.0, spot[0] + ": it leaves again")
 		check(rt.left > 0.0, "and rests")
 
+	# Resting, it answers a knock once from far off and stays where it is.
+	rt.mode = "idle"
+	rt.left = 20.0
+	for i in 2:
+		Sandbox.emit_noise(g.noise_events, Vector3.ZERO, 11.0, 1.0)
+		g.noise_events.back()["on"] = "glass"
+		Whale.step(g, st, .05, Vista)
+		check(rt.answered and rt.mode == "idle", "it answers and rests on")
+
 	# A real knock, on every pane within reach of the walk and the hub.
 	for pane: Array in [["the walk, west", Vector3(-2.6, .06, 34), Vector3(-4.06, 1.6, 34)], ["the walk, east", Vector3(2.6, .06, 24), Vector3(4.06, 1.6, 24)],
 			["the bell", Vector3(2.4, .06, 45), Vector3(4, 1.6, 45)], ["the bell's hatch side", Vector3(-2.4, .06, 47), Vector3(-4, 1.6, 47)],

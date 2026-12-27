@@ -106,7 +106,8 @@ static func book(game) -> Array[Dictionary]:
 			add.call("last_witness", "THE LAST WITNESS", "She kept the stone. I've got the sword. It only fits one hand.")
 		"share":
 			add.call("tamsin", "TAMSIN AND CORM", "Aboard. One of them has been arguing since the pier.")
-	match str(game.level_states.get("ch6_register", {}).get("column_choice", "")):
+	var register: Variant = game.level_states.get("ch6_register", {})
+	match str(register.get("column_choice", "")) if register is Dictionary else "":
 		"sign":
 			add.call("seraphina", "SERAPHINA VANT", "At her desk. One line on her page is in my own hand.")
 		"blank":
@@ -310,5 +311,6 @@ func _release() -> void:
 
 
 func _exit_tree() -> void:
-	if get_tree().paused and not is_queued_for_deletion():
+	# After _finish the game runs again, so this only catches a book torn away.
+	if get_tree().paused:
 		_release()

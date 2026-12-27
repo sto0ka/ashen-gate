@@ -53,9 +53,35 @@ func _run() -> void:
 	for kind in ["bone", "cloth", "flesh", "coal", "ice"]:
 		for i in 3:
 			check(Visuals.remains_mesh(kind, i).get_faces().size() >= 60, "%s %d has a shape" % [kind, i])
-	await create_timer(10.0).timeout
+	# An axe through somebody frozen solid leaves ice, though it thaws them first.
+	var cold = g.enemies.filter(func(e): return not e.get_meta("boss", false))[0]
+	for other in g.enemies.duplicate():
+		if other != cold:
+			g.enemies.erase(other)
+	cold.set_meta("hp", 1)
+	cold.set_meta("armored", false)
+	cold.get_meta("elemental").frozen_time = 5.0
+	cold.get_meta("elemental").solid_frozen = true
+	var before := pieces()
+	g.camera.global_position = cold.global_position + Vector3(0, 1.4, 2.0)
+	g.camera.look_at(cold.global_position + Vector3.UP * 1.1)
+	g._axe_contact()
+	var shards: Array = pieces().filter(func(p): return not p in before)
+	check(shards.size() >= 9 and shards.all(func(p): return p.get_child(0).mesh in [0, 1, 2].map(func(i): return Visuals.remains_mesh("ice", i))), "shattered into ice: %d" % shards.size())
+	# Physics time, so one long frame on a busy machine cannot use up the wait.
+	await create_timer(10.0, true, true).timeout
 	check(pieces().is_empty(), "swept away: %d left" % pieces().size())
 	check(g.level_root.get_child_count() <= nodes + 6, "nothing else piles up: %d, was %d" % [g.level_root.get_child_count(), nodes])
+	# The dead on the floor are painted, laid flat, and never the plain figure.
+	g._load_chapter("ch3_kiln", true, false)
+	for i in 3:
+		await physics_frame
+	var crew: Node = g.level_root.find_child("tableau_ladle_crew", true, false)
+	var laid: Array = crew.find_children("painted", "MeshInstance3D", true, false) if crew else []
+	check(laid.size() == 5, "five painted on the kiln floor: %d" % laid.size())
+	for i in laid.size():
+		check(laid[i].global_position.y < .1 and laid[i].get_aabb().size.y < .2, "lies on the floor")
+		check(i == 0 or laid[i].mesh != laid[i - 1].mesh, "neighbours differ")
 	print("REMAINS ", "FAIL" if failures else "PASS", ": ", failures, " failures")
 	Engine.time_scale = 1.0
 	g.audio_3d.stop_all()

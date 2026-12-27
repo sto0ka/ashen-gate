@@ -72,6 +72,9 @@ func run():
 		use(dest, "[ E ]")
 		assert(st.crown_done and st.crown_choice == choice)
 		assert(Save.read_save(true).level_states.ch9_glass.crown_choice == choice)
+		# Round the plinth first, then the exit itself.
+		assert(Glass.guide(g, st).target != Glass.BREACH_EXIT)
+		g.player.position = Vector3(-21, .06, -28.5)
 		assert(Glass.guide(g, st).target == Glass.BREACH_EXIT)
 		g._update_puzzles(.1)
 		assert("parish_home" in g.story_flags and Glass.phase(st) == "free")

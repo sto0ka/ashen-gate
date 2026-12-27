@@ -62,7 +62,14 @@ static func step(game, st: Dictionary, delta: float, vista: Script) -> void:
 	var speed := 1.0
 	match str(rt.mode):
 		"idle":
-			if _heard(game, rt) and float(rt.left) <= 0.0:
+			var called := _heard(game, rt)
+			if called and float(rt.left) > 0.0 and not rt.get("answered", false):
+				# Still resting: it answers from far off, once, and does not come.
+				rt.answered = true
+				game._sound_at("whale_call", vista.whale_position(v), .55)
+				game._message("A LONG WAY OFF, SOMETHING ANSWERS", 2.6)
+			elif called and float(rt.left) <= 0.0:
+				rt.answered = false
 				rt.mode = "coming"
 				rt.target = vista.nearest_arc(here) + LEAD
 				rt.ring = 1.6

@@ -121,6 +121,8 @@ func _run():
 	await walk(0,0)
 	await walk(0,30)
 	await walk(0,58)
+	# The crew on the hoist gets to finish first; heard_out_north.gd checks that.
+	game.narrative.clear_chapter()
 	await _walk_through(Vector3.BACK)
 	if not await _travel("ch17_briars"):
 		quit(1)
