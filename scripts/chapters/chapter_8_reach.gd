@@ -132,7 +132,7 @@ static func build(game, st: Dictionary):
 			game
 			. narrative
 			. say(
-				"SERA",
+				"SERAPHINA",
 				"Stay near a roof when the sky starts ticking. And listen. The wires out here were cut seven years ago.",
 				6,
 				Color("f1cd96")

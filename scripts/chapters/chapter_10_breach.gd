@@ -147,7 +147,7 @@ static func build(game, st: Dictionary) -> void:
 			"REACH THE SABLE GATE"
 		)
 		game.narrative.say(
-			"SERA",
+			"SERAPHINA",
 			str(opening.sera),
 			6.0,
 			Color("ffcb93")

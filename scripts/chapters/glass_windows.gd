@@ -79,7 +79,7 @@ static func build(game, root, r):
 	L.instances(root, "flat_lintels", BoxMesh.new(), m.iron, lintels)
 	L.instances(root, "flat_sashes", BoxMesh.new(), m.iron, sashes)
 	L.instances(root, "flat_mullions", BoxMesh.new(), m.iron, mullions)
-	Sign.sign(root, ANSWER + Vector3.UP * 2.4, "ROOM 41   •   NIGHT PORTER")
+	Sign.sign(root, ANSWER + Vector3.UP * 2.4, "ROOM 19   •   NIGHT PORTER")
 	L.box(root, "parcel", ANSWER + Vector3.UP * .52, Vector3(.9, 1.04, .7), m.timber)
 	L.box(root, "slot", ANSWER + Vector3(0, .8, .36), Vector3(.68, .1, .05), r.gold, false)
 	refresh(game._state(), r)
@@ -87,8 +87,8 @@ static func build(game, root, r):
 
 static func refresh(st, r):
 	var done: bool = st.get("shift_paid", false)
-	r.boards[0].text = "LINE CLOSED" if done else "ROOM 41   •   WEST"
-	r.boards[1].text = "LINE CLOSED" if done else "ROOM 41   •   EAST"
+	r.boards[0].text = "LINE CLOSED" if done else "ROOM 19   •   WEST"
+	r.boards[1].text = "LINE CLOSED" if done else "ROOM 19   •   EAST"
 	for pane in r.windows:
 		pane.visible = not done
 
@@ -104,16 +104,16 @@ static func interact(game, st, p: Vector3, use: bool) -> String:
 			var line := (
 				"They rent my eyes to the night watch. I close them and I’m still on duty. Ask the exchange behind the skyrail how to sign me out."
 				if west
-				else "Room forty-one? Two tenants on the same pair of eyes. Cut the pink current and punch out at the parcel slot north of the west booth."
+				else "Room nineteen? Two tenants on the same pair of eyes. Cut the pink current and punch out at the parcel slot north of the west booth."
 			)
 			game.narrative.say("HILD’S NEIGHBOUR" if west else "EXCHANGE", line, 6., Color("ffe29a"))
-			game._story_event(key, "ROOM 41   •   WEST" if west else "ROOM 41   •   EAST", line)
+			game._story_event(key, "ROOM 19   •   WEST" if west else "ROOM 19   •   EAST", line)
 		return "[ E ] ANSWER THE NIGHT LINE"
 	if p.distance_to(ANSWER) < 2.1:
 		if not st.get("shift_west", false) or not st.get("shift_east", false):
-			return "ROOM 41   •   CHECK BOTH COURTYARD PHONES"
+			return "ROOM 19   •   CHECK BOTH COURTYARD PHONES"
 		if st.blackout <= 0 and not st.crown_done:
-			return "ROOM 41   •   CUT STREET POWER FIRST"
+			return "ROOM 19   •   CUT STREET POWER FIRST"
 		if use:
 			st.shift_paid = true
 			refresh(st, game.level_root.get_meta("parish"))
@@ -123,10 +123,10 @@ static func interact(game, st, p: Vector3, use: bool) -> String:
 				. _story_event(
 					"parish_sleep",
 					"TWO WEEKS’ SLEEP",
-					"Forty-one put the receiver down. A floor above her, someone else did too. Then the whole block went dark, one window at a time. I left my coat on the step. She can give it back when she wakes.",
+					"Nineteen put the receiver down. A floor above her, someone else did too. Then the whole block went dark, one window at a time. I left my coat on the step. She can give it back when she wakes.",
 					"SECRET   •   THE LOST SHIFT"
 				)
 			)
 			game.hp = game.max_hp
-		return "[ E ] CLOCK OUT ROOM 41"
+		return "[ E ] CLOCK OUT ROOM 19"
 	return ""

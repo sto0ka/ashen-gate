@@ -105,7 +105,7 @@ static func build(game, st: Dictionary):
 			)
 		)
 		game.narrative.say(
-			"SERA",
+			"SERAPHINA",
 			"The bank has been renting out your face for seven years. And Caelen? Someone just renewed it.",
 			6,
 			Color("ffcb93")

@@ -125,13 +125,13 @@ const VOICES_BELOW := [
 ]
 const CHATTER := [
 	["TUBE · QUAY POST", "Quay to Dispatch. Two crates tallow cleared, one cask short. Blame the gulls."],
-	["TUBE · LAMPLIGHTERS", "Lamplighters' Hall. Fourth ward wicks are trimmed. Somebody owes Rook a shilling."],
+	["TUBE · LAMPLIGHTERS", "Lamplighters' Hall. West ward wicks are trimmed. Somebody owes Rook a shilling."],
 	["TUBE · BAKERS' ROW", "Bakers' Row asking after Dot. Says the rye is hers if she comes before noon."],
 	["TUBE · MAGISTRATE", "Magistrate's clerk. Hold all Register correspondence. Hold it. Don't read it."],
 ]
 const TALK := {
 	"quill": [
-		"Forty-one years this room's run on time. Don't make me write you up on a Thursday.",
+		"Thirty-eight years this room's run on time. Don't make me write you up on a Thursday.",
 		"Carriers first, chatter after. The city doesn't wait while we gossip.",
 		"Otto thinks every needle is a prophecy. It's brass and air, lad.",
 	],

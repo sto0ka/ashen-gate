@@ -345,7 +345,7 @@ static func _enter(game, st: Dictionary, rt: Dictionary) -> void:
 	st.ward_seen = true
 	game._sound_at("valve_breath", GLOBE_TOP, 0.7)
 	var blind := str(rt.mode) == "blind"
-	var body := "Lamplighters' Lane, west ward. Two close terraces of sooty brick run the length of it, gable against gable, and between them the street is a channel of gaslight and fog. The City is under curfew. A watch-globe turns slowly on its pole at the lane's middle, sweeping its gaze one way and then the other."
+	var body := "Lamplighters' Lane, west ward. Coil Lane to anyone born on it. Two close terraces of sooty brick run the length of it, gable against gable, and between them the street is a channel of gaslight and fog. The City is under curfew. A watch-globe turns slowly on its pole at the lane's middle, sweeping its gaze one way and then the other."
 	if blind:
 		body += " Tonight the City is blind — I made it blind — so the Watch has put soldiers in the lane instead of eyes. Two of them walk it with lanterns, back and forth, and every twenty-four seconds the curfew sweep makes their light reach further. At the west end a cellar door is shut tight. Behind it, neighbours."
 	else:

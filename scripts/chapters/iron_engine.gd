@@ -412,6 +412,8 @@ static func _testimony(game, st: Dictionary, rt: Dictionary, w: String, first: b
 				var body := "A mother and her daughter in the front pew, tickets pinned to their coats the way you'd pin a name on a parcel. The families in the passenger car all came for the same reason: ride north and the debt is paid. Nobody told them how."
 				if hesk == Hesk.PUBLIC:
 					body += " She's a Hesk. I knew the little crescent on her palm. The rim of her vessel in the Kiln had the same dent. She caught me looking and closed her hand."
+				else:
+					body += " There is a little crescent in her palm. A vessel in the Kiln had the same dent in its rim. She caught me looking and closed her hand."
 				game._story_event("engine_widow", "THE MOTHER'S TESTIMONY", body, "THE FAMILIES  •  JOURNAL")
 				_caelen(game, rt, "It's alive. ...I'll find out what that means before you get there.",
 					"He crouched and put his ear to the deck with her. Then he looked at the firebox.")

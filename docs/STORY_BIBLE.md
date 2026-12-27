@@ -423,13 +423,13 @@ Do not build on these until they are decided.
 | Ansel | Varrow, and Brask on the Register's roll | Low |
 | Osk, Osric, Nell, Fenn | One main use each, plus a name on a list | Low |
 
-**8.5 Forty-one, five times.** Rafts on the quay, hands up in the Kiln, years Quill's room has run on time, people signed out through the Wall, and a room number in the Parish. It is either a motif or an accident. Decide, then use it on purpose or change some.
-
-**8.6 Speaker labels.** Seraphina appears as SERAPHINA, SERA and SERAPHINA — BY GLASS. Pick one name and one style of suffix.
-
 ### Settled on 27 December 2026
 
 All of these are in the game now. Kept here so nobody reopens them by accident.
+
+- **Forty-one** belongs to the quay: the rafts, the hands up in the Kiln that night, and the people Seraphina counts out through the Wall. Quill's room has run on time for thirty-eight years. The night porter's room in the Parish is 19.
+- **Seraphina's speaker label** is SERAPHINA, with a suffix only for how she is heard (BY GLASS, FROM ABOVE). SERA is what Ilse and Caelen call her, never a label.
+- **Lamplighters' Lane is Coil Lane.** The first is on the sign, the second is what people born there say. It is in the west ward.
 
 | Question | Answer |
 |---|---|
