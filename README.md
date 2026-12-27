@@ -688,4 +688,4 @@ TEST_TIMEOUT=600s ./run-tests.sh tests/campaign_recovery.gd tests/geometry_audit
 
 ## Licence
 
-Copyright © 2026 sto0ka. All rights reserved. The source is here to read, not to reuse: see [LICENSE](LICENSE). Godot Engine, the Cinzel typeface and the Bonaval geometry keep their own terms, listed in the same file.
+Copyright © 2026 sto0ka. All rights reserved. The source is here to read, not to reuse: see [LICENSE](LICENSE). Godot Engine, the Cinzel, Caveat Brush and IM Fell English typefaces and the Bonaval geometry keep their own terms, listed in the same file.

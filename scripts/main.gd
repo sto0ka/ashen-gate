@@ -2353,6 +2353,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	story_director.finish_chapter_build()
 	preload("res://scripts/stonework.gd").dress(level_root, chapter_id, mats)
 	preload("res://scripts/surfaces.gd").dress_boxes(level_root)
+	preload("res://scripts/signs.gd").dress(level_root, chapter_id)
 	preload("res://scripts/render_budget.gd").finish_chapter(level_root, chapter_id)
 	if is_instance_valid(render_pace):
 		render_pace.rest()

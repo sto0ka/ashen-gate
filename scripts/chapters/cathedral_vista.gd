@@ -1133,8 +1133,11 @@ static func _build_whale_rig(parent: Node3D, whale_body_mat: Material, whale_par
 
 	var fluke := Node3D.new()
 	fluke.name = "whale_fluke"
-	fluke.position = Vector3(0.0, 0.0, -0.25)
+	# Seated in the end of the body, with a wrist over the joint: a beating tail
+	# would otherwise open a gap behind the last ring.
+	fluke.position = Vector3(0.0, 0.0, 0.35)
 	tail_sock.add_child(fluke)
+	_attach_mesh(tail_sock, "wrist_mesh", _build_whale_wrist_mesh(), whale_part_mat)
 	_attach_mesh(fluke, "fluke_mesh", _build_whale_fluke_mesh(), whale_part_mat)
 
 	var spine_pos := PackedVector4Array()
@@ -1493,6 +1496,27 @@ static func _build_whale_flipper_mesh(side_sgn: float) -> ArrayMesh:
 	return st.commit()
 
 
+static func _build_whale_wrist_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	var ring_pts: Array = []
+	var ring_cols: Array = []
+	# [z, half width, half height]
+	for rg: Array in [[1.5, .30, .42], [.8, .39, .52], [.0, .40, .50], [-.7, .38, .42], [-1.3, .26, .28], [-1.7, .06, .08]]:
+		var pts: Array[Vector3] = []
+		var cols: Array[Color] = []
+		for j in 14:
+			var a := TAU * float(j) / 14.0
+			pts.append(Vector3(cos(a) * float(rg[1]), sin(a) * float(rg[2]), float(rg[0])))
+			cols.append(Color(.65 if sin(a) < 0.0 else 0.0, 0.0, 0.0, 0.0))
+		ring_pts.append(pts)
+		ring_cols.append(cols)
+	_st_loft_rings(st, ring_pts, ring_cols, true, true)
+	st.generate_normals()
+	return st.commit()
+
+
 static func _build_whale_fluke_mesh() -> ArrayMesh:
 	# Enormous 9.6m twin-lobed crescent marine tail fluke with central median notch!
 	var st := SurfaceTool.new()
@@ -1528,7 +1552,7 @@ static func _build_whale_fluke_mesh() -> ArrayMesh:
 				pts.append(Vector3(sx, y_loc, z_loc))
 				var ventral := 0.65 if sa < 0.0 else 0.0
 				var bio := 0.60 if frac > 0.55 else 0.0
-				var barn := 0.65 if ca > 0.5 else 0.0
+				var barn := 0.65 if ca > 0.5 and si > 0 else 0.0
 				var flex := clampf(0.35 + frac * 0.65, 0.0, 1.0)
 				cols.append(Color(ventral, bio, barn, flex))
 			ring_pts.append(pts)
