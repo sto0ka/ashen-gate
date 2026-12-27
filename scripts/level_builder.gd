@@ -410,8 +410,7 @@ static func add_memory_echo(game, pos: Vector3, echo_id: String, speaker: String
 	holder.name = "memory_echo_" + echo_id
 	holder.position = pos
 	game.level_root.add_child(holder)
-	var shard := cylinder(holder, "echo_crystal", Vector3(0, 1.15, 0), 0.24, 1.1, game.mats.mana, false, 6)
-	shard.rotation.z = 0.18
+	Vessels.dress_echo(holder, Color(col_hex))
 	game._light(pos + Vector3(0, 1.2, 0), Color(col_hex), 1.8, 5.5)
 	var area := Area3D.new()
 	area.position = Vector3(0, 1.0, 0)

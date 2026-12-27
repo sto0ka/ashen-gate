@@ -310,7 +310,13 @@ func _material(color: Color, glow: bool = false) -> StandardMaterial3D:
 	if glow:
 		m.emission_enabled = true
 		m.emission = color
-		m.emission_energy_multiplier = 2.4
+		m.emission_energy_multiplier = 2.9
+		# Light with depth in it: brighter veins through a dimmer cloud, so a
+		# large lamp or crystal keeps its colour and does not burn out flat.
+		m.emission_texture = Visuals.inner_light()
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3.ONE * 1.3
 	return m
 
 func _setup_materials() -> void:
@@ -856,9 +862,7 @@ func _pickup(pos: Vector3, kind: String, item_id: String) -> void:
 		LevelBuilder.cylinder(node, "key_ring", Vector3(0, 0.25, 0), 0.26, 0.12, mats.ice)
 		LevelBuilder.box(node, "key_blade", Vector3(0, -0.15, 0), Vector3(0.14, 0.65, 0.14), mats.brass, false)
 	elif kind.begins_with("relic_"):
-		var rmat: Material = mats.blood if kind == "relic_heart" else mats.mana if kind == "relic_siphon" else mats.cinder
-		LevelBuilder.cylinder(node, "relic_orb", Vector3.ZERO, 0.34, 0.52, rmat, false, 8)
-		LevelBuilder.cylinder(node, "relic_halo", Vector3.ZERO, 0.48, 0.08, mats.brass, false, 12)
+		LevelBuilder.Vessels.dress_relic(node, Color("d8283a") if kind == "relic_heart" else Color("3fc4e6") if kind == "relic_siphon" else Color("ff7a2a"), mats)
 		_light(pos + Vector3(0, 0.4, 0), Color("ffd875"), 2.2, 5.5)
 	pickups.append({"node": node, "kind": kind, "y": pos.y, "id": item_id})
 

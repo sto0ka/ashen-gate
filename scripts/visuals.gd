@@ -332,6 +332,41 @@ static func remains_mesh(kind: String, variant: int) -> Mesh:
 	return mesh
 
 
+static var _inner_light: ImageTexture
+
+
+static func inner_light() -> ImageTexture:
+	if _inner_light != null:
+		return _inner_light
+	const SIZE := 128
+	var veins := FastNoiseLite.new()
+	veins.seed = 3011
+	veins.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	veins.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	veins.fractal_octaves = 3
+	veins.frequency = .016
+	veins.domain_warp_enabled = true
+	veins.domain_warp_amplitude = 22.0
+	veins.domain_warp_frequency = .014
+	var cloud := FastNoiseLite.new()
+	cloud.seed = 40
+	cloud.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	cloud.fractal_octaves = 2
+	cloud.frequency = .012
+	var a := veins.get_seamless_image(SIZE, SIZE)
+	var b := cloud.get_seamless_image(SIZE, SIZE)
+	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGB8)
+	for y in SIZE:
+		for x in SIZE:
+			var line := smoothstep(.62, .98, a.get_pixel(x, y).r)
+			var soft := b.get_pixel(x, y).r
+			var v := .42 + .32 * soft + .50 * line
+			img.set_pixel(x, y, Color(minf(v, 1.0), minf(v, 1.0), minf(v, 1.0)))
+	img.generate_mipmaps()
+	_inner_light = ImageTexture.create_from_image(img)
+	return _inner_light
+
+
 static func spawn_ambient_particles(parent: Node3D, kind: String, center: Vector3, extents: Vector3, amount: int = 140) -> GPUParticles3D:
 	var fx := _fx_settings()
 	var is_ember := kind == "ember"

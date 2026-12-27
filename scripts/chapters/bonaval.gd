@@ -124,11 +124,14 @@ static func _church(game, abbey: Node3D, room: Dictionary, m: Dictionary) -> voi
 	stone.albedo_color = Color("e3cba6")
 	var jade := game._material(Color("435538")) as Material
 	var leaves: Array[Transform3D] = []
-	var glass := [
-		game._material(Color("1a688e"), true),
-		game._material(Color("b34d2c"), true),
-		game._material(Color("d29435"), true)
-	]
+	var glass := []
+	for tint in ["2a86b4", "c2502c", "e0a23c"]:
+		var light := ShaderMaterial.new()
+		light.shader = preload("res://shaders/bonaval_glass.gdshader")
+		light.set_shader_parameter("cast", Color(tint))
+		light.set_shader_parameter("cast_mix", .85)
+		light.set_shader_parameter("strength", 1.7)
+		glass.append(light)
 	# Three chapels around the eastern end, with a wheel of coloured glass.
 	for z in [15.8, 23.5, 31.2]:
 		for i in 9:
@@ -211,7 +214,8 @@ static func _church(game, abbey: Node3D, room: Dictionary, m: Dictionary) -> voi
 		L.cylinder(
 			abbey, "font", FONT + Vector3.UP * (.18 + i * .34), [1.1, .56, .94][i], .35, stone, true, 12
 		)
-	L.cylinder(abbey, "remembered_water", FONT + Vector3.UP * 1.04, .83, .045, glass[0], false, 24)
+	var water := L.cylinder(abbey, "remembered_water", FONT + Vector3.UP * 1.04, 1.0, .01, L.Vessels._shader("res://shaders/font_water.gdshader"), false, 24)
+	water.scale = Vector3(.83, 1, .83)
 	game._light(FONT + Vector3.UP * 1.75, BLUE, 2.15, 5)
 	_sign(abbey, FONT + Vector3.UP * 1.65, -PI / 2, "FIRST HOUR   •   SOUTH STAIR", BLUE)
 

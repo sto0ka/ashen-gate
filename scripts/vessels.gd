@@ -110,3 +110,53 @@ static func dress_font(base: Node3D, mats: Dictionary) -> void:
 static func dress_cask(cask: Node3D, mats: Dictionary) -> void:
 	_look(cask, "cask_body", turned("cask", CASK, Vector2(1, 1.05), 14), _shader("res://shaders/cask_staves.gdshader"))
 	_look(cask, "cask_hoops", bands("cask_hoops", HOOPS, Vector2(1, 1.05), .06, .014, 14), mats.iron)
+
+
+static func gem(tint: Color, strength: float, grain: float) -> ShaderMaterial:
+	var key := "gem %s %.1f %.1f" % [tint.to_html(), strength, grain]
+	if not _made.has(key):
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://shaders/ward_crystal.gdshader")
+		mat.set_shader_parameter("tint", tint)
+		mat.set_shader_parameter("strength", strength)
+		mat.set_shader_parameter("grain", grain)
+		_made[key] = mat
+	return _made[key]
+
+
+## A splinter of somebody's voice, standing in the air with its chips round it.
+static func dress_echo(holder: Node3D, tint: Color) -> void:
+	if not _made.has("echo"):
+		var out := SurfaceTool.new()
+		out.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Bells._shard(out, Vector3(-.04, -.28, 0), Vector3(.06, .62, .02), .165)
+		Bells._shard(out, Vector3(.0, .26, 0), Vector3(-.09, -.56, -.01), .165)
+		for i in 5:
+			var way := Basis(Vector3.UP, TAU * i / 5.0 + .4) * Vector3.RIGHT
+			var up: float = [-.30, .22, -.05, .40, -.42][i]
+			var far: float = [.30, .33, .40, .27, .24][i]
+			var foot := way * far + Vector3.UP * up
+			Bells._shard(out, foot, foot + Vector3(way.z * .04, .17, -way.x * .04), .034)
+		_made.echo = out.commit()
+	var look := _look(holder, "echo_crystal", _made.echo, gem(tint, 1.5, 1.6), Vector3(0, 1.15, 0))
+	look.rotation.z = .12
+
+
+## A stone from the old kings, held in two crossed rings of brass.
+static func dress_relic(holder: Node3D, tint: Color, mats: Dictionary) -> void:
+	if not _made.has("relic"):
+		var out := SurfaceTool.new()
+		out.begin(Mesh.PRIMITIVE_TRIANGLES)
+		Bells._shard(out, Vector3(0, -.17, 0), Vector3(0, .30, 0), .22)
+		Bells._shard(out, Vector3(0, .17, 0), Vector3(0, -.30, 0), .22)
+		_made.relic = out.commit()
+		var ring := TorusMesh.new()
+		ring.inner_radius = .315
+		ring.outer_radius = .35
+		ring.rings = 28
+		ring.ring_segments = 6
+		_made.relic_ring = ring
+	_look(holder, "relic_stone", _made.relic, gem(tint, 1.8, 2.2))
+	for i in 3:
+		var ring := _look(holder, "relic_halo", _made.relic_ring, mats.brass)
+		ring.rotation = [Vector3(.2, 0, .12), Vector3(PI * .5, .5, 0), Vector3(PI * .5, .5 + PI * .5, 0)][i]
