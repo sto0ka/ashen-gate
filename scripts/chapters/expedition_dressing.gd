@@ -341,6 +341,8 @@ static func _camp(root: Node3D, kit: Dictionary) -> void:
 			for x: float in [-3.25, 3.25]:
 				f.rod("warm", at + Vector3(x, 0, z), at + Vector3(x, 3.1, z), .06, 6)
 			for x: float in [-1.6, .4, 2.6]:
+				if side < 0 and z > 0 and x == .4:
+					continue  # The pay counter takes the middle guy rope.
 				var top := at + Vector3(side * x, 2.95, z * 1.03)
 				var peg := at + Vector3(side * x, 0, z * 1.52)
 				f.rod("paint", top, peg, .014, 4, Color("8d7f63"))

@@ -175,7 +175,8 @@ static func get_nearest_noise(noise_events: Array, listener_pos: Vector3, hearin
 	var nearest: Dictionary = {}
 	var best_score := -INF
 	for noise: Dictionary in noise_events:
-		var reach := minf(hearing_range, noise.radius)
+		# A sound carried down a taut wire reaches the length of the line.
+		var reach: float = noise.radius if noise.get("conducted", false) else minf(hearing_range, noise.radius)
 		var pos: Vector3 = noise.pos
 		var distance := listener_pos.distance_to(pos)
 		if reach <= 0.0 or distance > reach or noise.ttl <= 0.0 or noise.strength <= 0.0:

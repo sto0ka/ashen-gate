@@ -2,6 +2,7 @@ extends RefCounted
 const Mile = preload("res://scripts/chapters/briar_road.gd")
 const Road = preload("res://scripts/chapters/expedition_road.gd")
 const Basin = preload("res://scripts/chapters/expedition_basin.gd")
+const Shift = preload("res://scripts/chapters/expedition_shift.gd")
 const Palm = preload("res://scripts/chapters/expedition_palm.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
@@ -24,6 +25,7 @@ const SECRET := Vector3(-23,0,17)
 static func default_state() -> Dictionary:
 	return {"survey":false,"decoded":false,"notes":0,"alarm":false,"rescued":false,
 		"expedition_done":false,"signal_choice":"","campfire":false,"cycle":0.0,
+		"shift_crew":"","boot_x":18.0,"boot_to":18.0,
 		"palm_line":0.0,"palm_route":"","ilse_heard":false,"ilse_knocked":false}
 
 
@@ -101,6 +103,7 @@ static func build(game,st: Dictionary):
 	if st.notes==3:
 		rt.gates_rising = true
 		rt.gates_stopped = true
+	Shift.build(game,st,rt,HORNS[1])
 	Palm.build(game,root,st)
 	IlseRoots.build(game,root,st)
 
@@ -170,6 +173,7 @@ static func step(game,st: Dictionary,delta: float):
 	if bool(rt.gates_rising) and not bool(rt.gates_stopped) and gate.position.y>=14.9:
 		rt.gates_stopped = true
 		game._sound_at("iron_release",Vector3(0,15.,-24.),.75)
+	Shift.step(game,st,rt,delta)
 	Palm.step(game,st,delta)
 	IlseRoots.step(game,st,delta)
 
@@ -192,6 +196,9 @@ static func interact(game,use := false) -> String:
 	var st: Dictionary = game._state()
 	var rt: Dictionary = game.level_root.get_meta("expedition")
 	var p: Vector3 = game.player.position
+	var shift := Shift.interact(game,st,rt,use)
+	if shift!="":
+		return shift
 	if p.distance_to(LOG)<2.3:
 		if use:
 			st.survey = true
@@ -230,17 +237,23 @@ static func interact(game,use := false) -> String:
 				st.notes += 1
 				game._sound_at("bell",HORNS[i],.65+i*.2)
 				if st.notes==3:
+					Shift.finish(st,rt)
 					rt.gates_rising = true
 					game._sound_at("gate_grind",Vector3(0,5.,-24.),.9)
 					game._story_event("first_column","THE FOURTH INTERVAL","A fourth voice comes through the stone. It takes a breath before each note. A woman on the other side has been answering us all this time.","THE LISTENING WALL OPENS")
 					_save(game,"wall_open","The Listening Wall")
 			else:
-				st.notes = 1 if i==ORDER[0] else 0
+				var held: bool = st.shift_crew=="clerks" and st.notes>0
+				if not held:
+					st.notes = 0
 				if not st.alarm:
 					st.alarm = true
 					_reinforce(game)
 				game._sound_at("bell",HORNS[i],.5)
-				game._refuse("DISCORD  •  NOW ANSWER "+NAMES[ORDER[st.notes]] if st.decoded else "DISCORD  •  TRY THE WEST LENS",3.)
+				if held:
+					game._refuse("DISCORD  •  THE CLERKS HOLD RAIN  •  THE HUNTERS HEARD",3.)
+				else:
+					game._refuse("DISCORD  •  NOW ANSWER "+NAMES[ORDER[st.notes]] if st.decoded else "DISCORD  •  TRY THE WEST LENS",3.)
 			game._objective()
 		return "[ E ] SOUND "+NAMES[i]
 	var root_hint := IlseRoots.interact(game,use)
