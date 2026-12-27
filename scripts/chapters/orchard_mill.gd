@@ -23,6 +23,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 const Resonator = preload("res://scripts/chapters/orchard_resonator.gd")
+const Hesk = preload("res://scripts/hesk_vigil.gd")
 
 const META_KEY := "orchard_mill"
 
@@ -788,7 +789,9 @@ static func _build_silo_and_payoff(
 	mill["loom_sign"] = loom_sign
 
 	# Name-Vessel Racks storing harvested voices along the East Voice-Silo walls!
-	var vessel_names := PackedStringArray(["ILSE", "PIP", "TORIN", "BRAN", "MERA", "KEST"])
+	# Pip has a label only if the player put her on the record.
+	var small := "PIP" if game.story_flags.has(Hesk.PUBLIC) else "WILM"
+	var vessel_names := PackedStringArray(["ILSE", small, "TORIN", "BRAN", "MERA", "KEST"])
 	L.add_name_vessel_rack(root, Vector3(60.8, 0.0, -12.6), -PI * 0.5, 4, 8, m.iron, m.mana if done else m.ember, vessel_names)
 	L.add_name_vessel_rack(root, Vector3(60.8, 0.0, -8.5), -PI * 0.5, 4, 6, m.iron, m.mana if done else m.ember, vessel_names)
 	L.add_name_vessel_rack(root, Vector3(60.8, 0.0, 8.5), -PI * 0.5, 4, 6, m.iron, m.mana if done else m.ember, vessel_names)

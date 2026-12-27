@@ -880,7 +880,7 @@ static func _build_shell(root: Node3D, rt: Dictionary) -> void:
 		L.box(root, "verdict_notice_frame", Vector3(nx, 2.2, Z_MAX - 0.42), Vector3(1.56, 1.96, 0.02), m.dark_wood, false)
 		_label(root, Vector3(nx, 2.4, Z_MAX - 0.46), PI, "CURFEW\nAT THE BELL", SOOT, 30)
 		_label(root, Vector3(nx, 1.75, Z_MAX - 0.46), PI, "SWEEP AT THE\nSECOND RING", Color("7a2020"), 22)
-	rt.wanted = _label(root, Vector3(-10.5, 2.3, Z_MAX - 0.46), PI, "WANTED\nBY THE WATCH\nTHE NOTCHER", Color("e6d0b0"), 30)
+	rt.wanted = _label(root, Vector3(-11.4, 2.3, Z_MAX - 0.46), PI, "WANTED\nBY THE WATCH\nTHE NOTCHER", Color("e6d0b0"), 30)
 
 	# Pilasters and the vault: black stone piers with lamp brackets, iron trusses overhead.
 	var z := Z_MAX - 3.5

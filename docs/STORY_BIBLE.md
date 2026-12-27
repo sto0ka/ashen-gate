@@ -242,7 +242,7 @@ These carry plot. Do not reuse the patterns for anything else.
 
 ✗ *Bow before me, or be destroyed.*
 
-**After Chapter V he only speaks when Caelen falls.** From VI to XVII he may say one line over the death screen (`king_voice`, in `scripts/depth/`). What he says depends on the Great Lock.
+**After Chapter V he speaks when Caelen falls, and at a lock if one lets him.** From VI to XVII he may say one line over the death screen (`king_voice`, in `scripts/depth/`). What he says depends on the Great Lock.
 
 - *Mark kept.* The lock knows its maker, so he knows who this is and he is glad. "You needn't hurry. I have kept your place. It is exactly your size." (`king_voice`)
 - *Mark filed off.* He can tell somebody is there and not who. He is polite to a stranger. "Who is that? ...Is it the baker? You needn't get up. Only tell me your name." (`king_voice`)
@@ -406,9 +406,9 @@ Do not build on these until they are decided.
 
 **8.1 Threads that stop**
 
-- The King now speaks after V, but only when Caelen falls. He still takes no part in the later story.
+- The King speaks after V, but he still does little in the later story.
 - If Ilse rooted herself, she goes quiet after the middle chapters.
-- Tomas Hesk is still missing. Mara asks for him in X and nobody has answered.
+- Tomas Hesk is still missing. Mara asks for him in X. What a player can find out there is kept out of this file.
 
 **8.2 How Mara Hesk got out of the iron.** A player can now follow her: the vessel in III, the woman at the wicket in X, the well in Merrow in XI, the train in XIII, the dock in XV. How she left the iron is still a mystery on purpose. Decide the answer before anyone in the story starts asking.
 

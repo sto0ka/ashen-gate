@@ -301,6 +301,9 @@ static func caller(game) -> Dictionary:
 		return {"id": "nell", "name": "NELL — RELAY NIGHT SHIFT"}
 	if str(relay.get("line_lost", "")) != "sorters":
 		return {"id": "marrit", "name": "MARRIT — RELAY NIGHT SHIFT"}
+	# Tam may have left with the City post after the game at the Outfall.
+	if str(relay.get("relay_game", "")) == "played":
+		return {"id": "lisk", "name": "LISK — RELAY NIGHT SHIFT"}
 	return {"id": "tam", "name": "TAM — RELAY NIGHT SHIFT"}
 
 

@@ -814,6 +814,8 @@ static func _shift_speaker(game) -> String:
 			return "NELL, RELAY TRUNK"
 		"tam":
 			return "TAM, RELAY TRUNK"
+		"lisk":
+			return "LISK, RELAY TRUNK"
 		_:
 			return "MARRIT, RELAY TRUNK"
 

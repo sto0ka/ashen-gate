@@ -8,7 +8,8 @@ const PARTS = {
 	"vista": preload("res://scripts/chapters/relay_vista.gd"),
 	"shift": preload("res://scripts/chapters/relay_shift.gd"),
 	"exchange": preload("res://scripts/chapters/relay_exchange.gd"),
-	"line": preload("res://scripts/chapters/relay_line.gd")
+	"line": preload("res://scripts/chapters/relay_line.gd"),
+	"game": preload("res://scripts/chapters/relay_game.gd")
 }
 const SURFACE := Vector3(4.65, 0, 80)
 const RETURN := Vector3(0, 0, 82.5)
@@ -23,7 +24,7 @@ const GATES := [
 
 
 static func default_state() -> Dictionary:
-	return {
+	var state := {
 		"mail": 0.0,
 		"mail_dir": 0,
 		"relief": 0.0,
@@ -36,6 +37,8 @@ static func default_state() -> Dictionary:
 		"nell_saved": false,
 		"relay_home": false
 	}
+	state.merge(PARTS.game.default_state())
+	return state
 
 
 static func build(game, st: Dictionary):
@@ -213,7 +216,7 @@ static func interact(game, use := false) -> String:
 	prompt = Station.interact(game, st, r, use)
 	if prompt != "":
 		return prompt
-	for key in ["shift", "exchange", "line"]:
+	for key in ["shift", "exchange", "line", "game"]:
 		if key == "exchange" and not st.shift_done:
 			continue
 		if key == "line" and not st.exchange_done:

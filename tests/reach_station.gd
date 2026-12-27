@@ -309,6 +309,9 @@ func _run() -> void:
 	_use(Station.REED_USE)
 	_call_through(st)
 	_check(_speakers().has("TAM — RELAY NIGHT SHIFT") and not _speakers().has("MARRIT — RELAY NIGHT SHIFT"), "caller should be Tam when the sorters were left")
+	Station._relay(game)["relay_game"] = "played"
+	_check(str(Station.caller(game).id) == "lisk", "Tam left with the post, so Lisk has the night shift")
+	Station._relay(game).erase("relay_game")
 	_check(_all_text().contains("archive went up the main"), "burned archive not echoed in the call")
 	_check(_all_text().contains("sealed a well"), "lost well not echoed in the call")
 	_check(not _speakers().has("CAELEN") and _speakers().has("ILSE"), "mute Caelen should not speak; Ilse speaks for him")

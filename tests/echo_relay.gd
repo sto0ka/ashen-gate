@@ -34,8 +34,13 @@ func check(ok: bool, msg: String) -> void:
 		printerr("FAIL: ", msg)
 
 
+var played := false
+
+
 func _set_line(value: String) -> void:
 	game.level_states["ch7_relay"] = {"line_choice": value}
+	if played:
+		game.level_states["ch7_relay"]["relay_game"] = "played"
 
 
 func _mount(chapter: String, value: String) -> void:
@@ -207,6 +212,19 @@ func _run() -> void:
 	check(Echoes.interact(game, false) == "THE MUSTER  •  READ", "muster read prompt")
 	var mrt: Dictionary = game.level_root.get_meta("relay_muster")
 	check((mrt.hint as Label3D).visible, "muster hint not revealed")
+
+	# Runners who left with the City post in VII send a letter instead of standing here.
+	for value: String in ["left_clerks", "all_nell", "all_archive", "left_sorters", "left_runners"]:
+		played = true
+		await _mount("ch16_expedition", value)
+		var names := {}
+		for part: Node in game.level_root.get_children():
+			names[str(part.name)] = true
+		check(names.has("muster_letter") == (value != "left_runners"), "letter for %s" % value)
+		check(not names.has("muster_staff"), "the runners cannot be in the camp too, %s" % value)
+		var page: String = Muster._journal(value, true)
+		check(page.contains("Statue") == (value in ["left_clerks", "all_nell"]), "their one word, %s" % value)
+	played = false
 
 	# Text limits on the journal bodies and prompts written above.
 	for entry: Variant in game.journal_entries:

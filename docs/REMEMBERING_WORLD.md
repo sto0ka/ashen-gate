@@ -11,6 +11,7 @@ Later chapters answer earlier choices. Every scene here is optional and never se
 | Who stayed below the Relay, VII | The rack at the rear of the sleeper in XIII, then the west side of the camp in XVI |
 | Loras's name and Merrow's sea, XI | A bell on the east side of the camp in XVI |
 | Your mark on the Great Lock, IV | The King’s line when you fall, VI to XVII |
+| Small jobs, games and favours, VII and IX | Somewhere in XV. Look for something you've seen before. |
 | The menders' line, I to III | Red cords in V and XI, then a shelter by the road in XVII |
 
 ## Playtest route

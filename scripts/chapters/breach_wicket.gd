@@ -261,6 +261,16 @@ static func _meet_mother(game) -> void:
 	game.narrative.say("THE WOMAN WITH THE LANTERN",
 		"Has a Tomas come through? He had hold of this hand." if named else "Has my husband come through? He had hold of this hand.",
 		4.4, MOTHER_COL)
+	if Remembrance.fact(game, "hand") == "spared":
+		if Remembrance.mute(game):
+			game.narrative.say("ILSE", "One man stopped for us. See how Caelen's holding his left hand? Just like that.", 5.0, Color("e6d5ff"))
+		else:
+			game.narrative.say("CAELEN", "One man stopped when I lowered my blade. He held his left hand like this.", 4.8, Color("c8dcff"))
+		game.narrative.say("THE WOMAN WITH THE LANTERN", "He always left room for my thumb.", 3.4, MOTHER_COL)
+		game._story_event(MOTHER_FLAG, "THE HAND SHE KEPT CLOSED",
+			"She asked after %s. She opened her right hand. A little crescent in the palm, too clean for a scar. I had seen that curve before, on the edge of something. I showed her how the man held his left hand. She fitted her thumb into mine." % ("a Tomas" if named else "her husband"),
+			"THE HAND SHE KEPT CLOSED  •  JOURNAL")
+		return
 	if Remembrance.mute(game):
 		game.narrative.say("ILSE", "He's shaking his head. He keeps looking at your palm.", 3.8, Color("e6d5ff"))
 	else:

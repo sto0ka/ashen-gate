@@ -3555,6 +3555,8 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 		var enemy_id: String = enemy.get_meta("id")
 		if not _state().dead.has(enemy_id):
 			_state().dead.append(enemy_id)
+			if chapter_id == "ch10_breach" and enemy_id == Breach.Hand.ID:
+				_state().hand_choice = "fell"
 		enemy.collision_layer = 0
 		enemy.collision_mask = 0
 		enemies.erase(enemy)

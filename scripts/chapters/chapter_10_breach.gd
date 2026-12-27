@@ -9,6 +9,7 @@ const L = preload("res://scripts/level_builder.gd")
 
 const ARRIVAL := Vector3(0.0, 0.1, 46.0)
 const Cathedral = preload("res://scripts/chapters/chapter_11_cathedral.gd")
+const Hand = preload("res://scripts/chapters/breach_hand.gd")
 const Wicket = preload("res://scripts/chapters/breach_wicket.gd")
 const RETURN_EXIT := Vector3(0.0, 0.0, 52.0)
 
@@ -51,6 +52,9 @@ static func default_state() -> Dictionary:
 		"drop_kills": 0,
 		"crush_kills": 0,
 		"ash_kills": 0,
+		"hand_choice": "",
+		"hand_here": false,
+		"hand_x": 0.0, "hand_y": 0.0, "hand_z": 0.0,
 		"wicket_choice": "",
 	}
 
@@ -556,7 +560,9 @@ static func _spawn_crowd(game, st: Dictionary) -> void:
 		Vector3(-6.0, 0.0, -10.0), Vector3(6.0, 0.0, -10.0),
 	]
 	for i in CROWD_IDS.size():
-		if not st.dead.has(CROWD_IDS[i]):
+		if CROWD_IDS[i] == Hand.ID:
+			Hand.build(game, st, spots[i])
+		elif not st.dead.has(CROWD_IDS[i]):
 			game._enemy(spots[i], false, CROWD_IDS[i], false, "shrieker")
 
 
@@ -589,6 +595,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	_detect_drop_kills(game, st)
 	_detect_vent_kills(game, st)
 	_detect_player_hazards(game)
+	Hand.step(game, st, delta, GATE_CRUSH_ZONE)
 	_update_portcullis(game, st, delta)
 	_update_foundry_purge(game, st, delta)
 	_update_capstone(game, st, delta)

@@ -1026,7 +1026,7 @@ static func _pin(game, st: Dictionary, room: Dictionary, i: int) -> String:
 		_missed(game, room)
 		game._sound_at("choir_whisper", knot_pos(i), 1.2)
 		if KNOT_NAMES[i] == "HESK":
-			game.narrative.say("ILSE", "That's the Hesks, Caelen. That's Pip. Leave them be.", 3.4, ILSE_COL)
+			game.narrative.say("ILSE", "That's the Hesks, Caelen. That's Pip. Leave them be." if Hesk.result(game) == Hesk.PUBLIC else "That's the Hesks, Caelen. All four of them. Leave them be.", 3.4, ILSE_COL)
 		return "THAT IS %s'S VOICE, NOT YOURS  •  SOMETHING CLIMBS OUT OF THE WATER" % KNOT_NAMES[i]
 	var hushed := int(_sv(st, "heart_knots", 0))
 	st["heart_knots"] = hushed + 1

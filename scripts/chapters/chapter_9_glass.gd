@@ -6,10 +6,12 @@ const Windows = preload("res://scripts/chapters/glass_windows.gd")
 const Checkpoint = preload("res://scripts/chapters/glass_checkpoint.gd")
 const Dressing = preload("res://scripts/chapters/glass_dressing.gd")
 const PARTS = {
+	"count": preload("res://scripts/chapters/glass_count.gd"),
 	"clinic": preload("res://scripts/chapters/glass_clinic.gd"),
 	"rail": preload("res://scripts/chapters/glass_rail.gd"),
 	"vista": preload("res://scripts/chapters/glass_vista.gd"),
 	"crown": preload("res://scripts/chapters/glass_crown.gd"),
+	"keyhole": preload("res://scripts/chapters/glass_keyhole.gd"),
 }
 const EXIT := Vector3(0, 0, 46)
 const CACHE := Vector3(0, 4, 9)
@@ -25,8 +27,9 @@ static func default_state() -> Dictionary:
 	return {
 		"clinic_done": false, "rail_done": false, "crown_done": false,
 		"blackout": 0.0, "recharge": 0.0,
+		"keyhole": "",
 		"papers_route": "", "papers_suspect": false, "papers_parcel": false,
-	}
+	}.merged(PARTS.count.default_state())
 
 
 static func build(game, st: Dictionary):
@@ -242,7 +245,7 @@ static func interact(game, use := false) -> String:
 			)
 			game.level_root.get_meta("parish").box.hide()
 		return "[ E ] OPEN THE UNPOWERED TOLL BOX"
-	for key in ["clinic", "rail", "crown"]:
+	for key in ["clinic", "rail", "crown", "keyhole"]:
 		var answer: String = PARTS[key].interact(game, use)
 		if not answer.is_empty():
 			if use:
@@ -251,7 +254,7 @@ static func interact(game, use := false) -> String:
 	var papers: String = Checkpoint.interact(game, use)
 	if not papers.is_empty():
 		return papers
-	return ""
+	return PARTS.count.interact(game, use)
 
 
 static func guide(game, st: Dictionary) -> Dictionary:

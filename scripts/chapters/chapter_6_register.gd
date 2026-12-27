@@ -149,6 +149,8 @@ static func interact(game, use := false) -> String:
 	if line.get("relay_home", false) and p.distance_to(Vector3(-2.8, 12, 43)) < 2.3:
 		if use and not "night_roll" in game.story_flags:
 			var note := "Nell has ruled a fourth column in Sera's book. Beside each name she writes who will be waiting when they come off shift."
+			if not line.get("nell_saved", false):
+				note = "Somebody has ruled a fourth column in Sera's book, the way Nell ruled hers. Beside each name it says who will be waiting when they come off shift."
 			if line.get("line_archive_burned", false):
 				note = "The archive is fine grey ash. Sera is taking names again, this time from the people standing in front of her. The first hand on the page is not hers."
 			elif not str(line.get("line_lost", "")).is_empty():

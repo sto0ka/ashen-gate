@@ -55,6 +55,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 ## What's new
 
 - **The King is still listening.** From Chapter VI on, he may have something to say when you fall. What he says depends on what you did to the Great Lock in Chapter IV.
+- **Small things come back.** Play a game, take on a kind little job, or let somebody open a door for you. Some of it won’t matter until several chapters later.
 - **Every chapter looks different.** New stone, light, sky and weapons, and eighty townspeople redrawn as painted characters. A [Low preset](#graphics) keeps it playable on integrated graphics.
 - **There’s something new to find in every chapter.** Get a copied seal past two different guards, watch a knight through a hole in a hedge, or cut a small mistake in one chapter and find it again two chapters later. You can walk past almost all of it. [Playtest notes for the later chapters (spoilers)](docs/LATE_CHAPTERS_PLAYTEST.md).
 - **Chapter XVIII follows the west wind.** The knight’s sword was made for two hands. Sail to [the island where it broke](#the-isle-of-two-blades), recover both halves and learn who stayed behind.

@@ -3,6 +3,7 @@ extends RefCounted
 ## Chapter XVI echo: the Relay crews' muster on the west edge of the black
 ## camp. A tally board and the tools of the crews that came up. Whoever got
 ## out has chalked one true thing about the basin onto the ground ahead.
+## Runners who left with the City post in VII are not here. They sent a letter.
 
 const L = preload("res://scripts/level_builder.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
@@ -41,7 +42,10 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	for i in 3:
 		var g: String = GROUPS[i]
 		_build_row(root, m, g, i, line, left)
-		_build_tool(root, m, g, line, left)
+		if g == "runners" and line != "" and left != g and _posted(game):
+			_build_letter(root)
+		else:
+			_build_tool(root, m, g, line, left)
 	rt.hint = _hint_label(root, MUSTER + Vector3(0, 0.06, 0.8), line)
 	rt.hint.visible = Remembrance.claimed(game, CLAIM_ID)
 
@@ -74,6 +78,21 @@ static func _build_tool(root: Node3D, m: Dictionary, g: String, line: String, le
 		"clerks":
 			L.cylinder(root, "muster_stamp_base", at + Vector3(0, 0.08, 0), 0.16, 0.16, m.dark, false, 10)
 			L.cylinder(root, "muster_stamp", at + Vector3(0, 0.4, 0), 0.08, 0.5, m.brass, false, 10)
+
+
+## The children played in VII and went to the City with the lamplighter.
+static func _posted(game) -> bool:
+	return Remembrance.fact(game, "relay_game") == "played"
+
+
+## Pinned under the tally: one sheet, one word.
+static func _build_letter(root: Node3D) -> void:
+	var at := MUSTER + Vector3(0.62, 0.72, 0.07)
+	var sheet: Node3D = L.box(root, "muster_letter", at, Vector3(0.52, 0.4, 0.015), _solid(CHALK), false)
+	sheet.rotation.z = 0.07
+	var word := _label(sheet, Vector3(0, 0, 0.012), "STATUE", Color("5a2a22"), 24)
+	word.outline_size = 0
+	word.pixel_size = 0.0042
 
 
 static func _hint_label(root: Node3D, pos: Vector3, line: String) -> Label3D:
@@ -158,21 +177,25 @@ static func _read(game, line: String) -> void:
 		return
 	var hint := _hint_text(line)
 	game._message(hint, 4.0)
-	game._story_event("echo_muster_" + line.trim_prefix("left_"), "THE RELAY MUSTER", _journal(line), hint)
+	game._story_event("echo_muster_" + line.trim_prefix("left_"), "THE RELAY MUSTER", _journal(line, _posted(game)), hint)
 	var rt := _rt(game)
 	if not rt.is_empty() and is_instance_valid(rt.hint):
 		rt.hint.visible = true
 
 
-static func _journal(line: String) -> String:
+static func _journal(line: String, posted := false) -> String:
 	match line:
 		"left_sorters":
 			return "The relay crews came up and chalked the way ahead. The clerks wrote the queue, the way they always wrote it. The horns answer in this order: rain, then root, then sun."
 		"left_runners":
 			return "The crews chalked the basin for whoever came after. The sorters set the note in order. What falls from the sky feeds what sleeps underfoot. Rain feeds the root before sunrise."
 		"left_clerks":
+			if posted:
+				return "The sorters chalked the way ahead. The runners sent theirs up with the City post, one word in three hands: Statue. When the ring of glass reaches you, stand still. The basin repeats your footsteps."
 			return "The crews chalked the way ahead. The runners learned it the hard way. When the ring of glass reaches you, stand still. The basin repeats your footsteps."
 		"all_nell":
+			if posted:
+				return "All twelve came up. The ones who came this far chalked the ground ahead. The horns answer rain, then root, then sun. The runners sent theirs with the City post, one word in three hands: Statue. When the ring of glass reaches you, stand still."
 			return "All twelve came up and chalked the ground ahead. The horns answer rain, then root, then sun. And when the ring of glass reaches you, stand still."
 		"all_archive":
 			return "Everyone came up, but the archive is ash. What they chalked is what they still remember: the horns answer rain, then root, then sun. The rest they lost with the paper."
