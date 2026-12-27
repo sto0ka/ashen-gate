@@ -2,6 +2,7 @@ extends RefCounted
 
 ## A physical copy of the Watch routing table beneath the Foundry Rim.
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const DIE := Vector3(-27.5, 0.56, 24)
 const LOT := Vector3(-22, 0.56, 24)
 const RECALL := Vector3(-30.8, 0, 21.5)
@@ -48,7 +49,9 @@ static func build(game, root: Node3D, vista: Node3D) -> void:
 	block.set_meta("interact_hint", "WATCH DIE  •  [G] GRASP / RELEASE")
 	var lever := L.lever(root, "dispatch_recall", RECALL, m.iron, m.brass)
 	lever.rotation.y = PI * .5
-	_label(root, RECALL + Vector3.UP * 1.95, PI * .5, "RECALL DIE", GOLD)
+	var recall := _label(lever, Vector3(0, .81, .41), 0, "RECALL DIE", GOLD)
+	recall.pixel_size = .0025
+	Signs.board(recall, 0, m, {"mat": m.iron})
 	for pad: Vector3 in [DIE, LOT]:
 		var home := pad == DIE
 		L.box(root, "parcel", Vector3(pad.x, .016, pad.z), Vector3(2.6, .03, 2.6), m.iron, false)
@@ -73,7 +76,7 @@ static func build(game, root: Node3D, vista: Node3D) -> void:
 		L.box(windows, "window", Vector3(x, 1.8, 32.76), Vector3(.45, .6, .05), m.ember, false)
 		L.box(root, "mullion", Vector3(x, 1.8, 32.7), Vector3(.055, .63, .06), m.iron, false)
 		L.box(root, "transom", Vector3(x, 1.85, 32.7), Vector3(.49, .055, .06), m.iron, false)
-	_label(root, Vector3(-25.5, 3.98, 33.25), PI, "TANNER’S ROW", GOLD)
+	Signs.board(_label(root, Vector3(-25.5, 4.55, 33.44), PI, "TANNER’S ROW", GOLD), PI, m)
 	var gate := L.box(root, "dispatch_gate", Vector3(-7, 1.7, 27), Vector3(.36, 3.4, 4), m.iron) as StaticBody3D
 	gate.rotation.y = PI * .5
 	for dz in [-1.5, -.75, 0, .75, 1.5]:
@@ -255,7 +258,8 @@ static func _build_row(root: Node3D, m: Dictionary) -> Dictionary:
 		var tag := _label(board, Vector3(x, 1.35, 32.58), PI, "", GOLD)
 		tag.pixel_size = .0038
 		tags.append(tag)
-	var sign := _label(board, Vector3(-25.41, 3.55, 32.62), PI, "", BLUE)
+	var sign := _label(board, Vector3(-25.41, 3.6, 32.55), PI, "", BLUE)
+	Signs.board(sign, PI, m, {"chain": 1.6, "room": "LOWER EVERY BOLT TO THE CHALK    •    5 / 5"})
 	var controls := Node3D.new()
 	board.add_child(controls)
 	L.cylinder(controls, "reset_wheel", Vector3(-20.57, .94, 32.62), .22, .15, m.copper).rotation.x = PI * .5

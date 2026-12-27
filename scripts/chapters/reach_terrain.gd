@@ -1,6 +1,7 @@
 extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
 
 
 static func glow(tint: Color, energy: float) -> StandardMaterial3D:
@@ -73,7 +74,7 @@ static func build(game, root: Node3D, r: Dictionary):
 		game._light(p + Vector3.UP * 2.6, Color("ffab55"), 6, 9)
 	L.archway(root, "tow_path", Vector3(0, 0, 52.6), 5, 4, 1.5, m.basalt, m.brass)
 	L.box(root, "grille", Vector3(0, 2, 53.3), Vector3(5, 4, .3), m.iron)
-	Sign.sign(root, Vector3(0, 3.35, 51.85), "↓   THE LONG RELAY")
+	Signs.board(Sign.sign(root, Vector3(0, 4.45, 51.54), "↓   THE LONG RELAY"), PI, m)
 	L.cylinder(root, "brazier", Vector3(-3, .28, 40), .67, .56, m.iron, true, 12)
 	for i in 13:
 		var a := i * 2.4
@@ -91,7 +92,7 @@ static func build(game, root: Node3D, r: Dictionary):
 	for x: float in [-3.85, -2.15]:
 		L.cylinder(root, "log_foot", Vector3(x, .4, 41.8), .17, .8, m.timber, false, 8)
 	L.box(root, "book", Vector3(-3, .96, 41.8), Vector3(.62, .08, .43), m.brass, false)
-	Sign.sign(root, Vector3(-3, 1.68, 41.8), "THE WATCH FIRE")
+	Signs.board(Sign.sign(root, Vector3(-3, 1.65, 42.22), "THE WATCH FIRE"), PI, m, {"both": true, "post": 1.65})
 	game._pickup(Vector3(2, .65, 42), "flask", "reach_first")
 	game._pickup(Vector3(4, .65, 4), "mana", "reach_crossing")
 	_growth(root, rng, m)

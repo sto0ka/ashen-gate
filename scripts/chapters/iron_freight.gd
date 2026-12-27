@@ -28,6 +28,7 @@ extends RefCounted
 
 const Trim = preload("res://scripts/chapters/cathedral_crossing.gd")
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 
 const META_KEY := &"iron_freight"
 
@@ -312,8 +313,8 @@ static func _build_shell(holder: Node3D, m: Dictionary) -> void:
 	L.box(holder, "end_south_west", Vector3(-4.25, 2.6, sz), Vector3(3.5, 5.2, WALL_T), m.steel, true)
 	L.box(holder, "end_south_east", Vector3(4.25, 2.6, sz), Vector3(3.5, 5.2, WALL_T), m.steel, true)
 
-	_sign(holder, Vector3(0.0, 4.3, nz - 0.45), "FREIGHT · BOILER", STEAM_CYAN)
-	_sign(holder, Vector3(0.0, 4.3, sz + 0.45), "FREIGHT · BOILER", STEAM_CYAN)
+	Signs.board(_sign(holder, Vector3(0.0, 4.0, Z_MAX + 0.07), "FREIGHT · BOILER", STEAM_CYAN), 0.0, m, {"mat": m.iron})
+	Signs.board(_sign(holder, Vector3(0.0, 4.0, Z_MIN - 0.07), "FREIGHT · BOILER", STEAM_CYAN), PI, m, {"mat": m.iron})
 	_light(holder, Vector3(cx, 4.6, cz), Color("9ac8d8"), 1.2, 16.0)
 
 
@@ -383,8 +384,10 @@ static func _build_valves(holder: Node3D, m: Dictionary, rt: Dictionary) -> void
 		pointer.position.z = -.17
 		wheel.set_meta("pointer", dial)
 		rt.valve_wheels.append(wheel)
-		_sign(holder, VALVE_POS[i] + Vector3(0.0, 0.62, 0.64), "COCK " + VALVE_NAMES[i], AMBER)
-	_sign(holder, VALVE_POS[1] + Vector3(0.0, 1.5, 0.0), "STEAM COCKS", STEAM_CYAN)
+		var cock_lbl := _sign(holder, Vector3(VALVE_POS[i].x, VALVE_POS[i].y + 0.92, -11.75), "COCK " + VALVE_NAMES[i], AMBER)
+		cock_lbl.pixel_size = 0.0038
+		Signs.board(cock_lbl, 0.0, m, {"mat": m.iron, "post": VALVE_POS[i].y + 0.92 - 2.75})
+	Signs.board(_sign(holder, VALVE_POS[1] + Vector3(0.0, 1.5, 0.0), "STEAM COCKS", STEAM_CYAN), 0.0, m, {"mat": m.iron, "chain": 0.75})
 
 
 static func _build_coal(game, holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
@@ -392,7 +395,6 @@ static func _build_coal(game, holder: Node3D, m: Dictionary, rt: Dictionary) -> 
 		var blk: RigidBody3D = L.add_pushable_block(game, COAL_START[i], COAL_IDS[i], Vector3(1.1, 1.0, 1.1), m.coal)
 		blk.set_meta("interact_hint", "COAL — PUSH INTO THE FIREBOX GRATE")
 		rt["coal_%d" % i] = blk
-	_sign(holder, COAL_START[0] + Vector3(0.0, 1.4, 0.8), "COAL", Color("9a9aa0"))
 
 
 static func _build_catwalk(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
@@ -420,7 +422,9 @@ static func _build_catwalk(holder: Node3D, m: Dictionary, rt: Dictionary) -> voi
 	var needle := L.box(gauge, "gauge_needle", Vector3(0.0, 0.12, 0.0), Vector3(0.04, 0.03, 0.78), m.ember, false)
 	needle.rotation.y = 0.3
 	rt.gauge_needle = needle
-	_sign(holder, Vector3(0.0, CATWALK_Y + 1.5, -24.4), "PRESSURE", STEAM_CYAN)
+	var pres_lbl := _sign(holder, Vector3(0.0, CATWALK_Y + 1.62, -24.86), "PRESSURE", STEAM_CYAN)
+	pres_lbl.pixel_size = 0.0042
+	Signs.board(pres_lbl, 0.0, m, {"mat": m.iron, "post": 0.82})
 
 
 # =============================================================================

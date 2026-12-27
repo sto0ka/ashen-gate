@@ -1,6 +1,7 @@
 extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Dressing = preload("res://scripts/chapters/monastery_dressing.gd")
 const AMBER = Color("ffc47b")
 const BLUE = Color("8bdeff")
@@ -62,7 +63,7 @@ static func gateway(game, root: Node3D, from_tower: bool) -> void:
 			false
 		)
 	game._light(p + Vector3(0, 2, -.7), BLUE, 3, 6)
-	_label(root, p + Vector3(0, 4.55, -.8), label)
+	Signs.board(_label(root, p + Vector3(0, 4.55, -.715), label), PI, game.mats)
 	var zone := L.add_transition_zone(
 		root, Transform3D(Basis(), p + Vector3.UP * 1.4), Vector3(2.9, 2.8, 1.3), id
 	)
@@ -80,16 +81,16 @@ static func gateway(game, root: Node3D, from_tower: bool) -> void:
 	)
 
 
-static func _label(root: Node3D, pos: Vector3, words: String) -> void:
+static func _label(root: Node3D, pos: Vector3, words: String) -> Label3D:
 	var sign := Label3D.new()
 	sign.position = pos
-	sign.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	sign.text = words
 	sign.font_size = 46
 	sign.pixel_size = .005
 	sign.modulate = AMBER
 	sign.outline_size = 9
 	root.add_child(sign)
+	return sign
 
 
 static func build(game, st: Dictionary) -> void:
@@ -202,13 +203,15 @@ static func build(game, st: Dictionary) -> void:
 				root, "table_leg", Vector3(-1 + side, .4, -22.2 + end * .5), Vector3(.13, .8, .13), m.timber
 			)
 			L.cylinder(root, "bowl", Vector3(-1 + side * .65, .96, -22.2 + end * .36), .20, .13, m.brass)
-	_label(root, Vector3(-12, 3.7, -8.6), "CLOISTER   •   CHAPTER HOUSE")
-	_label(root, Vector3(0, 3.5, -9), "SACRISTY   ›")
-	_label(root, Vector3(-4.7, 3.6, -20.2), "THE FOURTH PLACE")
+	Signs.board(_label(root, Vector3(-12, 3.7, -12.35), "CLOISTER   •   CHAPTER HOUSE"), 0, m)
+	Signs.board(_label(root, Vector3(0, 3.7, -12.815), "SACRISTY   ›"), 0, m)
+	Signs.board(_label(root, Vector3(-3.69, 3.6, -20.2), "THE FOURTH PLACE"), PI / 2, m)
 	for i in 3:
 		var pos: Vector3 = BELLS[i]
 		L.cylinder(root, "bell_stand", pos + Vector3.UP * .42, .43, .84, m.dark, true)
-		_label(root, pos + Vector3.UP * 1.96, NAMES[i])
+		var nameplate := _label(root, pos + Vector3(0, 1.72, .14), NAMES[i])
+		nameplate.pixel_size = .0036
+		Signs.board(nameplate, 0, m, {"mat": m.iron})
 		game._light(pos + Vector3.UP * 2.4, AMBER, 2, 4)
 	game._pickup(Vector3(9, .9, 0), "flask", "monastery_altar")
 	game._pickup(Vector3(-21, .6, -24), "mana", "monastery_garden")

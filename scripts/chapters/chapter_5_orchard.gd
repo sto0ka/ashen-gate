@@ -1,7 +1,8 @@
 extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
-const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
+const Skyline = preload("res://scripts/chapters/hollow_skyline.gd")
 const Canopy = preload("res://scripts/chapters/orchard_canopy.gd")
 const Hospital = preload("res://scripts/chapters/orchard_hospital.gd")
 const Mill = preload("res://scripts/chapters/orchard_mill.gd")
@@ -9,6 +10,7 @@ const Heart = preload("res://scripts/chapters/orchard_heart.gd")
 const Echo = preload("res://scripts/chapters/orchard_echo.gd")
 const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 const PARTS = [Canopy, Hospital, Mill, Heart, Echo]
+const COIL_LABELS := ["I   •   CATCH IN CHORUS", "II   •   RELEASE IN CALM"]
 const PERIOD := 22.0
 const NORTH := Vector3(0, 0, -16)
 const RETURN := Vector3(0, 0, 36)
@@ -136,7 +138,10 @@ static func _porter_tally(game, root: Node3D, o: Dictionary) -> void:
 		L.cylinder(board, "cord", Vector3(x, -.26, 0), .016, .38, m.timber, false, 6)
 		var pin := L.cylinder(board, "knocker", Vector3(x, -.49, 0), .068, .21, m.brass, false, 8)
 		o.tally.pins.append(pin.get_child(0))
-	Sign.sign(board, Vector3(0, .34, .2), "NOLL   •   NIGHT DELIVERY").visibility_range_end = 6.0
+	var freight := Skyline.sign(board, Vector3(0, 0, .14), "NOLL   •   NIGHT DELIVERY")
+	freight.pixel_size = .0024
+	freight.visibility_range_end = 6.0
+	Signs.board(freight, 0, m)
 
 
 static func _knock(game, tally: Dictionary, delta: float) -> void:
@@ -173,7 +178,7 @@ static func _garden(game, root: Node3D, o: Dictionary) -> void:
 	L.box(root, "nursery_pool", Vector3(0, -1.8, -12), Vector3(131, .12, 109), m.water, false)
 	L.archway(root, "door_back", Vector3(0, 0, 36.9), 7, 6, 1, m.dark, m.brass)
 	L.veil(L.box(root, "door_mirror", Vector3(0, 3, 37.4), Vector3(7, 6, .24), m.portal))
-	Sign.sign(root, Vector3(0, 4, 36.2), "THE LOCKYARD")
+	Signs.board(Skyline.sign(root, Vector3(0, 6.55, 36.115), "THE LOCKYARD"), PI, m)
 	for z in [-66, 40]:
 		L.box(root, "orchard_end", Vector3(0, 0, z), Vector3(130, 14, 2), m.basalt)
 	for x in [-64, 64]:
@@ -195,7 +200,8 @@ static func _garden(game, root: Node3D, o: Dictionary) -> void:
 			L.box(root, "hedge", Vector3(14 * side, 1, z), Vector3(.55, 2, 12), m.dark)
 		L.box(root, "root_wing", Vector3(10.5 * side, 2, -15), Vector3(15, 8, 2), m.basalt)
 		L.archway(root, "garden_door", Vector3(15 * side, 0, 0), 7, 5.8, 1, m.dark, m.brass, PI * .5)
-		Sign.sign(root, Vector3(14.2 * side, 3.9, 0), "HOSPITAL" if side < 0 else "WINDMILL")
+		var route := Skyline.sign(root, Vector3(15 * side, 5.1, 0), "HOSPITAL" if side < 0 else "WINDMILL")
+		Signs.board(route, -side * PI * .5, m, {"chain": .7, "both": true})
 		L.staircase(
 			root,
 			"belfry_steps",
@@ -220,7 +226,7 @@ static func _garden(game, root: Node3D, o: Dictionary) -> void:
 		L.box(root, "gilt_edge", Vector3(0, 2.84, z), Vector3(26.6, .13, .1), m.brass, false)
 	L.vaulted_rib(root, NORTH + Vector3(0, 4, 1), 7, 3.4, m.dark, m.copper)
 	L.archway(root, "mother_arch", NORTH, 7, 7.2, 1.3, m.stone, m.brass)
-	Sign.sign(root, NORTH + Vector3(0, 5.4, 1.5), "MOTHER TREE")
+	Signs.board(Skyline.sign(root, NORTH + Vector3(0, 7.34, 1.292), "MOTHER TREE"), 0, m)
 	o.mana = m.mana
 	o.brass = m.brass
 	o.runes = []
@@ -241,8 +247,11 @@ static func _garden(game, root: Node3D, o: Dictionary) -> void:
 		L.cylinder(root, "carillon", pos + Vector3.UP * .52, .28, 1.04, m.dark, true)
 		L.cone(root, "chime", pos + Vector3.UP * 1.32, .48, .18, .64, m.brass, 14)
 		o.notes.append(L.cylinder(root, "voice", pos + Vector3.UP * 1.02, .49, .08, m.mana))
-		Sign.sign(root, pos + Vector3.UP * 2, "I" if i == 0 else "II")
-	Sign.sign(root, Vector3(0, 3.9, 2.66), "THE NIGHT SIGNAL")
+		var number := Skyline.sign(root, pos + Vector3(0, .66, .34), "I" if i == 0 else "II")
+		Signs.board(number, 0, m, {"mat": m.iron})
+	var signal_title := Skyline.sign(root, Vector3(0, 3.84, 2.68), "THE NIGHT SIGNAL")
+	signal_title.pixel_size = .0044
+	Signs.board(signal_title, 0, m)
 	o.score = []
 	for i in 3:
 		var stud := L.box(
@@ -535,7 +544,10 @@ static func _coils(game, st: Dictionary, o: Dictionary) -> void:
 	for i in 2:
 		var pos := Vector3(27.6, 3.81, -4.15 if i == 0 else 4.15)
 		var coil := L.add_voltaic_conduit(game, pos, "voice_coil_" + str(i), "VOICE-MILL")
-		var label := Sign.sign(coil, Vector3(0, 1.2, 0), "")
+		var words: String = COIL_LABELS[i]
+		var label := Skyline.sign(coil, Vector3(-.37, -1.45, 0), words)
+		label.pixel_size = .0035
+		Signs.board(label, -PI * .5, game.mats, {"mat": game.mats.iron, "room": words})
 		o.coils.append({"node": coil, "label": label})
 	_refresh_coils(st, o)
 
@@ -545,11 +557,8 @@ static func _refresh_coils(st: Dictionary, o: Dictionary) -> void:
 	var done: bool = st.get("mill_halted", false) or st.mill_done
 	for i in 2:
 		var coil: Dictionary = o.coils[i]
-		var words: String = (
-			("I   •   STORED" if caught else "I   •   CATCH IN CHORUS")
-			if i == 0
-			else "II   •   RELEASE IN CALM"
-		)
+		var words: String = "I   •   STORED" if i == 0 and caught else COIL_LABELS[i]
+		coil.label.visible = not done
 		coil.label.text = "" if done else words
 		coil.node.collision_layer = 0 if done else L.LAYER_TARGET
 		coil.node.set_meta("interact_hint", "[4] FORK   •   " + words)

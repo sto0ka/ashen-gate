@@ -44,6 +44,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Signs = preload("res://scripts/signs.gd")
 
 const CHAPTER := "ch8_reach"
 const META_KEY := &"reach_station"
@@ -863,7 +864,6 @@ static func _build_hall(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.box(root, "log_desk", LOG_DESK + Vector3(0, 0.45, 0), Vector3(2.0, 0.9, 1.0), m.timber)
 	L.box(root, "log_book", LOG_DESK + Vector3(0, 0.93, 0.1), Vector3(0.7, 0.06, 0.5), m.paper, false)
 	L.box(root, "operator_chair", LOG_DESK + Vector3(0.4, 0.25, 1.1), Vector3(0.55, 0.5, 0.55), m.timber, false).rotation.y = 0.6
-	_label(root, LOG_DESK + Vector3(0, 1.25, 0.2), 0.0, "LOG", LAMP, 32)
 	_omni(root, rt, Vector3(4.5, 3.6, -46.0), LAMP, 1.4, 9.0)
 	_omni(root, rt, Vector3(-4.0, 3.6, -52.0), LAMP, 1.2, 8.0)
 	# Hanging lamp housings.
@@ -994,7 +994,7 @@ static func _build_room(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	_flare(horn,m)
 	horn.rotation.x = PI * 0.42
 	L.box(root, "receiver_grille", CONSOLE + Vector3(0, 1.2, 0.45), Vector3(0.9, 0.3, 0.06), m.iron, false)
-	_label(root, CONSOLE + Vector3(0, 2.55, 0.1), 0.0, "RECEIVER", LAMP, 36)
+	Signs.board(_label(root, CONSOLE + Vector3(0, 2.88, 0.1), 0.0, "RECEIVER", LAMP, 36), 0.0, m, {"mat": m.iron, "chain": 0.52})
 	for spec: Array in [["open", OPEN_USE, OPEN_COL, "OPEN BAND"], ["private", PRIVATE_USE, PRIVATE_COL, "SEALED BAND"]]:
 		var base: Vector3 = Vector3((spec[1] as Vector3).x, DECK_Y, CONSOLE.z)
 		L.box(root, spec[0] + "_key_plate", base + Vector3(0, 1.08, 0.2), Vector3(1.2, 0.05, 0.7), m.iron, false)
@@ -1007,7 +1007,7 @@ static func _build_room(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 		rt[spec[0] + "_key"] = pivot
 		var glow := L.cylinder(root, spec[0] + "_glow_node", base + Vector3(0, 1.12, -0.35), 0.12, 0.05, m.dead, false, 14)
 		rt[spec[0] + "_glow"] = glow.get_child(0)
-		_label(root, base + Vector3(0, 1.75, 0.2), 0.0, spec[3], spec[2], 34)
+		Signs.board(_label(root, base + Vector3(0, 1.48, -0.15), 0.0, spec[3], spec[2], 34), 0.0, m, {"mat": m.iron, "post": 0.42})
 		knob.name = "key_knob"
 	_label(root, CONSOLE + Vector3(0, 1.45, 0.66), 0.0, "THE ROAD  •  ONE KEY", STATIC_COL, 26)
 	_omni(root, rt, Vector3(0, ROOM_ROOF - 0.6, -49.0), LAMP, 1.6, 10.0)
@@ -1094,7 +1094,7 @@ static func _build_mast(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	for g: Vector3 in [Vector3(-14.0, 0, -61.0), Vector3(14.0, 0, -61.0), Vector3(-22.0, 0, -46.0), Vector3(-19.0, 0, -52.0)]:
 		_strut(root, "guy_wire", base + Vector3(0, MAST_H * 0.7, 0), g + Vector3(0, 0.4, 0), 0.035, m.iron)
 		L.box(root, "guy_anchor", g + Vector3(0, 0.25, 0), Vector3(0.7, 0.5, 0.7), m.moss_stone)
-	_label(root, base + Vector3(0, 1.4, 2.05), 0.0, "DANGER  •  LIVE MAST", Color("ff6a4a"), 32)
+	Signs.board(_label(root, base + Vector3(0, 1.4, 1.92), 0.0, "DANGER  •  LIVE MAST", Color("ff6a4a"), 32), 0.0, m, {"mat": m.iron, "post": 0.8})
 
 
 static func _flare(node:Node3D,m:Dictionary):

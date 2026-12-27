@@ -2,6 +2,7 @@ extends RefCounted
 ## The lost shift. A private line across the two boarding courts behind the stalls.
 const L = preload("res://scripts/level_builder.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Art = preload("res://scripts/chapters/reach_terrain.gd")
 const WEST := Vector3(-35, 0, 32)
 const EAST := Vector3(35, 0, 32)
@@ -70,7 +71,14 @@ static func build(game, root, r):
 		L.cylinder(root, "booth", post + Vector3.UP * 3.1, 1.7, .18, m.copper)
 		L.cylinder(root, "ring", post + Vector3.UP * 3., 1.67, .055, neon)
 		game._light(post + Vector3(0, 2, -.6), Color("ffaf58"), 2.6, 7)
-		r.boards.append(Sign.sign(root, base + Vector3.UP * 2.36, ""))
+		var booth_sign := Sign.sign(root, post + Vector3(0, 2.45, -0.40), "")
+		Signs.board(
+			booth_sign,
+			PI,
+			m,
+			{"hand": "plain", "glow": true, "mat": m.iron, "room": "ROOM 19   •   WEST"}
+		)
+		r.boards.append(booth_sign)
 		L.cylinder(root, "mains", base + Vector3(4, 2.25, -7), .4, 4.5, m.iron, true).add_to_group(
 			"parish_mains"
 		)
@@ -79,7 +87,12 @@ static func build(game, root, r):
 	L.instances(root, "flat_lintels", BoxMesh.new(), m.iron, lintels)
 	L.instances(root, "flat_sashes", BoxMesh.new(), m.iron, sashes)
 	L.instances(root, "flat_mullions", BoxMesh.new(), m.iron, mullions)
-	Sign.sign(root, ANSWER + Vector3.UP * 2.4, "ROOM 19   •   NIGHT PORTER")
+	Signs.board(
+		Sign.sign(root, ANSWER + Vector3(0, 1.56, 0.09), "ROOM 19   •   NIGHT PORTER"),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.iron, "both": true, "post": 0.52}
+	)
 	L.box(root, "parcel", ANSWER + Vector3.UP * .52, Vector3(.9, 1.04, .7), m.timber)
 	L.box(root, "slot", ANSWER + Vector3(0, .8, .36), Vector3(.68, .1, .05), r.gold, false)
 	refresh(game._state(), r)

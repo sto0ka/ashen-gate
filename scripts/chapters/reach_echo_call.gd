@@ -32,6 +32,7 @@ extends RefCounted
 ## Runtime node refs and transient timers live in root metadata under META_KEY.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Sound = preload("res://scripts/physics_sandbox.gd")
 const Station = preload("res://scripts/chapters/reach_station.gd")
 
@@ -590,7 +591,7 @@ static func _build_bench(root: Node3D, game, m: Dictionary, rt: Dictionary) -> v
 	rt.relay_bulb = r_set.bulb
 	rt.relay_light = r_set.light
 	rt.relay_slots = r_set.slots
-	_label(root, RELAY_POS + Vector3(-0.15, 0.78, 0.0), -PI * 0.5, "RELAY TRUNK", AMBER, 30)
+	Signs.board(_label(root, RELAY_POS + Vector3(0.32, 0.72, 0.0), -PI * 0.5, "RELAY TRUNK", AMBER, 30), -PI * 0.5, m, {"mat": m.iron, "post": 0.72})
 
 	# 2. South Set: STRAY LINE (caught distress call, hooded square ice lamp).
 	var e_set := _build_sounder(root, game, m, ECHO_POS, false)
@@ -598,7 +599,7 @@ static func _build_bench(root: Node3D, game, m: Dictionary, rt: Dictionary) -> v
 	rt.echo_bulb = e_set.bulb
 	rt.echo_light = e_set.light
 	rt.echo_slots = e_set.slots
-	_label(root, ECHO_POS + Vector3(-0.15, 0.78, 0.0), -PI * 0.5, "STRAY LINE", ICE_BLUE, 30)
+	Signs.board(_label(root, ECHO_POS + Vector3(0.32, 0.72, 0.0), -PI * 0.5, "STRAY LINE", ICE_BLUE, 30), -PI * 0.5, m, {"mat": m.iron, "post": 0.72})
 	# Small rusted earpiece horn on a short stem so it reads as a second receiver.
 	L.cylinder(root, "stray_ear_stem", ECHO_POS + Vector3(0.24, 0.16, 0.54), 0.032, 0.26, m.iron, false, 8)
 	var horn := L.cone(root, "stray_ear_horn", ECHO_POS + Vector3(0.24, 0.34, 0.54), 0.03, 0.16, 0.36, m.copper, 12)

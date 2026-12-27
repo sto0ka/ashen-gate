@@ -24,6 +24,7 @@ const Dressing = preload("res://scripts/chapters/kiln_dressing.gd")
 const Post = preload("res://scripts/chapters/blind_post.gd")
 const Vigil = preload("res://scripts/hesk_vigil.gd")
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const SD = preload("res://scripts/story_director.gd")
 const Visuals = preload("res://scripts/visuals.gd")
 const Works = preload("res://scripts/chapters/kiln_works.gd")
@@ -1200,7 +1201,6 @@ static func _quench_masters(game, root: Node3D, sd: Object) -> void:
 		var pose := Transform3D(Basis(Vector3.RIGHT, PI * 0.5).rotated(Vector3.UP, PI * 0.5), base + Vector3(0, 1.45, 0))
 		SD.add_fallen_guard(holder, pose, "frozen_worker", game.mats)
 		L.box(holder, "quench_master_ice", base + Vector3(0, 1.0, 0), Vector3(0.95, 2.05, 0.8), ice)
-		L.box(holder, "quench_apron", base + Vector3(0.36, 0.95, 0), Vector3(0.06, 0.9, 0.5), game.mats.timber, false)
 		L.cylinder(holder, "frozen_rake", base + Vector3(-0.9, 1.3, 0.3), 0.04, 2.6, game.mats.iron, false, 6)
 		L.box(holder, "frozen_rake_head", base + Vector3(-0.9, 2.55, 0.3), Vector3(0.08, 0.1, 0.6), game.mats.iron, false)
 		if i > 0:
@@ -1253,7 +1253,9 @@ static func _ilse_vessel(game, root: Node3D, sd: Object) -> void:
 	figure.position = Vector3(0, 0.2, 0)
 	vessel.add_child(figure)
 	L.box(root, "ilse_ice_bed", pos + Vector3(0, 0.03, 0), Vector3(1.6, 0.08, 1.1), _km(root, "ice_shell"), false)
-	_label(root, "ilse_vessel_stamp", "VANT, ILSE — WITNESS — HAND-POUR", pos + Vector3(0.0, 0.42, 0.42), 26, 0.0034, Color("efe3ff"))
+	var stamp := _label(root, "ilse_vessel_stamp", "VANT, ILSE — WITNESS — HAND-POUR", pos + Vector3(0, .13, .46), 26, .0026, Color("efe3ff"))
+	Signs.board(stamp, 0, game.mats, {"mat": game.mats.iron})
+	stamp.rotation.x = -PI * .5
 	_omni(root, pos + Vector3(0, 0.6, 0), Color("e6d5ff"), 1.4, 4.0)
 	_hitbox(root, "ilse_vessel_hitbox", pos + Vector3(0, 0.2, 0), Vector3(0.9, 0.5, 0.6), "A VESSEL, HALF-POURED — \"VANT, ILSE — WITNESS\"")
 	_inspectable(game, root, "ilse_vessel", pos + Vector3(1.0, -0.06, 0.6), "A VESSEL, HALF-POURED",
@@ -1349,10 +1351,10 @@ static func _smeltery(game, root: Node3D, st: Dictionary) -> void:
 	ash.emission_texture = Visuals.inner_light()
 	(ore.get_child(0) as MeshInstance3D).material_override = ash
 	(ore.get_child(0) as MeshInstance3D).mesh = L.Vessels.heap(Vector3(1.72, 0.42, 2.05), int(cart.position.z * 10.0))
-	var glyphs := "AERNMSTHIOLW"
+	var glyphs := "AERNMSTH"
 	for i in 8:
-		var g := _label(cart, "name_ash_glyph", glyphs[i % glyphs.length()], Vector3(-0.6 + 0.17 * i, 0.78, -0.7 + 0.2 * float((i * 5) % 7)), 40, 0.005, Color(0.85, 0.78, 1.0, 0.7))
-		g.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		var g := _label(cart, "name_ash_glyph", glyphs[i], Vector3(-1.05, .27, (i - 3.5) * .27), 40, .0036, Color("eadfff"))
+		Signs.board(g, -PI * .5, game.mats, {"mat": game.mats.iron})
 	var collider := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(1.98, 1.16, 2.35)
@@ -1746,8 +1748,9 @@ static func _hollow_beyond(game, root: Node3D, st: Dictionary) -> void:
 		L.box(raft, "raft_plank", Vector3(-1.25 + 0.5 * float(i), 0, 0), Vector3(0.44, 0.12, 3.4), game.mats.timber, false)
 	L.box(raft, "raft_crossbar", Vector3(0, 0.1, 1.2), Vector3(3.2, 0.12, 0.2), game.mats.timber, false)
 	L.box(raft, "raft_crossbar", Vector3(0, 0.1, -1.2), Vector3(3.2, 0.12, 0.2), game.mats.timber, false)
-	var chalk := _label(raft, "raft_hesk_chalk", "HESK", Vector3(0, -0.08, 0), 64, 0.012, Color("e8e2d4"), 0.0)
-	chalk.rotation.x = PI * 0.5
+	L.box(raft, "name_plank", Vector3(0, -.085, 0), Vector3(2.6, .05, 1.1), game.mats.timber, false)
+	var chalk := _label(raft, "raft_hesk_chalk", "HESK", Vector3(0, -.12, 0), 64, 0.012, Color("e8e2d4"), 0.0)
+	chalk.rotation = Vector3(PI * .5, 0, PI)
 	_omni(raft, Vector3(0, 1.0, 0), Color("b9a8ff"), 0.8, 6.0)
 	L.chalk_hands(raft, -0.07, 0.75, game.mats)
 	root.set_meta("hesk_raft", raft)

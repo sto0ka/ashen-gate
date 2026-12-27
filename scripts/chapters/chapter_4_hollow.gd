@@ -1,6 +1,7 @@
 extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Skyline = preload("res://scripts/chapters/hollow_skyline.gd")
 const Customs = preload("res://scripts/chapters/hollow_customs.gd")
 const Shipyard = preload("res://scripts/chapters/hollow_shipyard.gd")
@@ -91,7 +92,7 @@ static func build(game, st: Dictionary) -> void:
 	L.slab(root, "threshold", Rect2(-5, 31, 10, 8), 0, m.basalt)
 	L.archway(root, "far_side", Vector3(0, 0, 37), 7, 8, 1.3, m.basalt, m.brass)
 	L.veil(L.box(root, "gate_light", Vector3(0, 4, 38), Vector3(7, 8, .4), m.portal))
-	Skyline.sign(root, Vector3(0, 4, 36.2), "THE KILN   •   RETURN")
+	Signs.board(Skyline.sign(root, Vector3(0, 8.55, 36.065), "THE KILN   •   RETURN"), PI, m)
 	for i in 5:
 		var x := sin(i * 1.8) * .67
 		L.box(root, "wind_step", Vector3(x, -.58, 29.5 - 3 * i), Vector3(4.8, 1.16, 3.01), m.stone)
@@ -127,7 +128,8 @@ static func build(game, st: Dictionary) -> void:
 		for z in [-3, 3]:
 			L.box(root, "guard", Vector3(side * 19, .53, z), Vector3(6, 1.06, .24), m.dark)
 		L.archway(root, "weigh_house", Vector3(side * 15, 0, 0), 6.9, 5.2, 1.05, m.stone, m.iron, PI / 2)
-		Skyline.sign(root, Vector3(side * 14.2, 4.6, 0), "CUSTOMS" if side < 0 else "BELL-SLIP")
+		var route := Skyline.sign(root, Vector3(side * 14.2, 3.27, 0), "CUSTOMS" if side < 0 else "BELL-SLIP")
+		Signs.board(route, -side * PI * .5, m, {"chain": .48, "both": true})
 		L.slab(root, "high_wharf", Rect2(11 if side > 0 else -15, -2, 4, 4), LIFT, m.timber, .35)
 		L.box(root, "wharf_span", Vector3(side * 7, LIFT - .17, 0), Vector3(8, .34, 2.2), m.timber)
 		for x in [5, 9, 13]:
@@ -141,13 +143,14 @@ static func build(game, st: Dictionary) -> void:
 		var stand := Vector3(side * 12, LIFT, 1.48)
 		L.cylinder(root, "wick_stand", stand + Vector3.UP * .45, .28, .9, m.iron)
 		L.cylinder(root, "wick_tray", stand + Vector3.UP * .95, .44, .13, m.brass)
+		var plate := Skyline.sign(root, stand + Vector3(0, .6, -.34), "LAST WATCH" if side < 0 else "HOME LIGHT")
+		plate.pixel_size = .003
+		Signs.board(plate, PI, m, {"mat": m.iron})
 		if side < 0:
 			q.wick = L.cylinder(root, "wax", stand + Vector3.UP * 1.2, .14, .45, m.stone)
-			Skyline.sign(root, stand + Vector3.UP * 1.75, "LAST WATCH")
 		else:
 			q.pilot = L.cylinder(root, "pilot", stand + Vector3.UP * 1.28, .21, .6, m.ember)
 			q.pilot_light = game._light(stand + Vector3.UP * 1.65, AMBER, 6, 11)
-			Skyline.sign(root, stand + Vector3.UP * 1.95, "HOME LIGHT")
 		game._pickup(
 			Vector3(side * 13, LIFT + .6, 0), "flask" if side < 0 else "green", "quay_lookout_" + str(side)
 		)
@@ -173,14 +176,17 @@ static func build(game, st: Dictionary) -> void:
 			L.cone(root, "lock_finial", foot + Vector3.UP * 8, .68, .01, 1.8, m.iron)
 		L.box(root, "guard", Vector3(x, .62, -19), Vector3(.25, 1.24, 6), m.dark)
 	q.lock = L.box(root, "lock_seal", GATE + Vector3.UP * 3, Vector3(6, 6, .65), m.iron)
-	Skyline.sign(root, GATE + Vector3(0, 5.5, 1), "LOCKYARD")
+	Signs.board(Skyline.sign(root, GATE + Vector3(0, 6.55, .785), "LOCKYARD"), 0, m)
 	for x in [-1, 1]:
 		var rune := L.box(root, "seal", GATE + Vector3(x, 2, .38), Vector3(.48, .48, .08), m.brass, false)
 		rune.rotation.z = PI / 4
 		q.lights.append(rune.get_child(0))
 	q.hatch = L.box(root, "staff_hatch", HATCH + Vector3.UP * .035, Vector3(1.7, .07, 1.4), m.brass, false)
 	L.box(q.hatch, "staff_lid", Vector3.UP * .045, Vector3(1.55, .04, 1.25), m.dark, false)
-	Skyline.sign(q.hatch, Vector3.UP * 1.7, "CUSTOMS   •   STAFF STAIR")
+	var staff := Skyline.sign(q.hatch, Vector3.UP * .125, "CUSTOMS   •   STAFF STAIR")
+	staff.pixel_size = .0025
+	Signs.board(staff, PI * .5, m, {"mat": m.iron})
+	staff.rotation.x = -PI * .5
 	_raft(game, root, q, st)
 	L.add_alchemical_font(game, Vector3(-5, 0, 12))
 	for part in DISTRICTS:
@@ -286,7 +292,9 @@ static func _raft(game, root: Node3D, q: Dictionary, st: Dictionary) -> void:
 	q.lantern = L.box(boat, "lantern", Vector3(0, 2.3, -1.75), Vector3(.44, .65, .44), m.ember, false)
 	q.flame = game._light(Vector3(0, 2, -1.6), AMBER, 5, 10)
 	q.flame.reparent(boat, false)
-	q.tag = Skyline.sign(boat, Vector3(0, 1.5, -1.52), "HESK")
+	q.tag = Skyline.sign(boat, Vector3(0, 1.5, -1.59), "HESK")
+	q.tag.pixel_size = .004
+	Signs.board(q.tag, 0, m, {"room": "HESK   •   WARNING"})
 	q.iron = L.box(boat, "name_iron", Vector3(0, .5, -1.25), Vector3(.75, 1, .38), m.iron, false)
 	boat.set_meta("interact_hint", "HESK RAFT   •   FROST HOLDS THE DECK")
 	_status(q, st)

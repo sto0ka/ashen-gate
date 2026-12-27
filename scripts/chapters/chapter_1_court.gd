@@ -876,7 +876,7 @@ static func _quay_of_bundles(game, root: Node3D) -> void:
 	var tally := ""
 	for g in 24:
 		tally += "|||| " if g % 8 != 7 else "||||\n"
-	_chalk(root, tally, Vector3(-9.52, 1.5, -2.8), Vector3(0, -PI * 0.5, 0), 28, Color(0.85, 0.83, 0.76, 0.6))
+	_chalk(root, tally, Vector3(-10.52, 1.5, -7.0), Vector3(0, -PI * 0.5, 0), 28, Color(0.85, 0.83, 0.76, 0.6))
 
 
 static func _shrine(game, root: Node3D) -> void:
@@ -1082,18 +1082,19 @@ static func _watchmens_rest(game, root: Node3D, st: Dictionary, ctx: Dictionary)
 		holder.position = seat
 		holder.rotation.y = yaw
 		root.add_child(holder)
-		L.cylinder(holder, "watch_stool", Vector3(0, 0.2, 0.15), 0.2, 0.4, m.timber, false, 8)
+		var stool := L.cylinder(holder, "watch_stool", Vector3(0, 0.2, 0.15), 0.2, 0.4, m.timber, false, 8)
 		ctx["watchman_seat_%d" % (i + 1)] = holder
 		if i == CAPTAIN_SEAT:
 			_chalk(holder, "M.", Vector3(0, 0.42, 0.15), Vector3(-PI * 0.5, 0, 0), 24, Color(0.85, 0.8, 0.7, 0.6))
 			continue
 		var corpse := SD.add_fallen_guard(holder, Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.3, 0.15)), "seated", m)
 		corpse.name = "watchman_corpse"
-		var helm := _sphere(holder, "watchman_helm", Vector3(0.0, 0.12, -0.55), 0.17, m.iron)
-		helm.scale = Vector3(1, 0.7, 1.1)
 		holder.set_meta("corpse", corpse)
 		if (i == 1 or i == 4) and bool(st.has_lever) and not Seats.jammed(st, i + 1):
 			corpse.visible = false
+		# The dead are painted with the stools they sit on.
+		stool.visible = not corpse.visible
+		holder.set_meta("stool", stool)
 	# Halberds leaned together like an unlit campfire.
 	for k in 4:
 		var a := TAU * float(k) / 4.0 + 0.4
@@ -2334,6 +2335,7 @@ static func _on_watchmen_rise(game, st: Dictionary, ctx: Dictionary) -> void:
 			var corpse: Variant = (holder as Node3D).get_meta("corpse")
 			if corpse is Node3D and is_instance_valid(corpse):
 				(corpse as Node3D).visible = false
+				(holder as Node3D).get_meta("stool").visible = true
 	_spawn(game, st, "court_ambush_shr1")
 	_spawn(game, st, "court_ambush_shr2")
 

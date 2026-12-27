@@ -38,6 +38,7 @@ extends RefCounted
 ## live in `root` metadata under META_KEY with no reference cycles.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 
 const META_KEY := &"house_workshop"
 const OWNER_TAG := "house_workshop"
@@ -406,7 +407,7 @@ static func _build_shell(holder: Node3D, m: Dictionary) -> void:
 	L.box(holder, "wall_east_header", Vector3(ex, 6.2, 0.0), Vector3(t, 3.6, 6.0), m.stone, true)
 	L.box(holder, "wall_east_lintel", Vector3(ex + 0.07, 3.75, 0.0), Vector3(t + 0.06, 0.26, 6.6), m.brass, false)
 	# Below the wing arch's keystone, readable from the court.
-	_sign(holder, Vector3(-12.4, 4.6, 0.0), "HOROLOGIST'S WORKSHOP", AMBER)
+	Signs.board(_sign(holder, Vector3(-12.7, 4.42, 0.0), "HOROLOGIST'S WORKSHOP", AMBER), PI * 0.5, m, {"mat": m.iron, "chain": 0.56})
 	_light(holder, Vector3(cx, 7.0, 0.0), Color("9ac8d8"), 1.4, 20.0)
 
 
@@ -443,9 +444,13 @@ static func _build_regulator(holder: Node3D, m: Dictionary, rt: Dictionary) -> v
 		rt.pin_knobs.append(knob)
 		rt.pin_pointers.append(pointer)
 		rt.pins.append(pin)
-		_sign(reg, PIN_OFFSETS[i] + Vector3(0.0, 0.62, 0.0), PIN_NAMES[i], AMBER)
+		var pin_lbl := _sign(reg, PIN_OFFSETS[i] + Vector3(0.0, 0.02, 0.25), PIN_NAMES[i], AMBER)
+		pin_lbl.pixel_size = 0.0035
+		Signs.board(pin_lbl, 0.0, m, {"mat": m.iron})
 
-	_sign(holder, REG_POS + Vector3(0.0, 4.6, 0.0), "CLOCKWORK REGULATOR", AMBER)
+	var reg_lbl := _sign(holder, REG_POS + Vector3(0.0, 0.55, 1.36), "CLOCKWORK REGULATOR", AMBER)
+	reg_lbl.pixel_size = 0.0045
+	Signs.board(reg_lbl, 0.0, m, {"mat": m.iron})
 	rt.regulator = reg
 	rt.regulator_light = _light(holder, REG_POS + Vector3(0.0, 4.0, 0.0), AMBER, 1.6, 7.0)
 
@@ -491,7 +496,9 @@ static func _build_escapement(game, holder: Node3D, m: Dictionary, rt: Dictionar
 	beam.set_meta("interact_hint", "FALLEN BEAM — PUSH [G] OR REPULSE [Q]")
 	rt.barrier = beam
 
-	_sign(holder, ESC_POS + Vector3(0.0, 2.6, 0.0), "BRASS ESCAPEMENT", SEA_CYAN)
+	var esc_lbl := _sign(holder, ESC_POS + Vector3(0.81, 0.58, 0.0), "BRASS ESCAPEMENT", SEA_CYAN)
+	esc_lbl.pixel_size = 0.004
+	Signs.board(esc_lbl, PI * 0.5, m, {"mat": m.iron})
 
 
 # =============================================================================

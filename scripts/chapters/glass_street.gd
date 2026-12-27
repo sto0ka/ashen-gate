@@ -3,6 +3,7 @@ const L = preload("res://scripts/level_builder.gd")
 const Road = preload("res://scripts/chapters/reach_procession.gd")
 const Art = preload("res://scripts/chapters/reach_terrain.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
 const PINK := Color("ff197d")
 const CYAN := Color("34edff")
 
@@ -45,7 +46,12 @@ static func build(game, root: Node3D, st: Dictionary):
 	r.box = L.box(root, "toll_box", Vector3(0, 4.52, 9), Vector3(.85, 1.04, .65), m.brass, false)
 	L.box(r.box, "slot", Vector3(0, .2, .34), Vector3(.66, .12, .04), r.pink, false)
 	r.box.visible = not st.get("cache", false)
-	Sign.sign(r.box, Vector3.UP * 1.06, "NIGHT TOLLS")
+	Signs.board(
+		Sign.sign(r.box, Vector3(0, 0.78, 0.09), "NIGHT TOLLS"),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.iron, "both": true, "post": 0.26}
+	)
 	L.box(root, "glass_walk", Vector3(0, 3.8, 9), Vector3(26, .4, 3.4), m.iron)
 	L.box(root, "fascia", Vector3(0, 3.82, 10.73), Vector3(26, .1, .08), r.cyan, false)
 	var buttresses: Array[Transform3D] = []
@@ -74,7 +80,12 @@ static func build(game, root: Node3D, st: Dictionary):
 			L.cone(root, "hood", p + Vector3.UP * 4.7, .9, .18, .75, m.copper)
 			r.lamps.append(game._light(p + Vector3.UP * 3, PINK, 2.8, 7))
 			if zz == 16:
-				Sign.sign(root, p + Vector3.UP * 3.35, "SPLICE")
+				Signs.board(
+					Sign.sign(root, p + Vector3(0, 3.35, 0.50), "SPLICE"),
+					0.0,
+					m,
+					{"hand": "plain", "glow": true, "mat": m.iron}
+				)
 		for i in 3:
 			var p := Vector3(side * 8.65, 0, 25.5 + i * 7)
 			var height := float(12 + ((i + side + 3) % 3) * 5)
@@ -193,7 +204,12 @@ static func build(game, root: Node3D, st: Dictionary):
 		Art.beam(root, Vector3(side * 5.8, 6, 18), Vector3(side * 5.8, 10, 21), .09, m.copper)
 		L.box(root, "door_frame", Vector3(side * 2, 2.6, 47), Vector3(.24, 5.2, .42), r.cyan, false)
 	board(root, Vector3(0, 3.2, 47), "NIGHT LIFT", CYAN, .009, PI)
-	Sign.sign(root, Vector3(0, 2.7, 10.9), "←  CLINIC      •      SKYRAIL  →")
+	Signs.board(
+		Sign.sign(root, Vector3(0, 3.05, 10.65), "←  CLINIC      •      SKYRAIL  →"),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.iron, "both": true, "chain": 0.65}
+	)
 	game._pickup(Vector3(-8, .7, -12), "flask", "glass_flask")
 	game._pickup(Vector3(8, .7, -12), "mana", "glass_mana")
 

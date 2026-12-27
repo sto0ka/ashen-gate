@@ -91,7 +91,7 @@ const SHOTS := {
 		["cathedral-arrival", Vector3(0, 15.65, 45), Vector3(0, 9, -16)],
 		["cathedral-walk", Vector3(0, 1.64, 38), Vector3(0, 2.5, 14)],
 		["cathedral-hub", Vector3(0, 1.65, 12), Vector3(0, 4, 0)],
-		["cathedral-lock", Vector3(-31, 2.6, 7), Vector3(-43, 1.8, -3)],
+		["cathedral-lock", Vector3(-31, 2.6, 7), Vector3(-43, 3.8, -3)],
 		["cathedral-street", Vector3(26, 1.65, 2.4), Vector3(34, 2, -2)],
 		["cathedral-nave", Vector3(0, 1.65, -20), Vector3(0, 4, -44)],
 	],
@@ -172,6 +172,8 @@ func _run():
 			continue
 		var loaded := {"unloaded": true}
 		var fresh: Dictionary = game.level_states[chapter].duplicate(true)
+		if fresh.has("taught"):
+			fresh.taught = 63  # no lessons on the controls across a picture
 		for shot: Array in wanted:
 			var state: Dictionary = shot[3] if shot.size() > 3 else {}
 			if state != loaded:

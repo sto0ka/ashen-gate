@@ -12,6 +12,7 @@ const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 ## tree will stop calling the city once it has a living voice of its own:
 ## Caelen's, rooted for good, or Ilse's, who asks to give it hers.
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 const Rehearsal = preload("res://scripts/chapters/orchard_rehearsal.gd")
 
@@ -465,8 +466,11 @@ static func _knots(game, root: Node3D, st: Dictionary, room: Dictionary) -> void
 		var mouth_mat := _mat(Color("3b2f55"), VIOLET, .6)
 		var mouth := L.box(root, "knot_mouth", pos + Vector3.UP * .78 + out * .72, Vector3(.7, .16, .1), mouth_mat, false)
 		mouth.look_at_from_position(mouth.position, CENTER + Vector3.UP * .78 + out * 50.0, Vector3.UP)
-		var tag := _label(root, pos + Vector3.UP * 1.95, 0, KNOT_NAMES[i], WHISPER, 34)
-		tag.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		var face := (HUSH_STONE - pos).normalized()
+		var tag := _label(root, pos + Vector3.UP * 1.36 + face * .56, 0, KNOT_NAMES[i], WHISPER, 34)
+		tag.pixel_size = .0037
+		Signs.board(tag, atan2(face.x, face.z), game.mats, {"mat": game.mats.iron, "room": KNOT_NAMES[i] + "  •  HUSHED"})
+		L.box(tag, "knot_bracket", Vector3(0, 0, -.24), Vector3(.18, .12, .38), game.mats.iron, false)
 		var glow: OmniLight3D = game._light(pos + Vector3(0, 1.4, 0) - out * 1.2, VIOLET, .8, 4.0)
 		room.knots.append({"bulb": bulb, "mouth": mouth, "mat": mouth_mat, "tag": tag, "light": glow})
 	for i in hushed:
@@ -557,7 +561,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_knots(game, root, st, room)
 	_stage_props(game, root, room, m)
 	_ilse(game, root, st, room)
-	Rehearsal.setup(root, room)
+	Rehearsal.setup(root, room, m)
 	# Hollowed that were not put down before a reload come back.
 	var hushed := int(_sv(st, "heart_knots", 0))
 	for i in mini(hushed, WAVES.size()):

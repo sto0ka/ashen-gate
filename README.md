@@ -54,6 +54,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## What's new
 
+- **Signs belong to the streets now.** Words are carved, chalked, painted or printed on something you can walk up to, and none of them turn to follow you. The dead of the first three chapters are painted like everyone else.
 - **The campaign has an ending.** Once the island is settled, take the ferry home. The keeper writes down everybody who gets there, and wants to know who the lamps are for.
 - **Knock on things.** **K** knocks on whatever is in front of you. Most of it is a door, a crate or a wall. In a few places somebody answers, and in one chapter you'll be asked not to.
 - **People get to finish.** Doors onward and final choices wait until nobody is speaking. The way back never waits.

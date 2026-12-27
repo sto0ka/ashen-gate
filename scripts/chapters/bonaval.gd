@@ -3,6 +3,7 @@ extends RefCounted
 ## Bonaval, the Abbey of Two Hours. This is a fictional abbey. The same
 ## masonry anchors two different routes through the upper church.
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const FONT := Vector3(31, 0, 23.5)
 const ROPE := Vector3(41, 4, 15.5)
 const BELL := Vector3(24, 4, 15.5)
@@ -79,7 +80,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	# Keep the entire four-metre entrance clear between the innermost jambs.
 	_piece(abbey, "portal", Vector3(15.37, 0, 23.5), Vector3(1.48, 1.05, 1), PI / 2)
 	_sign(abbey, Vector3(14.45, 6.85, 23.5), -PI / 2, "BONAVAL   •   ABBEY OF TWO HOURS", AMBER)
-	_sign(abbey, Vector3(17, 4.56, 23.5), PI / 2, "LOWER NAVE", BLUE)
+	Signs.board(_sign(abbey, Vector3(16.61, 5.32, 23.5), PI / 2, "LOWER NAVE", BLUE), PI / 2, m)
 	game._light(Vector3(14, 4, 23.5), AMBER, 2.7, 6)
 	(
 		L
@@ -217,7 +218,9 @@ static func _church(game, abbey: Node3D, room: Dictionary, m: Dictionary) -> voi
 	var water := L.cylinder(abbey, "remembered_water", FONT + Vector3.UP * 1.04, 1.0, .01, L.Vessels._shader("res://shaders/font_water.gdshader"), false, 24)
 	water.scale = Vector3(.83, 1, .83)
 	game._light(FONT + Vector3.UP * 1.75, BLUE, 2.15, 5)
-	_sign(abbey, FONT + Vector3.UP * 1.65, -PI / 2, "FIRST HOUR   •   SOUTH STAIR", BLUE)
+	var hour := _sign(abbey, FONT + Vector3(-1.1, .61, 0), -PI / 2, "FIRST HOUR   •   SOUTH STAIR", BLUE)
+	hour.pixel_size = .0033
+	Signs.board(hour, -PI / 2, m, {"mat": m.iron, "post": .61})
 
 
 static func _crossing(game, abbey: Node3D, room: Dictionary, m: Dictionary) -> void:
@@ -256,7 +259,7 @@ static func _crossing(game, abbey: Node3D, room: Dictionary, m: Dictionary) -> v
 		L.cylinder(abbey, "grip", point + Vector3.UP * 1.2, .14, .44, m.brass)
 		game._light(point + Vector3.UP * 2.2, AMBER, 2.3, 6)
 	game._light(Vector3(28, 2.6, 32), AMBER, 3.2, 8)
-	_sign(abbey, Vector3(28, 2.36, 34.9), PI, "SINGERS’ STAIR", AMBER)
+	Signs.board(_sign(abbey, Vector3(28, 2.36, 35.44), PI, "SINGERS’ STAIR", AMBER), PI, m)
 	_sign(abbey, ROPE + Vector3(0, 2.4, 0.06), 0, "SECOND HOUR   •   THE FIRE", BLUE)
 	_sign(abbey, Vector3(25, 2.98, 12.6), 0, "FOUNDRY   •   BELL ABOVE", AMBER)
 	(

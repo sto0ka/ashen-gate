@@ -9,6 +9,7 @@ extends RefCounted
 ## state, story flags or the journal, so a save, reload or exit forgets it.
 ## room.rehearsal_mode names the person silenced: "caelen", "ilse" or "" when idle.
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 
 const GROUP := "orchard_rehearsal"
 const AMBER := Color("ffcc90")
@@ -32,7 +33,7 @@ const GUIDES := {
 }
 
 
-static func setup(root: Node3D, room: Dictionary) -> void:
+static func setup(root: Node3D, room: Dictionary, m: Dictionary) -> void:
 	room.rehearsal_mode = ""
 	room.rehearsal_grace = false
 	room.rehearsal = {}
@@ -42,13 +43,15 @@ static func setup(root: Node3D, room: Dictionary) -> void:
 		mark.name = "rehearsal_mark"
 		mark.text = "REHEARSE YOUR SILENCE" if side < 0 else "REHEARSE HER ABSENCE"
 		mark.font_size = 26
-		mark.pixel_size = .005
+		mark.pixel_size = .0042
 		mark.outline_size = 7
 		mark.modulate = AMBER if side < 0 else ILSE_COL
-		mark.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-		mark.position = STONE + Vector3(side * 1.5, 1.75, 0)
+		# Keep both plates outside the rim but within the interaction radius.
+		mark.position = STONE + Vector3(side * 1.5, .06, 1.16)
 		mark.visible = false
 		root.add_child(mark)
+		Signs.board(mark, 0, m, {"mat": m.iron})
+		mark.rotation.x = -PI * .5
 		room.rehearsal_marks.append(mark)
 
 

@@ -123,7 +123,7 @@ static func build(game, rt: Dictionary):
 		rt[key] = hand
 	L.box(root,"post",MAIL+Vector3.UP*.55,Vector3(1,1.1,.84),m.timber)
 	L.box(root,"post_slot",MAIL+Vector3.UP*1.17,Vector3(1.07,.16,.91),m.brass,false)
-	Sign.sign_at(root,MAIL+Vector3.UP*1.56,"LETTERS",0,.004)
+	preload("res://scripts/signs.gd").board(Sign.sign_at(root,MAIL+Vector3(0,.72,.48),"LETTERS",0,.004),0.0,m,{"mat":m.iron})
 	_lamp(root,MAIL+Vector3.UP*2,Color("ffd07e"),4)
 	# The dial sits in an open bell frame. Its lower braces survive the fire.
 	for side: int in [-1,1]:

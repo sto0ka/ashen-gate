@@ -1,8 +1,9 @@
 extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Garden = preload("res://scripts/chapters/register_garden.gd")
-const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Skyline = preload("res://scripts/chapters/hollow_skyline.gd")
 const Supper = preload("res://scripts/chapters/register_supper.gd")
 const PARTS = {
 	"floor": preload("res://scripts/chapters/register_floor.gd"),
@@ -92,7 +93,9 @@ static func build(game, st: Dictionary):
 	L.cylinder(root, "mail_pillar", MAIL + Vector3.UP * 1.55, .24, 3.1, game.mats.brass, true)
 	L.box(root, "mail_box", MAIL + Vector3.UP * 1.35, Vector3(.96, 1.18, 1.2), game.mats.iron)
 	L.box(root, "slot", MAIL + Vector3(-.51, 1.5, 0), Vector3(.06, .16, .83), game.mats.portal, false)
-	r.mail_sign = Sign.sign(root, MAIL + Vector3.UP * 3.42, "MAIL   •   OFF DUTY")
+	r.mail_sign = Skyline.sign(root, MAIL + Vector3(-.3, 2.47, 0), "MAIL   •   OFF DUTY")
+	r.mail_sign.pixel_size = .0039
+	Signs.board(r.mail_sign, -PI * .5, game.mats, {"room": "MAIL   •   THE LONG RELAY"})
 	if "register_home" in game.story_flags:
 		r.mail_sign.text = "MAIL   •   THE LONG RELAY"
 	Garden.build(game, root, st, r)
@@ -106,12 +109,11 @@ static func build(game, st: Dictionary):
 		L.box(root, "rail", Vector3(24, .65, side * 3.9), Vector3(4, 1.3, .2), m.brass)
 		game._light(Vector3(side * 3.5, 3, -26.4), Color("ff5f21"), 3.5, 8)
 	r.gate = L.box(root, "warrant", GATE + Vector3.UP * 4, Vector3(8, 8, .65), m.iron)
-	Sign.sign(r.gate, Vector3(0, -1, .5), "WARRANT SEALED   •   REVERSE THE INDEXES")
+	Signs.board(Skyline.sign(r.gate, Vector3(0, -1, .48), "WARRANT SEALED   •   REVERSE THE INDEXES"), 0, m)
 	for i in range(-4, 5):
 		L.box(r.gate, "rib", Vector3(i * .87, 0, .36), Vector3(.11, 8, .12), m.brass, false)
 	r.gate.position.y = 13 if st.index_done else 4
 	r.gate.collision_layer = 0 if st.index_done else 1
-	Sign.sign(root, Vector3(24, 4, 0), "THE RED INDEXES")
 	r.word = Node3D.new()
 	root.add_child(r.word)
 	r.word.position = WEAPON
@@ -121,9 +123,13 @@ static func build(game, st: Dictionary):
 	L.box(r.word, "handle", Vector3.UP * 1.5, Vector3(1.25, .12, .12), m.brass, false)
 	for j in 3:
 		L.cylinder(r.word, "socket", Vector3((j - 1) * .36, 1, 0), .09, .22, m.portal)
-	Sign.sign(r.word, Vector3.UP * 2.3, "THE LAST WORD")
+	var nameplate := Skyline.sign(r.word, Vector3(0, .74, .74), "THE LAST WORD")
+	nameplate.pixel_size = .0034
+	Signs.board(nameplate, 0, m, {"mat": m.iron})
 	game._light(WEAPON + Vector3.UP * 2, Color("ffaf43"), 4, 6)
-	r.exit = Sign.sign(root, LIFT + Vector3.UP * 2.5, "GARDEN LIFT")
+	r.exit = Skyline.sign(root, LIFT + Vector3(0, .11, 1.3), "GARDEN LIFT")
+	Signs.board(r.exit, 0, m, {"mat": m.iron})
+	r.exit.rotation.x = -PI * .5
 	r.exit.visible = st.press_done
 	for part in PARTS.values():
 		part.build(game, root, st)

@@ -468,8 +468,6 @@ static func _ilse(game, root: Node3D, room: Dictionary) -> Node3D:
 	light.omni_range = 4.0
 	light.position = Vector3.UP * 1.3
 	ilse.add_child(light)
-	var name_tag := _label(ilse, Vector3.UP * 2.1, 0, "ILSE", Color(ILSE_TINT, .7), 26)
-	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	ilse.set_meta("interact_hint", "ILSE VANT")
 	room.ilse_body = body
 	return ilse

@@ -48,6 +48,7 @@ extends RefCounted
 ## Runtime node refs live in `root` metadata under META_KEY with no reference cycles.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const CombatSystems = preload("res://scripts/combat_systems.gd")
 
 const META_KEY := &"glass_rail"
@@ -603,7 +604,12 @@ static func _build_puddles_and_west_entry(game, holder: Node3D, m: Dictionary, r
 	L.box(holder, "west_arch_glass", Vector3(20.2, 7.05, 0.0), Vector3(0.28, 0.85, 9.2), m.glass_cyan, false)
 	var arch_neon := L.box(holder, "west_arch_neon", Vector3(19.72, 6.45, 0.0), Vector3(0.10, 0.18, 9.6), m.neon_cyan, false)
 	rt.arch_strips.append(arch_neon.get_child(0))
-	_sign(holder, Vector3(19.52, 6.0, 0.0), "LINE IV · THE GLASS VIADUCT", NEON_CYAN)
+	Signs.board(
+		_sign(holder, Vector3(19.85, 5.75, 0.0), "LINE IV · THE GLASS VIADUCT", NEON_CYAN),
+		-PI * 0.5,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "both": true, "chain": 0.55}
+	)
 	var arch_l := _light(holder, Vector3(21.4, 5.4, 0.0), NEON_CYAN, 2.4, 12.0)
 	rt.neon_lights.append({"light": arch_l, "base": 2.4, "kind": "cyan"})
 
@@ -627,7 +633,12 @@ static func _build_vesper_kiosk(holder: Node3D, m: Dictionary, rt: Dictionary) -
 	awning.rotation.x = 0.08
 	L.box(kiosk, "vesper_awning_glass", Vector3(23.1, 3.58, 9.3), Vector3(4.4, 0.08, 3.1), m.glass_cyan, false)
 	L.box(kiosk, "vesper_neon_trim", Vector3(23.1, 3.22, 11.12), Vector3(4.5, 0.12, 0.10), m.neon_amber, false)
-	_sign(kiosk, Vector3(23.1, 3.02, 11.25), "SIGNAL-TINKER · LINE IV", NEON_AMBER)
+	Signs.board(
+		_sign(kiosk, Vector3(23.1, 2.88, 11.02), "SIGNAL-TINKER · LINE IV", NEON_AMBER),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "chain": 0.45}
+	)
 	_add_gaslamp(kiosk, rt, Vector3(23.1, 2.75, 9.6), m, 2.3, 8.8)
 
 	# Tinker's vox workbench
@@ -662,7 +673,12 @@ static func _build_south_concourse_and_stair(holder: Node3D, m: Dictionary, rt: 
 	# Gentle South Boarding Stair: (24.2, 0.0, 13.8) -> (32.85, 4.2, 13.8) (meets deck at x = 33.0 flush)
 	L.staircase(conc, "south_boarding_stair", Vector3(24.2, 0.0, 13.8), Vector3(32.85, DECK_Y, 13.8), 2.8, m.wet_stone, m.dark_iron)
 	L.box(conc, "stair_neon_guide", Vector3(28.5, 2.35, 12.22), Vector3(8.4, 0.10, 0.08), m.neon_cyan, false)
-	_sign(conc, Vector3(24.2, 2.35, 13.8), "↑ BOARDING CONCOURSE", NEON_CYAN)
+	Signs.board(
+		_sign(conc, Vector3(24.2, 1.95, 12.15), "↑ BOARDING CONCOURSE", NEON_CYAN),
+		-PI * 0.5,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "post": 1.95}
+	)
 
 	# Main South Concourse deck slab: x = 33.0..44.0, z = 8.0..15.0, top y = 4.2
 	L.slab(conc, "south_concourse_deck", Rect2(33.0, 8.0, 11.0, 7.0), DECK_Y, m.wet_basalt, 0.45)
@@ -689,18 +705,30 @@ static func _build_south_concourse_and_stair(holder: Node3D, m: Dictionary, rt: 
 	L.box(conc, "south_canopy_glass", Vector3(38.5, DECK_Y + 4.18, 11.5), Vector3(9.4, 0.10, 5.4), m.glass_cyan, false)
 	var s_neon := L.box(conc, "south_marquee_neon", Vector3(38.5, DECK_Y + 4.12, 14.95), Vector3(8.6, 0.16, 0.10), m.neon_cyan, false)
 	rt.arch_strips.append(s_neon.get_child(0))
-	_sign(conc, Vector3(38.5, DECK_Y + 3.55, 14.85), "SOUTH CONCOURSE · LINE IV", NEON_CYAN)
+	Signs.board(
+		_sign(conc, Vector3(38.5, DECK_Y + 3.62, 14.80), "SOUTH CONCOURSE · LINE IV", NEON_CYAN),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "both": true, "chain": 0.65}
+	)
 	_add_gaslamp(conc, rt, Vector3(38.5, DECK_Y + 3.35, 11.5), m, 2.6, 12.0)
 
 	# South Platform Call-Switch pedestal
 	L.box(conc, "south_switch_base", SOUTH_SWITCH_POS + Vector3(0, 0.55, 0), Vector3(0.68, 1.1, 0.68), m.dark_iron, true)
 	L.box(conc, "south_switch_face", SOUTH_SWITCH_POS + Vector3(0, 1.15, 0), Vector3(0.42, 0.08, 0.42), m.glass_cyan, false)
-	_sign(conc, SOUTH_SWITCH_POS + Vector3(0, 1.75, 0), "RAIL SWITCH", NEON_CYAN)
+	var s_sw := _sign(conc, SOUTH_SWITCH_POS + Vector3(0.39, 0.72, 0), "RAIL SWITCH", NEON_CYAN)
+	s_sw.pixel_size = 0.0038
+	Signs.board(s_sw, PI * 0.5, m, {"hand": "plain", "glow": true, "mat": m.dark_iron})
 
 	# Line IV Transit Schematic Board (lore & multi-route hint)
 	L.box(conc, "ledger_stand", LEDGER_POS + Vector3(0, 0.55, 0), Vector3(1.1, 1.1, 0.46), m.dark_iron, true)
 	L.box(conc, "ledger_plate", LEDGER_POS + Vector3(0, 1.38, 0), Vector3(1.25, 0.72, 0.12), m.glass_cyan, false)
-	_sign(conc, LEDGER_POS + Vector3(0, 2.02, 0), "LINE IV SCHEMATIC", NEON_AMBER)
+	Signs.board(
+		_sign(conc, LEDGER_POS + Vector3(0, 1.98, -0.09), "LINE IV SCHEMATIC", NEON_AMBER),
+		PI,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "both": true, "post": 0.24}
+	)
 
 	# Rising sewer steam jet beneath the South Concourse underpass
 	L.add_steam_jet(conc, Vector3(35.2, 0.1, 11.4), Vector3(0.25, 1.0, 0.0), Color(0.56, 0.86, 0.96, 0.42))
@@ -814,7 +842,13 @@ static func _build_viaduct_and_rail_car(holder: Node3D, m: Dictionary, rt: Dicti
 	L.box(car_gate_n, "cgn_neon", Vector3(0, 0.52, 0), Vector3(4.0, 0.08, 0.16), m.neon_cyan, false)
 	rt.car_gates = [car_gate_s, car_gate_n]
 
-	rt.car_board = _sign(car, Vector3(0, 2.68, -2.42), "→ NORTH TERMINUS", NEON_CYAN)
+	rt.car_board = _sign(car, Vector3(0, 2.75, -2.55), "→ NORTH TERMINUS", NEON_CYAN)
+	Signs.board(
+		rt.car_board,
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "chain": 0.75, "room": "← SOUTH CONCOURSE"}
+	)
 	# Also ensure state car_t is clamped cleanly
 	var _t := clampf(float(st.get("rail_car_t", 0.0)), 0.0, 1.0)
 	car.position.z = lerpf(CAR_SOUTH_Z, CAR_NORTH_Z, smoothstep(0.0, 1.0, _t))
@@ -862,7 +896,12 @@ static func _build_north_terminus_and_reliquary(game, holder: Node3D, m: Diction
 	L.cone(term, "terminus_spire", Vector3(38.5, DECK_Y + 7.55, -22.2), 1.35, 0.08, 4.4, m.dark_iron, 6)
 	var spire_tip := L.cylinder(term, "terminus_spire_beacon", Vector3(38.5, DECK_Y + 9.9, -22.2), 0.22, 0.85, m.neon_cyan, false, 8)
 	rt.arch_strips.append(spire_tip.get_child(0))
-	_sign(term, Vector3(38.5, DECK_Y + 4.45, -16.1), "NORTH TERMINUS · SEAL VAULT", NEON_CYAN)
+	Signs.board(
+		_sign(term, Vector3(38.5, DECK_Y + 4.45, -15.95), "NORTH TERMINUS · SEAL VAULT", NEON_CYAN),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "both": true, "chain": 0.65}
+	)
 	_add_gaslamp(term, rt, Vector3(35.6, DECK_Y + 3.85, -19.8), m, 2.2, 10.5)
 	_add_gaslamp(term, rt, Vector3(41.4, DECK_Y + 3.85, -19.8), m, 2.2, 10.5)
 
@@ -875,12 +914,16 @@ static func _build_north_terminus_and_reliquary(game, holder: Node3D, m: Diction
 	# North Platform Rail Call-Switch
 	L.box(term, "north_switch_base", NORTH_SWITCH_POS + Vector3(0, 0.55, 0), Vector3(0.68, 1.1, 0.68), m.dark_iron, true)
 	L.box(term, "north_switch_face", NORTH_SWITCH_POS + Vector3(0, 1.15, 0), Vector3(0.42, 0.08, 0.42), m.glass_cyan, false)
-	_sign(term, NORTH_SWITCH_POS + Vector3(0, 1.75, 0), "RAIL SWITCH", NEON_CYAN)
+	var n_sw := _sign(term, NORTH_SWITCH_POS + Vector3(0.39, 0.72, 0), "RAIL SWITCH", NEON_CYAN)
+	n_sw.pixel_size = 0.0038
+	Signs.board(n_sw, PI * 0.5, m, {"hand": "plain", "glow": true, "mat": m.dark_iron})
 
 	# Transit Seal Reliquary at SEAL_POS
 	L.cylinder(term, "seal_plinth", SEAL_POS + Vector3(0, 0.48, 0), 1.05, 0.96, m.wet_stone, true, 12)
 	L.cylinder(term, "seal_collar", SEAL_POS + Vector3(0, 1.02, 0), 0.76, 0.16, m.brass, false, 12)
-	_sign(term, SEAL_POS + Vector3(0, 2.55, 0), "TRANSIT SEAL RELIQUARY", NEON_TEAL)
+	var seal_lbl := _sign(term, SEAL_POS + Vector3(0, 0.55, 1.11), "TRANSIT SEAL RELIQUARY", NEON_TEAL)
+	seal_lbl.pixel_size = 0.004
+	Signs.board(seal_lbl, 0.0, m, {"hand": "plain", "glow": true, "mat": m.dark_iron})
 
 	var seal_node := Node3D.new()
 	seal_node.name = "TransitSeal"
@@ -960,10 +1003,18 @@ static func _build_east_alley_and_upper_loft(game, holder: Node3D, m: Dictionary
 		L.box(east, "alley_buttress_%d" % bi, Vector3(54.85, 5.2, bz), Vector3(0.95, 10.4, 1.2), m.wet_basalt, true)
 		L.box(east, "alley_lancet_%d" % bi, Vector3(54.34, 5.8, bz), Vector3(0.08, 3.2, 0.52), m.glass_magenta if bi % 2 == 0 else m.glass_cyan, false)
 	# Projecting high neon signs (non-solid, strictly inside x < 55.4)
-	L.box(east, "sign_board_1", Vector3(53.9, 6.2, 3.0), Vector3(1.3, 0.72, 0.14), m.dark_iron, false)
-	_sign(east, Vector3(53.7, 6.2, 3.16), "GLASS-WORKS", NEON_MAGENTA)
-	L.box(east, "sign_board_2", Vector3(53.9, 5.9, -6.2), Vector3(1.3, 0.72, 0.14), m.dark_iron, false)
-	_sign(east, Vector3(53.7, 5.9, -6.04), "SIGNAL IV", NEON_CYAN)
+	Signs.board(
+		_sign(east, Vector3(53.7, 6.2, 3.0), "GLASS-WORKS", NEON_MAGENTA),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "both": true}
+	)
+	Signs.board(
+		_sign(east, Vector3(53.7, 5.9, -6.2), "SIGNAL IV", NEON_CYAN),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "both": true}
+	)
 
 	# Alchemical Mana Font in SE shrine alcove + rising steam vent
 	L.add_alchemical_font(game, Vector3(52.8, 0.0, 7.6))
@@ -971,7 +1022,12 @@ static func _build_east_alley_and_upper_loft(game, holder: Node3D, m: Dictionary
 
 	# East Alley Stair: (51.4, 0.0, 5.65) -> (51.4, 4.2, -3.35) (meets catwalk at z = -3.5 flush)
 	L.staircase(east, "east_alley_stair", Vector3(51.4, 0.0, 5.65), Vector3(51.4, DECK_Y, -3.35), 2.4, m.wet_stone, m.dark_iron)
-	_sign(east, Vector3(51.4, 2.35, 5.75), "↑ SIGNAL CATWALK", NEON_AMBER)
+	Signs.board(
+		_sign(east, Vector3(49.85, 1.95, 5.65), "↑ SIGNAL CATWALK", NEON_AMBER),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "post": 1.95}
+	)
 
 	# East Elevated Catwalk: x = 49.4..53.6, z = -19.8..-3.5, top y = 4.2
 	L.slab(east, "east_catwalk_deck", Rect2(49.4, -19.8, 4.2, 16.3), DECK_Y, m.wet_basalt, 0.36)
@@ -1017,7 +1073,12 @@ static func _build_east_alley_and_upper_loft(game, holder: Node3D, m: Dictionary
 	var rl_arm: Node3D = roof_lever.get_meta("lever_arm")
 	rl_arm.rotation.x = -0.55 if vault_open else 0.45
 	rt.roof_lever_arm = rl_arm
-	_sign(east, FUSE_LEVER_POS + Vector3(0, 1.85, 0), "ROOF INTERLOCK", NEON_AMBER)
+	Signs.board(
+		_sign(east, Vector3(41.39, 8.42, -16.4), "ROOF INTERLOCK", NEON_AMBER),
+		PI * 0.5,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "post": 0.32}
+	)
 
 	# Branch B: Secret Stash Clerestory Alcove (x = 50.6..53.6, z = -23.8..-17.6, top y = 7.0)
 	L.slab(east, "stash_alcove_deck", Rect2(50.6, -23.8, 3.0, 6.2), UPPER_Y, m.wet_basalt, 0.34)
@@ -1071,7 +1132,6 @@ static func _build_east_alley_and_upper_loft(game, holder: Node3D, m: Dictionary
 	rt.stash_lid = lid
 	var sl := _light(east, STASH_POS + Vector3(0, 1.35, 0), NEON_GOLD, 0.0 if stash_taken else 2.2, 6.2)
 	rt.stash_light = sl
-	_sign(east, STASH_POS + Vector3(0, 1.82, 0), "PRISM-SMUGGLER'S STASH", NEON_GOLD)
 
 
 # =============================================================================
@@ -1104,7 +1164,6 @@ static func _build_west_return_shortcut(holder: Node3D, m: Dictionary, rt: Dicti
 	var sc_arm: Node3D = sc_lever.get_meta("lever_arm")
 	sc_arm.rotation.x = -0.55 if open else 0.45
 	rt.shortcut_lever_arm = sc_arm
-	_sign(sc, SHORTCUT_LEVER_POS + Vector3(0, 1.85, 0), "RETURN RAMP LEVER", NEON_TEAL)
 
 	# Retractable Neon-Iron Gate blocking balcony south lip while ramp is stowed
 	var gate := L.box(sc, "shortcut_gate", Vector3(22.8, DECK_Y + 1.15, -12.68), Vector3(3.2, 2.3, 0.20), m.dark_iron, true)
@@ -1119,12 +1178,23 @@ static func _build_west_return_shortcut(holder: Node3D, m: Dictionary, rt: Dicti
 	_set_subtree_solid(ramp_root, open)
 	ramp_root.visible = open
 
-	# Overhead sign visible from West Lantern Plaza
+	# Overhead gantry lintel & sign visible from West Lantern Plaza
+	for gx: float in [21.12, 24.48]:
+		L.box(sc, "shortcut_gantry_post", Vector3(gx, DECK_Y + 2.05, -12.65), Vector3(0.16, 1.9, 0.16), m.dark_iron, false)
+	L.box(sc, "shortcut_gantry_beam", Vector3(22.8, DECK_Y + 2.95, -12.65), Vector3(3.52, 0.18, 0.20), m.dark_iron, false)
 	rt.shortcut_sign = _sign(
 		sc,
-		Vector3(22.8, DECK_Y + 2.65, -12.45),
+		Vector3(22.8, DECK_Y + 2.55, -12.61),
 		"RETURN SHORTCUT · OPEN" if open else "RETURN RAMP · DROP FROM ABOVE",
 		NEON_TEAL if open else NEON_AMBER
+	)
+	# Between the gantry posts.
+	rt.shortcut_sign.pixel_size = 0.0044
+	Signs.board(
+		rt.shortcut_sign,
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.dark_iron, "chain": 0.38, "room": "RETURN RAMP · DROP FROM ABOVE"}
 	)
 
 
@@ -1138,16 +1208,16 @@ static func _build_splice_targets_and_conduits(holder: Node3D, m: Dictionary, rt
 	holder.add_child(sp)
 
 	# 1. Track Remote Call-Boxes (South & North Viaduct Piers)
-	_make_splice_box(sp, rt, "rail_call_s", SPLICE_RAIL_S, Vector3(0.75, 0.95, 0.75), m.dark_iron, m.neon_cyan, "SPLICE · RAIL CALL")
-	_make_splice_box(sp, rt, "rail_call_n", SPLICE_RAIL_N, Vector3(0.75, 0.95, 0.75), m.dark_iron, m.neon_cyan, "SPLICE · RAIL CALL")
+	_make_splice_box(sp, rt, m, "rail_call_s", SPLICE_RAIL_S, Vector3(0.75, 0.95, 0.75), m.dark_iron, m.neon_cyan, "SPLICE · RAIL CALL", 0.0)
+	_make_splice_box(sp, rt, m, "rail_call_n", SPLICE_RAIL_N, Vector3(0.75, 0.95, 0.75), m.dark_iron, m.neon_cyan, "SPLICE · RAIL CALL", PI)
 
 	# 2. West & East Rain-Arc Pylons (solid WORLD Tesla-lantern spires standing beside puddles)
 	_build_arc_pylon(sp, rt, "arc_pylon_w", SPLICE_ARC_W, m)
 	_build_arc_pylon(sp, rt, "arc_pylon_e", SPLICE_ARC_E, m)
 
 	# 3. Twin Seal-Ward Shunt Relays (Way 2: splice both to short-circuit Seal Reliquary!)
-	_make_splice_box(sp, rt, "shunt_west", SPLICE_SHUNT_W, Vector3(0.82, 1.05, 0.82), m.dark_iron, m.neon_magenta, "SPLICE · WEST SHUNT")
-	_make_splice_box(sp, rt, "shunt_east", SPLICE_SHUNT_E, Vector3(0.82, 1.05, 0.82), m.dark_iron, m.neon_magenta, "SPLICE · EAST SHUNT")
+	_make_splice_box(sp, rt, m, "shunt_west", SPLICE_SHUNT_W, Vector3(0.82, 1.05, 0.82), m.dark_iron, m.neon_magenta, "SPLICE · WEST SHUNT", -PI * 0.5)
+	_make_splice_box(sp, rt, m, "shunt_east", SPLICE_SHUNT_E, Vector3(0.82, 1.05, 0.82), m.dark_iron, m.neon_magenta, "SPLICE · EAST SHUNT", PI * 0.5)
 
 	# Glowing floor/pier conduit lines physically tracing West & East Shunts north to the Seal Reliquary
 	var c_west := L.add_floor_conduit(
@@ -1180,22 +1250,28 @@ static func _build_splice_targets_and_conduits(holder: Node3D, m: Dictionary, rt
 	L.set_floor_conduit_powered(c_east, bool(st.get("rail_shunt_e", false)) or bool(st.get("rail_vault_open", false)))
 
 	# 4. Terminus Vault Lock Splice Box (direct override during blackout)
-	_make_splice_box(sp, rt, "vault_lock", SPLICE_VAULT_LOCK, Vector3(0.82, 1.15, 0.82), m.dark_iron, m.neon_magenta, "SPLICE · VAULT LOCK")
+	_make_splice_box(sp, rt, m, "vault_lock", SPLICE_VAULT_LOCK, Vector3(0.82, 1.15, 0.82), m.dark_iron, m.neon_magenta, "SPLICE · VAULT LOCK", -PI * 0.5)
 
 	# 5. Underpass Ward-Scanner Emitter Splice Box
-	_make_splice_box(sp, rt, "scanner_ctrl", SPLICE_SCANNER, Vector3(0.76, 0.92, 0.76), m.dark_iron, m.neon_magenta, "SPLICE · SCANNER")
+	_make_splice_box(sp, rt, m, "scanner_ctrl", SPLICE_SCANNER, Vector3(0.76, 0.92, 0.76), m.dark_iron, m.neon_magenta, "SPLICE · SCANNER", 0.0)
 
 	# 6. West Return Shortcut Remote Latch Box
-	_make_splice_box(sp, rt, "shortcut_latch", SPLICE_SHORTCUT, Vector3(0.76, 0.92, 0.76), m.dark_iron, m.neon_amber, "SPLICE · RAMP LATCH")
+	_make_splice_box(sp, rt, m, "shortcut_latch", SPLICE_SHORTCUT, Vector3(0.76, 0.92, 0.76), m.dark_iron, m.neon_amber, "SPLICE · RAMP LATCH", PI)
 
 
-static func _make_splice_box(parent: Node3D, rt: Dictionary, id: String, pos: Vector3, sz: Vector3, body_mat: Material, face_mat: Material, label: String) -> void:
+static func _make_splice_box(parent: Node3D, rt: Dictionary, m: Dictionary, id: String, pos: Vector3, sz: Vector3, body_mat: Material, face_mat: Material, label: String, yaw: float) -> void:
 	var body := L.box(parent, "splice_" + id, pos, sz, body_mat, true, L.LAYER_WORLD)
 	body.set_meta("splice_id", id)
 	var face := L.box(body, "face", Vector3(0, 0, 0), sz * Vector3(1.06, 0.56, 1.06), face_mat, false)
 	L.cylinder(body, "antenna", Vector3(0, sz.y * 0.5 + 0.30, 0), 0.045, 0.60, body_mat, false, 6)
 	var l := _light(parent, pos + Vector3(0, 0.25, 0), NEON_CYAN, 1.3, 5.5)
-	_sign(parent, pos + Vector3(0, sz.y * 0.5 + 0.82, 0), label, NEON_CYAN)
+	var front := Vector3(sin(yaw) * (sz.x * 0.5 + 0.05), sz.y * 0.38, cos(yaw) * (sz.z * 0.5 + 0.05))
+	# The scanner box is half sunk in a pier and the latch box stands in a corner,
+	# so their plates sit off to the free side.
+	var aside: float = {"scanner_ctrl": 0.5, "shortcut_latch": 0.38}.get(id, 0.0)
+	var tag := _sign(parent, pos + front + Vector3(aside, 0, 0), label, NEON_CYAN)
+	tag.pixel_size = 0.0034
+	Signs.board(tag, yaw, m, {"hand": "plain", "glow": true, "mat": body_mat})
 	rt.splice_nodes[id] = {
 		"body": body,
 		"face": face.get_child(0) as MeshInstance3D,
@@ -1213,7 +1289,9 @@ static func _build_arc_pylon(parent: Node3D, rt: Dictionary, id: String, pos: Ve
 		L.cylinder(parent, "%s_coil_%d" % [id, ri], base + Vector3(0, 2.25 + float(ri) * 0.38, 0), 0.52 - float(ri) * 0.07, 0.12, m.brass, false, 12)
 	var orb := L.cylinder(parent, id + "_core", base + Vector3(0, 3.65, 0), 0.28, 0.52, m.neon_cyan, false, 10)
 	var l := _light(parent, base + Vector3(0, 3.7, 0), NEON_CYAN, 2.1, 8.8)
-	_sign(parent, base + Vector3(0, 4.45, 0), "SPLICE · ARC PYLON", NEON_CYAN)
+	var tag := _sign(parent, base + Vector3(0, 1.65, 0.42), "SPLICE · ARC PYLON", NEON_CYAN)
+	tag.pixel_size = 0.0038
+	Signs.board(tag, 0.0, m, {"hand": "plain", "glow": true, "mat": m.dark_iron})
 	rt.splice_nodes[id] = {
 		"body": mast,
 		"face": orb.get_child(0) as MeshInstance3D,

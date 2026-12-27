@@ -1,6 +1,7 @@
 extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Street = preload("res://scripts/chapters/glass_street.gd")
 const Windows = preload("res://scripts/chapters/glass_windows.gd")
 const Checkpoint = preload("res://scripts/chapters/glass_checkpoint.gd")
@@ -147,7 +148,12 @@ static func _build_breach_gate(game, root: Node3D, st: Dictionary) -> void:
 	gate.status = Street.board(root, Vector3(BREACH_EXIT.x, 6.0, -56.56), "", Color("ffd2a8"), .006, 0.)
 	game._light(BREACH_EXIT + Vector3(0, 4, 1.2), ember, 2.4, 9)
 	L.cylinder(root, "breach_signpost", Vector3(-20.5, 1.4, -27.5), .09, 2.8, m.iron, true)
-	Street.Sign.sign(root, Vector3(-20.5, 3.1, -27.5), "↑  THE BREACH  •  NORTH WALL")
+	Signs.board(
+		Street.Sign.sign(root, Vector3(-20.5, 2.85, -27.36), "↑  THE BREACH  •  NORTH WALL"),
+		0.0,
+		m,
+		{"hand": "plain", "glow": true, "mat": m.iron, "both": true}
+	)
 	game._npc(
 		BREACH_EXIT + Vector3(-4.2, 0, 2.2), "bellwatch_guard", "breach_warden", "OSRIC • WALL WARDEN",
 		BREACH_WARDEN_OPEN if st.get("crown_done", false) else BREACH_WARDEN_SEALED, PI * .25

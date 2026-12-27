@@ -594,7 +594,8 @@ static func _moon_clock(game, root: Node3D, st: Dictionary) -> void:
 
 static func _pell_workbench(game, root: Node3D) -> void:
 	var director_script: Script = load("res://scripts/story_director.gd")
-	director_script.add_fallen_guard(root, Transform3D(Basis(Vector3.UP, 0.12), Vector3(-22.95, 0.0, -6.22)), "artificer", game.mats)
+	# On the grate along the bench, one hand towards it.
+	director_script.add_fallen_guard(root, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-22.6, 0.09, -5.95)), "artificer", game.mats)
 	for i in 3:
 		var angle := 0.38 + float(i) * 1.16
 		var pos := Vector3(-22.5 + cos(angle) * 2.4, 0, -7.2 + sin(angle) * 2.4)

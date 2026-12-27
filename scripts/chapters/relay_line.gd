@@ -50,6 +50,7 @@ extends RefCounted
 ## Exit south x 48..56 at z 2 (Outfall Gate, raised once line_done).
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 const Voices = preload("res://scripts/chapters/relay_voices.gd")
 
@@ -530,7 +531,12 @@ static func _build_shell(root: Node3D, m: Dictionary) -> void:
 	L.box(root, "vestibule_s", Vector3(34.0, 2.25, -17.5), Vector3(8.0, 4.5, 1.0), m.basalt)
 	_label(root, Vector3(30.2, 4.9, -22.0), PI * 0.5, "THE LONG RELAY", LIFT_GOLD)
 	_label(root, Vector3(52.0, 5.9, 1.9), PI, "OUTFALL", LIFT_GOLD)
-	_label(root, Vector3(52.0, 5.9, 1.4), 0.0, "OUTFALL  •  TO THE REGISTER", LIFT_GOLD, 48)
+	Signs.board(
+		_label(root, Vector3(52.0, 6.35, 3.08), 0.0, "OUTFALL  •  TO THE REGISTER", LIFT_GOLD, 48),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron}
+	)
 	# Overhead mains: long brass pipes along the roof, fed from the Lung.
 	for z: float in [-40.0, -24.0, -8.0]:
 		var pipe := L.cylinder(root, "overhead_main", Vector3(52.0, 7.2, z), 0.32, 43.0, m.brass, false, 10)
@@ -568,9 +574,20 @@ static func _build_lung(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	rt.lung_column = column
 	rt.lung_mat = col_mat
 	rt.lung_light = glow
-	var gauge := _label(root, LUNG + Vector3(0, 8.3, 2.9), 0.0, "", PRESSURE, 72)
+	var gauge := _label(root, LUNG + Vector3(0, 2.3, 2.75), 0.0, "", PRESSURE, 40)
+	Signs.board(
+		gauge,
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "glow": true, "post": 1.5, "room": "LIFTS IN THE LUNG  3"}
+	)
 	rt.lung_gauge = gauge
-	_label(root, LUNG + Vector3(0, 1.4, 3.05), 0.0, "THE LUNG", LIFT_GOLD, 56)
+	Signs.board(
+		_label(root, LUNG + Vector3(0, 1.4, 2.75), 0.0, "THE LUNG", LIFT_GOLD, 56),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "post": 0.6}
+	)
 	var lever := L.lever(root, "lung_lever", LUNG_LEVER, m.iron, m.brass, "OPEN THE LUNG")
 	rt.lung_lever = lever
 
@@ -578,8 +595,12 @@ static func _build_lung(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 static func _build_table(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.box(root, "routing_table", TABLE + Vector3(0, 0.5, 0), Vector3(6.0, 1.0, 4.0), m.timber)
 	L.box(root, "routing_slate", TABLE + Vector3(0, 1.02, 0), Vector3(5.6, 0.04, 3.6), m.dark, false)
-	for face: float in [0.0, PI]:
-		_label(root, TABLE + Vector3(0, 2.6, 2.1 if face == 0.0 else 2.08), face, "ROUTING TABLE", LIFT_GOLD, 56).double_sided = false
+	Signs.board(
+		_label(root, TABLE + Vector3(0, 2.2, -1.85), 0.0, "ROUTING TABLE", LIFT_GOLD, 56),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "both": true, "post": 1.2}
+	)
 	L.cylinder(root, "table_hub", TABLE + Vector3(0, 1.08, 0), 0.32, 0.1, m.brass, false, 12)
 	var wheel := _handwheel(root, "selector_wheel", SELECTOR + Vector3(0, 1.1, 0), 0.55, m.brass, m.iron, m.copper, 0.0)
 	L.box(root, "selector_post", SELECTOR + Vector3(0, 0.5, 0), Vector3(0.3, 1.0, 0.3), m.iron)
@@ -617,8 +638,18 @@ static func _build_pockets(root: Node3D, m: Dictionary, rt: Dictionary, st: Dict
 		rt.tubes[id] = tube
 		var sign_pos: Vector3 = pk.tube + Vector3(0, 2.6, 0)
 		var sign_rot: float = pk.rot
-		_label(root, sign_pos + Vector3(sin(sign_rot), 0, cos(sign_rot)) * 0.2, sign_rot, pk.name, WELL_COL, 48)
-		_label(root, riser + Vector3(0, 6.7, -1.6), 0.0, "WELL  •  " + str(pk.short), WELL_COL, 48)
+		Signs.board(
+			_label(root, sign_pos - Vector3(sin(sign_rot), 0, cos(sign_rot)) * 0.47, sign_rot, pk.name, WELL_COL, 48),
+			sign_rot,
+			m,
+			{"hand": "plain", "mat": m.iron}
+		)
+		Signs.board(
+			_label(root, riser + Vector3(0, 6.0, -1.33), 0.0, "WELL  •  " + str(pk.short), WELL_COL, 48),
+			0.0,
+			m,
+			{"hand": "plain", "mat": m.iron}
+		)
 		# Floor main from the Lung to the riser: an L-shaped glowing channel.
 		var mat := _mat(BRASS_DIM, 0.0)
 		var lane := (ORDER.find(id) - 1) * 0.6
@@ -654,12 +685,22 @@ static func _build_stations(root: Node3D, m: Dictionary, rt: Dictionary, st: Dic
 	# Fitters' signal desk.
 	L.box(root, "signal_desk", SIGNAL_DESK + Vector3(0, 0.5, -0.9), Vector3(2.6, 1.0, 1.0), m.timber)
 	L.add_speaking_tube(root, "fitters", SIGNAL_DESK + Vector3(0, 1.0, -1.5), 0.0, m.brass, m.iron)
-	_label(root, SIGNAL_DESK + Vector3(0, 3.6, -1.5), 0.0, "FITTERS' LINE", NELL_COL, 48)
+	Signs.board(
+		_label(root, SIGNAL_DESK + Vector3(0, 1.95, -1.25), 0.0, "FITTERS' LINE", NELL_COL, 48),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "post": 0.95}
+	)
 	# Outfall cross-feed wheel.
 	L.box(root, "cross_feed_post", CROSS_FEED + Vector3(0, 0.6, 0), Vector3(0.4, 1.2, 0.4), m.iron)
 	var cw := _handwheel(root, "cross_feed_wheel", CROSS_FEED + Vector3(0, 1.3, 0), 0.6, m.copper, m.iron, m.brass, 0.0)
 	rt.cross_wheel = cw
-	_label(root, CROSS_FEED + Vector3(0, 2.4, 0.2), 0.0, "OUTFALL CROSS-FEED", NELL_COL, 40)
+	Signs.board(
+		_label(root, CROSS_FEED + Vector3(0, 2.25, -0.09), PI, "OUTFALL CROSS-FEED", NELL_COL, 40),
+		PI,
+		m,
+		{"hand": "plain", "mat": m.iron, "both": true, "post": 1.05}
+	)
 	# Register Main: flanged brass valve assembly & spoked crimson-enamel handwheel.
 	L.box(root, "register_main_post", REGISTER_MAIN + Vector3(0.6, 0.8, 0), Vector3(0.6, 1.6, 0.6), m.iron)
 	L.box(root, "register_main_cap", REGISTER_MAIN + Vector3(0.6, 1.64, 0), Vector3(0.74, 0.12, 0.74), m.brass, false)
@@ -706,7 +747,12 @@ static func _build_stations(root: Node3D, m: Dictionary, rt: Dictionary, st: Dic
 	# East mains steam valve and the gantry jets it feeds.
 	L.box(root, "steam_valve_post", STEAM_VALVE + Vector3(0, 0.6, 0), Vector3(0.4, 1.2, 0.4), m.iron)
 	_handwheel(root, "steam_valve_wheel", STEAM_VALVE + Vector3(0, 1.3, 0), 0.5, m.brass, m.iron, m.copper, 0.0)
-	_label(root, STEAM_VALVE + Vector3(0, 2.4, 0.2), 0.0, "EAST MAINS", ROUTE_TEAL, 40)
+	Signs.board(
+		_label(root, STEAM_VALVE + Vector3(0, 2.2, 0.09), 0.0, "EAST MAINS", ROUTE_TEAL, 40),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "both": true, "post": 1.0}
+	)
 	var gantry_jets: Array = []
 	for z: float in [-24.0, -18.0, -12.0]:
 		var gj := L.add_steam_jet(root, Vector3(62.4, 6.6, z), Vector3(1.0, -0.6, 0.0))

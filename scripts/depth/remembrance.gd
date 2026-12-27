@@ -62,6 +62,7 @@ const LEDGER := [
 	["verdict", {"witness": "Forty-two neighbours spoke for Orla.", "seal": "The city order is torn in two."}],
 	["signal", {"road": "The wagons brought the Expedition home.", "walk": "The Expedition walked south."}],
 	["briars", {"wear": "The road has a keeper. It's me.", "plant": "The crown has flowered in the ring of stones."}],
+	["fourth", {"help": "I hauled up a sail on the isle, and a sailor got her crew out behind it.", "alone": "A sailor on the isle went back for her crew. She brought them all home.", "first": "I opened the Reed House before its fourth sailor could get back with a hook."}],
 	["isle", {"mend": "The broken blade is whole again.", "share": "The broken blade became two knives."}],
 ]
 

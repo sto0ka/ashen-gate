@@ -21,6 +21,7 @@ extends RefCounted
 ## steam_main_shut. Everything else is rebuilt from those on load.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const SD = preload("res://scripts/story_director.gd")
 const Visuals = preload("res://scripts/visuals.gd")
 
@@ -180,7 +181,8 @@ static func _charging_bridge(game, root: Node3D, st: Dictionary, works: Dictiona
 	_pulpit(game, root)
 	_tally(game, root)
 	# Signage readable from the valve deck and from the rim.
-	_label(root, "charging_bridge_sign", "CHARGING BRIDGE  ·  TO THE SMELTERY", Vector3(WEST_TOP_X + 0.4, DECK_Y + 2.3, BZ), 40, 0.006, Color("ffd486"), -PI * 0.5)
+	var west := _label(root, "charging_bridge_sign", "CHARGING BRIDGE  ·  TO THE SMELTERY", Vector3(-12.66, DOOR_TOP + .12, BZ), 40, .0045, Color("ffd486"))
+	Signs.board(west, -PI * .5, m)
 	_label(root, "charging_bridge_sign_e", "CHARGING BRIDGE\nTO THE AQUEDUCT", Vector3(12.0, DOOR_TOP - 0.45, BZ), 34, 0.006, Color("76efe8"), -PI * 0.5)
 	L.hanging_chain_lamp(game, root, Vector3(-14.2, DECK_Y + 4.4, BZ), 1.6, Color("ffcf8a"), 2.6, 9.0)
 	L.hanging_chain_lamp(game, root, Vector3(13.3, DECK_Y + 3.4, BZ), 0.9, Color("ffcf8a"), 2.2, 7.0)

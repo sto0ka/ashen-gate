@@ -21,6 +21,7 @@ extends RefCounted
 ##   * Respects `reduced_effects` and `reduced_motion` in `game.settings`.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Skyline = preload("res://scripts/chapters/hollow_skyline.gd")
 const Passage = preload("res://scripts/chapters/bonded_passage.gd")
 const TELLTALE_SHADER = preload("res://shaders/hollow_telltales.gdshader")
@@ -280,11 +281,6 @@ static func _build_tide_gauge(
 		dial.add_child(dial_hand)
 		L.box(dial_hand, "needle", Vector3(0, 0.095, 0), Vector3(0.032, 0.22, 0.022), mats.brass, false)
 		L.cylinder(dial_hand, "pivot_pin", Vector3.ZERO, 0.04, 0.04, mats.iron, false, 8).rotation.x = PI * 0.5
-
-		var plate: Label3D = Skyline.sign(g, Vector3(0, 1.05, 0.44), "TIDE GAUGE")
-		plate.pixel_size = 0.0034
-		plate.visibility_range_end = 13.0
-		plate.visibility_range_end_margin = 2.0
 
 		crown_light = OmniLight3D.new()
 		crown_light.name = "gauge_crown_light"
@@ -601,8 +597,9 @@ static func _build_handcart(
 		L.box(bed, "bonded_crate", Vector3(-0.36, 0.25, 0.14), Vector3(0.46, 0.34, 0.42), mats.timber, false)
 		L.box(bed, "bonded_strap", Vector3(-0.36, 0.25, 0.14), Vector3(0.49, 0.08, 0.45), mats.brass, false)
 		L.box(bed, "salt_sack", Vector3(-0.34, 0.22, -0.22), Vector3(0.44, 0.24, 0.32), mats.chalk, false)
-		var tag: Label3D = Skyline.sign(cart, Vector3(0.1, 1.28, 0), "NOLL   •   BONDED STORES")
-		tag.pixel_size = 0.0033
+		var tag: Label3D = Skyline.sign(bed, Vector3(0, .29, .53), "NOLL   •   BONDED STORES")
+		tag.pixel_size = .0025
+		Signs.board(tag, 0, mats, {"mat": mats.iron})
 		tag.visibility_range_end = 11.0
 		tag.visibility_range_end_margin = 2.0
 	else:
@@ -612,8 +609,9 @@ static func _build_handcart(
 		L.box(bed, "stowed_tarp", Vector3(0.04, 0.38, 0), Vector3(1.36, 0.50, 0.80), mats.ochre, false)
 		for sx: float in [-0.42, 0.04, 0.48]:
 			L.box(bed, "tie_strap", Vector3(sx, 0.38, 0), Vector3(0.06, 0.54, 0.84), mats.brass, false)
-		var tag_done: Label3D = Skyline.sign(cart, Vector3(0.04, 1.32, 0), "NOLL   •   DRY CROSSING")
-		tag_done.pixel_size = 0.0033
+		var tag_done: Label3D = Skyline.sign(bed, Vector3(0, .29, .53), "NOLL   •   DRY CROSSING")
+		tag_done.pixel_size = .0025
+		Signs.board(tag_done, 0, mats, {"mat": mats.iron})
 		tag_done.modulate = MIST
 		tag_done.visibility_range_end = 11.0
 		tag_done.visibility_range_end_margin = 2.0

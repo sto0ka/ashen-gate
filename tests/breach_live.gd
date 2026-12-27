@@ -25,15 +25,27 @@ func _press(code: Key):
 
 func _walk(target: Vector3, reach: float) -> bool:
 	_key(KEY_W, true)
+	var last := Vector3.INF
+	var held := 0
 	for tick in 340:
 		await physics_frame
 		var pos: Vector3 = game.player.position
+		# Somebody is standing in the way: step round them, as anybody would.
+		held = held + 1 if pos.distance_to(last) < .02 else maxi(held - 1, 0)
+		last = pos
+		if held == 12:
+			_key(KEY_D, true)
+			held = 40
+		elif held == 13:
+			_key(KEY_D, false)
+			held = 0
 		if game.hp <= 0 or pos.distance_to(target) < reach:
 			break
 		game.player.look_at(Vector3(target.x, pos.y, target.z))
 		if tick % 38 == 12 and target.z > -24:
 			_press(KEY_Q)
 	_key(KEY_W, false)
+	_key(KEY_D, false)
 	if game.hp <= 0 or game.player.position.distance_to(target) >= reach:
 		printerr("FAIL: stopped at ", game.player.position, " approaching ", target, " HP ", game.hp)
 		return false

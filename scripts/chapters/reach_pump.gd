@@ -36,6 +36,7 @@ extends RefCounted
 ## Runtime node references live in `root` metadata under META_KEY with no reference cycles.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const CombatSystems = preload("res://scripts/combat_systems.gd")
 
 const META_KEY := &"reach_pump"
@@ -430,8 +431,7 @@ static func _build_puddles_and_approach(game, holder: Node3D, m: Dictionary, rt:
 	# 3. SW Entry marker pylon & weathered signboard (open approach from SW)
 	var post := L.cylinder(holder, "entry_post", Vector3(19.4, 1.55, 13.4), 0.13, 3.1, m.rust_dark, true, 8)
 	post.rotation.z = 0.06
-	L.box(holder, "entry_plate", Vector3(19.6, 2.55, 13.4), Vector3(2.1, 0.55, 0.08), m.rust, false)
-	_sign(holder, Vector3(19.6, 2.55, 13.52), "EAST PUMPING WORKS · INTAKE IV", AMBER)
+	Signs.board(_sign(holder, Vector3(19.6, 2.55, 13.56), "EAST PUMPING WORKS · INTAKE IV", AMBER), 0.0, m, {"mat": m.rust})
 
 	# Low weathered flood-bollards framing the SW lane without restricting perimeter access
 	for bpos: Vector3 in [Vector3(18.8, 0.45, 16.2), Vector3(23.2, 0.42, 15.6), Vector3(31.5, 0.45, 13.8)]:
@@ -456,7 +456,7 @@ static func _build_puddles_and_approach(game, holder: Node3D, m: Dictionary, rt:
 	var stem := L.cylinder(shed, "shed_valve_stem", Vector3(19.92, 1.55, 5.9), 0.05, 0.3, m.iron, false, 8)
 	stem.rotation.z = PI * 0.5
 	_add_sway_lantern(shed, rt, Vector3(21.8, 2.75, 5.9), m, 2.0, 8.0)
-	_sign(shed, Vector3(21.8, 3.05, 8.48), "VALVE SHELTER", AMBER)
+	Signs.board(_sign(shed, Vector3(21.8, 3.35, 8.48), "VALVE SHELTER", AMBER), 0.0, m, {"mat": m.rust})
 
 	# Engineer's Field Logbook on a tilted iron crate
 	L.box(holder, "log_crate", LOG_POS + Vector3(0, 0.45, 0), Vector3(0.92, 0.9, 0.72), m.rust_dark, true)
@@ -484,13 +484,13 @@ static func _build_pump_house(game, holder: Node3D, m: Dictionary, rt: Dictionar
 	L.box(house, "wall_s_w", Vector3(38.55, wh * 0.5, 5.5), Vector3(2.5, wh, wt), m.wet_stone, true)
 	L.box(house, "wall_s_e", Vector3(44.65, wh * 0.5, 5.5), Vector3(2.5, wh, wt), m.wet_stone, true)
 	L.box(house, "wall_s_lintel", Vector3(41.6, 4.55, 5.5), Vector3(3.7, 1.7, wt + 0.14), m.brick, true)
-	_sign(house, Vector3(41.6, 4.05, 5.88), "PUMP HOUSE · STORM SHELTER", AMBER)
+	Signs.board(_sign(house, Vector3(41.6, 4.15, 5.91), "PUMP HOUSE · STORM SHELTER", AMBER), 0.0, m, {"mat": m.rust})
 
 	# North wall (z = -12.5) with wide open doorway x = 39.8..43.4
 	L.box(house, "wall_n_w", Vector3(38.55, wh * 0.5, -12.5), Vector3(2.5, wh, wt), m.wet_stone, true)
 	L.box(house, "wall_n_e", Vector3(44.65, wh * 0.5, -12.5), Vector3(2.5, wh, wt), m.wet_stone, true)
 	L.box(house, "wall_n_lintel", Vector3(41.6, 4.55, -12.5), Vector3(3.7, 1.7, wt + 0.14), m.brick, true)
-	_sign(house, Vector3(41.6, 4.05, -12.88), "STORM SHELTER", AMBER)
+	Signs.board(_sign(house, Vector3(41.6, 4.15, -12.91), "STORM SHELTER", AMBER), PI, m, {"mat": m.rust})
 
 	# West wall (x = 37.6) with two wide doorways: z = 1.0..4.2 (south) and z = -11.6..-8.8 (north)
 	L.box(house, "wall_w_s_corner", Vector3(37.6, wh * 0.5, 4.85), Vector3(wt, wh, 1.3), m.wet_stone, true)
@@ -498,7 +498,7 @@ static func _build_pump_house(game, holder: Node3D, m: Dictionary, rt: Dictionar
 	L.box(house, "wall_w_center", Vector3(37.6, wh * 0.5, -3.9), Vector3(wt, wh, 9.8), m.brick, true)
 	L.box(house, "wall_w_n_lintel", Vector3(37.6, 4.55, -10.2), Vector3(wt + 0.12, 1.7, 2.9), m.brick, true)
 	L.box(house, "wall_w_n_corner", Vector3(37.6, wh * 0.5, -12.05), Vector3(wt, wh, 0.9), m.wet_stone, true)
-	_sign(house, Vector3(37.24, 4.05, 2.6), "SHELTER", AMBER)
+	Signs.board(_sign(house, Vector3(37.20, 4.15, 2.6), "SHELTER", AMBER), -PI * 0.5, m, {"mat": m.rust})
 
 	# East wall (x = 45.6) with two arched breached storm windows (sills y = 1.5, tops y = 4.2)
 	L.box(house, "wall_e_s_pier", Vector3(45.6, wh * 0.5, 3.6), Vector3(wt, wh, 3.8), m.wet_stone, true)
@@ -581,7 +581,9 @@ static func _build_pump_house(game, holder: Node3D, m: Dictionary, rt: Dictionar
 	# Resonance Governor Pedestal & Tuning Reed Casing at REED_POS
 	L.cylinder(house, "reed_plinth", REED_POS + Vector3(0, 0.45, 0), 0.96, 0.9, m.wet_stone, true, 12)
 	L.cylinder(house, "reed_collar", REED_POS + Vector3(0, 0.96, 0), 0.72, 0.16, m.brass, false, 12)
-	_sign(house, REED_POS + Vector3(0, 2.35, 0.2), "RESONANCE GOVERNOR", REED_CYAN)
+	var gov_lbl := _sign(house, REED_POS + Vector3(0, 0.52, 1.02), "RESONANCE GOVERNOR", REED_CYAN)
+	gov_lbl.pixel_size = 0.0038
+	Signs.board(gov_lbl, 0.0, m, {"mat": m.rust_dark})
 
 	var reed_node := Node3D.new()
 	reed_node.name = "TuningReed"
@@ -797,7 +799,12 @@ static func _build_elevated_routes_and_cistern(
 	L.box(pan, "pan_rim_e", Vector3(0.96, 0.18, 0), Vector3(0.14, 0.14, 2.0), m.hazard, false)
 	L.box(pan, "pan_rim_w", Vector3(-0.96, 0.18, 0), Vector3(0.14, 0.14, 2.0), m.hazard, false)
 	rt.pan = pan
-	_sign(holder, PAN_POS + Vector3(0, 2.15, 0), "SLUICE COUNTERWEIGHT PAN", AMBER)
+	Signs.board(
+		_sign(holder, PAN_POS + Vector3(-0.15, 3.05, 0), "SLUICE COUNTERWEIGHT PAN", AMBER),
+		-PI * 0.5,
+		m,
+		{"mat": m.rust_dark, "both": true, "chain": 2.05}
+	)
 
 	# Overhead pulley gantry & visible iron chains connecting Pan -> Sluice Gate
 	L.box(holder, "pulley_post_n", Vector3(24.6, 6.2, -10.35), Vector3(0.28, 5.2, 0.28), m.rust_dark, false)
@@ -897,7 +904,6 @@ static func _build_elevated_routes_and_cistern(
 	rt.stash_lid = lid
 	var stash_light := _light(holder, STASH_POS + Vector3(0, 1.1, 0), Color("ffd875"), 0.0 if stash_taken else 2.0, 5.5)
 	rt.stash_light = stash_light
-	_sign(holder, STASH_POS + Vector3(0, 1.55, 0), "SLUICE-KEEPER'S CACHE", Color("ffd875"))
 
 	# Bonus pickups tucked beside the stash inside the loft
 	game._pickup(STASH_POS + Vector3(0.4, 0.55, 1.15), "mana", "reach_pump_stash_mana")

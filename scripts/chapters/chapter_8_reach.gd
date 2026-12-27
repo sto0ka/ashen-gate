@@ -2,6 +2,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Procession = preload("res://scripts/chapters/reach_procession.gd")
 const Field = preload("res://scripts/chapters/reach_field.gd")
 const Terrain = preload("res://scripts/chapters/reach_terrain.gd")
@@ -103,7 +104,13 @@ static func build(game, st: Dictionary):
 	L.box(root, "lift_gate", LIFT + Vector3(.94, 1.6, 0), Vector3(.24, 3.2, 2.8), game.mats.iron)
 	L.box(root, "call_plate", LIFT + Vector3(.76, 1.2, 0), Vector3(.17, .5, .28), game.mats.brass)
 	game._light(LIFT + Vector3(-.42, 2, 0), Color("ff59af"), 2.4, 5)
-	r.lift = Sign.sign(root, LIFT + Vector3.UP * 2.46, "NIGHT LIFT   •   SIGN LOG FIRST")
+	r.lift = Sign.sign(root, LIFT + Vector3(0.75, 2.46, 0), "NIGHT LIFT   •   SIGN LOG FIRST")
+	Signs.board(
+		r.lift,
+		-PI * 0.5,
+		game.mats,
+		{"mat": game.mats.iron, "room": "NIGHT LIFT   •   SIGN LOG FIRST"}
+	)
 	if st.reach_home:
 		r.lift.text = "NIGHT LIFT   •   GLASS PARISH"
 	var env: Environment = game.world_env

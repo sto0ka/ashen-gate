@@ -40,6 +40,7 @@ extends RefCounted
 ## in `game.level_root` metadata under META_KEY with no reference cycles.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Trim = preload("res://scripts/chapters/cathedral_crossing.gd")
 const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 
@@ -521,6 +522,7 @@ static func _make_mats(game) -> Dictionary:
 	return {
 		"floor": gm.get("floor", _mat(Color("6b6f72"))),
 		"dark": gm.get("dark", _mat(Color("3a3d42"))),
+		"iron": gm.get("iron", _mat(Color("3a3d42"), 0.0, 1.0, 0.7, 0.4)),
 		"stone": gm.get("stone", _mat(Color("8e9491"))),
 		"brass": gm.get("brass", _mat(BRASS_C, 0.0, 1.0, 0.8, 0.3)),
 		"ivory": _mat(IVORY, 0.0, 1.0, 0.0, 0.55),
@@ -660,7 +662,9 @@ static func _build_ganglia(holder: Node3D, m: Dictionary, rt: Dictionary) -> voi
 			var ang := k * PI * 0.5
 			var tick := L.box(holder, "tick_%d_%d" % [i, k], pos + Vector3(sin(ang) * 0.75, 1.15, cos(ang) * 0.75), Vector3(0.06, 0.06, 0.12), m.brass, false)
 			tick.rotation.y = ang
-		_sign(holder, pos + Vector3(0, 1.85, 0), "GANGLION " + GANGLION_NAMES[i], CYAN)
+		var g_lbl := _sign(holder, pos + Vector3(-0.56, 0.62, 0), "GANGLION " + GANGLION_NAMES[i], CYAN)
+		g_lbl.pixel_size = 0.0038
+		Signs.board(g_lbl, -PI * 0.5, m, {"mat": m.iron})
 
 
 static func _build_ledger(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
@@ -668,7 +672,7 @@ static func _build_ledger(holder: Node3D, m: Dictionary, rt: Dictionary) -> void
 	L.box(holder, "ledger_stand", p + Vector3(0, 0.55, 0), Vector3(0.7, 1.1, 0.7), m.bone, true)
 	L.box(holder, "ledger_board", p + Vector3(0, 1.15, 0), Vector3(1.0, 0.75, 0.12), m.brass, false)
 	L.box(holder, "ledger_page", p + Vector3(0, 1.15, 0.05), Vector3(0.85, 0.6, 0.04), m.ivory, false)
-	_sign(holder, p + Vector3(0, 2.0, 0), "SIGHT LEDGER", CYAN)
+	Signs.board(_sign(holder, p + Vector3(0, 1.76, 0.09), "SIGHT LEDGER", CYAN), 0.0, m, {"mat": m.iron, "post": 0.24})
 	_light(holder, p + Vector3(0, 2.3, 0), Color("ffd875"), 1.4, 5.0)
 
 
@@ -681,7 +685,9 @@ static func _build_shunt(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	var arm := L.box(holder, "shunt_arm", SHUNT_LEVER + Vector3(0, 0.35, 0.15), Vector3(0.14, 0.6, 0.14), m.brass, false)
 	arm.rotation.x = -0.4
 	rt.shunt_arm = arm
-	_sign(holder, SHUNT_LEVER + Vector3(0, 1.3, 0), "CHYMIC SHUNT", WINE_GLOW)
+	var sh_lbl := _sign(holder, SHUNT_LEVER + Vector3(-0.41, 0.0, 0), "CHYMIC SHUNT", WINE_GLOW)
+	sh_lbl.pixel_size = 0.0038
+	Signs.board(sh_lbl, -PI * 0.5, m, {"mat": m.iron})
 	_light(holder, SHUNT_LEVER + Vector3(0, 1.6, 0), WINE_GLOW, 1.2, 5.0)
 	L.cylinder(holder, "wine_feed", Vector3(48, 3.0, 14), 0.16, 6.0, m.wine, false, 10)
 

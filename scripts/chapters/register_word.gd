@@ -20,6 +20,7 @@ extends RefCounted
 ## left); the charge is spent at fire and the damage applied once, at impact.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const Visuals = preload("res://scripts/visuals.gd")
 
@@ -197,13 +198,13 @@ static func slug(game, id: String, pos: Vector3) -> void:
 	letter.name = "letter"
 	letter.text = "D"
 	letter.font_size = 72
-	letter.pixel_size = 0.004
-	letter.outline_size = 10
+	letter.pixel_size = .0026
+	letter.outline_size = 0
 	letter.modulate = COLOR_RULE
 	letter.outline_modulate = COLOR_INK
-	letter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	letter.position = Vector3(0, 0.52, 0)
+	letter.position = Vector3(0, .44, .035)
 	slug_type.add_child(letter)
+	Signs.board(letter, 0, m, {"mat": m.iron, "both": true, "glow": true})
 	# Beacon: a thin shaft so the next slug reads from across the floor.
 	var shaft := MeshInstance3D.new()
 	shaft.name = "beacon"

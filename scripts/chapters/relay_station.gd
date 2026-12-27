@@ -2,6 +2,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
 const TICKET := Vector3(-4.4, 0, 50)
 const SENDER := Vector3(54.65, 0, 39)
 const JADE := Color("6de1d3")
@@ -66,10 +67,32 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 	L.box(root, "back", Vector3(52, 2.2, 57.88), Vector3(12, 4.4, .25), m.basalt)
 	L.box(root, "back", Vector3(57.88, 2.2, 52), Vector3(.25, 4.4, 12), m.basalt)
 	L.archway(root, "registry", Vector3(0, 0, 82.7), 5.6, 4.5, .8, m.iron, m.brass)
-	Sign.sign(root, Vector3(0, 3.45, 82.25), "↑   THE REGISTER")
-	Sign.sign(root, Vector3(0, 3.12, 46.1), "01   •   DISPATCH")
-	Sign.sign(root, Vector3(5.8, 3.12, 52), "03   •   OUTFALL")
-	Sign.sign(root, Vector3(52, 3.12, 56.85), "03   •   OUTBOUND")
+	Signs.board(
+		Sign.sign(root, Vector3(0, 3.65, 82.3), "↑   THE REGISTER"),
+		PI,
+		m,
+		{"hand": "plain", "mat": m.iron, "chain": 0.9}
+	)
+	L.box(root, "dispatch_transom", Vector3(0, 3.55, 46.0), Vector3(8.18, 0.22, 0.26), m.iron, false)
+	Signs.board(
+		Sign.sign(root, Vector3(0, 3.05, 46.04), "01   •   DISPATCH"),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "both": true, "chain": 0.5}
+	)
+	L.box(root, "outfall_transom", Vector3(5.6, 3.72, 51.2), Vector3(0.24, 0.24, 7.4), m.iron, false)
+	Signs.board(
+		Sign.sign(root, Vector3(5.6, 3.12, 52), "03   •   OUTFALL"),
+		-PI * 0.5,
+		m,
+		{"hand": "plain", "mat": m.iron, "both": true, "chain": 0.6}
+	)
+	Signs.board(
+		Sign.sign(root, Vector3(52, 3.12, 57.68), "03   •   OUTBOUND"),
+		PI,
+		m,
+		{"hand": "plain", "mat": m.iron}
+	)
 	var st_iron: Array[Transform3D] = []
 	var st_brass: Array[Transform3D] = []
 	var st_cyl_brass: Array[Transform3D] = []
@@ -140,12 +163,27 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 		for j in 6:
 			L.box(r.drawing, "rain", Vector3(side * (.18 + .08 * (j % 2)), .021, -.18 + j * .07), Vector3(.011, .01, .059), paint, false).rotation.y = .33
 	r.drawing.visible = not st.get("letter", false)
-	Sign.sign(root, TICKET + Vector3.UP * 2.15, "UNDELIVERED   •   03")
-	Sign.sign(root, SENDER + Vector3.UP * 2.15, "03   •   PRIVATE POST")
+	Signs.board(
+		Sign.sign(root, Vector3(-5.71, 2.35, 50), "UNDELIVERED   •   03"),
+		PI * 0.5,
+		m,
+		{"hand": "plain", "mat": m.iron}
+	)
+	Signs.board(
+		Sign.sign(root, Vector3(54.90, 2.35, 39), "03   •   PRIVATE POST"),
+		-PI * 0.5,
+		m,
+		{"hand": "plain", "mat": m.iron}
+	)
 	r.receipt = L.box(root, "return_slip", SENDER + Vector3.UP * 1.12, Vector3(.56, .025, .39), paper, false)
 	r.receipt.visible = false
-	r.address = Sign.sign(r.receipt, Vector3.UP * .48, "")
-	r.address.pixel_size = .003
+	r.address = Sign.sign(r.receipt, Vector3(0, .016, 0), "")
+	r.address.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	r.address.rotation = Vector3(-PI * 0.5, -PI * 0.5, 0)
+	r.address.double_sided = false
+	r.address.modulate = Color("2a1d14")
+	r.address.outline_size = 0
+	r.address.pixel_size = .0022
 	r.address.visibility_range_end = 4.5
 	if st.get("sent", false) and not st.get("returned_card", false):
 		_deliver_receipt(st, r)

@@ -45,6 +45,7 @@ extends RefCounted
 ## defaults; the parent owns music, checkpoints and gates.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 
 const CHAPTER := "ch7_relay"
 const META_KEY := &"relay_shift"
@@ -960,11 +961,6 @@ static func _animate(game, st: Dictionary, rt: Dictionary, delta: float, p: Vect
 			_face(dot, DOT_POS)
 		else:
 			dot.rotation.y = PI
-	# Name tags read only up close.
-	for id: String in people:
-		var who: Node3D = people[id]
-		var tag: Label3D = who.get_meta("tag")
-		tag.visible = who.position.distance_to(p) < 6.5
 
 
 static func _face(who: Node3D, at: Vector3) -> void:
@@ -1105,7 +1101,12 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	_lamp(h, QUILL_DESK + Vector3(0.9, 1.5, -0.2), CREAM, 0.8, 3.5)
 	rt.tags.quill_tube = L.add_speaking_tube(h, "quill_desk", QUILL_DESK + Vector3(1.0, 0.95, -0.5), PI, m.brass, m.iron)
 	rt.tubes.append(rt.tags.quill_tube)
-	_sign(h, QUILL_DESK + Vector3(0, 1.4, 0.56), PI, "A. QUILL  ·  FOREMAN", CREAM, 22)
+	Signs.board(
+		_sign(h, QUILL_DESK + Vector3(0, 0.68, 0.58), 0.0, "A. QUILL  ·  FOREMAN", CREAM, 22),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron}
+	)
 	# Coat pegs and Nell's cart.
 	for i in 5:
 		var peg := L.cylinder(h, "coat_peg", Vector3(X_MIN + 0.75, 1.8, 30.5 + i * 0.8), 0.04, 0.3, m.brass, false, 6)
@@ -1121,7 +1122,12 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	shaft.rotation.x = PI * 0.5
 	L.box(bar, "bar_claw", Vector3(0, 0.04, 0.8), Vector3(0.12, 0.1, 0.12), m.red, false)
 	rt.bar = bar
-	_sign(h, CART + Vector3(0, 1.6, 0), PI * 0.5, "N. HASKETT  ·  SIGNAL FITTER", C_NELL, 20)
+	Signs.board(
+		_sign(h, CART + Vector3(0.49, 0.68, 0), PI * 0.5, "N. HASKETT  ·  SIGNAL FITTER", C_NELL, 20),
+		PI * 0.5,
+		m,
+		{"hand": "plain", "mat": m.iron}
+	)
 	# Hopper.
 	L.box(h, "hopper", HOPPER + Vector3(0.6, 0.6, 0), Vector3(1.0, 1.2, 1.6), m.brass)
 	var drop := L.cylinder(h, "hopper_drop", HOPPER + Vector3(0.6, 3.6, 0), 0.18, 4.8, m.brass, false, 10)
@@ -1146,7 +1152,12 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	for i in 14:
 		var jack := L.cylinder(h, "jack", DOT_POS + Vector3(-1.4 + (i % 7) * 0.4, 1.15 + floorf(i / 7.0) * 0.35, -1.44), 0.04, 0.05, m.brass, false, 6)
 		jack.rotation.x = PI * 0.5
-	_sign(h, DOT_POS + Vector3(-0.2, 2.05, -1.45), 0.0, "D. FERRANCE  ·  SWITCH", CREAM, 20)
+	Signs.board(
+		_sign(h, DOT_POS + Vector3(-0.2, 2.02, -1.41), 0.0, "D. FERRANCE  ·  SWITCH", CREAM, 20),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "post": 0.22}
+	)
 	# Pressure station.
 	L.box(h, "gauge_panel", Vector3(X_MAX - 0.7, 1.9, 13.5), Vector3(0.12, 2.4, 3.6), m.iron, false)
 	for i in 3:
@@ -1156,7 +1167,12 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	var dump := L.lever(h, "red_dump", DUMP, m.iron, m.red, "RED DUMP")
 	dump.rotation.y = -PI * 0.5
 	rt.dump = dump
-	_sign(h, DUMP + Vector3(0.3, 2.0, 0), -PI * 0.5, "DUMP  ·  EMERGENCY ONLY", ALARM, 24)
+	Signs.board(
+		_sign(h, DUMP + Vector3(0.35, 1.8, 0), -PI * 0.5, "DUMP  ·  EMERGENCY ONLY", ALARM, 24),
+		-PI * 0.5,
+		m,
+		{"hand": "plain", "mat": m.iron, "post": 1.8}
+	)
 	# Hoist crank, north-west of the doorway.
 	L.box(h, "crank_post", CRANK + Vector3(0, 0.6, 0), Vector3(0.6, 1.2, 0.6), m.iron)
 	var crank_wheel := Node3D.new()
@@ -1166,7 +1182,12 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 		var spoke := L.box(crank_wheel, "crank_spoke", Vector3.ZERO, Vector3(0.7, 0.06, 0.06), m.brass, false)
 		spoke.rotation.z = a * PI * 0.25
 	rt.crank_wheel = crank_wheel
-	_sign(h, CRANK + Vector3(0, 2.1, 0.4), PI, "HEADER HOIST", AMBER, 24)
+	Signs.board(
+		_sign(h, CRANK + Vector3(0, 1.92, 0.09), 0.0, "HEADER HOIST", AMBER, 24),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "post": 0.72}
+	)
 	L.box(h, "hoist_beam", Vector3(0, CEIL - 0.25, 7.4), Vector3(10, 0.3, 0.3), m.iron, false)
 
 
@@ -1176,8 +1197,19 @@ static func _build_trunk(game, h: Node3D, rt: Dictionary) -> void:
 	L.cylinder(h, "deep_trunk", TRUNK + Vector3(0, CEIL * 0.5, 0), 1.0, CEIL, m.brass, true, 18)
 	for y: float in [0.3, 2.4, 4.6, 6.2]:
 		L.cylinder(h, "trunk_band", TRUNK + Vector3(0, y, 0), 1.08, 0.16, m.iron, false, 18)
-	_sign(h, TRUNK + Vector3(0, 5.3, 1.1), PI, "DEEP TRUNK", AMBER, 36)
-	rt.tags.seal = _sign(h, TRUNK + Vector3(0, 0.75, 1.12), PI, "SEALED BY WARRANT OF THE REGISTER", ALARM, 22)
+	Signs.board(
+		_sign(h, TRUNK + Vector3(0, 5.3, 1.08), 0.0, "DEEP TRUNK", AMBER, 36),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron}
+	)
+	rt.tags.seal = _sign(h, TRUNK + Vector3(0, 0.65, 1.08), 0.0, "SEALED BY WARRANT OF THE REGISTER", ALARM, 22)
+	Signs.board(
+		rt.tags.seal,
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "room": "SEALED BY WARRANT OF THE REGISTER\n— VOIDED —"}
+	)
 	L.box(h, "seal_band", TRUNK + Vector3(0, 1.35, 1.03), Vector3(1.3, 0.12, 0.05), m.red, false)
 	# Gauge with a needle.
 	var dial := L.cylinder(h, "trunk_gauge", TRUNK + Vector3(0, 3.5, 1.05), 0.55, 0.06, m.paper, false, 18)
@@ -1257,7 +1289,12 @@ static func _build_trunk(game, h: Node3D, rt: Dictionary) -> void:
 	L.box(h, "chute_post", WELL_RIM + Vector3(1.4, 0.3, -0.2), Vector3(0.2, 0.6, 0.2), m.iron, false)
 	L.box(h, "well_tube_post", WELL + Vector3(-2.1, 0.75, 0), Vector3(0.3, 1.5, 0.3), m.iron)
 	rt.tags.well_tube = L.add_speaking_tube(h, "fitters_well", WELL + Vector3(-1.9, 1.2, 0), PI * 0.5, m.brass, m.iron)
-	_sign(h, WELL + Vector3(0, 1.8, 1.4), PI, "FITTER'S WELL", C_NELL, 26)
+	Signs.board(
+		_sign(h, WELL + Vector3(-3.0, 1.85, 0.09), 0.0, "FITTER'S WELL", C_NELL, 26),
+		0.0,
+		m,
+		{"hand": "plain", "mat": m.iron, "post": 1.85}
+	)
 
 
 static func _build_people(h: Node3D, rt: Dictionary) -> void:
@@ -1304,17 +1341,6 @@ static func _person(h: Node3D, tag_text: String, coat: Color, skin: Material, ex
 		light.omni_range = 3.0
 		who.add_child(light)
 	preload("res://scripts/cast.gd").swap(who, str(extra.who), float(extra.tall))
-	var tag := Label3D.new()
-	tag.text = tag_text
-	tag.position = Vector3(0, 2.25, 0)
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.font_size = 30
-	tag.outline_size = 6
-	tag.pixel_size = 0.005
-	tag.modulate = CREAM
-	tag.visible = false
-	who.add_child(tag)
-	who.set_meta("tag", tag)
 	return who
 
 

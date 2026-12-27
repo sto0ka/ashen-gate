@@ -2,6 +2,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
 # Each car has a local -Z track. The second line turns west, back to Junction.
 const LINES := [
 	{
@@ -131,7 +132,13 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 		L.instances(track, "track_brass", tbox, m.brass, tr_brass).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		L.instances(track, "track_gantries", tcyl, m.iron, tr_gantry).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		L.instances(track, "track_pilots", tcyl, r.lit, tr_pilot).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		rt.board = Sign.sign(car, Vector3(0, 2.68, -2.77), "")
+		rt.board = Sign.sign(car, Vector3(0, 2.68, -2.74), "")
+		Signs.board(
+			rt.board,
+			0.0,
+			m,
+			{"hand": "plain", "mat": m.iron, "chain": 0.65, "room": "IN TRANSIT"}
+		)
 		_sync(rt, st)
 
 

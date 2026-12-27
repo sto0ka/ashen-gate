@@ -8,6 +8,7 @@ extends RefCounted
 ## cranes, and tactical waist-high combat/stealth cover.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const SD = preload("res://scripts/story_director.gd")
 
 const AMBER := Color("ffbd70")
@@ -68,7 +69,8 @@ static func _approach_and_viaduct(game, root: Node3D, m: Dictionary) -> void:
 	L.box(booth, "booth_ledger", Vector3(0.25, 1.14, 0.35), Vector3(0.36, 0.08, 0.46), m.blood, false)
 	L.box(booth, "booth_cashbox", Vector3(0.22, 1.24, -0.45), Vector3(0.34, 0.28, 0.44), m.iron, false)
 	L.box(booth, "booth_sandbag_n", Vector3(0.15, 0.34, -1.62), Vector3(1.05, 0.68, 0.62), m.clay)
-	_chalk(booth, "TOLL OFFICE", Vector3(0.7, 2.68, 0.0), Vector3(0, PI * 0.5, 0), 26, Color(0.92, 0.82, 0.62, 0.85))
+	var office := _chalk(booth, "TOLL OFFICE", Vector3(0.72, 2.68, 0.0), Vector3(0, PI * 0.5, 0), 26, Color(0.92, 0.82, 0.62, 0.85))
+	Signs.board(office, PI * .5, m, {"chain": .27, "hand": "hand"})
 	game._light(Vector3(-3.75, 2.35, 43.0), AMBER, 1.4, 6.2)
 
 	# East Evacuee Handcart & Barricade tucked against east parapet (X: 3.7..5.1, Z: 40.4..43.2).
@@ -84,9 +86,9 @@ static func _approach_and_viaduct(game, root: Node3D, m: Dictionary) -> void:
 	L.box(cart, "cart_trunk_a", Vector3(-0.1, 1.04, -0.35), Vector3(0.82, 0.52, 0.72), m.dark, false).rotation.y = 0.2
 	L.box(cart, "cart_trunk_b", Vector3(0.08, 1.0, 0.55), Vector3(0.74, 0.48, 0.66), m.clay, false).rotation.y = -0.15
 	L.cylinder(cart, "cart_barrel", Vector3(0.18, 0.42, -1.45), 0.32, 0.84, m.timber, true, 10)
-	L.box(cart, "cart_signpost", Vector3(-0.42, 1.35, 1.25), Vector3(0.1, 2.2, 0.1), m.timber, false)
-	L.box(cart, "cart_signboard", Vector3(-0.42, 2.15, 1.25), Vector3(0.08, 0.52, 1.2), m.timber, false)
-	_chalk(cart, "QUAY RAFTS ->", Vector3(-0.48, 2.15, 1.25), Vector3(0, -PI * 0.5, 0), 22, Color(0.95, 0.88, 0.7, 0.9))
+	L.box(cart, "cart_signpost", Vector3(-0.42, 1.2, 1.25), Vector3(0.1, 2.4, 0.1), m.timber, false)
+	L.box(cart, "cart_signboard", Vector3(-0.48, 2.15, 1.25), Vector3(0.08, 0.4, 1.4), m.timber, false)
+	_chalk(cart, "QUAY RAFTS ->", Vector3(-0.53, 2.15, 1.25), Vector3(0, -PI * 0.5, 0), 22, Color(0.95, 0.88, 0.7, 0.9))
 
 	# Weathered drainage curb strips along the viaduct edges (visual only).
 	for side: float in [-1.0, 1.0]:

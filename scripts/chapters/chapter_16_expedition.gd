@@ -4,6 +4,7 @@ const Road = preload("res://scripts/chapters/expedition_road.gd")
 const Basin = preload("res://scripts/chapters/expedition_basin.gd")
 const Palm = preload("res://scripts/chapters/expedition_palm.gd")
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
 const Rig = preload("res://scripts/meshes_3d.gd")
@@ -63,10 +64,15 @@ static func build(game,st: Dictionary):
 	S._ring(root,LENS+Vector3.UP*1.75,.55,m.pale,.07).rotation.x=PI/2
 	for i in 3:
 		var p: Vector3 = HORNS[i]
-		_post(root,p,m,NAMES[i])
+		L.cylinder(root,"pedestal",p+Vector3.UP*.58,.49,1.16,m.stone,true,8)
+		S._ring(root,p+Vector3.UP*1.12,.51,m.brass,.067)
+		Signs.board(S.sign_at(root,p+Vector3(0,0.72,0.55),NAMES[i],0,.0045),0.0,m,{"mat":m.iron})
+		C._lamp(root,p+Vector3.UP*1.88,Color("eda158"),5)
 		var head := L.cone(root,"resonator",p+Vector3.UP*1.58,.18,.68,.84,m.brass,12)
 		rt.heads.append(head)
-		rt.labels.append(S.sign_at(root,p+Vector3(0,3,0),"",0,.007))
+		var status_lbl := S.sign_at(root,p+Vector3(0,2.95,-0.58),"",0,.007)
+		Signs.board(status_lbl,0.0,m,{"mat":m.iron,"post":2.95,"room":"SINGING"})
+		rt.labels.append(status_lbl)
 		for j in i+1:
 			L.cylinder(root,"reed",p+Vector3(.28*j-.3,3.9,-.9),.095,1.+.6*j,m.pale,false)
 	rt.front = S._ring(root,Vector3(0,.13,1),1.,m.sun,.005)
@@ -112,6 +118,7 @@ static func _pose(st: Dictionary,rt: Dictionary,delta: float):
 		var now: bool = st.decoded and st.notes<3 and ORDER[st.notes]==i
 		rt.heads[i].position.y = 1.6+(.36 if lit else .05*sin(rt.time*3))
 		rt.labels[i].text = "SINGING" if lit else ("ANSWER" if now else "")
+		rt.labels[i].visible = lit or now
 	rt.front.visible = st.notes<3 and st.cycle>=8.
 	rt.marl.set_shader_parameter("radius",float(st.cycle-8.)*7 if rt.front.visible else -10.)
 	rt.marl.set_shader_parameter("answer",1. if st.signal_choice=="road" else 0.)

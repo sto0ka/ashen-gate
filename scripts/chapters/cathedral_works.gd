@@ -34,6 +34,7 @@ extends RefCounted
 ## in `root` metadata under META_KEY with no reference cycles.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Slit = preload("res://scripts/chapters/cathedral_slit.gd")
 
 const META_KEY := &"cathedral_works"
@@ -330,7 +331,7 @@ static func _build_shell(holder: Node3D, m: Dictionary) -> void:
 	L.box(holder, "wall_east_s", Vector3(ex, 4.25, -10.25), Vector3(0.6, 8.5, 13.5), m.dark, true)
 	L.box(holder, "wall_east_header", Vector3(ex, 6.0, 0.0), Vector3(0.6, 5.0, 7.0), m.dark, true)
 	L.box(holder, "wall_east_lintel", Vector3(ex - 0.04, 3.62, 0.0), Vector3(0.72, 0.24, 7.2), m.brass, false)
-	_sign(holder, Vector3(ex - 0.55, 4.6, 0.0), "WEST PRESSURE WORKS", AMBER)
+	Signs.board(_sign(holder, Vector3(ex - 0.38, 4.6, 0.0), "WEST PRESSURE WORKS", AMBER), -PI * 0.5, m, {"mat": m.rust_dark})
 
 
 static func _sea_wall_x(holder: Node3D, m: Dictionary, name: String, z: float, sign: float) -> void:
@@ -387,7 +388,7 @@ static func _build_vestibule(game, holder: Node3D, m: Dictionary, rt: Dictionary
 	rt.valve_light = _light(holder, VALVE_POS + Vector3.UP * 2.1, AMBER, 2.0, 9.0)
 	L.cylinder(holder, "valve_pipe_riser", VALVE_POS + Vector3(-0.5, 3.4, 0.0), 0.16, 4.4, m.rust, false, 8)
 	L.cylinder(holder, "valve_pipe_run", Vector3(-22.5, 5.6, 0.0), 0.16, 5.0, m.rust, false, 8).rotation.z = PI * 0.5
-	_sign(holder, VALVE_POS + Vector3(0.0, 3.2, 0.0), "BALLAST LOCK", AMBER)
+	Signs.board(_sign(holder, VALVE_POS + Vector3(-0.28, 2.55, 0.0), "BALLAST LOCK", AMBER), PI * 0.5, m, {"mat": m.rust_dark})
 
 	# Sluice-Keeper's Log on a tilted iron crate.
 	L.box(holder, "log_crate", LOG_POS + Vector3(0.0, 0.45, 0.0), Vector3(0.92, 0.9, 0.72), m.rust_dark, true)
@@ -470,7 +471,12 @@ static func _build_basin(game, holder: Node3D, m: Dictionary, rt: Dictionary, st
 	L.box(pan, "pan_rim_e", Vector3(0.96, 0.18, 0.0), Vector3(0.14, 0.14, 2.0), m.brass, false)
 	L.box(pan, "pan_rim_w", Vector3(-0.96, 0.18, 0.0), Vector3(0.14, 0.14, 2.0), m.brass, false)
 	rt.pan = pan
-	_sign(holder, PAN_POS + Vector3.UP * 2.15, "COUNTERWEIGHT PAN", AMBER)
+	Signs.board(
+		_sign(holder, PAN_POS + Vector3(0.18, 4.85, 0.0), "COUNTERWEIGHT PAN", AMBER),
+		PI * 0.5,
+		m,
+		{"mat": m.rust_dark, "both": true, "chain": 2.75}
+	)
 
 	# Recall winch stand.
 	L.box(holder, "recall_stand", RECALL_POS + Vector3(0.0, 0.55, 0.0), Vector3(0.45, 1.1, 0.45), m.rust_dark, true)
@@ -504,7 +510,6 @@ static func _build_basin(game, holder: Node3D, m: Dictionary, rt: Dictionary, st
 	L.box(holder, "balcony_east_lip", Vector3(-41.55, GALLERY_Y + 0.14, 0.0), Vector3(0.24, 0.28, 16.0), m.brass, false)
 	for cx: float in [-44.5, -43.0]:
 		L.box(holder, "balcony_corbel", Vector3(cx, GALLERY_Y - 0.45, 0.0), Vector3(0.4, 0.9, 0.4), m.wet_stone, false)
-	_sign(holder, Vector3(-43.75, GALLERY_Y + 2.1, 0.0), "WEST BALCONY", AMBER)
 
 
 # =============================================================================
@@ -538,12 +543,14 @@ static func _build_west_chamber(game, holder: Node3D, m: Dictionary, rt: Diction
 	L.Vessels.sign_plate(rt.seal_sigil, "seal", 1.0, m.seal_lit, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.UP * 0.066))
 	rt.seal = seal
 	rt.seal_light = _light(holder, SEAL_POS + Vector3.UP * 1.7, SEAL_COLD, 1.4, 6.5)
-	_sign(holder, SEAL_POS + Vector3.UP * 2.45, "WEST SEAL", SEA_CYAN)
+	var seal_lbl := _sign(holder, SEAL_POS + Vector3(0.96, 0.52, 0.0), "WEST SEAL", SEA_CYAN)
+	seal_lbl.pixel_size = 0.004
+	Signs.board(seal_lbl, PI * 0.5, m, {"mat": m.rust_dark})
 
 	# Voltaic Conduit (charges the turbine dry — the electrical alternate).
 	var conduit := L.add_voltaic_conduit(game, CONDUIT_POS, CONDUIT_ID, "TURBINE DYNAMO")
 	rt.conduit = conduit
-	_sign(holder, CONDUIT_POS + Vector3.UP * 2.0, "TURBINE DYNAMO", SEA_CYAN)
+	Signs.board(_sign(holder, CONDUIT_POS + Vector3(-0.65, 1.55, 0.0), "TURBINE DYNAMO", SEA_CYAN), PI * 0.5, m, {"mat": m.rust_dark, "post": 1.55})
 
 	# Pressure-Keeper's Reliquary (optional secret) behind a rotten barricade.
 	if not st.broken.has(SECRET_BAR_ID):

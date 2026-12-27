@@ -86,11 +86,12 @@ static func _bell(game, root: Node3D, id: String) -> Dictionary:
 	var rig := {"frame": frame, "clapper": clapper, "weight": weight, "wedge": plug}
 	if id == FALSE_BELL:
 		var tag := L.box(frame, "ware_tag", Vector3(-0.36, 1.12, 0.12), Vector3(0.5, 0.34, 0.03), m.timber, false)
+		L.cylinder(tag, "tag_cord", Vector3(0, .32, 0), .012, .32, m.timber, false, 6)
 		var ink := Label3D.new()
 		ink.text = "WARE\nEARLY AGAIN\n|||| |||| |"
 		ink.position.z = 0.02
 		ink.font_size = 36
-		ink.pixel_size = 0.0021
+		ink.pixel_size = 0.0019
 		ink.modulate = Color("f0dfc2")
 		ink.outline_size = 4
 		tag.add_child(ink)

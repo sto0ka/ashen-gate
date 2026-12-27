@@ -41,6 +41,7 @@ extends RefCounted
 ## reference cycles.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Visuals = preload("res://scripts/visuals.gd")
 
 const META_KEY := &"house_garden"
@@ -915,7 +916,9 @@ static func _build_almanac(shared: Node3D, past: Node3D, today: Node3D, m: Dicti
 	L.box(past, "almanac_pages", ALMANAC_POS + Vector3(0.0, 1.24, 0.0), Vector3(0.54, 0.05, 0.42), m.marble, false).rotation.z = 0.22
 	var desk_t := L.box(today, "almanac_plate_today", ALMANAC_POS + Vector3(0.0, 1.15, 0.0), Vector3(0.64, 0.08, 0.48), m.copper, false)
 	desk_t.rotation.z = 0.22
-	_sign(shared, ALMANAC_POS + Vector3(0.0, 1.9, 0.0), "BOTANIST'S ALMANAC", SUNSET_GOLD)
+	var alm_lbl := _sign(shared, ALMANAC_POS + Vector3(-0.41, 0.65, 0.0), "BOTANIST'S ALMANAC", SUNSET_GOLD, -PI * 0.5)
+	alm_lbl.pixel_size = 0.0036
+	Signs.board(alm_lbl, -PI * 0.5, m, {"mat": m.iron})
 
 
 # =============================================================================
@@ -946,12 +949,13 @@ static func _build_potting_alcove(shared: Node3D, past: Node3D, today: Node3D, m
 	L.cylinder(past, "cutting_belljar", Vector3(24.0, 1.42, 14.0), 0.38, 0.82, m.glass_emerald, false, 14)
 	rt["seed_visual"] = seed_holder
 	rt["seed_light"] = _light(past, Vector3(24.0, 1.9, 13.6), LIVING_EMERALD, 2.1, 7.5)
-	_sign(past, Vector3(24.0, 2.45, 14.0), "IRONWOOD CUTTING", LIVING_EMERALD)
+	var cut_lbl := _sign(past, Vector3(24.0, 0.62, 13.30), "IRONWOOD CUTTING", LIVING_EMERALD, PI)
+	cut_lbl.pixel_size = 0.004
+	Signs.board(cut_lbl, PI, m, {"mat": m.iron})
 
 	# Today: charred wreckage of the potting bench
 	L.box(today, "potting_bench_today", Vector3(24.0, 0.36, 14.0), Vector3(4.2, 0.72, 1.2), m.char_wood, true)
 	L.box(today, "potting_ash_today", Vector3(24.0, 0.76, 14.0), Vector3(1.6, 0.10, 0.85), m.ash_bed, false)
-	_sign(today, Vector3(24.0, 2.2, 14.0), "CHARRED POTTING BENCH", MOON_SILVER)
 
 
 # =============================================================================
@@ -975,8 +979,12 @@ static func _build_planter_and_ironwood(
 	L.box(shared, "cistern_curb_e", pc + Vector3(1.65, 0.25, 0.0), Vector3(0.3, 0.5, 2.2), m.marble, true)
 	L.box(past, "cistern_loam_past", pc + Vector3(0.0, 0.28, 0.0), Vector3(3.0, 0.44, 2.2), m.loam_wet, false)
 	L.box(today, "cistern_soil_today", pc + Vector3(0.0, 0.24, 0.0), Vector3(3.0, 0.38, 2.2), m.ash_bed, false)
-	_sign(past, pc + Vector3(-1.6, 1.65, 0.0), "CISTERN LOAM BED", SUNSET_GOLD)
-	_sign(today, pc + Vector3(-1.6, 1.65, 0.0), "CISTERN BED", MOON_SILVER)
+	var loam_p := _sign(past, pc + Vector3(-1.72, 1.05, 0.0), "CISTERN LOAM BED", SUNSET_GOLD, -PI * 0.5)
+	loam_p.pixel_size = 0.0042
+	Signs.board(loam_p, -PI * 0.5, m, {"mat": m.iron, "post": 0.55})
+	var loam_t := _sign(today, pc + Vector3(-1.72, 1.05, 0.0), "CISTERN BED", MOON_SILVER, -PI * 0.5)
+	loam_t.pixel_size = 0.0042
+	Signs.board(loam_t, -PI * 0.5, m, {"mat": m.iron, "post": 0.55})
 
 	# Yesterday sapling (shown when yesterday and garden_planted)
 	var sap_root := Node3D.new()
@@ -1102,7 +1110,12 @@ static func _build_east_gallery(
 	L.box(today, "bridge_wreck_floor", Vector3(48.5, 0.65, 0.0), Vector3(4.2, 1.3, 4.0), m.char_stone, true)
 	var bent_rail := L.box(today, "bridge_bent_iron", Vector3(47.4, 1.45, 0.5), Vector3(0.22, 0.22, 4.4), m.iron, false)
 	bent_rail.rotation = Vector3(0.32, 0.45, -0.25)
-	_sign(today, Vector3(48.5, GALLERY_Y + 1.6, 3.3), "COLLAPSED BRIDGE  ·  YESTERDAY", MOON_SILVER)
+	Signs.board(
+		_sign(today, Vector3(51.2, GALLERY_Y + 1.35, 3.35), "COLLAPSED BRIDGE  ·  YESTERDAY", MOON_SILVER, 0.0),
+		0.0,
+		m,
+		{"mat": m.iron, "post": 1.35}
+	)
 
 	# Living Key Sanctuary Pedestal (North-East Sanctuary, KEY_POS)
 	L.cylinder(shared, "shrine_plinth", KEY_POS + Vector3(0.0, 0.42, 0.0), 1.15, 0.84, m.marble, true, 12)
@@ -1127,8 +1140,12 @@ static func _build_east_gallery(
 	L.box(key_node, "key_bit_2", Vector3(0.11, -0.18, 0.0), Vector3(0.18, 0.08, 0.06), m.brass, false)
 	rt["key_visual"] = key_node
 	rt["key_light"] = _light(past, KEY_POS + Vector3(0.0, 1.9, 0.0), LIVING_EMERALD, 3.2, 11.0)
-	_sign(past, KEY_POS + Vector3(0.0, 2.75, 0.0), "THE LIVING KEY", LIVING_EMERALD)
-	_sign(today, KEY_POS + Vector3(0.0, 2.35, 0.0), "SCORCHED SHRINE  ·  YESTERDAY", MOON_SILVER)
+	var key_p := _sign(past, KEY_POS + Vector3(0.0, 0.46, 1.21), "THE LIVING KEY", LIVING_EMERALD, 0.0)
+	key_p.pixel_size = 0.004
+	Signs.board(key_p, 0.0, m, {"mat": m.iron})
+	var key_t := _sign(today, KEY_POS + Vector3(0.0, 0.46, 1.21), "SCORCHED SHRINE  ·  YESTERDAY", MOON_SILVER, 0.0)
+	key_t.pixel_size = 0.004
+	Signs.board(key_t, 0.0, m, {"mat": m.iron})
 
 	# Counterweight Winch for North Service Stair (SHORTCUT_POS, usable in either era)
 	L.box(shared, "winch_frame", SHORTCUT_POS + Vector3(0.0, 0.55, 0.0), Vector3(0.75, 1.1, 0.65), m.iron, true)
@@ -1140,7 +1157,9 @@ static func _build_east_gallery(
 	L.cylinder(arm_pivot, "latch_knob", Vector3(0.0, 0.72, 0.0), 0.13, 0.16, m.sunset_glow, false, 10)
 	rt["shortcut_latch_arm"] = arm_pivot
 	rt["shortcut_light"] = _light(shared, SHORTCUT_POS + Vector3(0.0, 1.8, 0.0), SUNSET_GOLD, 1.8, 7.0)
-	_sign(shared, SHORTCUT_POS + Vector3(0.0, 2.15, 0.0), "NORTH SERVICE STAIR WINCH", SUNSET_GOLD)
+	var winch_lbl := _sign(shared, SHORTCUT_POS + Vector3(0.43, 0.62, 0.0), "NORTH SERVICE STAIR WINCH", SUNSET_GOLD, PI * 0.5)
+	winch_lbl.pixel_size = 0.0036
+	Signs.board(winch_lbl, PI * 0.5, m, {"mat": m.iron})
 
 	# Stowed North Service Stair (hoisted high out of the way until winch is pulled)
 	var stowed_beam := L.box(shortcut_stowed, "stowed_stair_frame", Vector3(38.8, 5.45, -12.2), Vector3(9.8, 0.36, 2.5), m.iron, false)
@@ -1195,10 +1214,20 @@ static func _build_secret_vault(shared: Node3D, past: Node3D, today: Node3D, m: 
 	L.box(lid_pivot, "secret_lid_slab", Vector3(0.0, 0.06, 0.34), Vector3(1.18, 0.14, 0.74), m.marble_gold, false)
 	rt["secret_lid"] = lid_pivot
 	rt["secret_light"] = _light(past, SECRET_POS + Vector3(0.0, 1.75, 0.3), SUNSET_GOLD, 2.4, 8.5)
-	_sign(past, SECRET_POS + Vector3(0.0, 2.15, 0.0), "GARDENER'S KEEPSAKE", SUNSET_GOLD)
+	Signs.board(
+		_sign(past, SECRET_POS + Vector3(0.0, 1.75, -0.68), "GARDENER'S KEEPSAKE", SUNSET_GOLD, 0.0),
+		0.0,
+		m,
+		{"mat": m.iron, "post": 1.75}
+	)
 
 	L.box(today, "secret_scorched_box", SECRET_POS + Vector3(0.0, 0.84, 0.0), Vector3(1.05, 0.42, 0.66), m.char_wood, false)
-	_sign(today, SECRET_POS + Vector3(0.0, 2.0, 0.0), "SCORCHED VAULT  ·  YESTERDAY", MOON_SILVER)
+	Signs.board(
+		_sign(today, SECRET_POS + Vector3(0.0, 1.75, -0.68), "SCORCHED VAULT  ·  YESTERDAY", MOON_SILVER, 0.0),
+		0.0,
+		m,
+		{"mat": m.iron, "post": 1.75}
+	)
 
 
 # =============================================================================

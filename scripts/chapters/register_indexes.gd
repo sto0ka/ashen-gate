@@ -857,13 +857,13 @@ static func _build_secret_hesk_vault(
 	var header := Label3D.new()
 	header.text = "HESK  ·  ORIGINAL SHEET"
 	header.font_size = 34
-	header.pixel_size = 0.0046
-	header.position = Vector3(0.0, 1.88, 0.0)
-	header.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	header.modulate = PARCHMENT
-	header.outline_size = 7
-	header.shaded = false
-	lect.add_child(header)
+	header.pixel_size = .00225
+	header.position = Vector3(0, .02, -.2)
+	header.rotation.x = -PI * .5
+	header.modulate = Color("2a1e19")
+	header.outline_size = 0
+	header.shaded = true
+	sheet.add_child(header)
 	game._light(HESK_SHEET_POS + Vector3(0.0, 2.2, 0.6), PARCHMENT, 3.0, 9.0)
 
 	# Full Resupply inside the Hesk Vault (Alchemical Font + Flasks + Blue & Green Mana)

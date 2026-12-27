@@ -6,6 +6,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
+const Signs = preload("res://scripts/signs.gd")
 
 const CLAIM_ID := "menders_shelter"
 const GIFT_ID := "menders_gift"
@@ -104,12 +105,12 @@ static func _toggles(holder: Node3D, cord: Material, m: Dictionary, rt: Dictiona
 		var label := Label3D.new()
 		label.text = "I" if i == 0 else "II"
 		label.font_size = 40
-		label.pixel_size = 0.006
+		label.pixel_size = 0.004
 		label.modulate = Color("ffdea0")
 		label.outline_size = 6
-		label.position = c + Vector3.UP * 1.95
-		label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		label.position = c + Vector3(-0.08, 1.62, 0.0)
 		holder.add_child(label)
+		Signs.board(label, -PI * 0.5, m, {"mat": m.iron})
 
 
 static func _ring_node(holder: Node3D, pos: Vector3, cord: Material) -> MeshInstance3D:

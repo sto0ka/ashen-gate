@@ -16,8 +16,9 @@ extends RefCounted
 ## The leaf stands outside the Night Roll's reach, so both stay usable.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Meshes3D = preload("res://scripts/meshes_3d.gd")
-const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Skyline = preload("res://scripts/chapters/hollow_skyline.gd")
 
 const SIGN := "sign"
 const BLANK := "blank"
@@ -90,12 +91,15 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 	L.box(c.blotter, "felt", Vector3.ZERO, Vector3(.32, .05, .17), felt, false)
 	L.box(c.blotter, "back", Vector3(0, .035, 0), Vector3(.3, .03, .15), m.timber, false)
 	L.cylinder(c.blotter, "knob", Vector3(0, .08, 0), .03, .07, m.brass)
-	c.sign = Sign.sign(spot, Vector3(0, 2.32, -.3), "")
+	c.sign = Skyline.sign(spot, Vector3(0, .51, .42), "")
+	c.sign.pixel_size = .0025
+	Signs.board(c.sign, 0, m, {"room": "SIGNED   •   IN HIS OWN HAND", "mat": m.iron})
 	c.tags = []
 	for side in [-1, 1]:
-		var tag: Label3D = Sign.sign(spot, Vector3(-.62 if side < 0 else .3, 1.33, -.1), "BLOTTER" if side < 0 else "PEN")
+		var tag: Label3D = Skyline.sign(spot, Vector3(-.62 if side < 0 else .3, .82, .42), "BLOTTER" if side < 0 else "PEN")
 		tag.font_size = 22
 		tag.pixel_size = .004
+		Signs.board(tag, 0, m, {"mat": m.iron})
 		c.tags.append(tag)
 	c.light = game._light(LEAF + Vector3(0, 2.2, .7), Color("ffd6a0"), .7, 3.6)
 	c.actor = Node3D.new()
@@ -306,8 +310,6 @@ static func _sync(game, st: Dictionary, r: Dictionary) -> void:
 	c.blotter.rotation.z = 0.0 if done != "" else .16 * sin(blotting * TAU * 1.5)
 	for tag: Label3D in c.tags:
 		tag.visible = c.asked and done == ""
-	# Overhead from across the garden, out of her face at the leaf.
-	c.sign.visible = game.player.position.distance_to(LEAF) > 3.2
 	c.sign.text = {SIGN: "SIGNED   •   IN HIS OWN HAND", BLANK: "LEFT BLANK"}.get(done, "ONE LINE   •   UNANSWERED")
 
 

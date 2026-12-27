@@ -1,7 +1,8 @@
 extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
-const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
+const Skyline = preload("res://scripts/chapters/hollow_skyline.gd")
 const Dressing = preload("res://scripts/chapters/register_dressing.gd")
 const Foliage = preload("res://scripts/foliage.gd")
 const Column = preload("res://scripts/chapters/register_column.gd")
@@ -22,7 +23,7 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 		L.box(root, "portal_jamb", Vector3(side * 3.94, 2.2, 22.6), Vector3(.36, 4.4, 1.6), m.brass)
 	L.box(root, "garden_back", Vector3(0, 15, 59.8), Vector3(20, 6, .4), m.basalt)
 	L.archway(root, "root_stair", Vector3(0, 12, 57), 6, 5, 1, m.timber, m.brass)
-	Sign.sign(root, Vector3(0, 15.8, 56.3), "THE ORCHARD   •   RETURN")
+	Signs.board(Skyline.sign(root, Vector3(0, 17.55, 56.215), "THE ORCHARD   •   RETURN"), PI, m)
 	var leaves := Dressing.leaves()
 	var pear := Dressing.pear()
 	var paper := StandardMaterial3D.new()
@@ -77,7 +78,7 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 					m.brass,
 					false
 				)
-			var tally: Label3D = Sign.sign(root, Vector3(side * 4, y, 35), "DEPARTED   •   %04d" % (3011 - i * 613))
+			var tally: Label3D = Skyline.sign(root, Vector3(side * 4, y, 35), "DEPARTED   •   %04d" % (3011 - i * 613))
 			tally.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 			tally.rotation.y = -side * PI / 2
 		var fold := Node3D.new()
@@ -105,7 +106,9 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 			L.box(root, "muster_sheet", Vector3(-2.8 + i * .13, 13.17 + i * .01, 43), Vector3(.48, .014, .68), paper, false).rotation.y = (
 				.14 * i
 			)
-	Sign.sign(root, Vector3(-2.8, 13.98, 43), legend)
+	var title := Skyline.sign(root, Vector3(-2.8, 12.8, 43.685), legend)
+	title.pixel_size = .0035
+	Signs.board(title, 0, m, {"mat": m.iron})
 	game._light(Vector3(-2, 14.3, 43), Color("ffd084"), 2, 5)
 	var lift := AnimatableBody3D.new()
 	lift.name = "turning_page"
@@ -124,7 +127,8 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary) -> void:
 		)
 	r.front = L.box(root, "front", Vector3(0, 13.1, 31.13), Vector3(8, 2.2, .2), m.timber)
 	r.back = L.box(root, "back", Vector3(0, .99, 38.86), Vector3(8, 2, .2), m.iron)
-	r.sign = Sign.sign(lift, Vector3(0, 1.8, -2.8), "PULL THE PAGE")
+	r.sign = Skyline.sign(lift, Vector3(0, 1.55, -3.71), "PULL THE PAGE")
+	Signs.board(r.sign, 0, m, {"room": "PULL THE PAGE"})
 	r.light = game._light(Vector3(0, 4, 35), Color("ff521c"), 5, 12)
 	Dressing.build(game, root)
 	Column.build(game, root, st, r)
@@ -154,6 +158,10 @@ static func _sync(r: Dictionary, st: Dictionary):
 		var closed: bool = st.page < 1 if wall == r.front else st.page > 0
 		wall.visible = closed
 		wall.collision_layer = 1 if closed else 0
+	# The closed end changes on arrival. Keep the board on its inside face.
+	r.sign.visible = st.travel == 0
+	r.sign.position.z = 3.7 if st.page == 1 else -3.71
+	r.sign.rotation.y = PI if st.page == 1 else 0.0
 	r.sign.text = "" if st.travel != 0 else ("GARDEN   ↑" if st.page == 1 else "PULL THE PAGE")
 
 

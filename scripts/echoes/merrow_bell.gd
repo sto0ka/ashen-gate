@@ -91,7 +91,7 @@ static func _build_bell(game, holder: Node3D, quarter: String, tide: String) -> 
 	_omni(holder, Vector3(0, 1.3, 0), Color("9be8e0"), 0.9, 3.2)
 	if quarter == "spoken":
 		L.cylinder(holder, "name_band", Vector3(0, 0.95, 0), 0.36, 0.12, game._material(Color("9be8e0"), true), false, 10)
-		_label(holder, Vector3(0, 1.5, 0), "LORAS", Color("dff6f2"))
+		_label(holder, Vector3(-0.37, 0.95, 0), "LORAS", Color("dff6f2"))
 	elif quarter == "written":
 		L.cylinder(holder, "bell_cloth", Vector3(0, 1.04, 0), 0.42, 0.62, game._material(Color("d8d0c0")), false, 10)
 		var slate := L.box(holder, "slate", Vector3(0.52, 0.06, 0.34), Vector3(0.4, 0.05, 0.5), m.dark, false)
@@ -150,10 +150,12 @@ static func _label(parent: Node3D, pos: Vector3, text: String, color: Color) -> 
 	var l := Label3D.new()
 	l.text = text
 	l.position = pos
+	l.rotation.y = -PI * 0.5
 	l.font_size = 36
-	l.pixel_size = 0.004
+	l.pixel_size = 0.0028
 	l.modulate = color
 	l.outline_size = 6
 	l.outline_modulate = Color(color.darkened(0.7), 0.8)
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.double_sided = false
+	l.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	parent.add_child(l)

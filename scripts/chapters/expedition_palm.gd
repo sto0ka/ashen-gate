@@ -337,7 +337,12 @@ static func _build_shelter(game, root: Node3D, m: Dictionary, rt: Dictionary) ->
 	for b in 4:
 		var bx := -0.32 + float(b) * 0.21
 		L.box(sh, "sh_plate_branch_%d" % b, Vector3(bx, 1.35 + (0.07 if b % 2 == 0 else -0.07), -2.22), Vector3(0.03, 0.14, 0.02), m.ink, false)
-	S.sign_at(sh, Vector3(-2.52, 2.55, 0.0), "PALM SHELTER", -PI * 0.5, 0.006)
+	preload("res://scripts/signs.gd").board(
+		S.sign_at(sh, Vector3(-2.55, 2.45, 0.0), "PALM SHELTER", -PI * 0.5, 0.006),
+		-PI * 0.5,
+		m,
+		{"chain": 0.45}
+	)
 
 	var light := OmniLight3D.new()
 	light.position = Vector3(-0.3, 3.2, 0.4)
@@ -421,7 +426,12 @@ static func _build_long_route(game, root: Node3D, m: Dictionary, rt: Dictionary)
 	L.box(lee, "folded_tarp", Vector3(-1.45, 0.12, 0.65), Vector3(0.95, 0.24, 0.72), m.cloth, false)
 	# Carved hearthstone tally tablet.
 	L.box(lee, "tally_stone", Vector3(-0.1, 0.42, -2.18), Vector3(0.76, 0.56, 0.14), m.slate, false).rotation.x = -0.2
-	S.sign_at(lee, Vector3(-0.1, 1.75, -2.25), "OLD LEE WALL", 0.0, 0.0055)
+	preload("res://scripts/signs.gd").board(
+		S.sign_at(lee, Vector3(-0.1, 1.72, -2.50), "OLD LEE WALL", 0.0, 0.0055),
+		0.0,
+		m,
+		{"post": 0.28}
+	)
 	# Kindled ember & marker cairn (lit once palm_route == "long").
 	var ember := L.cone(lee, "lee_ember", Vector3(0.0, 0.22, 0.0), 0.30, 0.06, 0.22, m.ember, 7)
 	ember.visible = false

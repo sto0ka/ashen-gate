@@ -2,6 +2,7 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Station = preload("res://scripts/chapters/relay_station.gd")
 const Tram = preload("res://scripts/chapters/relay_tram.gd")
 const PARTS = {
@@ -93,7 +94,13 @@ static func build(game, st: Dictionary):
 		rung_frames.append(Transform3D(Basis.from_scale(Vector3(.13, .11, 1.46)), SURFACE + Vector3(.64, i * .4 + .15, 0)))
 	L.instances(root, "surface_ladder_rungs", BoxMesh.new(), game.mats.iron, rung_frames).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	r.surface = Sign.sign(
-		root, SURFACE + Vector3.UP * 2.62, "↑  GREY REACH" if st.relay_home else "↑  SURFACE CLOSED"
+		root, SURFACE + Vector3(0.51, 2.82, 0), "↑  GREY REACH" if st.relay_home else "↑  SURFACE CLOSED"
+	)
+	Signs.board(
+		r.surface,
+		-PI * 0.5,
+		game.mats,
+		{"hand": "plain", "mat": game.mats.iron, "room": "↑  SURFACE CLOSED"}
 	)
 	var env: Environment = game.world_env
 	env.ambient_light_color = Color("a8cbd4")
@@ -128,7 +135,13 @@ static func build(game, st: Dictionary):
 		L.box(frame, "signal_housing", Vector3(0, 4.14, 0), Vector3(4.2, .24, .72), game.mats.iron, false)
 		var light := L.cylinder(frame, "signal", Vector3(0, 3.94, 0), .13, 3.85, r.lit, false, 10)
 		light.rotation.z = PI * .5
-		Sign.sign(frame, Vector3(0, 3.53, .52), spec[2])
+		var gate_sign := Sign.sign(frame, Vector3(0, 3.53, .39), spec[2])
+		Signs.board(
+			gate_sign,
+			PI if i == 2 else 0.0,
+			game.mats,
+			{"hand": "plain", "mat": game.mats.iron, "both": true, "chain": 0.55}
+		)
 		var open: bool = st[spec[0]]
 		r.gates.append({"leaf": leaf, "light": light, "open": open})
 		if open:

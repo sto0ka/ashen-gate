@@ -1,6 +1,7 @@
 extends RefCounted
 ## The bell, the transparent causeway and the three-way crossing.
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const TUBES := [Vector3(-7,0,7), Vector3(7,0,7), Vector3(7,0,-7)]
 const NOTES := ["DEEP", "MIDDLE", "HIGH"]
 const ANSWER := [2, 0, 1]
@@ -164,8 +165,10 @@ static func build(game, root: Node3D, height: float, opened: bool) -> Dictionary
 		L.cylinder(root,"sounder",p+Vector3.UP*.68,.47,1.36,m.copper,true)
 		L.cylinder(root,"mouth",p+Vector3.UP*1.4,.57,.15,m.brass)
 		lamps.append(L.cylinder(root,"note",p+Vector3.UP*1.5,.32,.07,pearl))
-		var nameplate := sign_at(root,p+Vector3.UP*2,NOTES[i],0,.005)
-		nameplate.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		var to_center := Vector3(-p.x, 0, -p.z).normalized()
+		var plate_yaw := atan2(to_center.x, to_center.z)
+		var nameplate := sign_at(root, p + Vector3.UP * 0.92 + to_center * 0.52, NOTES[i], plate_yaw, .0042)
+		Signs.board(nameplate, plate_yaw, m, {"mat": m.iron})
 	var rt := {"bell":cabin,"hatch":door,"lock":lock,"gate":bulkhead,"board":board,
 		"open":opened,"lamps":lamps,"gold":gold,"pearl":pearl}
 	return rt

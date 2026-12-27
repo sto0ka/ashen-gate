@@ -9,6 +9,7 @@ extends RefCounted
 ## and rewards clever non-violent play with an optional Listener's Cache.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const PhysicsSandbox = preload("res://scripts/physics_sandbox.gd")
 const Visuals = preload("res://scripts/visuals.gd")
 
@@ -313,7 +314,10 @@ static func _build_tree_device(game, holder: Node3D, spec: Dictionary, saved: Va
 	light.set_meta("ignore_scavenger_light", true)
 	node.add_child(light)
 
-	var sign_lbl := _make_sign(node, device_pos + Vector3.UP * 2.15, str(spec.label), COLOR_DORMANT)
+	# Project the board past the lit cylinder so the replay never washes out the status.
+	var sign_lbl := _make_sign(node, device_pos + inward * .56 + Vector3.UP * 2.15, str(spec.label), COLOR_DORMANT)
+	Signs.board(sign_lbl, atan2(inward.x, inward.z), m, {"room": str(spec.label) + "\n•   HARMONIC DECOY"})
+	L.box(sign_lbl, "tree_bracket", Vector3(0, 0, -.71), Vector3(.16, .12, 1.32), m.iron, false)
 
 	var mem: Dictionary = saved if saved is Dictionary else {}
 	var light_hex := str(mem.get("light_hex", ""))
@@ -401,7 +405,8 @@ static func _build_cache(game, holder: Node3D, st: Dictionary) -> Dictionary:
 	light.set_meta("ignore_scavenger_light", true)
 	node.add_child(light)
 
-	var sign_lbl := _make_sign(node, Vector3(0.0, 1.85, 0.0), "LISTENER'S CACHE", COLOR_CAPTURED)
+	var sign_lbl := _make_sign(node, Vector3(-.48, .36, .48), "LISTENER'S CACHE", COLOR_CAPTURED)
+	Signs.board(sign_lbl, -PI * .25, m, {"mat": m.iron, "room": "LISTENER'S CACHE\n•   0 / 2 ECHOES"})
 
 	var cache := {
 		"node": node,
@@ -1064,7 +1069,7 @@ static func _apply_tree_visuals(tree: Dictionary, phase_key: String, phase_t: fl
 		light.light_color = base_col
 		light.light_energy = energy
 		light.omni_range = 14.0 if (harmonic or has_light) else 11.5
-		sign_lbl.text = "%s   •   %s" % [str(tree.label), "HARMONIC DECOY" if harmonic else ("SINGING DECOY" if has_sound else "LIGHT FLARE")]
+		sign_lbl.text = "%s\n•   %s" % [str(tree.label), "HARMONIC DECOY" if harmonic else ("SINGING DECOY" if has_sound else "LIGHT FLARE")]
 		sign_lbl.modulate = base_col
 	elif phase_key == "warning" and armed:
 		var warn_frac := clampf(phase_t / PHASE_WARNING, 0.0, 1.0)
@@ -1080,7 +1085,7 @@ static func _apply_tree_visuals(tree: Dictionary, phase_key: String, phase_t: fl
 		light.light_color = warn_col
 		light.light_energy = 2.4 + 2.2 * pulse
 		light.omni_range = 10.0
-		sign_lbl.text = "%s   •   WAKING" % str(tree.label)
+		sign_lbl.text = "%s\n•   WAKING" % str(tree.label)
 		sign_lbl.modulate = COLOR_WARNING
 	elif has_sound or has_light:
 		var glow := (2.6 if harmonic else 2.0) + flash * 2.2 + pulse * 0.45
@@ -1096,7 +1101,7 @@ static func _apply_tree_visuals(tree: Dictionary, phase_key: String, phase_t: fl
 		light.light_energy = 1.65 + flash * 2.0 + pulse * 0.35
 		light.omni_range = 8.5
 		var tag := "HARMONIC READY" if harmonic else ("PRIMED" if bool(tree.primed) else ("ECHO HELD" if has_sound else "LIGHT HELD"))
-		sign_lbl.text = "%s   •   %s" % [str(tree.label), tag]
+		sign_lbl.text = "%s\n•   %s" % [str(tree.label), tag]
 		sign_lbl.modulate = base_col
 	else:
 		_set_mat(collar_mat, COLOR_DORMANT, 0.35 + pulse * 0.15, 0.88)
@@ -1133,12 +1138,12 @@ static func _sync_cache_visuals(_game, rt: Dictionary, st: Dictionary, _animate:
 	if opened:
 		light.light_color = COLOR_HARMONIC if not claimed else COLOR_PRIMED
 		light.light_energy = 4.2 if not claimed else 1.4
-		sign_lbl.text = "LISTENER'S CACHE   •   CLAIMED" if claimed else "LISTENER'S CACHE   •   UNSEALED"
+		sign_lbl.text = "LISTENER'S CACHE\n•   CLAIMED" if claimed else "LISTENER'S CACHE\n•   UNSEALED"
 		sign_lbl.modulate = COLOR_PRIMED if claimed else COLOR_HARMONIC
 	else:
 		light.light_color = COLOR_CAPTURED if progress > 0 else COLOR_DORMANT
 		light.light_energy = 1.6 if progress > 0 else 0.4
-		sign_lbl.text = "LISTENER'S CACHE   •   %d / %d ECHOES" % [progress, LOCKS_REQUIRED]
+		sign_lbl.text = "LISTENER'S CACHE\n•   %d / %d ECHOES" % [progress, LOCKS_REQUIRED]
 		sign_lbl.modulate = COLOR_CAPTURED if progress > 0 else Color("9ab8b5")
 
 
@@ -1201,12 +1206,11 @@ static func _set_mat(mat: StandardMaterial3D, color: Color, emission_energy: flo
 static func _make_sign(parent: Node3D, pos: Vector3, words: String, tint: Color) -> Label3D:
 	var label := Label3D.new()
 	label.position = pos
-	label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	label.text = words
 	label.modulate = tint
 	label.font_size = 34
 	label.outline_size = 7
-	label.pixel_size = 0.0055
+	label.pixel_size = .0033
 	parent.add_child(label)
 	return label
 

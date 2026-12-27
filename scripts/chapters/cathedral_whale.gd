@@ -27,7 +27,7 @@ const EXPOSURE_INDOORS := .8
 
 static func build(game, root: Node3D) -> void:
 	root.set_meta(META, {"mode": "idle", "left": 0.0, "target": 0.0, "dark": 0.0, "last": {}, "ring": 0.0})
-	L.box(root, "glass_notice", Vector3(3.93, 1.72, 34.0), Vector3(.08, .74, 2.05), game.mats.dark, false)
+	L.box(root, "glass_notice", Vector3(3.93, 1.72, 34.0), Vector3(.08, .74, 2.4), game.mats.dark, false)
 	S.sign_at(root, Vector3(3.87, 1.72, 34.0), "DO NOT KNOCK\nON THE GLASS.\nSHE THINKS IT'S FOR HER.", -PI * .5, .0034)
 
 

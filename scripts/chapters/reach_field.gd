@@ -4,6 +4,7 @@ const Pump = preload("res://scripts/chapters/reach_pump.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Sound = preload("res://scripts/physics_sandbox.gd")
 const Sign = preload("res://scripts/chapters/hollow_skyline.gd")
+const Signs = preload("res://scripts/signs.gd")
 const COIL := Vector3(-32, 0, -4)
 const BRAKE := Vector3(-43, 0, -15)
 const BADGE := Vector3(-44, 0, 12)
@@ -82,7 +83,12 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 		game._light(car.position + Vector3(0, 3.4, 2), Color("ffd190"), 5, 7)
 	L.box(root, "line_brake", BRAKE + Vector3.UP * .7, Vector3(.46, 1.4, .48), m.iron)
 	r.arm = L.box(root, "handle", BRAKE + Vector3.UP * 1.49, Vector3(1.3, .13, .18), m.brass, false)
-	Sign.sign(root, BRAKE + Vector3.UP * 2.15, "GROUND THE RAIL")
+	Signs.board(
+		Sign.sign(root, BRAKE + Vector3(0.09, 2.15, 0), "GROUND THE RAIL"),
+		PI * 0.5,
+		m,
+		{"both": true, "post": 0.75, "mat": m.iron}
+	)
 	L.cylinder(root, "coil_base", COIL + Vector3.UP * .43, .75, .86, m.iron, true, 12)
 	r.coil = Node3D.new()
 	root.add_child(r.coil)

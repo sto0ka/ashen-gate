@@ -18,6 +18,7 @@ extends RefCounted
 ## hollow_stores.gd; Neon owns everything outside the quay.
 
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Skyline = preload("res://scripts/chapters/hollow_skyline.gd")
 
 const META := "hollow_porter"
@@ -240,7 +241,6 @@ static func _build_noll(game, root: Node3D, mats: Dictionary) -> Node3D:
 	L.box(n, "noll_crate", Vector3(0.0, 0.05, 0.38), Vector3(0.5, 0.42, 0.42), cloth, false)
 	L.box(n, "noll_crate_band", Vector3(0.0, 0.05, 0.38), Vector3(0.55, 0.08, 0.47), iron, false)
 	preload("res://scripts/cast.gd").swap(n, "noll", 1.96, ["noll_crate"])
-	Skyline.sign(n, Vector3(0.0, 2.45, 0.0), "NOLL  •  PORTER")
 	var light := OmniLight3D.new()
 	light.position = Vector3(0.0, 1.9, 0.0)
 	light.light_color = AMBER
@@ -261,7 +261,9 @@ static func _build_signal(root: Node3D, mats: Dictionary) -> Node3D:
 	L.cylinder(s, "signal_post", Vector3(0.0, 0.55, 0.0), 0.06, 1.1, iron, false, 8)
 	L.cone(s, "signal_bell", Vector3(0.0, 1.18, 0.0), 0.18, 0.1, 0.3, brass, 12)
 	L.cylinder(s, "signal_clapper", Vector3(0.0, 1.0, 0.0), 0.04, 0.2, iron, false, 6)
-	Skyline.sign(s, Vector3(0.0, 1.6, 0.0), "SIGNAL NOLL")
+	var plate := Skyline.sign(s, Vector3(0, .74, -.12), "SIGNAL NOLL")
+	plate.pixel_size = .0033
+	Signs.board(plate, PI, mats, {"mat": iron})
 	s.visible = false
 	return s
 

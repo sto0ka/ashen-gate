@@ -13,6 +13,7 @@ extends RefCounted
 
 const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 
 const GROUP := "relay_voices"
 const WELL_COL := Color("d8c8a8")
@@ -133,10 +134,12 @@ static func build(root: Node3D, m: Dictionary, rt: Dictionary, st: Dictionary, p
 	for id: String in ANSWERS:
 		var pk: Dictionary = pockets[id]
 		var pair := []
+		var wall_back := Vector3(sin(float(pk.rot)), 0, cos(float(pk.rot))) * 0.47
 		for i in 2:
-			var plate := _label(root, (pk.tube as Vector3) + _right(pk.rot) * (1.35 if i else -1.35) + Vector3.UP * 0.9,
+			var plate := _label(root, (pk.tube as Vector3) - wall_back + _right(pk.rot) * (1.35 if i else -1.35) + Vector3.UP * 0.9,
 				pk.rot, PLATES[ANSWERS[id][i]], WELL_COL, 28)
 			plate.name = "voice_plate_%s_%d" % [id, i]
+			Signs.board(plate, float(pk.rot), m, {"hand": "plain", "mat": m.iron})
 			pair.append(plate)
 		rt.plates[id] = pair
 	# Dispatch's own tube, on the wall west of the Outfall.
