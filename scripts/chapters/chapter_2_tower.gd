@@ -601,7 +601,7 @@ static func _pell_workbench(game, root: Node3D) -> void:
 		director_script.add_fallen_guard(root, Transform3D(Basis(Vector3.UP, angle), pos), "acolyte_scorched", game.mats)
 		Visuals.spawn_surface_splatter(root, pos, Vector3.UP, "scorch", 0.72, 3011 + i, true)
 	for side: float in [-1, 1]:
-		var shield := L.box(root, "split_executioner_shield", Vector3(-25.2 + side * 0.27, 0.12, -6.1), Vector3(0.46, 0.14, 0.9), game.mats.iron, false)
+		var shield := L.box(root, "split_executioner_shield", Vector3(-26.1 + side * 0.27, 0.12, -6.1), Vector3(0.46, 0.14, 0.9), game.mats.iron, false)
 		shield.rotation.y = side * 0.3
 	var slate := L.box(root, "pell_slate", Vector3(-22.5, 2.25, -9.42), Vector3(2.75, 1.7, 0.12), game.mats.dark, false)
 	_label(slate, Vector3(0, 0, 0.07), "3,011 PINS\nNOT HARMONICS — NAMES?\nMASTER’S NOTCH IS WIDENING", Color("e5dacf"), 0.004)

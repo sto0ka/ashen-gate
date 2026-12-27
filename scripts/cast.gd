@@ -51,6 +51,67 @@ static func paint(parent: Node3D, who: String, height: float, opts := {}) -> Nod
 	return rig
 
 
+## Lays a painting made from straight above on the floor, head toward -z. The sheet
+## is raised a little under the body, so it has thickness at a low angle.
+static func lay(parent: Node3D, who: String, length: float) -> MeshInstance3D:
+	if not has(who):
+		return null
+	var key := "laid_" + who
+	if not Models._sprite_assets.has(key):
+		var baked := load(FOLDER % who)
+		var albedo: Texture2D = baked.get_meta("albedo")
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = albedo
+		mat.albedo_color = Color(.74, .73, .74)
+		mat.normal_enabled = true
+		mat.normal_texture = baked.get_meta("normal")
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold = .45
+		mat.roughness = .9
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		Models._sprite_assets[key] = {"mat": mat, "mesh": _sheet(albedo)}
+	var laid := MeshInstance3D.new()
+	laid.name = "painted"
+	laid.mesh = Models._sprite_assets[key].mesh
+	laid.material_override = Models._sprite_assets[key].mat
+	laid.scale = Vector3.ONE * length
+	laid.position.y = .015
+	parent.add_child(laid)
+	return laid
+
+
+static func _sheet(albedo: Texture2D) -> ArrayMesh:
+	const ACROSS := 14
+	const ALONG := 28
+	var small := albedo.get_image()
+	if small.is_compressed():
+		small.decompress()
+	small.clear_mipmaps()
+	var wide := float(small.get_width()) / small.get_height()
+	small.resize(ACROSS + 1, ALONG + 1, Image.INTERPOLATE_TRILINEAR)
+	var out := SurfaceTool.new()
+	out.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for y in ALONG + 1:
+		for x in ACROSS + 1:
+			# Average the neighbours: full height only well inside the outline.
+			var sum := 0.0
+			for step: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var at := Vector2i(x, y) + step
+				if at.x >= 0 and at.y >= 0 and at.x <= ACROSS and at.y <= ALONG:
+					sum += small.get_pixelv(at).a
+			var uv := Vector2(float(x) / ACROSS, float(y) / ALONG)
+			out.set_uv(uv)
+			out.add_vertex(Vector3((uv.x - .5) * wide, .085 * smoothstep(.25, 1.0, sum / 5.0), uv.y - .5))
+	for y in ALONG:
+		for x in ACROSS:
+			var i := y * (ACROSS + 1) + x
+			for k: int in [i, i + 1, i + ACROSS + 1, i + 1, i + ACROSS + 2, i + ACROSS + 1]:
+				out.add_index(k)
+	out.generate_normals()
+	out.generate_tangents()
+	return out.commit()
+
+
 ## Hides the plain figure built under `figure` and paints `who` in its place.
 ## Anything named in `keep` stays: props held in the hand, lamps, labels.
 static func swap(figure: Node3D, who: String, height: float, keep: Array = [], opts := {}) -> Node3D:

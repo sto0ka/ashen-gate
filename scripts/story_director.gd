@@ -3100,6 +3100,8 @@ static func add_fallen_guard(parent: Node3D, pose: Transform3D, variant: String,
 	var body := Node3D.new()
 	body.name = "body"
 	root.add_child(body)
+	if _painted_dead(body, variant, pose, rng):
+		return root
 	BodyShape.dress(body, variant in ["seated", "artificer"], pose.origin.y, variant == "frozen_worker", rng, cloth, armor, skin)
 	if variant == "collared_skeleton":
 		var torus := TorusMesh.new()
@@ -3116,6 +3118,43 @@ static func add_fallen_guard(parent: Node3D, pose: Transform3D, variant: String,
 		weapon.rotation.y = rng.randf_range(-PI, PI)
 		BodyShape.spear(weapon, _mat(mats, "timber", Color("6b5a48")), armor)
 	return root
+
+
+## The dead are painted like everybody else: from above if they lie on the floor,
+## from the front if they sit or stand in ice.
+const PAINTED_DEAD := {
+	"artificer": ["fallen_artificer"],
+	"acolyte_scorched": ["scorched_acolyte_a", "scorched_acolyte_b"],
+	"collared_skeleton": ["collared_skeleton_a", "collared_skeleton_b"],
+	"frozen_worker": ["frozen_worker_a", "frozen_worker_b"],
+	"seated": ["seated_guard_a", "seated_guard_b", "seated_guard_c"],
+}
+static var _dead_turn := {}
+
+
+static func _painted_dead(body: Node3D, variant: String, pose: Transform3D, rng: RandomNumberGenerator) -> bool:
+	const Cast = preload("res://scripts/cast.gd")
+	var looks: Array[String] = []
+	for name: String in PAINTED_DEAD.get(variant, []):
+		if Cast.has(name):
+			looks.append(name)
+	if looks.is_empty():
+		return false
+	# Neighbours never share a picture while there is another.
+	var turn := int(_dead_turn.get(variant, 0))
+	_dead_turn[variant] = turn + 1
+	var who: String = looks[turn % looks.size()]
+	if variant in ["frozen_worker", "seated"]:
+		var lift := 0.0 if variant == "frozen_worker" else -pose.origin.y
+		var foot := Vector3(pose.origin.x, 0.0, pose.origin.z) if variant == "frozen_worker" else pose.origin + Vector3.UP * lift
+		body.transform = pose.affine_inverse() * Transform3D(Basis.IDENTITY, foot)
+		var rig := Cast.paint(body, who, 1.78 if variant == "frozen_worker" else 1.36)
+		rig.look.set_shader_parameter("self_idle", 0.0)
+		rig.set_process(false)
+	else:
+		Cast.lay(body, who, 1.72)
+		body.rotation.y = rng.randf_range(-.12, .12)
+	return true
 
 
 static func add_supply_scatter(parent: Node3D, pose: Transform3D, mats: Dictionary, seed_value: int, count: int = 5) -> Node3D:
