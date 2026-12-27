@@ -132,6 +132,16 @@ func reach() -> void:
 	check(g.journal_entries.filter(func(e): return e.id == "knock_low_door").size() == 1, "one page")
 	knock(stand, spot.at, [.7, .25, .7])
 	check("LOW DOWN" in answer(9.0), "it still answers")
+	# A knock on top of the answer does not lose the page about it.
+	st.knocks.erase("low_door")
+	g.story_flags.erase("knock_low_door")
+	g.journal_entries.clear()
+	knock(stand, spot.at, [.7, .25, .7])
+	answer(5.0)
+	Knock.step(g, .05)
+	knock(stand, spot.at)
+	answer(4.0)
+	check(g.journal_entries.any(func(e): return e.id == "knock_low_door"), "the page still comes")
 	check(g.journal_entries.filter(func(e): return e.id == "knock_low_door").size() == 1, "still one page")
 	check(JSON.parse_string(JSON.stringify(st)) != null and "low_door" in st.knocks, "saved")
 	# Knocking again before the answer starts over.
@@ -147,6 +157,10 @@ func reach() -> void:
 	g.hp = 0
 	check(not knock(stand, spot.at), "the dead do not knock")
 	g.hp = g.max_hp
+	g.grasp.charge = Node3D.new()
+	check(not knock(stand, spot.at), "nor does a hand holding a caught spell")
+	g.grasp.charge.free()
+	g.grasp.charge = null
 	# The real key, held down, is one knock.
 	g.camera.rotation = Vector3.ZERO
 	g.player.global_position = stand
@@ -186,10 +200,20 @@ func doors() -> void:
 	knock(door + Vector3(0, .06, 1.5), door + Vector3(0, 1.3, 0))
 	said = answer()
 	check(Knock.WINTER_COUNTED.any(func(l): return l in said), "and remembers being counted: " + said)
-	# Never over somebody who has something to say.
-	g.narrative.say("HALLOWAY", "Six doors, please.", 9.0)
+	# Never over somebody who has something to say, but it does come afterwards.
+	g.narrative.say("HALLOWAY", "Six doors, please.", 4.0)
 	knock(door + Vector3(0, .06, 1.5), door + Vector3(0, 1.3, 0))
-	check(not "counted" in answer(3.0), "not over somebody else")
+	said = answer(3.0)
+	check(not Knock.WINTER_COUNTED.any(func(l): return l in said), "not over somebody else: " + said)
+	said = answer(6.0)
+	check(Knock.WINTER_COUNTED.any(func(l): return l in said), "but after them: " + said)
+	quiet()
+	# Nobody calls after him once he has walked off.
+	g.narrative.say("HALLOWAY", "Six doors, please.", 4.0)
+	knock(door + Vector3(0, .06, 1.5), door + Vector3(0, 1.3, 0))
+	g.player.global_position += Vector3(0, 0, 14)
+	said = answer(10.0)
+	check(not Knock.WINTER_COUNTED.any(func(l): return l in said), "not to an empty street: " + said)
 
 	await mount("ch12_house", {"yesterday": true})
 	knock(Vector3(0, .06, -36.4), Vector3(0, 1.4, -38))

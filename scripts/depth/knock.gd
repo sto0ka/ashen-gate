@@ -58,7 +58,7 @@ const STUDY := ["It's open. It's always open.", "You never used to knock.", "Com
 static func press(game) -> bool:
 	if int(game.hp) <= 0 or not is_instance_valid(game.camera) or not is_instance_valid(game.level_root):
 		return false
-	if is_instance_valid(game.held_body) or game.story_director.is_transitioning():
+	if is_instance_valid(game.held_body) or is_instance_valid(game.grasp.charge) or game.story_director.is_transitioning():
 		return false
 	var rt := _rt(game)
 	if float(rt.time) - float(rt.last) < GAP:
@@ -80,7 +80,8 @@ static func press(game) -> bool:
 	rt.last = float(rt.time)
 	rt.at = hit.position
 	rt.spot = spot
-	(rt.replies as Array).clear()
+	# A new tap cuts off the answer, but not the page about it.
+	rt.replies = (rt.replies as Array).filter(func(r: Dictionary) -> bool: return r.has("page"))
 	game._sound_at(CUES[kind], hit.position, 0.95 + 0.03 * (taps.size() % 4))
 	game.weapon_sway.y = clampf(game.weapon_sway.y - 0.03, -0.06, 0.06)
 	Sandbox.emit_noise(game.noise_events, hit.position, HEARD, 1.0)
@@ -102,7 +103,14 @@ static func step(game, delta: float) -> void:
 			_answer(game, rt, rt.spot, count, pattern)
 	var replies: Array = rt.replies
 	while not replies.is_empty() and float(replies[0].t) <= float(rt.time):
-		_reply(game, replies.pop_front())
+		var r: Dictionary = replies.pop_front()
+		# Never over somebody who has something to tell him: wait a little.
+		if r.has("line") and game.narrative.is_busy() and game.player.global_position.distance_to(rt.at) < 5.0 and float(r.get("waited", 0.0)) < 8.0:
+			r.t = float(rt.time) + .4
+			r.waited = float(r.get("waited", 0.0)) + .4
+			replies.push_front(r)
+			break
+		_reply(game, r)
 
 
 ## Once, twice, once: the middle two close together. Everything else is a count.
@@ -124,6 +132,9 @@ static func material_of(node: Object) -> String:
 			var mat: Material = (child as MeshInstance3D).material_override
 			if mat != null and mat.has_meta(&"surface_kind"):
 				return KINDS.get(str(mat.get_meta(&"surface_kind")), "stone")
+			# A clear pane is glass whatever its frame or its fitting is called.
+			if mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+				return "glass"
 	var title := str((node as Node).name).to_lower()
 	for kind: String in WORDS:
 		for word: String in WORDS[kind]:
@@ -244,7 +255,6 @@ static func _reply(game, r: Dictionary) -> void:
 			game._story_event("knock_low_door", "A LOW DOOR", "Four boards in a bank of turf, and no handle on my side. I knocked the way we knock at home. It took a while. Then it came back, from about as high as my belt.", "A LOW DOOR   •   JOURNAL")
 		return
 	if r.has("line"):
-		# Never over somebody who has something to tell him.
 		if not game.narrative.is_busy():
 			game.narrative.say(r.who, r.line, r.seconds, Color("cdbfa4"))
 		return

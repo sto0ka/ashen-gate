@@ -8,6 +8,7 @@ const Eleven = preload("res://scripts/chapters/chapter_11_cathedral.gd")
 const Whale = preload("res://scripts/chapters/cathedral_whale.gd")
 const Vista = preload("res://scripts/chapters/cathedral_vista.gd")
 const Nave = preload("res://scripts/chapters/cathedral_nave.gd")
+const Knock = preload("res://scripts/depth/knock.gd")
 const Sandbox = preload("res://scripts/physics_sandbox.gd")
 
 var g
@@ -79,6 +80,27 @@ func _run() -> void:
 		print("%s: %.1f s, head %s" % [spot[0], took, head])
 		check(until(st, "idle", 12.0) < 12.0, spot[0] + ": it leaves again")
 		check(rt.left > 0.0, "and rests")
+
+	# A real knock, on every pane within reach of the walk and the hub.
+	for pane: Array in [["the walk, west", Vector3(-2.6, .06, 34), Vector3(-4.06, 1.6, 34)], ["the walk, east", Vector3(2.6, .06, 24), Vector3(4.06, 1.6, 24)],
+			["the bell", Vector3(2.4, .06, 45), Vector3(4, 1.6, 45)], ["the bell's hatch side", Vector3(-2.4, .06, 47), Vector3(-4, 1.6, 47)],
+			["beside the walk", Vector3(9, .06, 12.6), Vector3(9, 1.6, 14)], ["the floor", Vector3(0, .06, 30), Vector3(0, 0, 30.5)]]:
+		g.noise_events.clear()
+		g.player.global_position = pane[1]
+		g.player.rotation = Vector3.ZERO
+		g.head.rotation = Vector3.ZERO
+		g.camera.look_at(pane[2])
+		Knock._rt(g).time += 2.0
+		check(Knock.press(g), pane[0] + " can be knocked on")
+		g.camera.rotation = Vector3.ZERO
+		var on := "" if g.noise_events.is_empty() else str(g.noise_events.back().get("on", ""))
+		check(on == ("stone" if pane[0] == "the floor" else "glass"), "%s sounds like '%s'" % [pane[0], on])
+		if on == "glass":
+			rt.mode = "idle"
+			rt.left = 0.0
+			check(until(st, "coming", 1.0) < 1.0, pane[0] + " calls it")
+	until(st, "over", 40.0)
+	until(st, "idle", 12.0)
 
 	# Dark while it is there, and exactly as bright as before afterwards.
 	for i in 60:

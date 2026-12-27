@@ -86,6 +86,8 @@ func _run() -> void:
 	TestAudio.install(g)
 	for way: Array in WAYS:
 		await threshold(way[0], way[1], way[2])
+	await leap()
+	await loaded_on_the_line()
 	await tide()
 	await ticket()
 	await valve_and_verdict()
@@ -95,6 +97,50 @@ func _run() -> void:
 	await process_frame
 	print("HEARD OUT NORTH %s: %d checks, %d failures" % ["PASS" if failures == 0 else "FAIL", checks, failures])
 	quit(int(failures > 0))
+
+
+## Chapter X: the bell hangs past the parapet. A leap for it while somebody is
+## talking must not be stopped over the drop.
+func leap() -> void:
+	await mount("ch10_breach", {"rampart_done": true})
+	var d = g.story_director
+	g.player.global_position = Vector3(0, .06, -50.5)
+	d.step_physics(1.0)
+	d.step_physics(.02)
+	talk()
+	for z in [-52.6, -53.4, -53.9, -54.1]:
+		g.player.global_position = Vector3(0, 1.6, z)
+		d.step_physics(.02)
+	check(d.is_transitioning(), "the leap for the bell lands in the bell")
+	d._travel = {}
+	d._fade_rect.visible = false
+
+
+## A save made while he was held loads him inside the threshold.
+func loaded_on_the_line() -> void:
+	for way: Array in [WAYS[3], WAYS[6], WAYS[11]]:
+		for quietly in [false, true]:
+			await mount(way[0], way[1])
+			var d = g.story_director
+			var r: Dictionary = d._routes[way[2]]
+			var dir: Vector3 = ((r.area as Area3D).global_basis * (r.direction_local as Vector3)).normalized()
+			var line: Vector3 = (r.marker as Node3D).global_position
+			line.y = (r.area as Node3D).global_position.y - .9
+			g.player.global_position = line - dir * .04
+			for i in 3:
+				d.step_physics(1.0)
+			check(not d.is_transitioning(), way[0] + " does not take him by itself")
+			if not quietly:
+				talk()
+				g.player.global_position = line + dir * .05
+				d.step_physics(.02)
+				check(not d.is_transitioning() and (g.player.global_position - line).dot(dir) < 0.0, way[0] + " still waits after a load")
+				listen()
+			g.player.global_position = line + dir * .05
+			d.step_physics(.02)
+			check(d.is_transitioning(), way[0] + " opens after a load")
+			d._travel = {}
+			d._fade_rect.visible = false
 
 
 func threshold(id: String, over: Dictionary, way: String) -> void:
@@ -115,7 +161,8 @@ func threshold(id: String, over: Dictionary, way: String) -> void:
 	check(bool(r.armed), id + " is armed")
 	# Walked into, at a run, while somebody speaks.
 	talk()
-	for i in 3:
+	# In X the line is past the parapet, where nobody is held: see leap().
+	for i in (0 if id == "ch10_breach" else 3):
 		g.player.global_position = line + dir * .1
 		d.step_physics(.02)
 		check(not d.is_transitioning(), id + " waits for the sentence")

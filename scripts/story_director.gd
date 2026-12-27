@@ -2373,17 +2373,23 @@ func _update_routes() -> void:
 		var inside := _player_inside_area(r.area)
 		var d := _route_distance(r, p)
 		if not bool(r.armed):
-			if not inside and _arrival_guard <= 0.0:
-				r.armed = true
-			r.prev_d = d
-			continue
+			# A save made on the threshold loads inside the zone, so walking on
+			# from there arms the way as well as stepping out of it does.
+			var crossed: bool = inside and is_finite(float(r.prev_d)) and float(r.prev_d) < 0.0 and d >= 0.0
+			if _arrival_guard > 0.0 or (inside and not crossed):
+				if not crossed:
+					r.prev_d = d
+				continue
+			r.armed = true
+			if not crossed:
+				r.prev_d = d
+				continue
 		var prev := float(r.prev_d)
 		r.prev_d = d
 		if inside and is_finite(prev) and prev < 0.0 and d >= 0.0 and _route_open(r):
-			if must_wait(str(r.id)):
-				_hold_at(r, p, d)
+			if must_wait(str(r.id)) and _hold_at(r, p, d):
 				continue
-			if request_transition(str(r.id)):
+			if request_transition(str(r.id), true):
 				return
 
 
@@ -2398,21 +2404,29 @@ func must_wait(route_id: String) -> bool:
 	return is_instance_valid(n) and n.has_method("is_speaking") and bool(n.is_speaking())
 
 
-## Stops the player at the threshold: beyond it there may be no floor.
-func _hold_at(r: Dictionary, p: Node3D, d: float) -> void:
+## Stops the player at the threshold: beyond it there may be no floor. If there
+## is none here either (a leap for the bell in X), nobody is held over the drop.
+func _hold_at(r: Dictionary, p: Node3D, d: float) -> bool:
 	var dir := ((r.area as Area3D).global_basis * (r.direction_local as Vector3)).normalized()
-	p.global_position -= dir * (d + 0.04)
+	var stand := p.global_position - dir * (d + 0.04)
+	var below := PhysicsRayQueryParameters3D.create(stand + Vector3.UP * 0.5, stand - Vector3.UP * 3.0, 1)
+	if p is CollisionObject3D:
+		below.exclude = [(p as CollisionObject3D).get_rid()]
+	if p.get_world_3d().direct_space_state.intersect_ray(below).is_empty():
+		return false
+	p.global_position = stand
 	r.prev_d = -0.04
 	var g: Object = _g()
 	if g != null and g.has_method("_message"):
 		g.call("_message", "LET THEM FINISH", 1.2)
+	return true
 
 
-func request_transition(route_id: String) -> bool:
+func request_transition(route_id: String, unheard := false) -> bool:
 	if not _travel.is_empty() or not _built:
 		return false
 	var r: Variant = _routes.get(route_id, null)
-	if r == null or not _route_open(r) or must_wait(route_id):
+	if r == null or not _route_open(r) or (not unheard and must_wait(route_id)):
 		return false
 	var g: Object = _g()
 	if g == null:
