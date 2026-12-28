@@ -90,6 +90,8 @@ func _run() -> void:
 	g.pause_menu.hide()
 	await senses()
 	await way_back()
+	await beats()
+	await neighbours()
 	await spawned()
 	await asleep()
 	await tasks()
@@ -146,6 +148,39 @@ func way_back() -> void:
 	await think(e, 12.0)
 	check(e.global_position.distance_to(home) < 1.6, "and goes back: %.1f m" % e.global_position.distance_to(home))
 	check(e.get_meta("unaware"), "to his work")
+
+
+func beats() -> void:
+	await mount("ch16_expedition", {"far_pair": true})
+	g.player.global_position = Vector3(0, .1, 60)
+	var ways: Array[Vector3] = []
+	for id: String in ["basin_hunter_-1", "basin_hunter_1"]:
+		var e := one(id)
+		var home := e.global_position
+		var far := 0.0
+		var stood := 0
+		for i in 60:
+			var from := e.global_position
+			await think(e, .25)
+			far = maxf(far, e.global_position.distance_to(home))
+			stood += int(from.distance_to(e.global_position) < .06)
+		check(far > .8 and far < 3.4, "%s walks %.1f m" % [id, far])
+		check(stood > 2 and stood < 55, "%s stands and listens (%d of 60)" % [id, stood])
+		ways.append(AI._beat(e, 10.0))
+	check(ways[0].distance_to(ways[1]) > .2, "each its own way")
+
+
+func neighbours() -> void:
+	await mount("ch2_tower")
+	var shr := one("tower_west_shr_a")
+	var exec := one("tower_west_exec")
+	g.player.global_position = Vector3(0, .1, 40)
+	exec.global_position = shr.global_position + Vector3(0, 0, -3)
+	for i in 2:
+		await physics_frame
+	check(exec.get_meta("unaware", false), "busy beside him")
+	g._damage_enemy(shr, 9999, false)
+	check(float(exec.get_meta("sensed_time", 0.0)) > 0.0, "and sees him go down")
 
 
 func spawned() -> void:

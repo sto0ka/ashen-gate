@@ -210,6 +210,29 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 		_animate(game, enemy, player, rig, elapsed, windup_progress, frozen, stagger > 0.0, parry_glint)
 
 
+## Every stalker walks a beat of its own. Avun keeps to his round of the seats.
+static func _beat(enemy: CharacterBody3D, elapsed: float) -> Vector3:
+	var id := str(enemy.get_meta("id", ""))
+	if id == "court_stalker":
+		return Vector3(sin(elapsed * 0.75), 0.0, cos(elapsed * 0.75)) * 2.5
+	var own := float(absi(id.hash()) % 1000) / 1000.0
+	var leg := floorf(elapsed / (3.6 + 1.4 * own) + own * 7.0)
+	var turn := (1.9 + own) * (1.0 if id.hash() % 2 == 0 else -1.0)
+	return Vector3(0.0, 0.0, 1.5 + fposmod(leg * .618 + own, 1.0)).rotated(Vector3.UP, own * TAU + leg * turn)
+
+
+## Whoever sees a neighbour go down knows that somebody is there.
+static func fell(game, enemy: CharacterBody3D) -> void:
+	for other: CharacterBody3D in game.enemies:
+		if other == enemy or not is_instance_valid(other) or not other.get_meta("unaware", false):
+			continue
+		if other.global_position.distance_to(enemy.global_position) > SQUAD_ALERT_RADIUS \
+				or _ray_blocked(other, other.global_position + Vector3.UP * 1.15, enemy.global_position + Vector3.UP * .9):
+			continue
+		other.set_meta("sensed_target", game.player.global_position)
+		other.set_meta("sensed_time", SQUAD_MEMORY_SECONDS)
+
+
 ## Everyone who stands in the chapter when it opens has not seen Caelen yet.
 ## Whoever the story sends after him later knows where he is.
 static func settle(game) -> void:
@@ -417,10 +440,13 @@ static func _update_tactics(game, enemy: CharacterBody3D, player: CharacterBody3
 				else:
 					enemy.set_meta("search_time", minf(1.0, enemy.get_meta("search_time")))
 			else:
-				var pace := Vector3(sin(elapsed * 0.75), 0.0, cos(elapsed * 0.75)) * 2.5
 				var route: Array = enemy.get_meta("return_route", [])
-				facing = _follow_route(route, enemy.global_position, home + pace)
-				desired = _flat(facing).normalized() * 1.35
+				facing = _follow_route(route, enemy.global_position, home + _beat(enemy, elapsed))
+				# At the end of each stretch it stands and listens.
+				if _flat(facing).length() > .35 or route.size() > 1:
+					desired = _flat(facing).normalized() * 1.35
+				else:
+					facing = Vector3(sin(elapsed * .9), 0.0, cos(elapsed * .9))
 		"ash_sentinel":
 			desired = toward * (2.1 if distance > 2.55 else 0.0)
 			if distance < 3.4:
