@@ -6,6 +6,7 @@ const Duel = preload("res://scripts/chapters/briar_duel.gd")
 const Witness = preload("res://scripts/chapters/isle_witness.gd")
 const Tower = preload("res://scripts/chapters/chapter_2_tower.gd")
 const Kiln = preload("res://scripts/chapters/chapter_3_kiln.gd")
+const Breach = preload("res://scripts/chapters/chapter_10_breach.gd")
 const Cues = preload("res://scripts/depth/combat_cues.gd")
 const DT := 1.0 / 60.0
 var game
@@ -170,13 +171,31 @@ func _witness() -> void:
 
 
 func _gate_lord() -> void:
-	await _load("ch10_breach")
-	game._enemy(Vector3(0, 0, 0), true, "test_lord", true, "executioner")
-	var lord: CharacterBody3D = game.enemies.back()
-	lord.set_meta("env_only", true)
+	var st := await _load("ch10_breach")
+	var lord: CharacterBody3D = game.boss
+	# Clear the breaker behind us so his own charge cannot hit us in the back.
+	for enemy in game.enemies.duplicate():
+		if enemy.get_meta("id") == "breach_breaker_3":
+			game._damage_enemy(enemy, 9999)
+	_stand(Vector3(0, .05, -30.9))
+	_check(lord.get_meta("env_only"), "the wall alone can fell him")
 	_check(not Cues._is_eligible(lord), "no opening is promised on one who cannot be wounded")
-	lord.set_meta("pending", "shield_charge")
+	lord.set_meta("attack", 0.0)
+	await _fight(1)
 	_check(Cues._is_eligible(lord), "the path of his charge is shown")
+	var cap: Node3D = game.level_root.get_meta("breach_capstone")
+	_check(not cap.get_meta("lined_up"), "no charge shortcut past the foundry")
+	st.gate_flooded = true
+	st.foundry_done = true
+	await _fight(15)
+	_check(cap.get_meta("lined_up") and not st.capstone_dropped, "the ring warns during windup")
+	var gate_kills := int(st.crush_kills)
+	_stand(Vector3(3, .05, -30.9))
+	await _fight(40)
+	_check(st.capstone_dropped and Breach._lord_in_ring(game) and lord.get_meta("stagger") > 0.0 and lord.get_meta("rush_timer") == 0.0, "a sidestep lets his charge trip the chain and stop him")
+	await _fight(45)
+	_check(st.lord_dead and st.capstone_settled and st.crush_kills == gate_kills + 1, "one drop without the lever")
+	_check(game.hp == game.max_hp, "the charge missed: %d HP" % game.hp)
 
 
 func _avun() -> void:

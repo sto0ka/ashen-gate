@@ -784,6 +784,29 @@ static func _update_portcullis(game, st: Dictionary, delta: float) -> void:
 			game.camera_shake = maxf(game.camera_shake, 0.22)
 
 
+# The painted lane stays fixed when the player steps aside. The charge must
+# run over the brass cross, not just graze the edge of the drop zone.
+static func _charge_at_mark(game, st: Dictionary) -> bool:
+	var lord: CharacterBody3D = game.boss
+	if not is_instance_valid(lord) or not st.gate_flooded or not st.foundry_done or not _capstone_ready(game.level_root, st):
+		return false
+	var winding: bool = lord.get_meta("pending", "") == "shield_charge"
+	var rushing: bool = lord.get_meta("rush_kind", "") == "shield_charge" and float(lord.get_meta("rush_timer", 0.0)) > 0.0
+	if not winding and not rushing:
+		return false
+	var dir: Vector3 = lord.get_meta("rush_direction", Vector3.ZERO)
+	var mark := Vector3(CAPSTONE.x, 0, CAPSTONE.z)
+	var closest := Geometry3D.get_closest_point_to_segment(mark, lord.position, lord.position + dir * 8.2)
+	if closest.distance_to(mark) > 1.8:
+		return false
+	if rushing and _lord_in_ring(game) and absf(dir.cross(game.player.position - lord.position).y) > 1.65:
+		CombatSystems._stagger(lord, 1.0)
+		lord.velocity = Vector3.ZERO
+		st.capstone_dropped = true
+		game._sound_at("iron_release", mark)
+	return true
+
+
 static func _update_capstone(game, st: Dictionary, delta: float) -> void:
 	var cap: Node3D = game.level_root.get_meta("breach_capstone", null)
 	if not is_instance_valid(cap):
@@ -797,6 +820,11 @@ static func _update_capstone(game, st: Dictionary, delta: float) -> void:
 		_sync_capstone_visuals(game.level_root, st)
 		return
 
+	var lined_up := _charge_at_mark(game, st)
+	if lined_up and not cap.get_meta("lined_up", false):
+		cap.set_meta("dim_ring", game.settings.get("reduced_effects", false))
+		game._sound_at("chain_strain", Vector3(CAPSTONE.x, 0, CAPSTONE.z), 0.7)
+	cap.set_meta("lined_up", lined_up)
 	if st.capstone_dropped:
 		cap.position.y = move_toward(cap.position.y, CAPSTONE_LAND_Y, delta * 24.0)
 		if cap.position.y <= CAPSTONE_LAND_Y:
@@ -871,6 +899,9 @@ static func _sync_capstone_visuals(root: Node3D, st: Dictionary) -> void:
 			elif falling:
 				ring_mat.emission = Color("ff3b22")
 				ring_mat.emission_energy_multiplier = 3.2
+			elif ready and cap.get_meta("lined_up", false):
+				ring_mat.emission = Color("81edff")
+				ring_mat.emission_energy_multiplier = 0.9 if cap.get_meta("dim_ring", false) else 1.8
 			elif ready:
 				ring_mat.emission = Color("ffae3c")
 				ring_mat.emission_energy_multiplier = 1.8
@@ -936,6 +967,10 @@ static func guide(game, st: Dictionary) -> Dictionary:
 	var cap: Node3D = game.level_root.get_meta("breach_capstone", null)
 	if is_instance_valid(cap) and not st.capstone_dropped and cap.position.y < CAPSTONE_READY_Y:
 		return {"text": "CIRCLE BEHIND HIM WHILE THE STONE RISES", "target": Vector3(-4.0, 0.0, -45.0)}
+	if st.capstone_dropped:
+		return {"text": "CAPSTONE FALLING", "target": Vector3(CAPSTONE.x, 0, CAPSTONE.z)}
+	if is_instance_valid(cap) and cap.get_meta("lined_up", false):
+		return {"text": "STEP ASIDE  •  LET HIM STRIKE THE MARK", "target": Vector3(CAPSTONE.x, 0, CAPSTONE.z)}
 	if _lord_in_ring(game):
 		return {"text": "HE STANDS IN THE RING  •  DROP THE CAPSTONE", "target": CAPSTONE_LEVER}
 	return {"text": "LURE THE GATE-LORD INTO THE RING", "target": Vector3(CAPSTONE.x, 0.0, CAPSTONE.z)}
