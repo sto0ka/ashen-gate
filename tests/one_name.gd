@@ -40,6 +40,11 @@ func _read(family: String):
 	K.step(game, 0)
 	var plate: Label3D = game.level_root.get_meta("kiln_impressions").plate
 	check(plate.visible and game._state().read_tithe_roll, "read the Roll first")
+	var strokes := plate.find_children("*", "Label3D", true, false)
+	check(strokes.size() == 1 and strokes.front().is_visible_in_tree(), "both strokes on the plate")
+	game.player.position = K.LECTERN.move_toward(game.aqueduct_valve.position + Vector3.UP, 2.05)
+	game._update_prompt()
+	check("PUMP UNPOWERED" in game.labels.prompt.text, "the valve keeps its reach")
 	for side: int in [-1, 1]:
 		game.player.position = K.LECTERN + Vector3(.65 * side, 0, 1.3)
 		game._update_prompt()
@@ -78,7 +83,7 @@ func _hooks(family: String):
 		for label: Label3D in game.level_root.find_children("*", "Label3D", true, false):
 			if label.text == owner and label.global_position.distance_to(hooks[side].flask.global_position) < .8:
 				tag = true
-		check(tag, "label above " + owner)
+		check(tag and (hooks[side].flask.position.x - Sleeper.LOCKER.x) * side > 0, "label and flask on the same side for " + owner)
 		game.player.position = Sleeper.LOCKER + Vector3(side * .69, 0, 1.6)
 		game.flasks = 5
 		game._use()

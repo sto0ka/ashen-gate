@@ -6,7 +6,6 @@ extends RefCounted
 ## the engraver's split initials close. Nothing here gates the Kiln, and nothing here
 ## ever speaks the child's name: that choice belongs to the vigil (hesk_vigil.gd).
 const L = preload("res://scripts/level_builder.gd")
-
 const Signs = preload("res://scripts/signs.gd")
 const Memory = preload("res://scripts/depth/remembrance.gd")
 const LECTERN := Vector3(-26.6, 3.02, -11.6)
@@ -92,17 +91,14 @@ static func _roll_plate(game, root: Node3D) -> Label3D:
 	var plate := Label3D.new()
 	game.camera.add_child(plate)
 	root.tree_exiting.connect(plate.queue_free)
-
 	plate.text = "   Ida Hart"
-	plate.modulate = PALE
+	plate.modulate = Color(PALE, .65)
 	plate.font_size = 64
 	plate.pixel_size = .004
 	Signs.board(plate, 0, game.mats, {"hand": "hand", "mat": game.mats.iron, "glow": true})
 	var smear := plate.duplicate() as Label3D
 	smear.get_node("sign_board").free()
 	smear.text = "   Ida Hare"
-	smear.modulate.a = .65
-	plate.modulate.a = .65
 	smear.position = Vector3(.006, -.005, .002)
 	plate.add_child(smear)
 	plate.hide()
@@ -119,7 +115,7 @@ static func _roll_plate(game, root: Node3D) -> Label3D:
 
 
 static func _at_roll(game, p: Vector3) -> bool:
-	return p.z > LECTERN.z and p.distance_to(LECTERN) < 2.1 and L.chapter_state(game).read_tithe_roll \
+	return p.z > LECTERN.z and p.distance_to(LECTERN) < 1.95 and L.chapter_state(game).read_tithe_roll \
 		and Memory.fact(game, "tithe_name").is_empty()
 
 
