@@ -29,7 +29,7 @@ extends RefCounted
 ## st.lung_secret is a bioluminescent cache in a west alcove. After the lung is
 ## open a counterweight lift cycles at the shaft's south edge as a shortcut.
 ##
-## Modest combat: one acolyte and one shrieker patrol the entry gallery. No
+## The first gust wakes the guard at the shaft. Diverting it calms the floor. No
 ## instant death: the shaft has a solid floor, every fall is survivable, and a
 ## mid-level ledge catches the worst of it. State is JSON-safe, prefixed lung_,
 ## read with defaults; runtime node references live in root metadata (META_KEY).
@@ -84,6 +84,15 @@ const ENEMY_SPAWNS := [
 	{"id": "flesh_lung_shr_0", "kind": "shrieker", "armored": false, "pos": Vector3(-24.0, 0.05, -4.0)},
 ]
 
+const SHAFT_GUARD := [
+	{"id": "flesh_lung_exe_0", "kind": "executioner", "armored": true, "pos": Vector3(-29.0, 0.05, 1.0)},
+	{"id": "flesh_lung_shr_1", "kind": "shrieker", "armored": false, "pos": Vector3(-33.0, 0.05, -5.0)},
+	{"id": "flesh_lung_aco_1", "kind": "acolyte", "armored": false, "pos": Vector3(-34.0, 0.05, 7.5)},
+]
+const DRAW := AABB(Vector3(-39.0, -0.2, -9.0), Vector3(25.5, 0.55, 18.0))
+const WARNING := 1.0
+const GUST := 0.85
+
 # Palette.
 const WINE := Color("4a1828")
 const IVORY := Color("e8dcc4")
@@ -100,6 +109,7 @@ static func default_state() -> Dictionary:
 	return {
 		"lung_done": false,
 		"lung_seen": false,
+		"lung_guard": "",
 		"lung_windway": false,
 		"lung_secret": false,
 		"lung_route": "",
@@ -120,7 +130,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	root.add_child(holder)
 	var rt := {
 		"holder": holder, "time": 0.0, "pulse": clampf(float(st.get("pulse", 0.0)), 0.0, 1.0), "lift_t": 0.0,
-		"mats": _make_mats(game),
+		"mats": _make_mats(game), "armed": false,
 	}
 	root.set_meta(META_KEY, rt)
 	_build_shell(holder, rt)
@@ -128,9 +138,10 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_pistons(holder, rt)
 	_build_windway(holder, rt)
 	_build_bellows(holder, rt)
+	_build_draft(holder, rt)
 	_build_lift(holder, rt)
 	_build_props(game, holder, rt, st)
-	_build_enemies(game, st)
+	_build_enemies(game, st, rt)
 	_sync(st, rt)
 
 
@@ -145,7 +156,9 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	_read_pulse(st, rt)
 	var after_inhale := float(rt.pulse) < 0.5
 	var p := _player_pos(game)
-	if before_inhale != after_inhale and _inside(p):
+	var was_armed: bool = rt.armed
+	_step_draft(game, st, rt, dt)
+	if _inside(p) and (before_inhale != after_inhale or (rt.armed and not was_armed)):
 		game._sound_at("valve_breath", Vector3(clampf(p.x, X_MIN + 2.0, X_MAX - 2.0), 3.0, clampf(p.z, Z_MIN + 2.0, Z_MAX - 2.0)), 0.82 if after_inhale else 1.1)
 	if not bool(st.lung_seen) and _inside(p):
 		_enter(game, st, rt)
@@ -613,6 +626,7 @@ static func _build_pistons(holder: Node3D, rt: Dictionary) -> void:
 	for i in 3:
 		var body := AnimatableBody3D.new()
 		body.name = "lung_piston_%d" % i
+		body.set_meta(&"carries", true)
 		body.position = Vector3(PISTON_X[i], PISTON_REST[i] - PISTON_DECK * 0.5, PISTON_Z)
 		body.sync_to_physics = true
 		body.collision_layer = L.LAYER_WORLD
@@ -675,6 +689,45 @@ static func _build_bellows(holder: Node3D, rt: Dictionary) -> void:
 	_omni(holder, Vector3(-49.5, 4.5, 0.0), BIOLUME, 2.4, 9.0)
 
 
+static func _build_draft(holder: Node3D, rt: Dictionary) -> void:
+	var flow := MeshInstance3D.new()
+	flow.name = "LungDraft"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(DRAW.size.x, DRAW.size.z)
+	flow.mesh = plane
+	flow.position = Vector3(DRAW.get_center().x, 0.025, 0.0)
+	flow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/lung_draft.gdshader")
+	flow.material_override = mat
+	holder.add_child(flow)
+	flow.visible = false
+	rt.flow = flow
+	# The bellows and the two shaft guides fill with the same light.
+	rt.seam = _mat(Color("27423a"), 0.1)
+	for side in [-1.0, 1.0]:
+		L.cylinder(holder, "sight_glass", Vector3(-30.5, 1.65, side * 2.4), 0.14, 2.4, rt.seam)
+		L.box(rt.bellows_bag, "breath_seam", Vector3(0.72, side * 0.42, 0), Vector3(0.12, 0.09, 5.8), rt.seam, false)
+
+
+static func _show_draft(game, rt: Dictionary, direction: float, t: float) -> void:
+	var tint := BIOLUME if direction < 0.0 else Color("ffb75f")
+	var rush := smoothstep(WARNING, WARNING + 0.18, t)
+	var bright := smoothstep(0.0, 0.45, t) * (1.0 - smoothstep(WARNING + GUST - 0.25, WARNING + GUST, t))
+	if game.settings.get("reduced_effects", false):
+		bright *= 0.4
+	var motion := 0.3 if game.settings.get("reduced_motion", false) else 1.0
+	var mat: ShaderMaterial = rt.flow.material_override
+	mat.set_shader_parameter("strength", bright * 2.0)
+	mat.set_shader_parameter("direction", direction)
+	mat.set_shader_parameter("stroke", (t * 2.0 + maxf(0.0, t - WARNING) * 5.0) * motion)
+	mat.set_shader_parameter("rush", rush)
+	mat.set_shader_parameter("tint", tint)
+	rt.flow.visible = true
+	rt.seam.emission = tint
+	rt.seam.emission_energy_multiplier = 3.0 * bright
+
+
 static func _build_lift(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	var lift := AnimatableBody3D.new()
@@ -719,6 +772,88 @@ static func _build_props(game, holder: Node3D, rt: Dictionary, st: Dictionary) -
 	game._torch(Vector3(-13.0, 2.2, 8.0))
 
 
-static func _build_enemies(game, st: Dictionary) -> void:
+static func _build_enemies(game, st: Dictionary, rt: Dictionary) -> void:
+	# Don't repopulate an old save whose original pair was already cleared.
+	if st.lung_guard == "":
+		var cleared: bool = ENEMY_SPAWNS[0].id in st.dead and ENEMY_SPAWNS[1].id in st.dead
+		st.lung_guard = "gone" if cleared or st.lung_done else "waiting"
+	rt.guard = []
 	for spec: Dictionary in ENEMY_SPAWNS:
-		game._enemy(spec.pos, bool(spec.armored), str(spec.id), false, str(spec.kind))
+		game._enemy(spec.pos, spec.armored, spec.id, false, spec.kind)
+	if st.lung_guard == "gone":
+		return
+	for spec: Dictionary in SHAFT_GUARD:
+		if spec.id in st.dead:
+			continue
+		game._enemy(spec.pos, spec.armored, spec.id, false, spec.kind)
+		if st.lung_guard == "waiting":
+			var enemy: CharacterBody3D = game.enemies.back()
+			enemy.set_meta("dormant", true)
+			rt.guard.append(enemy)
+
+
+static func _wake_guard(st: Dictionary, rt: Dictionary, wake: bool) -> void:
+	for enemy in rt.guard:
+		if not is_instance_valid(enemy) or enemy.get_meta("hp") < enemy.get_meta("max_hp"):
+			wake = true
+	if wake and not rt.guard.is_empty():
+		st.lung_guard = "awake"
+		for enemy in rt.guard:
+			if is_instance_valid(enemy):
+				enemy.set_meta("dormant", false)
+		rt.guard.clear()
+
+
+static func _fighting(game) -> bool:
+	for enemy in game.enemies:
+		if str(enemy.get_meta("id")).begins_with("flesh_lung_"):
+			return true
+	return false
+
+
+static func _step_draft(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
+	var vented: bool = st.lung_windway or st.lung_done
+	_wake_guard(st, rt, vented)
+	var t := fmod(float(rt.pulse) * 8.0, 4.0)
+	# If we arrive or reload partway through a stroke, wait for a full warning.
+	if vented or not _inside(game.player.position) or t >= WARNING + GUST or not _fighting(game):
+		if rt.armed:
+			rt.armed = false
+			rt.flow.visible = false
+			rt.seam.emission_energy_multiplier = 0.0
+		return
+	if t <= 0.1 and not rt.armed:
+		rt.armed = true
+		rt.struck = []
+		rt.released = false
+	if not rt.armed:
+		return
+	var direction := -1.0 if float(rt.pulse) < 0.5 else 1.0
+	_show_draft(game, rt, direction, t)
+	if t < WARNING:
+		return
+	if not rt.released:
+		rt.released = true
+		_wake_guard(st, rt, true)
+		game._sound_at("steam_ram", Vector3(-30.5, 1.0, 0.0), 0.8)
+	var travel := smoothstep(WARNING, WARNING + GUST, t) - smoothstep(WARNING, WARNING + GUST, t - dt)
+	_sweep(game, rt, game.player, direction * travel * 2.2)
+	for enemy in game.enemies.duplicate():
+		_sweep(game, rt, enemy, direction * travel * 4.2)
+
+
+static func _sweep(game, rt: Dictionary, body: CharacterBody3D, distance: float) -> void:
+	var p := body.position
+	if not DRAW.has_point(p) or is_zero_approx(distance):
+		return
+	# A foot on the low deck is already riding. Leave it and all higher landings alone.
+	if absf(p.z) <= PISTON_SIZE.z * 0.5 and p.x <= PISTON_X[0] + PISTON_SIZE.x * 0.5:
+		return
+	var hit := body.move_and_collide(Vector3.RIGHT * distance)
+	if not hit or body == game.player or body in rt.struck:
+		return
+	if hit.get_collider() in rt.pistons and hit.get_normal().x * signf(distance) < -0.5:
+		rt.struck.append(body)
+		CombatSystems._stagger(body, 1.0)
+		game._damage_enemy(body, 45, false)
+		game._sound_at("iron_release", hit.get_position(), 0.7)

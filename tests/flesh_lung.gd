@@ -19,6 +19,8 @@ const GRAV := 18.0
 
 
 class TestAudio extends "res://scripts/audio_3d.gd":
+	var heard: Array[String] = []
+
 	func set_chapter(_id: String, _acoustics: String = "", _crossfade: float = 0.60) -> void:
 		pass
 
@@ -26,7 +28,7 @@ class TestAudio extends "res://scripts/audio_3d.gd":
 		pass
 
 	func play_at(_parent: Node3D, _cue: String, _pos: Vector3, _pitch: float = 1.0, _distance: float = 30.0, _volume: float = -6.0) -> void:
-		pass
+		heard.append(_cue)
 
 	func play_speaker_cue(_cue: String, _parent: Node3D = null, _origin: Variant = null, _channel: String = "", _syllables: int = 8) -> void:
 		pass
@@ -197,12 +199,79 @@ func _bounds_ok() -> bool:
 	return ok
 
 
+func _stroke(st: Dictionary, frames: int) -> void:
+	for i in frames:
+		st.pulse = fposmod(float(st.pulse) + DT / 8.0, 1.0)
+		Lung.step(game, st, DT)
+		await physics_frame
+
+
+func _draft() -> void:
+	var st := await _mount({"pulse": 0.99, "lung_seen": true})
+	var rt := Lung.runtime(game)
+	var audio := game.audio_3d as TestAudio
+	_check(game.enemies.size() == 5 and rt.guard.size() == 3, "Two at the door, three at the shaft")
+	var total := 0
+	for enemy in game.enemies:
+		total += int(enemy.get_meta("hp"))
+	_check(total == 415, "West lung roster health")
+	var guard: CharacterBody3D = rt.guard[0]
+	var free: CharacterBody3D = rt.guard[1]
+	var start := free.position
+	_place(Vector3(-21.0, 0.0, 0.0))
+	var hp := game.hp
+	audio.heard.clear()
+	await _stroke(st, 48)
+	_check(guard.get_meta("dormant") and rt.flow.visible and "valve_breath" in audio.heard, "Intake warns before waking guards")
+	_check(_pos().x == -21.0 and free.position == start and not "steam_ram" in audio.heard, "No movement during the warning")
+	var light: float = rt.seam.emission_energy_multiplier
+	guard.set_meta("windup", 1.0)
+	await _stroke(st, 46)
+	_check(not guard.get_meta("dormant") and "steam_ram" in audio.heard, "The first gust wakes the shaft")
+	_check(guard.get_meta("hp") == 80 and guard.get_meta("windup") == 0.0 and guard.get_meta("stagger") > 0.0, "Piston collision interrupts and hurts")
+	_check(_pos().x < -22.0 and free.position.x < start.x - 2.0, "Both player and enemy drawn west")
+	game._damage_enemy(game.enemies.front(), 10000, false)
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(Save.serialize_game(game).level_states[CH]))
+	await _stroke(st, 25)
+	_check(guard.get_meta("hp") == 80 and game.hp == hp and not rt.flow.visible, "One impact per stroke and no player damage")
+	st.pulse = 0.49
+	_place(Vector3(Lung.PISTON_X[0], Lung.PISTON_REST[0], 0))
+	await _stroke(st, 118)
+	_check(guard.position.x > -28.0 and guard.get_meta("hp") == 80, "No second hit when swept away from the deck")
+	_check(_pos().x == Lung.PISTON_X[0], "A rider is out of the draft")
+	st = await _mount(saved)
+	rt = Lung.runtime(game)
+	_place(Vector3(-21.0, 0.0, 0.0))
+	await _stroke(st, 28)
+	_check(_pos().x == -21.0 and not rt.flow.visible, "Mid-gust load waits for the next warning")
+	_check(rt.guard.is_empty() and game.enemies.size() == 4 and st.lung_guard == "awake", "Reload keeps the dead and the wake")
+	game.settings.reduced_motion = true
+	game.settings.reduced_effects = true
+	st.pulse = 0.49
+	await _stroke(st, 48)
+	_check(rt.flow.visible and rt.seam.emission_energy_multiplier > 0 and rt.seam.emission_energy_multiplier < light * 0.5, "Dimmed exhale remains visible")
+	await _stroke(st, 70)
+	_check(_pos().x > -19.0 and game.hp == hp and game.camera_shake == 0.0, "Outbreath moves east without shake or harm")
+	game.settings.reduced_motion = false
+	game.settings.reduced_effects = false
+	_use(Vector3(-22, 0, -13))
+	_place(Vector3(-21, 0, 0))
+	st.pulse = 0.99
+	await _stroke(st, 95)
+	_check(st.lung_windway and not rt.flow.visible and _pos().x == -21.0, "Venting stops the draft with guards alive")
+	st = await _mount({"dead": ["flesh_lung_aco_0", "flesh_lung_shr_0"]})
+	_check(game.enemies.is_empty(), "A previously cleared save stays clear")
+
+
 func _run() -> void:
 	game = TestGame.new()
 	root.add_child(game)
 	await _frames(3)
 	game.set_physics_process(false)
+	game.pause_menu.close_menu()
 	game.set_process(false)
+
+	await _draft()
 
 	# 1. Build, footprint, shell, opening, defaults.
 	var st := await _mount({})
@@ -219,12 +288,16 @@ func _run() -> void:
 	_check(not _ray(Vector3(-50.0, 1.5, 0.0), Vector3(-53.0, 1.5, 0.0)).is_empty(), "west wall missing")
 	_guide_ok(st, "fresh")
 	_check(str(Lung.guide(st).text).contains("RIDE") or str(Lung.guide(st).text).contains("DIVERT"), "fresh guide should offer both routes")
-	# Modest combat present and clearable.
-	_check(game.enemies.size() >= 2, "expected two enemies, got %d" % game.enemies.size())
+	# A cleared room is quiet even with the windway sealed.
 	for enemy in game.enemies.duplicate():
 		game._damage_enemy(enemy, 10000, false)
 	await _frames(2)
 	_check(game.enemies.is_empty(), "enemies not cleared")
+
+	_place(Vector3(-21, 0, 0))
+	st.pulse = 0.49
+	await _stroke(st, 95)
+	_check(not Lung.runtime(game).flow.visible and _pos().x == -21.0, "No gust after the last kill")
 
 	# 2. The breath drives the pistons (pulse -> deck height).
 	st.pulse = 0.4
