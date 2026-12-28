@@ -18,7 +18,6 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Combat = preload("res://scripts/combat_systems.gd")
-const Cast = preload("res://scripts/cast.gd")
 const Fighter = preload("res://scripts/fighter.gd")
 const Small = preload("res://scripts/small_things.gd")
 
@@ -154,7 +153,6 @@ static func _make_materials(game, m: Dictionary) -> void:
 	m.grass_dark = game._material(Color("35502a"))
 	m.briar = preload("res://scripts/surfaces.gd").grain(game._material(Color("3a2620")), "timber")
 	m.leaf = game._material(Color("55704a"))
-	m.soil = game._material(Color("4a3a30"))
 	m.warn = game._material(Color(1.0, 0.30, 0.12, 0.55), true)
 	m.warn.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.slamwarn = game._material(Color(1.0, 0.44, 0.14, 0.6), true)
@@ -301,85 +299,9 @@ static func _spawn_boss(game, root: Node3D, st: Dictionary, m: Dictionary) -> vo
 	_set_combat_active(game, boss, false)
 
 
+# The painted fist closes on a real sword.
 static func _build_knight_rig(m: Dictionary) -> Node3D:
-	if Cast.has("rust_knight"):
-		return Fighter.make("rust_knight_rig", 4.35, [["rust_knight", Vector2(.2, .42)], ["rust_knight_hail", Vector2(.2, .42)]], _build_sword(m))
-	var rig := Node3D.new()
-	rig.name = "rust_knight_rig"
-	# No "sprite_mat" meta, so stock rig animators no-op on this custom rig.
-	var body := Node3D.new()
-	body.name = "body_pivot"
-	rig.add_child(body)
-
-	# Legs / greaves / sabatons.
-	for side in [-1, 1]:
-		L.box(body, "greave", Vector3(side * 0.42, 0.72, 0.0), Vector3(0.55, 1.5, 0.55), m.rust_dark, false)
-		L.box(body, "sabaton", Vector3(side * 0.42, 0.12, 0.06), Vector3(0.6, 0.24, 0.78), m.rust, false)
-	# A tapered cuirass over the mail, with overlapping tassets and brass ribs.
-	L.box(body, "torso", Vector3(0, 2.41, 0), Vector3(1.55, 1.52, .87), m.rust, false)
-	L.cone(body, "breastplate", Vector3(0, 2.54, -.04), .7, .99, 1.22, m.rust_dark, 10).scale.z = .77
-	for i in 3:
-		var y := 1.52 + .17*i
-		L.cone(body, "fauld", Vector3(0, y, 0), .96-.06*i, .87-.06*i, .2, m.rust_iron, 10).scale.z = .71
-	L.cylinder(body, "waist_band", Vector3(0, 1.98, 0), .8, .09, m.brass, false, 10).scale.z = .74
-	for side in [-1,1]:
-		L.box(body, "chased_rib", Vector3(.34*side, 2.78, -.705), Vector3(.065,.86,.075), m.brass, false).rotation.z = -.94*side
-		L.cylinder(body, "knee", Vector3(.42*side,1.04,0), .38,.25,m.rust_iron,false,8)
-		L.cylinder(body, "knee_edge", Vector3(.42*side,1.14,0), .39,.052,m.brass,false,8)
-	L.box(body, "thorn_badge", Vector3(0,2.53,-.76), Vector3(.24,.24,.09), m.brass, false).rotation.z = PI/4
-	L.box(body, "thorn_jewel", Vector3(0,2.53,-.82), Vector3(.12,.12,.055), m.phase2, false).rotation.z = PI/4
-	# The stacked gorget overlaps the base of the helm through every pose.
-	L.cylinder(body, "mail_neck", Vector3(0,3.41,0), .325,.69,m.rust_dark,false,10)
-	L.cone(body, "gorget", Vector3(0,3.26,0), .67,.4,.36,m.rust_iron,10)
-	_ring(body,Vector3(0,3.42,0),.43,m.brass,.045)
-	_ring(body,Vector3(0,3.55,0),.36,m.rust,.05)
-	# Pauldrons + grass through the mail.
-	for side in [-1, 1]:
-		L.box(body, "pauldron", Vector3(side * 1.06, 3.02, 0.0), Vector3(0.62, 0.6, 0.8), m.rust_dark, false)
-	for i in 8:
-		var gx := -0.7 + 0.2 * float(i)
-		L.cone(body, "grass", Vector3(gx, 3.35, 0.15 + 0.2 * fmod(float(i), 2.0)), 0.04, 0.01, 0.34 + 0.08 * float(i % 3), m.grass, 4).rotation = Vector3(0.2, 0.0, (i % 2) * 0.5 - 0.25)
-	# Left arm (shield-less, resting).
-	var arm_l := Node3D.new()
-	arm_l.name = "arm_l"
-	body.add_child(arm_l)
-	arm_l.position = Vector3(-0.95, 2.9, 0.0)
-	L.box(arm_l, "upper_arm", Vector3(0.0, -0.4, 0.0), Vector3(0.5, 0.85, 0.5), m.rust, false)
-	L.box(arm_l, "gauntlet", Vector3(0.0, -1.0, 0.05), Vector3(0.42, 0.4, 0.42), m.rust_dark, false)
-	# Head, helm and crown of briars.
-	var head := Node3D.new()
-	head.name = "head_node"
-	body.add_child(head)
-	head.position = Vector3(0.0, 3.7, 0.0)
-	L.cylinder(head, "helm", Vector3(0.0, 0.16, 0.0), 0.42, 0.5, m.rust_dark, false, 8)
-	L.box(head, "visor", Vector3(0,.135,-.395), Vector3(.69,.35,.175), m.rust, false)
-	L.box(head, "brow", Vector3(0,.31,-.46), Vector3(.76,.055,.115),m.brass,false)
-	L.box(head, "visor_recess", Vector3(0,.201,-.49), Vector3(.635,.12,.04),m.dark,false)
-	L.box(head, "eye_slit", Vector3(0,.20,-.52), Vector3(.55,.037,.028),m.phase2,false)
-	L.box(head, "nasal", Vector3(0,.128,-.543), Vector3(.056,.33,.055),m.rust_iron,false)
-	for i in [-3,-2,-1,1,2,3]:
-		L.box(head, "vent", Vector3(.087*i,.045,-.49),Vector3(.035,.105,.025),m.dark,false)
-	L.cylinder(head,"crown_band",Vector3(0,.43,0),.445,.115,m.brass,false,10)
-	_build_crown(head, m)
-	# Sword arm with a pivot for windup / sweep / slam animation.
-	var sword_pivot := Node3D.new()
-	sword_pivot.name = "sword_pivot"
-	body.add_child(sword_pivot)
-	sword_pivot.position = Vector3(0.9, 2.9, 0.1)
-	L.box(sword_pivot, "upper_arm", Vector3(0.0, -0.4, 0.0), Vector3(0.5, 0.85, 0.5), m.rust, false)
-	sword_pivot.add_child(_build_sword(m))
-
-	rig.set_meta("body_pivot", body)
-	rig.set_meta("sword_pivot", sword_pivot)
-	return rig
-
-
-static func _build_crown(head: Node3D, m: Dictionary) -> void:
-	_ring(head, Vector3(0.0, 0.5, 0.0), 0.46, m.rust, 0.05)
-	for i in 7:
-		var a := TAU * float(i) / 7.0
-		L.cone(head, "crown_thorn", Vector3(cos(a) * 0.46, 0.72, sin(a) * 0.46), 0.045, 0.0, 0.34 + 0.06 * float(i % 2), m.briar, 4)
-		L.cone(head, "crown_grass", Vector3(cos(a) * 0.4, 0.6, sin(a) * 0.4), 0.02, 0.0, 0.4, m.grass_dark, 3).rotation.z = 0.3 * cos(a)
+	return Fighter.make("rust_knight_rig", 4.35, [["rust_knight", Vector2(.141, .224)], ["rust_knight_hail", Vector2(.141, .224)]], _build_sword(m))
 
 
 static func _build_sword(m: Dictionary) -> Node3D:
@@ -393,7 +315,7 @@ static func _build_sword(m: Dictionary) -> Node3D:
 	for side in [-1, 1]:
 		L.cylinder(sword, "crossguard", Vector3(side * 0.22, 0.41, 0.0), 0.045, 0.46, m.brass, false, 8).rotation.z = PI / 2 - side * 0.22
 		Small.ball(sword, "quillon", Vector3(side * 0.45, 0.46, 0.0), 0.07, m.brass)
-	Small.blade(sword, "blade", Vector3(0.0, 0.4, 0.0), 2.7, 0.3, m.rust_iron, 0.0, 0.3)
+	Small.blade(sword, "blade", Vector3(0.0, 0.4, 0.0), 2.7, 0.3, m.rust_iron, 0.0, 0.14)
 	return sword
 
 

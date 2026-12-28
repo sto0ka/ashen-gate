@@ -29,7 +29,8 @@ static func make(title: String, height: float, paintings: Array, sword: Node3D) 
 			texel = height / art.bounds.size.y
 		look.scale = Vector3.ONE * texel * art.bounds.size.y / height
 		var size: Vector2 = art.albedo.get_size()
-		fighter._fists.append(Vector3((.5 - p[1].x) * size.x * texel, (art.bounds.end.y - p[1].y * size.y) * texel, -.22))
+		# Just behind the painted surface: the fingers close over the grip.
+		fighter._fists.append(Vector3((.5 - p[1].x) * size.x * texel, (art.bounds.end.y - p[1].y * size.y) * texel, .24))
 		look.visible = fighter.looks.is_empty()
 		fighter.looks.append(look)
 	fighter.hand = Node3D.new()

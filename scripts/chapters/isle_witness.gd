@@ -29,7 +29,6 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Combat = preload("res://scripts/combat_systems.gd")
-const Cast = preload("res://scripts/cast.gd")
 const Fighter = preload("res://scripts/fighter.gd")
 const Small = preload("res://scripts/small_things.gd")
 
@@ -88,10 +87,8 @@ const PHASE1_ATTACKS := ["sweep", "thrust", "overhead"]
 const PHASE2_ATTACKS := ["sweep", "whirlwind", "overhead", "thrust"]
 
 const ASH := Color("a4a09c")
-const REED := Color("8fae7a")
 const LACQUER := Color("aa3320")
 const STEEL := Color("c9d2d8")
-const SCARLET := Color("b3271f")
 const GALE_TINT := Color("cfe8e6")
 const BLOOD_TINT := Color("b04a2a")
 
@@ -143,8 +140,6 @@ static func _make_materials(game, m: Dictionary) -> void:
 	m.ash_dark = game._material(Color("6a665f"))
 	m.ash_dark.metallic = 0.55
 	m.ash_dark.roughness = 0.8
-	m.reed = game._material(REED)
-	m.reed_dark = game._material(Color("5c7447"))
 	m.lacquer = preload("res://scripts/surfaces.gd").grain(game._material(LACQUER), "timber")
 	m.lacquer.metallic = 0.4
 	m.lacquer.roughness = 0.6
@@ -154,13 +149,11 @@ static func _make_materials(game, m: Dictionary) -> void:
 	m.iron = game._material(Color("6f7c88"))
 	m.iron.metallic = 0.8
 	m.iron.roughness = 0.45
-	m.skin = game._material(Color("b2967e"))
 	m.grass = game._material(Color("55704a"))
 	m.sand = ShaderMaterial.new()
 	m.sand.shader = preload("res://shaders/isle_sand.gdshader")
 	m.sand.set_shader_parameter("low", Color("4a4c30"))
 	m.sand.set_shader_parameter("high", Color("948a60"))
-	m.scarlet = game._material(SCARLET)
 	m.warn = game._material(Color(1.0, 0.36, 0.12, 0.55), true)
 	m.warn.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.slamwarn = game._material(Color(1.0, 0.5, 0.16, 0.6), true)
@@ -457,76 +450,7 @@ static func _resize_collider(boss: CharacterBody3D) -> void:
 
 
 static func _build_witness_rig(m: Dictionary) -> Node3D:
-	if Cast.has("witness_guard"):
-		return Fighter.make("witness_rig", 3.5, [["witness_guard", Vector2(.2, .42)], ["witness_rest", Vector2(.24, .6)]], _build_katana(m))
-	var rig := Node3D.new()
-	rig.name = "witness_rig"
-	var body := Node3D.new()
-	body.name = "body_pivot"
-	rig.add_child(body)
-
-	# Greaves and sandals.
-	for side in [-1, 1]:
-		L.box(body, "greave", Vector3(side * 0.36, 0.62, 0.0), Vector3(0.44, 1.25, 0.46), m.ash_dark, false)
-		L.box(body, "sandal", Vector3(side * 0.36, 0.1, 0.05), Vector3(0.5, 0.18, 0.66), m.reed_dark, false)
-		L.cylinder(body, "knee", Vector3(side * 0.36, 0.9, 0.0), 0.3, 0.16, m.iron, false, 8)
-	# Lamellar skirt (overlapping ash plates), tied with a reed cord.
-	for i in 3:
-		var y := 1.3 + 0.16 * i
-		L.cone(body, "lamellar", Vector3(0.0, y, 0.0), 0.72 - 0.07 * i, 0.62 - 0.07 * i, 0.16, m.ash, 10).scale.z = 0.66
-	L.cylinder(body, "waist_cord", Vector3(0.0, 1.3, 0.0), 0.66, 0.1, m.reed, false, 10)
-	# Torso: chest plate, side ties, a lacquered gorget and shoulder guards.
-	L.box(body, "torso", Vector3(0.0, 2.05, 0.0), Vector3(1.32, 1.28, 0.72), m.ash, false)
-	L.cone(body, "breastplate", Vector3(0.0, 2.18, -0.05), 0.6, 0.85, 1.0, m.ash_dark, 10).scale.z = 0.72
-	L.box(body, "breast_lacquer", Vector3(0.0, 2.05, -0.44), Vector3(0.3, 0.86, 0.04), m.lacquer, false)
-	for side in [-1, 1]:
-		L.box(body, "sode", Vector3(side * 1.04, 2.42, 0.0), Vector3(0.46, 0.82, 0.66), m.ash_dark, false).rotation.z = side * 0.12
-		L.box(body, "sode_trim", Vector3(side * 1.1, 2.42, 0.0), Vector3(0.14, 0.7, 0.6), m.reed, false)
-	# Gorget and throat.
-	L.cylinder(body, "neck", Vector3(0.0, 2.85, 0.0), 0.26, 0.4, m.skin, false, 10)
-	L.cone(body, "gorget", Vector3(0.0, 2.7, 0.0), 0.52, 0.34, 0.32, m.iron, 10)
-	_ring(body, Vector3(0.0, 2.72, 0.0), 0.4, m.lacquer, 0.045)
-
-	# Arms.
-	var arm_l := Node3D.new()
-	arm_l.name = "arm_l"
-	body.add_child(arm_l)
-	arm_l.position = Vector3(-0.82, 2.3, 0.0)
-	L.box(arm_l, "upper_arm", Vector3(0.0, -0.34, 0.0), Vector3(0.4, 0.72, 0.4), m.ash, false)
-	L.box(arm_l, "gauntlet", Vector3(0.0, -0.86, 0.03), Vector3(0.34, 0.34, 0.34), m.iron, false)
-
-	# Head and the conical reed hat.
-	var head := Node3D.new()
-	head.name = "head_node"
-	body.add_child(head)
-	head.position = Vector3(0.0, 3.1, 0.0)
-	L.cylinder(head, "face", Vector3(0.0, 0.0, 0.02), 0.26, 0.4, m.skin, false, 10)
-	L.box(head, "hair_band", Vector3(0.0, 0.17, -0.02), Vector3(0.52, 0.1, 0.5), m.dark, false)
-	_build_kasa(head, m)
-
-	# Sword arm with a pivot for stance and attack animation.
-	var sword_pivot := Node3D.new()
-	sword_pivot.name = "sword_pivot"
-	body.add_child(sword_pivot)
-	sword_pivot.position = Vector3(0.82, 2.3, 0.05)
-	L.box(sword_pivot, "upper_arm", Vector3(0.0, -0.34, 0.0), Vector3(0.4, 0.72, 0.4), m.ash, false)
-	L.box(sword_pivot, "gauntlet", Vector3(0.0, -0.86, 0.03), Vector3(0.34, 0.34, 0.34), m.iron, false)
-	sword_pivot.add_child(_build_katana(m))
-
-	rig.set_meta("body_pivot", body)
-	rig.set_meta("sword_pivot", sword_pivot)
-	return rig
-
-
-static func _build_kasa(head: Node3D, m: Dictionary) -> void:
-	# A conical reed hat: wide woven brim over a small lacquered crown.
-	var hat := Node3D.new()
-	hat.name = "kasa"
-	head.add_child(hat)
-	hat.position = Vector3(0.0, 0.22, 0.0)
-	L.cone(hat, "brim", Vector3(0.0, -0.05, 0.0), 0.9, 0.34, 0.34, m.reed, 10)
-	L.cone(hat, "crown", Vector3(0.0, 0.18, 0.0), 0.32, 0.24, 0.3, m.lacquer, 8)
-	L.cone(hat, "band", Vector3(0.0, 0.04, 0.0), 0.56, 0.5, 0.09, m.reed_dark, 10)
+	return Fighter.make("witness_rig", 3.5, [["witness_guard", Vector2(.18, .229)], ["witness_rest", Vector2(.137, .492)]], _build_katana(m))
 
 
 static func _build_katana(m: Dictionary) -> Node3D:
