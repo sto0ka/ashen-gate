@@ -228,7 +228,7 @@ static func _beat(enemy: CharacterBody3D, elapsed: float) -> Vector3:
 ## Whoever hears a neighbour cry out, or sees him go down, knows somebody is there.
 static func cry(game, enemy: CharacterBody3D) -> void:
 	for other: CharacterBody3D in game.enemies:
-		if other == enemy or not is_instance_valid(other) or not other.get_meta("unaware", false):
+		if other == enemy or not is_instance_valid(other) or not other.get_meta("unaware", false) or not Squad.eligible(other):
 			continue
 		var gap := other.global_position.distance_to(enemy.global_position)
 		if gap > SQUAD_ALERT_RADIUS or gap > CRY_THROUGH_WALLS \

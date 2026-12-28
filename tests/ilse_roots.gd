@@ -16,6 +16,7 @@ const Exp = preload("res://scripts/chapters/chapter_16_expedition.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Save = preload("res://scripts/save_system.gd")
 const Registry = preload("res://scripts/chapters/chapter_registry.gd")
+const AI = preload("res://scripts/enemy_ai.gd")
 
 const DT := 1.0 / 60.0
 
@@ -202,6 +203,9 @@ func _run() -> void:
 	game.set_physics_process(false)
 	game.set_process(false)
 	await _frames(3)
+	# With an older save the game opens on its menu; the roots wait behind it.
+	paused = false
+	game.pause_menu.hide()
 
 	_check_lines()
 
@@ -391,6 +395,17 @@ func _run() -> void:
 	rt14.said.clear()
 	game.narrative.clear_chapter()
 	var lung_rt := Lung.runtime(game)
+	# His cry woke the neighbours: she waits until they have let it go.
+	_place(Vector3(-2.0, 0.0, 12.0))
+	_step(0.15)
+	_check(rt14.said.is_empty(), "XIV root waits while the neighbours look for him")
+	_place(Vector3(0.0, 0.0, 90.0))
+	var calm := 0.0
+	while calm < 30.0 and game.enemies.any(func(e: CharacterBody3D) -> bool: return float(e.get_meta("sensed_time", 0.0)) > 0.0):
+		calm += DT
+		for e: CharacterBody3D in game.enemies.duplicate():
+			AI._update_enemy(game, e, game.player, DT, game.elapsed + calm)
+	_check(calm > 1.0 and calm < 12.0, "the neighbours let it go (%.1f s)" % calm)
 	_check((lung_rt.gate as StaticBody3D).collision_layer != 0, "Windway gate is genuinely shut when she mentions the wheel")
 	_check(IlseRoots.xiv_fact(game, st14) == "lung_windway", "Once acolyte is dead, XIV switches to lung_windway")
 	_place(Vector3(-2.0, 0.0, 12.0))
