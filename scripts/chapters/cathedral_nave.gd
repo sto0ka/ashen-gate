@@ -1423,7 +1423,24 @@ static func _build_chapels(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	root.add_child(ch)
 	# West: the Founders' Vow lectern, signed by everyone.
 	var lec := L.box(ch, "vow_lectern", VOW_USE + Vector3(-0.9, 0.6, 0), Vector3(0.7, 1.2, 1.2), m.rock)
-	L.box(lec, "vow_slab", Vector3(0.2, 0.62, 0), Vector3(0.6, 0.06, 1.3), m.trim, false)
+	(lec.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).visible = false
+	# A stepped foot, a waisted shaft and a sloping desk with the book of the Vow on it.
+	L.box(lec, "vow_foot", Vector3(0, -0.53, 0), Vector3(0.82, 0.14, 1.32), m.trim, false)
+	L.box(lec, "vow_step", Vector3(0, -0.42, 0), Vector3(0.62, 0.1, 1.05), m.stone, false)
+	L.box(lec, "vow_shaft", Vector3(0, 0.02, 0), Vector3(0.42, 0.8, 0.72), m.stone, false)
+	for side in [-1, 1]:
+		L.cylinder(lec, "vow_column", Vector3(0.14, 0.02, side * 0.42), 0.07, 0.8, m.trim, false, 10)
+	L.box(lec, "vow_neck", Vector3(0, 0.46, 0), Vector3(0.6, 0.1, 1.1), m.trim, false)
+	var desk := Node3D.new()
+	desk.name = "vow_desk"
+	lec.add_child(desk)
+	desk.position = Vector3(0.05, 0.6, 0)
+	desk.rotation.z = -0.3
+	L.box(desk, "vow_slab", Vector3.ZERO, Vector3(0.66, 0.06, 1.3), m.trim, false)
+	L.box(desk, "vow_lip", Vector3(0.33, 0.05, 0), Vector3(0.05, 0.1, 1.3), m.trim, false)
+	L.box(desk, "vow_cover", Vector3(-0.01, 0.05, 0), Vector3(0.48, 0.03, 0.78), m.rock, false)
+	for side in [-1, 1]:
+		L.box(desk, "vow_page", Vector3(-0.01, 0.075, side * 0.185), Vector3(0.44, 0.03, 0.35), m.paper, false).rotation.x = side * 0.06
 	_label(ch, VOW_USE + Vector3(-1.4, 2.4, 0), PI * 0.5, "WE WILL NOT BE CHOSEN", MERROW_COL, 36)
 	for i in 9:
 		var y := 1.2 + (i % 3) * 1.1

@@ -71,6 +71,16 @@ const SECRET_POS := Vector3(22.3, 0.0, -13.6)
 const SECRET_SAFE_POS := Vector3(22.3, 0.0, -12.2)
 const SECRET_BREACH_POS := Vector3(22.3, 0.0, -9.5)
 const FOUNTAIN_POS := Vector3(29.0, 0.0, 0.0)
+const Vessels = preload("res://scripts/vessels.gd")
+const Small = preload("res://scripts/small_things.gd")
+## The fountain, turned: how far from the middle and how high, from the outside in.
+const BASIN: Array[Vector2] = [Vector2(2.30, 0), Vector2(2.30, .12), Vector2(2.16, .18), Vector2(2.10, .40), Vector2(2.24, .48), Vector2(2.30, .56),
+	Vector2(2.28, .64), Vector2(2.18, .67), Vector2(2.04, .63), Vector2(2.00, .50), Vector2(1.96, .22), Vector2(0, .20)]
+const STEM: Array[Vector2] = [Vector2(.62, .2), Vector2(.62, .56), Vector2(.48, .66), Vector2(.26, .84), Vector2(.20, 1.10), Vector2(.24, 1.30), Vector2(.36, 1.42), Vector2(.30, 1.50), Vector2(.22, 1.56), Vector2(0, 1.56)]
+const DISH: Array[Vector2] = [Vector2(0, .0), Vector2(.30, .02), Vector2(.66, .10), Vector2(.96, .22), Vector2(1.04, .30), Vector2(.98, .31), Vector2(.88, .22), Vector2(.50, .11), Vector2(0, .08)]
+const SPIRE: Array[Vector2] = [Vector2(.20, 0), Vector2(.12, .10), Vector2(.08, .34), Vector2(.13, .46), Vector2(.17, .62), Vector2(.12, .78), Vector2(.18, .88), Vector2(0, .88)]
+const STUMP: Array[Vector2] = [Vector2(.62, .2), Vector2(.62, .56), Vector2(.48, .66), Vector2(.28, .82), Vector2(.17, .76), Vector2(0, .86)]
+const FALLEN: Array[Vector2] = [Vector2(0, 0), Vector2(.24, .02), Vector2(.20, .30), Vector2(.24, .62), Vector2(.36, .74), Vector2(.30, .82), Vector2(.22, .90), Vector2(0, .90)]
 
 # Palette — Sunset Conservatory (Yesterday) vs Moonlit Ruin (Today)
 const SUNSET_GOLD := Color("ffb968")
@@ -815,22 +825,42 @@ static func _build_dome_and_glass(shared: Node3D, past: Node3D, today: Node3D, m
 # =============================================================================
 
 static func _build_fountain_and_gardens(shared: Node3D, past: Node3D, today: Node3D, m: Dictionary, rt: Dictionary) -> void:
-	# Shared low stone octagonal fountain basin curb (solid, radius 2.25)
-	L.cylinder(shared, "fountain_curb", FOUNTAIN_POS + Vector3(0.0, 0.28, 0.0), 2.25, 0.56, m.marble, true, 12)
+	# Shared stone basin with a rolled rim; it stops him like a full disc.
+	var curb := L.cylinder(shared, "fountain_curb", FOUNTAIN_POS + Vector3(0.0, 0.28, 0.0), 2.25, 0.56, m.marble, true, 12)
+	(curb.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).visible = false
+	var one := Vector2.ONE
+	Vessels._look(shared, "fountain_basin", Vessels.turned("house_basin", BASIN, one, 16), m.marble, FOUNTAIN_POS + Vector3.UP * .5)
 
-	# Yesterday: glowing water, brass lotus pedestal, warm reflection
-	L.cylinder(past, "fountain_water", FOUNTAIN_POS + Vector3(0.0, 0.52, 0.0), 1.98, 0.06, m.water, false, 20)
-	L.cylinder(past, "fountain_pedestal", FOUNTAIN_POS + Vector3(0.0, 1.1, 0.0), 0.42, 1.25, m.marble_gold, false, 12)
-	L.cylinder(past, "fountain_bowl", FOUNTAIN_POS + Vector3(0.0, 1.75, 0.0), 0.92, 0.24, m.brass, false, 14)
-	L.cylinder(past, "fountain_spire", FOUNTAIN_POS + Vector3(0.0, 2.35, 0.0), 0.16, 1.0, m.brass, false, 10)
-	L.cylinder(past, "fountain_pearl", FOUNTAIN_POS + Vector3(0.0, 2.95, 0.0), 0.24, 0.24, m.sunset_glow, false, 10)
+	# Yesterday: a stem, a wide dish, and water running over its lip.
+	# Not the blue of a healing font: this one is only to look at.
+	var pool: ShaderMaterial = Vessels._shader("res://shaders/font_water.gdshader").duplicate()
+	pool.set_shader_parameter("deep", Color("16242f"))
+	pool.set_shader_parameter("light", Color("4c6474"))
+	L.cylinder(past, "fountain_water", FOUNTAIN_POS + Vector3(0.0, 0.48, 0.0), 1.99, 0.05, pool, false, 24)
+	Vessels._look(past, "fountain_pedestal", Vessels.turned("house_stem", STEM, one, 14), m.marble_gold, FOUNTAIN_POS + Vector3.UP * .5)
+	Vessels._look(past, "fountain_bowl", Vessels.turned("house_dish", DISH, one, 18), m.brass, FOUNTAIN_POS + Vector3.UP * 2.0)
+	L.cylinder(past, "fountain_dish_water", FOUNTAIN_POS + Vector3(0.0, 1.73, 0.0), 0.92, 0.03, m.water, false, 18)
+	var falling := StandardMaterial3D.new()
+	falling.albedo_color = Color(.95, .90, .82, .34)
+	falling.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	falling.roughness = .15
+	for i in 14:
+		var out := Vector3(cos(TAU * i / 14.0), 0.0, sin(TAU * i / 14.0))
+		L.cylinder(past, "fountain_fall", FOUNTAIN_POS + out * 1.03 + Vector3.UP * 1.12, 0.022, 1.24, falling, false, 6)
+	Vessels._look(past, "fountain_spire", Vessels.turned("house_spire", SPIRE, one, 12), m.brass, FOUNTAIN_POS + Vector3.UP * 2.2)
+	Small.ball(past, "fountain_pearl", FOUNTAIN_POS + Vector3(0.0, 2.72, 0.0), 0.16, m.sunset_glow)
 	_track_light(rt.past_lights, _light(past, FOUNTAIN_POS + Vector3(0.0, 2.4, 0.0), SUNSET_ROSE, 2.2, 10.0), 2.2)
 
-	# Today: ash-choked basin, toppled brass finial, smoldering embers
-	L.cylinder(today, "fountain_ash", FOUNTAIN_POS + Vector3(0.0, 0.48, 0.0), 1.96, 0.08, m.ash_bed, false, 16)
-	var fallen := L.cylinder(today, "fountain_toppled", FOUNTAIN_POS + Vector3(0.45, 0.72, -0.35), 0.22, 1.35, m.char_stone, false, 8)
-	fallen.rotation = Vector3(1.15, 0.4, 0.65)
-	L.box(today, "fountain_ember", FOUNTAIN_POS + Vector3(-0.35, 0.56, 0.25), Vector3(0.65, 0.08, 0.55), m.ember, false)
+	# Today: ash drifted to the rim, the stem broken off, the dish face down against it.
+	L.cylinder(today, "fountain_ash", FOUNTAIN_POS + Vector3(0.0, 0.40, 0.0), 1.99, 0.08, m.ash_bed, false, 20)
+	Vessels._look(today, "fountain_drift", Vessels.heap(Vector3(2.6, .34, 2.2), 3), m.ash_bed, FOUNTAIN_POS + Vector3(-0.5, 0.57, 0.3))
+	Vessels._look(today, "fountain_stump", Vessels.turned("house_stump", STUMP, one, 9), m.char_stone, FOUNTAIN_POS + Vector3.UP * .5)
+	var fallen := Vessels._look(today, "fountain_toppled", Vessels.turned("house_fallen", FALLEN, one, 14), m.char_stone, FOUNTAIN_POS + Vector3(0.95, 0.66, -0.75))
+	fallen.rotation = Vector3(PI * .5 - .06, 0.7, 0.0)
+	var dish := Vessels._look(today, "fountain_fallen_dish", Vessels.turned("house_dish", DISH, one, 18), m.char_stone, FOUNTAIN_POS + Vector3(-1.1, 0.95, -1.15))
+	dish.rotation = Vector3(-2.2, 0.75, 0.2)
+	for at: Array in [[Vector3(-0.55, 0.70, 0.45), .34, 1], [Vector3(-0.95, 0.60, 0.15), .22, 2], [Vector3(-0.15, 0.62, 0.75), .20, 4], [Vector3(0.45, 0.47, 0.9), .16, 5]]:
+		Vessels._look(today, "fountain_ember", Vessels.heap(Vector3(at[1], at[1] * .35, at[1] * .8), at[2]), m.ember, FOUNTAIN_POS + at[0])
 	_track_light(rt.today_lights, _light(today, FOUNTAIN_POS + Vector3(0.0, 1.2, 0.0), ASH_EMBER, 1.2, 6.5), 1.2)
 
 	# Botanical Parterre Beds (decorative lush rose hedges in Yesterday vs charred thorns in Today)
