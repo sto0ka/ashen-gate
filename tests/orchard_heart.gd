@@ -257,6 +257,34 @@ func _run():
 	_check(room.ilse.position.distance_to(Heart.ILSE_STAIR) < .1, "Ilse waits at the stair")
 	_check(game.enemies.is_empty(), "no Hollowed after the end")
 
+	# A hit always sticks. Only a blow from the stone in chorus gets an answer.
+	var combat := before_echo.duplicate(true)
+	room = await _mount(combat)
+	game.player.position = Heart.HUSH_STONE + Vector3.RIGHT * 2
+	var hp := int(room.echo.get_meta("hp"))
+	game._damage_enemy(room.echo, 10, false)
+	_phase(combat, "calm")
+	_phase(combat, "warning")
+	_check(room.echo.get_meta("hp") == hp - 10 and room.heart_glow.light_color == Heart.ILSE_COL, "warning preserves a hit in calm")
+	_phase(combat, "chorus")
+	game._damage_enemy(room.echo, 10, false)
+	_phase(combat, "chorus", 20)
+	_check(room.echo.get_meta("hp") == hp - 20 and room.echo.get_meta("has_shield"), "a hit off the stone lands once")
+	game.player.position = Heart.HUSH_STONE
+	game._damage_enemy(room.echo, 15, false)
+	_phase(combat, "chorus", 5)
+	_check(room.echo.get_meta("hp") == hp - 35 and combat.echo_blow == 15, "the answer waits a beat")
+	combat = combat.duplicate(true)
+	room = await _mount(combat)
+	_check(room.echo.get_meta("hp") == hp - 35, "reload keeps all three blows")
+	_phase(combat, "chorus", 15)
+	_check(room.echo.get_meta("hp") == hp - 50 and not room.echo.get_meta("has_shield"), "the Choir repeats the last blow and takes the shield")
+	game._damage_enemy(room.echo, 5, false)
+	_phase(combat, "chorus", 20)
+	_check(room.echo.get_meta("hp") == hp - 55, "one answer per chorus")
+	room = await _mount(combat.duplicate(true))
+	_check(not room.echo.get_meta("has_shield") and room.echo.get_meta("hp") == hp - 55, "the shield stays off after a reload")
+
 	# Branch: put the Echo down instead.
 	var alt := before_echo.duplicate(true)
 	room = await _mount(alt, {"barge_dark": true})

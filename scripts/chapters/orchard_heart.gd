@@ -631,6 +631,42 @@ static func _spawn_echo(game, room: Dictionary) -> void:
 		if is_instance_valid(e) and str(e.get_meta("id", "")) == ECHO_ID:
 			e.set_meta("display_name", "YOUR ECHO")
 			room.echo = e
+			var st: Dictionary = game._state()
+			st["echo_hp"] = int(st.get("echo_hp", e.get_meta("hp")))
+			e.set_meta("hp", st.echo_hp)
+			var shield := float(st.get("echo_shield", CombatSystems.SHIELD_HP))
+			e.set_meta("shield_hp", shield)
+			e.set_meta("has_shield", shield > 0)
+			if shield <= 0:
+				e.get_meta("rig").get_meta("shield_node").hide()
+			else:
+				Meshes3D.set_shield_damage(e.get_meta("rig"), 1.0 - shield / CombatSystems.SHIELD_HP)
+
+
+# A blow from the prompter's stone comes back a beat later, once per chorus.
+static func _answer_blow(game, st: Dictionary, room: Dictionary, delta: float, p: Vector3) -> void:
+	var e: CharacterBody3D = room.echo
+	var hit := int(st.echo_hp) - int(e.get_meta("hp"))
+	var singing: bool = room.phase == "chorus"
+	if room.phase == "warning" or singing:
+		room.heart_glow.position = e.position + Vector3(0, 1.2, .8)
+		room.heart_glow.light_color = AMBER if singing else ILSE_COL
+		room.heart_glow.light_energy = 1.5 if game.settings.get("reduced_effects", false) else 4.0
+	if singing and hit > 0 and _on_stone(p) and not st.get("echo_answered", false):
+		st["echo_answered"] = true
+		st["echo_blow"] = hit
+		st["echo_delay"] = .23
+		game._sound_at("choir_whisper", HUSH_STONE, 1.35)
+	if st.get("echo_blow", 0) > 0:
+		st.echo_delay -= delta
+		if st.echo_delay <= 0:
+			CombatSystems.shatter_or_rip_shield(game, e)
+			game._sound_at("iron_release", e.position)
+			game._damage_enemy(e, int(st.echo_blow), false)
+			e.set_meta("hit_flash", 0.0 if game.settings.get("reduced_effects", false) else .35)
+			st.echo_blow = 0
+	st["echo_hp"] = e.get_meta("hp")
+	st["echo_shield"] = e.get_meta("shield_hp")
 
 
 static func _alive(game, ids: Array) -> bool:
@@ -731,6 +767,8 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 			_missed(game, room)
 			game._message("YOUR VOICE FADES FROM THE ROOTS  •  LISTEN AGAIN", 2.5)
 	var echo := str(_sv(st, "heart_echo", ""))
+	if room.echo_spawned and echo.is_empty() and is_instance_valid(room.get("echo")) and game.enemies.has(room.echo):
+		_answer_blow(game, st, room, delta, p)
 	if room.echo_spawned and echo.is_empty() and not _alive(game, [ECHO_ID]):
 		_echo_resolved(game, st, room, "silenced")
 		return
@@ -771,6 +809,9 @@ static func _animate(game, st: Dictionary, room: Dictionary, delta: float, phase
 	for f: Dictionary in room.fruits:
 		var lift := .12 if singing else .05
 		f.node.position = f.base + Vector3(0, sin(t * (2.6 if singing else 1.1) + f.phase) * lift, 0)
+	if room.echo_spawned and not _sv(st, "heart_done") and (phase == "calm" or not str(_sv(st, "heart_echo", "")).is_empty()):
+		room.heart_glow.position = CENTER + Vector3(0, 2.4, 3.4)
+		room.heart_glow.light_color = VIOLET
 	var pulse := 1.0 + (sin(t * 3.0) * .5 + .5) * (1.5 if singing else .25)
 	room.heart_glow.light_energy = lerpf(room.heart_glow.light_energy, (4.5 if not str(_sv(st, "heart_echo", "")).is_empty() else 2.0) * pulse, minf(1.0, delta * 4))
 	var ring := 1.0 + .12 * sin(t * 4.0) if _alive(game, [ECHO_ID]) else 1.0
@@ -848,7 +889,7 @@ static func _chorus_start(game, st: Dictionary, room: Dictionary, p: Vector3) ->
 		room.hush = _on_stone(p)
 		room.stone_still = 0.0
 		if room.hush:
-			game._message("HOLD STILL  •  LET IT FINISH", 2.5)
+			game._message("HOLD STILL TO HEAR IT OUT  •  THE CHOIR ECHOES YOUR BLOW", 2.5)
 		game.narrative.say("YOUR ECHO", "I rang nothing. I cut a lock. I told myself— I told myself—", 5.0, AMBER)
 
 
@@ -866,6 +907,7 @@ static func _chorus_end(game, st: Dictionary, room: Dictionary) -> void:
 			_dissolve_echo(game, st, room)
 		else:
 			game._message("IT LOSES ITS PLACE  •  STAND ON THE PROMPTER'S STONE WHILE IT SINGS", 3.5)
+		st["echo_answered"] = false
 	room.hush = false
 
 
