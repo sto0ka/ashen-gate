@@ -3,6 +3,9 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const Court = preload("res://scripts/chapters/house_court.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
+const Memory = preload("res://scripts/depth/remembrance.gd")
+const Signs = preload("res://scripts/signs.gd")
+const LOCKER := Vector3(-3.45,0,27)
 const RADIO := Vector3(-5,0,26)
 const STOVE := Vector3(3.6,0,16)
 
@@ -82,7 +85,23 @@ static func build(game,root: Node3D,st: Dictionary):
 	rt.coals = L.box(root,"coals",STOVE+Vector3(-.66,.65,0),Vector3(.06,.39,.55),gold,false)
 	rt.fire = Court._lamp(root,STOVE+Vector3(-1,1,0),Color("ff7a28"),6)
 	# The radio is only visible from the blind side of the last luggage rack.
-	L.box(root,"locker",Vector3(-3.45,1.25,27),Vector3(3,2.5,.63),m.timber)
+	L.box(root,"locker",LOCKER+Vector3.UP*1.25,Vector3(3,2.5,.63),m.timber)
+	var family := Memory.fact(game,"tithe_name")
+	rt.hooks = {}
+	for side: int in [-1,1]:
+		var ida := side == (1 if family == "Hare" else -1)
+		var owner := ("IDA " + family.to_upper()).strip_edges() if ida else "NED COLE"
+		var id := "iron_ida" if ida else "iron_ned"
+		var at := LOCKER + Vector3(side*.69,1.14,.47)
+		var tag := S.sign_at(root,at+Vector3(0,.63,-.116),owner,0,.004)
+		Signs.board(tag,0,m,{"mat":m.iron,"hand":"hand","glow":true})
+		L.cylinder(root,"peg",at+Vector3(0,.39,-.06),.037,.27,m.brass).rotation.x = PI/2
+		var flask := preload("res://scripts/supplies.gd").build(root,"flask",m)
+		flask.position = at
+		flask.scale = Vector3.ONE*.68
+		S._ring(flask,Vector3(0,.47,0),.17,m.copper if ida else m.brass,.024).rotation.x = PI/2
+		flask.visible = not st.taken.has(id)
+		rt.hooks[side] = {"id":id,"owner":owner,"flask":flask}
 	L.box(root,"shelf",RADIO+Vector3.UP*.45,Vector3(1.34,.9,.85),m.dark)
 	L.box(root,"receiver",RADIO+Vector3.UP*1.21,Vector3(1,.58,.53),m.copper,false)
 	rt.dial = L.box(root,"dial",RADIO+Vector3(0,1.29,-.28),Vector3(.76,.095,.022),gold,false)
@@ -116,6 +135,18 @@ static func step(game,st: Dictionary,dt: float):
 static func interact(game,use: bool) -> String:
 	var p: Vector3 = game.player.position
 	var st: Dictionary = game._state()
+	var local := p-LOCKER
+	if local.z>.3 and local.z<2.45 and absf(local.x)<1.42 and absf(local.y)<1.2:
+		var hook: Dictionary = game.level_root.get_meta("sleeper").hooks[-1 if local.x<0 else 1]
+		if hook.flask.visible:
+			if not Memory.room_for(game,"flask"):
+				return "YOUR FLASKS ARE FULL"
+			if use:
+				st.taken.append(hook.id)
+				hook.flask.hide()
+				Memory.give(game,"flask",1)
+				game._sound("pickup")
+			return "[ E ] TAKE %s’S FLASK" % hook.owner
 	if p.distance_to(STOVE)<2.1:
 		if not st.freight_done:
 			return "COLD  •  RESTORE STEAM IN THE NEXT CAR"
