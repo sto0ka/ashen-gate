@@ -56,32 +56,32 @@ static func _build_niche(game, root: Node3D, rt: Dictionary, m: Dictionary, g: S
 	var at: Vector3 = RACK + Vector3(OFFSET[g], 0.0, 0.0)
 	var lit := line != "" and left != g
 	# Hanging strap stays whether or not the crew came up.
-	L.box(root, "bunks_strap_" + g, at + Vector3(0, 2.6, 0.1), Vector3(0.06, 0.5, 0.03), game._material(Color("5a4630")), false)
+	L.box(root, "bunks_strap_" + g, at + Vector3(0, 2.6, 0.13), Vector3(0.06, 0.5, 0.035), game._material(Color("5a4630")), false)
 	# A name plate hangs off the front of the shelf, facing down the car.
-	L.box(root, "bunks_plate_" + g, at + Vector3(0, 1.4, -0.26), Vector3(0.7, 0.2, 0.02), m.timber, false)
+	L.box(root, "bunks_plate_" + g, at + Vector3(0, 1.41, -0.255), Vector3(0.7, 0.22, 0.03), m.timber, false)
 	_label(root, at + Vector3(0, 1.4, -0.28), NAMES[g], Color("c9b58a"), 26, 0.004)
 	if lit:
 		_build_belongings(root, rt, m, g, at)
-	_build_lamp(game, root, rt, at + Vector3(0, 2.29, 0), lit)
+	_build_lamp(game, root, rt, at + Vector3(0, 2.29, 0.09), lit)
 
 
 static func _build_belongings(root: Node3D, rt: Dictionary, m: Dictionary, g: String, at: Vector3) -> void:
 	match g:
 		"sorters":
 			for i in 2:
-				var p: Node3D = L.box(root, "bunks_parcel_" + str(i), at + Vector3(-0.12 + i * 0.24, 1.72 + (i % 2) * 0.16, 0.0), Vector3(0.22, 0.14, 0.2), _solid(PAPER), false)
+				var p: Node3D = L.box(root, "bunks_parcel_" + str(i), at + Vector3(0, 1.66 + i * 0.14, 0), Vector3(0.36, 0.14, 0.2), _solid(PAPER), false)
 				rt.contents.append(p)
-			var twine: Node3D = L.cylinder(root, "bunks_string", at + Vector3(0, 1.86, 0.0), 0.02, 0.42, _solid(Color("6b5a3a")), false, 6)
-			twine.rotation.z = PI * 0.5
-			rt.contents.append(twine)
+			var twine := _solid(Color("6b5a3a"))
+			for x: float in [-0.1, 0.1]:
+				L.box(root, "bunks_string", at + Vector3(x, 1.73, 0), Vector3(0.016, 0.29, 0.21), twine, false)
 		"runners":
 			for i in 2:
 				var shoe: Node3D = L.box(root, "bunks_shoe_" + str(i), at + Vector3(-0.14 + i * 0.28, 1.62, 0.0), Vector3(0.2, 0.1, 0.3), _solid(LEATHER), false)
 				rt.contents.append(shoe)
 		"clerks":
-			var stamp: Node3D = L.cylinder(root, "bunks_stamp", at + Vector3(-0.1, 1.72, 0.0), 0.05, 0.14, m.brass, false, 8)
+			var stamp: Node3D = L.cylinder(root, "bunks_stamp", at + Vector3(-0.1, 1.66, 0.0), 0.05, 0.14, m.brass, false, 8)
 			rt.contents.append(stamp)
-			var ledger: Node3D = L.box(root, "bunks_ledger", at + Vector3(0.14, 1.62, 0.0), Vector3(0.26, 0.05, 0.2), _solid(CREAM), false)
+			var ledger: Node3D = L.box(root, "bunks_ledger", at + Vector3(0.14, 1.62, 0.0), Vector3(0.26, 0.06, 0.2), _solid(CREAM), false)
 			rt.contents.append(ledger)
 
 
@@ -98,10 +98,10 @@ static func _build_archive(root: Node3D, line: String) -> void:
 		return
 	if line == "all_archive":
 		for i in 5:
-			L.cylinder(root, "bunks_name_cap", RACK + Vector3(-0.9 + i * 0.45, 3.05, 0.06), 0.05, 0.24, _glow(ASH, true), false, 6)
+			L.cylinder(root, "bunks_name_cap", RACK + Vector3(-0.9 + i * 0.45, 3.04, 0.1), 0.05, 0.24, _glow(ASH, true), false, 6)
 		return
 	for i in 5:
-		L.cylinder(root, "bunks_name_cap", RACK + Vector3(-0.9 + i * 0.45, 3.05, 0.06), 0.05, 0.24, _glow(CREAM, false), false, 6)
+		L.cylinder(root, "bunks_name_cap", RACK + Vector3(-0.9 + i * 0.45, 3.04, 0.1), 0.05, 0.24, _glow(CREAM, false), false, 6)
 	_label(root, RACK + Vector3(0, 3.28, 0.12), "THE NAMES, COPIED", Color("c9b58a"), 26, 0.006)
 
 

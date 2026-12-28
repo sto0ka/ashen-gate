@@ -433,6 +433,8 @@ static func _build_coal(game, holder: Node3D, m: Dictionary, rt: Dictionary) -> 
 		var blk: RigidBody3D = L.add_pushable_block(game, COAL_START[i], COAL_IDS[i], Vector3(1.1, 1.0, 1.1), m.coal)
 		blk.set_meta("interact_hint", "COAL — PUSH INTO THE FIREBOX GRATE")
 		rt["coal_%d" % i] = blk
+		# A little spill from the coupling lamps catches the bands on the coal.
+		_light(holder, COAL_START[i] + Vector3(0.0, 1.35, 1.4), AMBER, 1.2, 3.6)
 
 
 static func _build_catwalk(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
