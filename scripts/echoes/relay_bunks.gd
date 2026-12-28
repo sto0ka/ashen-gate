@@ -62,7 +62,7 @@ static func _build_niche(game, root: Node3D, rt: Dictionary, m: Dictionary, g: S
 	_label(root, at + Vector3(0, 1.4, -0.28), NAMES[g], Color("c9b58a"), 26, 0.004)
 	if lit:
 		_build_belongings(root, rt, m, g, at)
-	_build_lamp(game, root, rt, at + Vector3(0, 2.15, -0.1), lit)
+	_build_lamp(game, root, rt, at + Vector3(0, 2.29, 0), lit)
 
 
 static func _build_belongings(root: Node3D, rt: Dictionary, m: Dictionary, g: String, at: Vector3) -> void:

@@ -89,6 +89,7 @@ static func _ward_waymark(game, root: Node3D, id: String, pos: Vector3, yaw: flo
 	var ward: Dictionary = L.BELFRY_WARDS[id]
 	var plaque := L.box(root, id + "_waymark", pos, Vector3(4.25, 0.72, 0.16), game.mats.dark, false)
 	plaque.rotation.y = yaw
+	plaque.add_to_group(&"hung_plates")
 	if id in ["ward_1", "ward_2"]:
 		# Carry the sign past the nave pier and hang the lamp from the same arm.
 		L.box(plaque, "waymark_arm", Vector3(0, 0, -.84), Vector3(.24, .18, 1.56), game.mats.iron, false)
@@ -111,6 +112,8 @@ static func _lower_nave(game, root: Node3D) -> void:
 		for z: float in [22, 9.5]:
 			L.box(root, "choir_standard", Vector3(x, 12.98, z), Vector3(2.8,.14,.14), game.mats.brass, false)
 			L.vestment(root, Vector3(x, 10.0, z), Vector2(2.3,6.0), Color("53215b"))
+			for side: float in [-1.2, 1.2]:
+				L.cylinder(root, "choir_standard_rod", Vector3(x + side, 14.3, z), .03, 2.56, game.mats.iron, false, 6)
 	L.box(root, "choir_foundation", Vector3(0, 2.475, -10.99), Vector3(32, 5.95, 0.8), game.mats.dark)
 	for x: float in [-9.65, 9.65]:
 		L.box(root, "nave_south_wall", Vector3(x, 7.85, 27), Vector3(12.7, 16.7, 1.1), game.mats.dark)
@@ -179,7 +182,7 @@ static func _clockwork_gallery(game, root: Node3D, st: Dictionary) -> void:
 				tooth.rotation.y = -angle
 			Dressing.gear(gear, game.mats)
 			game.tower_gear = gear
-			var pipe := L.cylinder(root, "leaking_steam_pipe", Vector3(-24.6, 1.6, -3.25), 0.42, 2.8, game.mats.copper, true, 12, L.LAYER_TARGET)
+			var pipe := L.cylinder(root, "leaking_steam_pipe", Vector3(-24.6, 1.45, -3.25), 0.42, 2.9, game.mats.copper, true, 12, L.LAYER_TARGET)
 			pipe.set_meta("steam_pipe", true)
 			pipe.set_meta("interact_hint", "MOON-CLOCK STEAM PIPE — FREEZE WITH FROST [RMB]")
 			var steam := L.add_steam_jet(root, Vector3(-24.6, 2.7, -3.25), Vector3(-1.0, 0.5, 0.4))
@@ -187,7 +190,7 @@ static func _clockwork_gallery(game, root: Node3D, st: Dictionary) -> void:
 			L.watch_puzzle(pipe, func() -> void: steam.emitting = not st.gear_frozen)
 			game.shootable_targets.append(pipe)
 			game._light(Vector3(-24.6, 2, -3.25), Color("9ee9f5"), 2, 6)
-			L.cylinder(root, "steam_feed", Vector3(-24.6, 3.75, -3.25), 0.16, 2.25, game.mats.iron, false, 10)
+			L.cylinder(root, "steam_feed", Vector3(-24.6, 5.6, -3.25), 0.16, 5.7, game.mats.iron, false, 10)
 			L.focus_light(root, Vector3(-23.15, 5.25, -1.5), pipe.position, CYAN_LIGHT, 4.8, 22.0, 0.55)
 	game._torch(Vector3(-23.2, 2.7, 7))
 	game._torch(Vector3(-23.2, 2.7, -7.5))
@@ -391,10 +394,10 @@ static func _choir_loft(game, root: Node3D, st: Dictionary) -> void:
 			bell.set_meta("bell_pitch", pitches[i])
 			bell.set_meta("interact_hint", "BELL %d/3: %s — SHOOT [2/4] OR STRIKE" % [i + 1, names[i]])
 			game.shootable_targets.append(bell)
-			L.cylinder(root, "bell_suspension", pos + Vector3.UP * 1.28, 0.058, 1.8, game.mats.iron, false, 8)
+			L.cylinder(root, "bell_suspension", Vector3(pos.x, (pos.y + .38 + 15.62) * .5, pos.z), 0.058, 15.24 - pos.y, game.mats.iron, false, 8)
 			L.focus_light(root, pos + Vector3(2.0, 2.75, 1.0), pos, bell_lights[i], 2.7, 22.0)
 			var tone: Material = game._material(bell_lights[i], true)
-			var plaque := L.box(root, "chime_order_plaque", Vector3(pos.x, 6.85, pos.z), Vector3(0.19, 1.05, 1.75), game.mats.dark, false)
+			var plaque := L.box(root, "chime_order_plaque", Vector3(pos.x, 6.52, pos.z), Vector3(0.19, 1.05, 1.75), game.mats.dark, false)
 			var text := Label3D.new()
 			text.text = "%d  %s" % [i + 1, names[i]]
 			text.position = Vector3(0.104, 0.09, 0)

@@ -961,6 +961,8 @@ static func _build_lockhouse(parent: Node3D, m: Dictionary, rt: Dictionary) -> v
 	rt.bell = bell_holder
 	# The tide rhyme plaque beside the bell.
 	L.box(parent, "rhyme_plaque", RHYME + Vector3(0, 1.1, 0), Vector3(1.8, 1.3, 0.06), m.brass, false)
+	for x: float in [-0.75, 0.75]:
+		L.box(parent, "rhyme_leg", RHYME + Vector3(x, 0.23, 0), Vector3(0.08, 0.48, 0.05), m.brass, false)
 	_label(parent, RHYME + Vector3(0, 1.1, -0.05), PI, "TIDE RHYME", LAMP_COL, 30)
 	_omni(parent, rt, BELL + Vector3(0, 3.4, 0), Color("ffd9a0"), 1.6, 7.0)
 	# Three gill levers on the north wall.

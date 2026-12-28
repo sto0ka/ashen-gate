@@ -444,8 +444,8 @@ static func _gatehouse(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> v
 	L.slab(root, "outer_viaduct", Rect2(-5.8, 35, 11.6, 13), 0, m.floor)
 	for x: float in [-4.95, 4.95]:
 		L.box(root, "viaduct_gate_pier", Vector3(x, 2.4, 47.9), Vector3(1.5, 4.8, 1.1), m.dark)
-		L.vestment(root, Vector3(x, 3.06, 48.62), Vector2(1.26, 3.25), Color("802734"))
-		L.box(root, "standard_beam", Vector3(x, 4.68, 48.62), Vector3(1.9,.10,.14), m.brass, false)
+		L.vestment(root, Vector3(x, 3.06, 48.54), Vector2(1.26, 3.25), Color("802734"))
+		L.box(root, "standard_beam", Vector3(x, 4.68, 48.52), Vector3(1.9,.10,.14), m.brass, false)
 		L.cone(root, "viaduct_gate_pinnacle", Vector3(x, 5.7, 47.9), 0.8, 0.08, 1.8, m.stone, 6)
 	for x: float in [-5.6, 5.6]:
 		L.box(root, "viaduct_parapet", Vector3(x, 0.55, 41.7), Vector3(0.8, 1.7, 13.2), m.stone)
@@ -813,7 +813,7 @@ static func _cistern(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 		edict_light.quaternion = Quaternion(Vector3.FORWARD, edict_light.position.direction_to(Vector3(0, -0.128, 0.12)))
 	# Drain grate (West Loop return): winched from the cistern side only.
 	L.staircase(root, "drain_steps", Vector3(-10.75, -0.8, 13.6), Vector3(-10.75, 0.0, 16.0), 1.4, m.stone, m.iron)
-	L.slab(root, "drain_threshold", Rect2(-11.7, 15.95, 1.9, 2.8), 0, m.stone)
+	L.slab(root, "drain_threshold", Rect2(-11.7, 15.95, 1.9, 2.8), 0.008, m.stone)
 	var grate := L.box(root, "drain_grate", Vector3(-10.75, 1.2, 18.0), Vector3(1.5, 2.4, 0.3), m.iron) as StaticBody3D
 	(grate.get_child(0) as MeshInstance3D).visible = false
 	for i in 5:

@@ -77,7 +77,7 @@ static func build(game,st: Dictionary):
 		Signs.board(status_lbl,0.0,m,{"mat":m.iron,"post":2.95,"room":"SINGING"})
 		rt.labels.append(status_lbl)
 		for j in i+1:
-			L.cylinder(root,"reed",p+Vector3(.28*j-.3,3.9,-.9),.095,1.+.6*j,m.pale,false)
+			L.cylinder(root,"reed",p+Vector3(.28*j-.3,2.2+.15*j,-.9),.095,4.4+.3*j,m.pale,false)
 	rt.front = S._ring(root,Vector3(0,.13,1),1.,m.sun,.005)
 	rt.scout = Rig.build_npc_rig("first_surveyor",game.mats)
 	root.add_child(rt.scout)
@@ -87,12 +87,12 @@ static func build(game,st: Dictionary):
 	for i in 2:
 		S._ring(root,CHOICES[i]+Vector3.UP*1.72,.52,m.sun if i else m.pale,.08).rotation.x=PI/2
 	# An abandoned traveller's instrument, tucked beneath the stairs.
-	L.cylinder(root,"skin",SECRET+Vector3.UP*.19,.41,.22,m.timber,false,16)
+	L.cylinder(root,"skin",SECRET+Vector3.UP*.15,.41,.3,m.timber,false,16)
 	S._ring(root,SECRET+Vector3.UP*.31,.38,m.brass,.04)
 	L.box(root,"neck",SECRET+Vector3(.85,.26,0),Vector3(1.22,.12,.18),m.dark,false)
 	for j in 5:
 		L.box(root,"wire",SECRET+Vector3(.7,.33,.024*j-.05),Vector3(1.41,.01,.007),m.brass,false)
-	L.cone(root,"coals",SECRET+Vector3(0,.14,1),.3,.1,.24,m.sun,7)
+	L.cone(root,"coals",SECRET+Vector3(0,.1,1),.3,.1,.24,m.sun,7)
 	C._lamp(root,SECRET+Vector3(0,.6,1),Color("f78942"),3)
 	for side in [-1,1]:
 		game._pickup(Vector3(side*4,.6,24),"mana" if side==1 else "flask","column_supply_"+str(side))

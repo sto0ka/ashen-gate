@@ -799,7 +799,7 @@ static func _build_cellar(holder: Node3D, rt: Dictionary) -> void:
 	# A recessed cellar door on the west wall, under the lamplighters' sign.
 	L.box(holder, "cellar_recess", Vector3(X_MIN + 0.7, 1.3, 0.0), Vector3(1.2, 2.6, 2.2), m.soot, false)
 	L.box(holder, "cellar_door", Vector3(X_MIN + 0.9, 1.15, 0.0), Vector3(0.3, 2.2, 1.6), m.timber, false)
-	L.cylinder(holder, "cellar_lamp", Vector3(X_MIN + 1.6, 2.3, 0.0), 0.16, 0.3, m.gas, false, 10)
+	L.cylinder(holder, "cellar_lamp", Vector3(X_MIN + 1.45, 2.3, 0.0), 0.16, 0.3, m.gas, false, 10)
 	_omni(holder, Vector3(X_MIN + 1.6, 2.4, 0.0), AMBER, 1.3, 5.0)
 	_label(holder, Vector3(X_MIN + 1.0, 3.1, 0.0), PI * 0.5, "LAMPLIGHTERS' CELLAR", AMBER, 28)
 

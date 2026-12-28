@@ -780,7 +780,7 @@ static func _build_puzzle_rig(
 	refs["condenser_jet"] = cond_jet
 	refs["piston_jet"] = piston_jet
 	refs["condenser_light"] = game._light(CONDENSER_POS + Vector3(0.8, 0.7, 0.0), FROST_BLUE if frozen else PRESSURE_RED, 3.2, 8.5)
-	_sign(root, CONDENSER_POS + Vector3(0.0, 2.05, 0.0), 0.0, "RUPTURED CONDENSER  •  FROST [RMB]", FROST_BLUE, m.iron)
+	_sign(root, CONDENSER_POS + Vector3(0.0, 1.59, 0.0), 0.0, "RUPTURED CONDENSER  •  FROST [RMB]", FROST_BLUE, m.iron)
 
 	# Floor conduit tracing Condenser -> Piston Causeway
 	var c_cond := L.add_floor_conduit(
@@ -1310,6 +1310,7 @@ static func _sign(parent: Node3D, pos: Vector3, yaw: float, text: String, tint: 
 			metal, false
 		)
 		plate.rotation.y = yaw
+		plate.add_to_group(&"hung_plates")
 	var label := Label3D.new()
 	label.position = pos
 	label.rotation.y = yaw

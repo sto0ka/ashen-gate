@@ -814,7 +814,7 @@ static func _build_desk(holder: Node3D, rt: Dictionary) -> void:
 	rt["desk_header"] = _label(spot, Vector3(0.0, 1.98, -0.26), 0.0, "MAGISTRATE'S DROP", MAREN_COL, 26, 0.0042)
 
 	# Overhead bracket lamp.
-	L.box(spot, "desk_lamp_arm", Vector3(0.0, 2.25, -0.1), Vector3(0.08, 0.08, 0.56), m.iron, false)
+	L.box(spot, "desk_lamp_arm", Vector3(0.0, 2.25, -0.17), Vector3(0.08, 0.08, 0.74), m.iron, false)
 	L.cylinder(spot, "desk_lamp_hood", Vector3(0.0, 2.18, 0.14), 0.18, 0.12, m.brass, false, 10)
 	rt["desk_lamp"] = _omni(spot, Vector3(0.0, 2.02, 0.28), WARM_LAMP, 1.9, 6.5)
 

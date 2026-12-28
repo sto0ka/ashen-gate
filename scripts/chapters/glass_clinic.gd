@@ -1454,6 +1454,7 @@ static func _build_interior(root: Node3D, m: Dictionary, rt: Dictionary) -> void
 		for j in 3:
 			_sphere(root, "rack_limb", Vector3(-42.75, 0.9 + float(j) * 0.8, rz), 0.14, m.glass_hand)
 	L.cylinder(root, "surgery_lamp", Vector3(-47.0, 3.6, -21.6), 0.45, 0.2, m.lamp)
+	L.cylinder(root, "surgery_lamp_rod", Vector3(-47.0, 4.2, -21.6), 0.04, 1.06, m.iron, false, 6)
 	_omni(root, rt, Vector3(-46.0, 4.0, -20.5), CLINIC_LIGHT, 2.6, 9.0, true)
 	# Recovery ward: Brannoc's bed, a screen, a bottle rack.
 	L.box(root, "bed", BED + Vector3(0, 0.35, 0), Vector3(2.0, 0.7, 0.9), m.iron)

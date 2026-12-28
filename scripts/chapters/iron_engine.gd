@@ -750,16 +750,18 @@ static func _build_engine(root: Node3D, rt: Dictionary) -> void:
 	# The heart, in a brass cage above the firebox.
 	var heart := Node3D.new()
 	heart.name = "Heart"
-	heart.position = Vector3(0, 4.1, -61.5)
+	heart.position = Vector3(0, 4.1, -62.0)
 	root.add_child(heart)
 	rt.heart = heart
 	rt.heart_mesh = _sphere(heart, "heart_core", Vector3.ZERO, 0.9, m.flesh)
 	for a in 6:
 		var cage := L.box(heart, "cage_bar", Vector3(cos(a * TAU / 6.0) * 1.05, 0, sin(a * TAU / 6.0) * 1.05), Vector3(0.06, 2.0, 0.06), m.brass, false)
 		cage.rotation.y = -a * TAU / 6.0
-	L.cylinder(root, "heart_pipe", Vector3(0, 5.9, -61.5), 0.25, 1.6, m.flesh)
+	L.cylinder(root, "heart_pipe", Vector3(0, 5.95, -62.0), 0.25, 1.7, m.flesh)
 	# Timetable leaf and clock over the grate.
 	L.box(root, "timetable", Vector3(0, 6.2, -60.2), Vector3(3.6, 1.0, 0.1), m.brass, false)
+	for x: float in [-1.4, 1.4]:
+		L.cylinder(root, "timetable_rod", Vector3(x, 6.93, -60.2), 0.035, 0.5, m.brass, false, 6)
 	rt.leaf = _label(root, Vector3(0, 6.2, -60.13), 0.0, "HOARFROST HALT", Color("3a2410"), 44)
 	for i in 2:
 		Trim._ring(root,Vector3(0,4.08,-62.95),2.22+i*.19,m.brass,.066).rotation.x=PI/2
@@ -820,7 +822,7 @@ static func _build_people(root: Node3D, rt: Dictionary) -> void:
 	Cast.swap(_figure(root, "Mother", WITNESSES.widow.at, 1.7, m.cloth, m, true), "mother", 1.32)
 	Cast.swap(_figure(root, "Child", WITNESSES.widow.at + Vector3(0.7, 0, 0.1), 1.1, m.coat, m, true), "train_child", .98)
 	Cast.swap(_figure(root, "Cantor", WITNESSES.cantor.at, 1.8, m.cassock, m, true), "cantor_train", 1.38)
-	L.cylinder(root, "whistle_cord", WITNESSES.cantor.at + Vector3(-0.6, 4.0, 0), 0.03, 5.6, m.wood)
+	L.cylinder(root, "whistle_cord", WITNESSES.cantor.at + Vector3(-0.6, 4.14, 0), 0.03, 5.88, m.wood)
 	for w: String in WITNESS_ORDER:
 		rt["mark_" + w] = L.box(root, "mark_" + w, WITNESSES[w].at + Vector3(0, 2.4, 0), Vector3(0.14, 0.14, 0.14), m.marker, false)
 

@@ -1074,6 +1074,8 @@ static func _build_dock(root: Node3D, rt: Dictionary) -> void:
 	rt.dock_gate = hinge
 	# Prisoners' bench, chained to the back wall.
 	L.box(root, "verdict_dock_bench", Vector3(b.position.x + 0.6, 0.5, b.get_center().z), Vector3(0.6, 0.1, b.size.z - 0.6), m.wood, false)
+	for k: float in [-0.42, 0.0, 0.42]:
+		L.box(root, "verdict_dock_bench_leg", Vector3(b.position.x + 0.6, 0.3, b.get_center().z + k * (b.size.z - 0.6)), Vector3(0.5, 0.32, 0.1), m.wood, false)
 	# The charge board on its easel outside the bars.
 	L.box(root, "verdict_board", Vector3(b.end.x + 0.6, 2.0, b.end.z + 0.5), Vector3(0.06, 1.0, 2.2), m.chalk, false)
 	L.box(root, "verdict_board_leg", Vector3(b.end.x + 0.66, 0.75, b.end.z + 0.5), Vector3(0.06, 1.5, 0.06), m.dark_wood, false)
@@ -1092,8 +1094,8 @@ static func _build_press(root: Node3D, rt: Dictionary) -> void:
 	for oz: float in [-1.1, 1.1]:
 		L.box(root, "verdict_press_cheek", Vector3(c.x, 2.4, c.z + oz), Vector3(0.6, 3.2, 0.3), m.iron, false)
 	L.box(root, "verdict_press_crown", Vector3(c.x, 4.1, c.z), Vector3(0.8, 0.5, 2.6), m.iron, false)
-	L.cylinder(root, "verdict_press_screw", Vector3(c.x, 3.2, c.z), 0.14, 1.6, m.brass, false, 10)
-	L.box(root, "verdict_press_platen", Vector3(c.x, 2.0, c.z), Vector3(1.6, 0.22, 1.6), m.brass, false)
+	L.cylinder(root, "verdict_press_screw", Vector3(c.x, 3.05, c.z), 0.14, 1.95, m.brass, false, 10)
+	L.box(root, "verdict_press_platen", Vector3(c.x, 2.0, c.z), Vector3(1.6, 0.22, 1.9), m.brass, false)
 	var bar := L.cylinder(root, "verdict_press_bar", Vector3(c.x, 3.7, c.z), 0.06, 3.6, m.iron, false, 8)
 	bar.rotation.x = PI * 0.5
 	for oz: float in [-1.8, 1.8]:

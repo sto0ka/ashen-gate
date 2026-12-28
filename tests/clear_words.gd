@@ -3,7 +3,7 @@ extends SceneTree
 ## 1. Nothing solid-looking covers the letters of a sign from the front.
 ## 2. No sign can be read backwards from behind.
 ## 3. The trim stonework.gd adds counts as solid.
-## 4. Every speaking tube hangs on something.
+## 4. Every speaking tube and every sign plate hangs on something.
 ## CLEAR_ONLY=ch4_hollow,ch5_orchard checks a few chapters while working on them.
 
 const CHAPTERS := [
@@ -122,6 +122,19 @@ func _run() -> void:
 			var wall := node.get_parent() as MeshInstance3D
 			if node.has_meta(&"pieces") and wall != null and wall.is_visible_in_tree():
 				meshes.append([node, (wall.global_transform * wall.get_aabb()).grow(0.4)])
+		for plate: Node3D in game.get_tree().get_nodes_in_group(&"hung_plates"):
+			if not game.level_root.is_ancestor_of(plate) or not plate.is_visible_in_tree():
+				continue
+			var reach := (plate.global_transform * (plate.get_child(0) as MeshInstance3D).get_aabb()).grow(0.1)
+			if not meshes.any(func(entry: Array) -> bool:
+				return not plate.is_ancestor_of(entry[0]) and entry[1].size.length() < 90.0 and reach.intersects(entry[1])):
+				_fail("%s: sign plate at %s hangs on nothing" % [chapter, plate.global_position.snapped(Vector3.ONE * 0.01)])
+			if OS.get_environment("CLEAR_LOOK") != "":
+				for entry: Array in meshes:
+					var holder: Node = entry[0].get_parent()
+					if holder.has_meta(&"plate") and str(holder.get_meta(&"plate")) == "post" \
+							and entry[1].size.y > 2.6 and reach.intersects(entry[1]):
+						print("LOOK: %s long post %.1f m at %s" % [chapter, entry[1].size.y, entry[1].get_center().snapped(Vector3.ONE * 0.1)])
 		for tube: Node3D in game.get_tree().get_nodes_in_group("speaking_tubes"):
 			if not game.level_root.is_ancestor_of(tube) or not tube.is_visible_in_tree():
 				continue

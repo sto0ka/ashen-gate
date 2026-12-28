@@ -57,7 +57,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 - **Falling costs less.** Long speeches stay heard and hard-won work stays done: the big fights now keep a checkpoint at the door and at every step, and you never get up without at least one flask. A new game never drops you back into an old one.
 - **The axe feeds the other weapons.** Every hit gives back a little green mana as well as blue.
 - **The quiet roads aren't empty.** Listen on the long walks in Bonaval, XI, XII and XVIII.
-- **Easier to read.** Signs that were half covered or buried in a wall have been moved, and none of them read backwards from behind any more. Prompts name the key you need, and a hint you haven't used comes back later.
+- **Easier to read.** Signs that were half covered or buried in a wall have been moved, and none of them read backwards from behind any more. Prompts name the key you need, and a hint you haven't used comes back later. Signs, bells, lamps and pipes that used to float now hang from something.
 - **Your own keys, or a gamepad.** Every action can be moved to another key or mouse button under **Controls** in the menu, and the prompts follow. Pick up a pad and they switch to its buttons.
 - **Set it up for your own eyes and hands.** The new **Comfort** page has field of view, larger text, press-once running, inverted look and camera shake.
 - **Saves keep more.** Pushed blocks, dropped flasks and what you were in the middle of are still there when you load.

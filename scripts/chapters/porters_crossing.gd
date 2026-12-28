@@ -41,6 +41,7 @@ static func gallery_door(root: Node3D, x: float, north: float, south: float, m: 
 static func _sign(root: Node3D, pos: Vector3, yaw: float, value: String, tint: Color, m: Dictionary) -> Label3D:
 	var board := L.box(root, "enamel_plate", pos, Vector3(2.64, .55, .09), m.iron, false)
 	board.rotation.y = yaw
+	board.add_to_group(&"hung_plates")
 	var text := Label3D.new()
 	text.text = value
 	text.font_size = 42

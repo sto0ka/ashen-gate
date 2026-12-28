@@ -239,7 +239,7 @@ static func _shell(game, root: Node3D, room: Dictionary, m: Dictionary) -> void:
 	# The south wall leaves x -3..3 open for the hub path at z -18.
 	for side in [-1, 1]:
 		L.box(root, "wall_south", Vector3(side * 9.5, WALL_H * .5, -18.3), Vector3(13, WALL_H, .6), m.basalt)
-		L.box(root, "entrance_jamb", Vector3(side * 3.25, WALL_H * .5, -18.3), Vector3(.5, WALL_H, .9), m.timber, false)
+		L.box(root, "entrance_jamb", Vector3(side * 3.23, WALL_H * .5, -18.3), Vector3(.5, WALL_H, .9), m.timber, false)
 		# Two dead orchard rows line the approach; each tree once held a voice.
 		for i in 4:
 			var z := -22.0 - i * 3.6

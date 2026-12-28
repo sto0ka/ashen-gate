@@ -261,10 +261,10 @@ static func _build_tide_lock_culvert(game, root: Node3D, st: Dictionary, ctx: Di
 	ctx["culvert_terrace_entry"] = terrace_entry
 
 	# Alternate physical release on the same terrace: jammed counterweight chock (smash [1/2/3] to drop the weight!).
-	L.box(root, "culvert_counterweight", Vector3(8.95, 3.65 if gate_open else 4.55, 6.45), Vector3(0.52, 0.68, 0.52), m.iron, false)
+	L.box(root, "culvert_counterweight", Vector3(8.95, 3.34 if gate_open else 3.76, 6.45), Vector3(0.52, 0.68, 0.52), m.iron, false)
 	if not gate_open:
 		var before_b: int = game.breakables.size()
-		L.add_rotten_barricade(game, Vector3(8.95, 3.92, 6.45), CULVERT_CHOCK_ID, Vector3(0.56, 0.42, 0.56), false)
+		L.add_rotten_barricade(game, Vector3(8.95, 3.21, 6.45), CULVERT_CHOCK_ID, Vector3(0.56, 0.42, 0.56), false)
 		if game.breakables.size() > before_b:
 			var chock: RigidBody3D = game.breakables.back()
 			chock.set_meta("loot", "none")

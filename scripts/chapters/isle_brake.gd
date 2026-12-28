@@ -199,6 +199,7 @@ static func _cradle(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	arm.name = "hoist_derrick"
 	for x in [-1.9, 1.9]:
 		L.box(arm, "jib", GATE + Vector3(x, 6.7, 2.2), Vector3(.24, .28, 5.2), m.timber, false)
+		L.box(arm, "jib_post", GATE + Vector3(x, 6.36, -.2), Vector3(.24, .44, .3), m.timber, false)
 	L.box(arm, "jib_head", GATE + Vector3(0, 6.7, 4.4), Vector3(4.2, .3, .3), m.timber, false)
 
 

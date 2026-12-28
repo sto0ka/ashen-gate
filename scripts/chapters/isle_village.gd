@@ -778,6 +778,9 @@ static func _build_scaffold(holder: Node3D, rt: Dictionary) -> void:
 			L.cylinder(holder, "village_bell_post", p + Vector3(dx, 1.8, dz), 0.14, 3.6, m.timber, true, 8)
 	L.slab(holder, "village_bell_platform", Rect2(-35.0, 40.2, 2.0, 1.6), 3.6, m.timber, 0.3)
 	var bell := L.cone(holder, "village_bell", p + Vector3(0, 4.4, 0), 0.7, 0.42, 0.9, m.brass, 12)
+	for dx: float in [-0.88, 0.88]:
+		L.box(holder, "village_bell_upright", p + Vector3(dx, 4.35, 0), Vector3(0.14, 1.5, 0.14), m.timber, false)
+	L.box(holder, "village_bell_yoke", p + Vector3(0, 4.95, 0), Vector3(2.1, 0.22, 0.18), m.timber, false)
 	rt.bell = bell
 	rt.rope = L.cylinder(holder, "village_alarm_rope", ROPE, 0.05, 2.2, m.timber, false, 6)
 	_label(holder, p + Vector3(0, 5.4, 0), 0.0, "SIGNAL BELL", BRASS, 24)

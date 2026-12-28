@@ -482,7 +482,7 @@ static func _build_escapement(game, holder: Node3D, m: Dictionary, rt: Dictionar
 	burnt.position = ESC_POS + Vector3(0.0, 1.1, 0.0)
 	holder.add_child(burnt)
 	L.box(burnt, "burnt_base", Vector3(0.0, 0.0, 0.0), Vector3(1.25, 0.2, 1.25), m.char_stone, true)
-	L.cylinder(burnt, "burnt_wheel", Vector3(0.0, 0.5, 0.0), 0.4, 0.1, m.cinder, false, 10)
+	L.cylinder(burnt, "burnt_wheel", Vector3(0.0, 0.15, 0.0), 0.4, 0.1, m.cinder, false, 10)
 	for i in 4:
 		var ang := float(i) * PI * 0.5 + 0.3
 		var shard := L.box(burnt, "glass_shard_%d" % i, Vector3(sin(ang) * 0.42, 0.35 + float(i % 2) * 0.25, cos(ang) * 0.42), Vector3(0.12, 0.4, 0.05), m.glass, false)

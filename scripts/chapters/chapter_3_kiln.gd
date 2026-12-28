@@ -1116,7 +1116,9 @@ static func _aqueduct(game, root: Node3D, st: Dictionary) -> void:
 		L.vaulted_rib(root, Vector3(-22, 5.85, z), 18, 5.05, game.mats.stone, game.mats.brass)
 	L.hanging_chain_lamp(game, root, Vector3(-22, 5.25, 7.6), 4.95, AQUEDUCT_LIGHT, 4.3, 11.5)
 	L.iron_grate_floor(root, Vector3(-19.05, 0.08, 9.5), Vector2(2.8, 1.9), game.mats.iron)
-	L.box(root, "aqueduct_outlet_header", Vector3(-25.03, 6.92, 2.6), Vector3(0.46, 0.46, 7.1), game.mats.iron, false)
+	L.box(root, "aqueduct_outlet_header", Vector3(-25.03, 6.92, 1.95), Vector3(0.46, 0.46, 11.9), game.mats.iron, false)
+	for z: float in [-3.7, 7.6]:
+		L.cylinder(root, "header_rod", Vector3(-25.03, 8.6, z), .05, 3.0, game.mats.iron, false, 6)
 	_frost_rime(game, root)
 	var spouts: Array[Vector3] = [Vector3(-24.15, 0.47, 5.7), Vector3(-24.15, 1.23, 2.6), Vector3(-24.15, 1.99, -0.5)]
 	for i in spouts.size():
@@ -1403,6 +1405,8 @@ static func _smeltery(game, root: Node3D, st: Dictionary) -> void:
 static func _ash_chute(game, root: Node3D) -> void:
 	var top := Vector3(18.9, 9.5, 7.2)
 	L.cylinder(root, "ash_chute_pipe", top + Vector3(0, 1.2, 0), 0.4, 2.4, game.mats.iron, false, 12)
+	L.box(root, "ash_chute_arm", top + Vector3(-3.3, .5, 0), Vector3(6.6, .2, .26), game.mats.iron, false)
+	L.cylinder(root, "ash_chute_collar", top + Vector3(0, .5, 0), .47, .34, game.mats.iron, false, 12)
 	L.cone(root, "ash_chute_funnel", top + Vector3(0, -0.5, 0), 0.3, 1.1, 1.2, game.mats.iron, 12)
 	_beam(root, "ash_chute_stream", top + Vector3(0, -1.1, 0), Vector3(18.9, 1.5, 5.8), 0.16, _km(root, "ash_stream"))
 	var fall := L.add_steam_jet(root, top + Vector3(0, -1.2, 0), Vector3(0, -1, -0.15), Color(0.62, 0.58, 0.66, 0.4))

@@ -2777,6 +2777,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	preload("res://scripts/signs.gd").dress(level_root, chapter_id)
 	preload("res://scripts/torch_mounts.gd").fit(level_root, mats)
 	preload("res://scripts/torch_mounts.gd").fit_tubes(level_root, mats)
+	preload("res://scripts/torch_mounts.gd").fit_plates(level_root, mats)
 	loose_things.lay_drops(self)
 	preload("res://scripts/render_budget.gd").finish_chapter(level_root, chapter_id)
 	if is_instance_valid(render_pace):

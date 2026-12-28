@@ -391,6 +391,8 @@ static func _build_shell_and_vestibule(game, root: Node3D, m: Dictionary, idx: D
 		for side: float in [-1.0, 1.0]:
 			var roller := _build_index_roller(root, Vector3(rx, 8.6, side * 16.5), m)
 			idx.rollers.append(roller)
+			for end: float in [-4.9, 4.9]:
+				L.box(root, "roller_hanger", Vector3(rx + end, 9.95, side * 16.5), Vector3(0.12, 2.9, 0.22), m.iron, false)
 
 	# Visible Collector Delivery Chutes (where reinforcements enter as player advances).
 	_build_chute(root, Vector3(76.2, 0.0, 16.8), -PI * 0.5, m)
@@ -737,6 +739,7 @@ static func _build_north_balconies_and_patrol(
 
 	# Overhead Gantry & Suspended Iron Type-Rack hanging directly over the Patrol Aisle!
 	L.box(root, "rack_gantry_beam", Vector3(52.0, 9.8, -6.5), Vector3(5.6, 0.5, 0.55), m.iron, false)
+	L.box(root, "rack_gantry_hanger", Vector3(52.0, 10.6, -6.5), Vector3(0.4, 1.2, 0.3), m.iron, false)
 	var rack_chains := Node3D.new()
 	rack_chains.name = "type_rack_chains"
 	rack_chains.visible = not rack_dropped
@@ -1674,6 +1677,7 @@ static func _build_index_roller(parent: Node3D, pos: Vector3, m: Dictionary) -> 
 	parent.add_child(roller)
 	var drum := L.cylinder(roller, "roller_drum", Vector3.ZERO, 0.88, 6.2, m.iron, false, 12)
 	drum.rotation.z = PI * 0.5
+	L.cylinder(roller, "roller_axle", Vector3.ZERO, 0.1, 10.0, m.iron, false, 8).rotation.z = PI * 0.5
 	for i in 4:
 		var a := float(i) * PI * 0.5
 		L.box(roller, "roller_bar_%d" % i, Vector3(0.0, cos(a) * 0.92, sin(a) * 0.92), Vector3(5.8, 0.14, 0.14), m.cinder if i % 2 == 0 else m.brass, false)
@@ -1694,6 +1698,7 @@ static func _build_chute(parent: Node3D, pos: Vector3, yaw: float, m: Dictionary
 static func _sign(parent: Node3D, pos: Vector3, yaw: float, value: String, tint: Color, m: Dictionary) -> Label3D:
 	var board := L.box(parent, "enamel_plate", pos, Vector3(3.3, 0.52, 0.09), m.iron, false)
 	board.rotation.y = yaw
+	board.add_to_group(&"hung_plates")
 	var text := Label3D.new()
 	text.text = value
 	text.font_size = 34

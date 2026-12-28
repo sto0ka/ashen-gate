@@ -521,7 +521,7 @@ static func _build_valve(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.cylinder(holder, "branch_engine_v", Vector3(p.x, 2.05, 0.82), 0.12, 1.1, m.copper, false, 10)
 	var eng_h := L.cylinder(holder, "branch_engine_h", Vector3(p.x, 2.55, 0.52), 0.12, 0.72, m.copper, false, 10)
 	eng_h.rotation.x = PI * 0.5
-	L.cylinder(holder, "branch_engine_lamp", Vector3(p.x - 0.36, 2.25, 1.02), 0.11, 0.22, m.engine_lamp, false, 10)
+	L.cylinder(holder, "branch_engine_lamp", Vector3(p.x - 0.21, 2.25, 0.86), 0.11, 0.22, m.engine_lamp, false, 10)
 	rt.engine_branch_light = _omni(holder, Vector3(p.x - 0.4, 2.25, 1.35), AMBER, 1.4, 4.2)
 
 	# Aft branch running east to the sleeper wall radiator main.
@@ -585,7 +585,7 @@ static func _build_grate(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	var g := GRATE_POS
 	# Flush non-solid brass-and-iron floor duct grate at the north-west end of the sleeper.
 	L.box(holder, "grate_frame", g + Vector3(0.0, 0.02, 0.0), Vector3(1.68, 0.04, 1.68), m.brass, false)
-	L.box(holder, "grate_pit", g + Vector3(0.0, 0.025, 0.0), Vector3(1.48, 0.03, 1.48), m.dark, false)
+	L.box(holder, "grate_pit", g + Vector3(0.0, 0.03, 0.0), Vector3(1.48, 0.03, 1.48), m.dark, false)
 	for i in 7:
 		var offset := -0.6 + float(i) * 0.2
 		L.box(holder, "grate_bar_%d" % i, g + Vector3(offset, 0.04, 0.0), Vector3(0.06, 0.03, 1.46), m.dark_iron, false)

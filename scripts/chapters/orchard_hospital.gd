@@ -192,6 +192,8 @@ static func _admissions(game, root: Node3D, m: Dictionary) -> void:
 	_sign(root, Vector3(-23.3, 2.6, -6.5), PI * .5, "INTAKE  ·  STATE THE COMPLAINT", AMBER, m.iron)
 	for z: float in [5.5, 8.0]:
 		L.box(root, "waiting_bench", Vector3(-23.8, .45, z), Vector3(4.5, .14, .6), m.timber)
+		for x: float in [-1.9, 1.9]:
+			L.box(root, "waiting_bench_leg", Vector3(-23.8 + x, .2, z), Vector3(.12, .4, .5), m.timber, false)
 	for i in 4:
 		var jar := L.cylinder(root, "voice_jar", Vector3(-25.3 + i * .55, 1.25, -8.1), .16, .42, m.ice, false, 10)
 		jar.rotation.y = float(i)

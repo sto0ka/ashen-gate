@@ -862,7 +862,7 @@ static func _build_shell(root: Node3D, rt: Dictionary) -> void:
 			var ph := 6.6 - absf(float(k) - 2.0) * 0.72
 			var pmat: Material = m.brass if k % 2 == 0 else m.copper
 			L.cylinder(root, "core_apse_pipe", Vector3(px, 1.85 + ph * 0.5, Z_MIN + 1.12), 0.22, ph, pmat, false, 10)
-			L.cylinder(root, "core_apse_pipe_cap", Vector3(px, 1.85 + ph + 0.14, Z_MIN + 1.12), 0.25, 0.16, m.iron, false, 10)
+			L.cylinder(root, "core_apse_pipe_cap", Vector3(px, 1.85 + ph + 0.08, Z_MIN + 1.12), 0.25, 0.16, m.iron, false, 10)
 	# Vertical central organ pipes rising behind the halo.
 	for k in 5:
 		var px := (float(k) - 2.0) * 0.92

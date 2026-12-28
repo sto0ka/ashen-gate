@@ -189,7 +189,7 @@ static func _build_perimeter(game, root: Node3D, m: Dictionary) -> void:
 		L.box(root, "duel_wall_s", Vector3(cx, wall_h * 0.5, SOUTH_WALL_Z), Vector3(south_span * 2.0, wall_h, th), m.basalt, true)
 	# Broken crenellation along the top for the overgrown look.
 	for side in [-1, 1]:
-		for i in 8:
+		for i in 7:
 			var z := ARENA_MIN_Z + 2.0 + float(i) * 8.0
 			L.box(root, "duel_cren", Vector3(side * (ARENA_MAX_X + 0.35), wall_h + 0.55, z), Vector3(th + 0.2, 1.1, 1.3), m.stone, true)
 	for i in 9:

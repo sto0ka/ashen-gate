@@ -174,7 +174,7 @@ static func _freight(root: Node3D, m: Dictionary) -> void:
 	f.build(root, m, "wagon", false, 50.0)
 	# Bulkhead lamps under the walkways, where it was darkest.
 	for side: float in [-1.0, 1.0]:
-		L.cylinder(root, "bulkhead_lamp", Vector3(side * 5.36, 1.95, -19.4), .09, .26, _glow())
+		L.cylinder(root, "bulkhead_lamp", Vector3(side * 5.51, 1.95, -19.4), .09, .26, _glow())
 		var light := OmniLight3D.new()
 		light.position = Vector3(side * 5.0, 1.9, -19.4)
 		light.light_color = Color("ffb26a")

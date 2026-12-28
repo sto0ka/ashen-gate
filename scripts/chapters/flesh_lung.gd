@@ -605,7 +605,7 @@ static func _build_balcony(holder: Node3D, rt: Dictionary) -> void:
 	L.cylinder(bl, "wheel", Vector3.ZERO, 0.75, 0.1, m.brass, false, 20)
 	for i in 4:
 		var a := float(i) * PI * 0.5
-		L.box(bl, "spoke", Vector3(cos(a) * 0.35, sin(a) * 0.35, 0.02), Vector3(0.55, 0.09, 0.07), m.brass, false)
+		L.box(bl, "spoke", Vector3(cos(a) * 0.35, 0.06, sin(a) * 0.35), Vector3(0.55, 0.07, 0.09), m.brass, false).rotation.y = -a
 	_label(holder, BREATHLOCK + Vector3(0, 2.7, 0.5), 0.0, "BREATHLOCK", BIOLUME, 36)
 
 	# The optional secret: a glowing cache in a niche at the south-west corner.
@@ -663,7 +663,7 @@ static func _build_windway(holder: Node3D, rt: Dictionary) -> void:
 	valve.rotation = Vector3(PI * 0.5, 0, 0)
 	holder.add_child(valve)
 	rt.valve_wheel = valve
-	L.cylinder(holder, "valve_stem", VALVE_POS + Vector3(0, 0, 0.05), 0.07, 0.5, m.iron, false, 8).rotation.x = PI * 0.5
+	L.cylinder(holder, "valve_stem", VALVE_POS + Vector3(0, 0, -0.3), 0.07, 1.24, m.iron, false, 8).rotation.x = PI * 0.5
 	Rings._ring(valve, Vector3.ZERO, 0.5, m.brass, 0.05)
 	L.cylinder(valve, "valve_hub", Vector3.ZERO, 0.13, 0.14, m.iron, false, 10)
 	for i in 3:
@@ -683,7 +683,7 @@ static func _build_bellows(holder: Node3D, rt: Dictionary) -> void:
 	rt.bellows_bag = L.box(b, "bellows_bag", Vector3(0.0, 0.3, 0), Vector3(1.6, 1.7, 6.4), m.wine, false)
 	rt.bellows_top = L.box(b, "bellows_top", Vector3(-0.55, 1.05, 0), Vector3(0.5, 0.5, 7.0), m.ivory, false)
 	for i in 3:
-		L.box(b, "bellows_rib", Vector3(0.0, 0.3, -4.0 + i * 4.0), Vector3(1.7, 0.12, 0.16), m.brass, false)
+		L.box(b, "bellows_rib", Vector3(0.0, 0.3, -3.0 + i * 3.0), Vector3(1.7, 0.12, 0.16), m.brass, false)
 	var nozzle := L.cylinder(b, "bellows_nozzle", Vector3(1.1, 0.3, 0), 0.24, 1.5, m.brass, false, 10)
 	nozzle.rotation = Vector3(0, 0, PI * 0.5)
 	_omni(holder, Vector3(-49.5, 4.5, 0.0), BIOLUME, 2.4, 9.0)

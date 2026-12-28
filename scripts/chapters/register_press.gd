@@ -1370,6 +1370,7 @@ static func _ui_paused(game) -> bool:
 static func _sign(parent: Node3D, pos: Vector3, yaw: float, value: String, tint: Color, m: Dictionary) -> Label3D:
 	var board := L.box(parent, "enamel_plate", pos, Vector3(maxf(3.1, value.length() * 0.105), 0.52, 0.09), m.iron, false)
 	board.rotation.y = yaw
+	board.add_to_group(&"hung_plates")
 	var text := Label3D.new()
 	text.text = value
 	text.font_size = 36

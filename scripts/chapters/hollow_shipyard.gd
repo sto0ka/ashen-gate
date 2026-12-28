@@ -584,14 +584,16 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, yard: Dictionar
 		L.box(root, "shackle_arm_%d" % i, Vector3(sp.x, 3.5, side * 5.25), Vector3(1.0, 0.6, 1.2), m.iron, false)
 		L.box(root, "shackle_housing_%d" % i, sp + Vector3(0.0, -0.55, side * 0.65), Vector3(1.15, 1.25, 0.42), m.iron, false)
 		L.box(root, "shackle_cap_%d" % i, sp + Vector3(0.0, 0.635, side * 0.35), Vector3(1.25, 0.16, 0.55), m.brass, false)
-		_sign(
-			root,
-			sp + Vector3(0.0, 1.25, side * 0.55),
-			0.0 if side < 0.0 else PI,
-			"TENSION SHACKLE  ·  SMASH TO CUT",
-			CRIMSON,
-			m
-		)
+		# Read from the hall below and from the gantry, where the breaking is done.
+		for face: float in [0.0, 1.0]:
+			_sign(
+				root,
+				sp + Vector3(0.0, 0.98, side * (0.55 + face * 0.09)),
+				PI * face if side < 0.0 else PI * (1.0 - face),
+				"TENSION SHACKLE  ·  SMASH TO CUT",
+				CRIMSON,
+				m
+			)
 		# Diagonal iron tension chain connecting shackle to parked ship flank.
 		var chain_holder := Node3D.new()
 		chain_holder.name = "tension_chain_%d" % i
@@ -645,7 +647,7 @@ static func _build_vault_and_payoff(
 	var bell_light: OmniLight3D = game._light(SLIP_BELL_POS + Vector3(-0.4, 2.4, 0.0), TEAL if done else AMBER, 3.8 if done else 2.8, 12.0)
 	var bell_sign := _sign(
 		root,
-		SLIP_BELL_POS + Vector3(-0.4, 4.15, 0.0),
+		SLIP_BELL_POS + Vector3(-0.26, 3.44, 0.0),
 		-PI * 0.5,
 		"BELL-SLIP RELEASED" if done else "HARBOURMASTER'S SLIP-BELL",
 		TEAL if done else AMBER,
@@ -1171,6 +1173,7 @@ static func _ui_paused(game) -> bool:
 static func _sign(parent: Node3D, pos: Vector3, yaw: float, value: String, tint: Color, m: Dictionary) -> Label3D:
 	var board := L.box(parent, "enamel_plate", pos, Vector3(3.1, 0.52, 0.09), m.iron, false)
 	board.rotation.y = yaw
+	board.add_to_group(&"hung_plates")
 	var text := Label3D.new()
 	text.text = value
 	text.font_size = 36

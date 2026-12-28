@@ -285,8 +285,8 @@ static func _build_shell_and_cloister(game, root: Node3D, m: Dictionary, mill: D
 		L.box(root, "entry_jamb", Vector3(18.42, 2.7, side * 3.62), Vector3(0.56, 5.4, 0.38), m.dark, false)
 		L.box(root, "entry_trim", Vector3(18.55, 2.7, side * 3.42), Vector3(0.16, 5.4, 0.12), m.brass, false)
 	L.box(root, "entry_keystone", Vector3(18.45, 5.52, 0.0), Vector3(0.68, 0.56, 7.4), m.brass, false)
-	_sign(root, Vector3(17.42, 4.85, 0.0), -PI * 0.5, "THE VOICE-MILL  ·  EAST ORCHARD", AMBER, m)
-	_sign(root, Vector3(18.62, 4.85, 0.0), PI * 0.5, "ORCHARD HUB  ·  WEST BRIDGE", TEAL, m)
+	_sign(root, Vector3(17.44, 5.68, 0.0), -PI * 0.5, "THE VOICE-MILL  ·  EAST ORCHARD", AMBER, m)
+	_sign(root, Vector3(18.84, 5.52, 0.0), PI * 0.5, "ORCHARD HUB  ·  WEST BRIDGE", TEAL, m)
 
 	# Gothic stone buttresses rhythmically framing north wall & east silo.
 	for bx: float in [24.0, 32.0, 40.0, 48.0, 56.0]:
@@ -780,7 +780,7 @@ static func _build_silo_and_payoff(
 	var loom_light: OmniLight3D = game._light(PAYOFF_POS + Vector3(-0.35, 2.35, 0.0), BLOSSOM_FREED if done else AMBER, 3.8 if done else 2.8, 12.5)
 	var loom_sign := _sign(
 		root,
-		PAYOFF_POS + Vector3(-0.35, 5.06, 0.0),
+		PAYOFF_POS + Vector3(-0.26, 3.44, 0.0),
 		-PI * 0.5,
 		"HEART-TREE VOICES FREED" if done else "HEART-TREE  ·  TUNING LOOM",
 		TEAL if done else AMBER,
@@ -1389,6 +1389,7 @@ static func _ui_paused(game) -> bool:
 static func _sign(parent: Node3D, pos: Vector3, yaw: float, value: String, tint: Color, m: Dictionary) -> Label3D:
 	var board := L.box(parent, "enamel_plate", pos, Vector3(3.1, 0.52, 0.09), m.iron, false)
 	board.rotation.y = yaw
+	board.add_to_group(&"hung_plates")
 	var text := Label3D.new()
 	text.text = value
 	text.font_size = 36

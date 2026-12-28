@@ -639,7 +639,7 @@ static func _build_depot(holder: Node3D, rt: Dictionary) -> void:
 	# The optional secret: a night porter's locker in the north-east corner.
 	var secret := Node3D.new()
 	secret.name = "NightPorterLocker"
-	secret.position = SECRET_POS
+	secret.position = Vector3(SECRET_POS.x, 0, SECRET_POS.z)
 	holder.add_child(secret)
 	rt.secret_node = secret
 	L.box(secret, "locker_body", Vector3(0, 0.5, -0.4), Vector3(1.0, 1.0, 0.6), m.dark)
@@ -680,7 +680,7 @@ static func _build_boiler(holder: Node3D, rt: Dictionary) -> void:
 	L.cylinder(valve, "wheel", Vector3.ZERO, 0.5, 0.1, m.brass, false, 18)
 	for i in 4:
 		var a := float(i) * PI * 0.5
-		L.box(valve, "spoke", Vector3(cos(a) * 0.28, sin(a) * 0.28, 0.02), Vector3(0.45, 0.08, 0.06), m.brass, false)
+		L.box(valve, "spoke", Vector3(cos(a) * 0.28, 0.06, sin(a) * 0.28), Vector3(0.45, 0.06, 0.08), m.brass, false).rotation.y = -a
 	rt.boiler_label = _label(holder, BOILER_USE + Vector3(0, 1.1, 0.55), 0.0, "ARMOUR BOILER", GAS, 26)
 	_omni(holder, BOILER + Vector3(0, 1.6, 1.2), GAS, 1.4, 6.0)
 
