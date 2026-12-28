@@ -92,24 +92,26 @@ static func _roll_plate(game, root: Node3D) -> Label3D:
 	var plate := Label3D.new()
 	game.camera.add_child(plate)
 	root.tree_exiting.connect(plate.queue_free)
-	plate.hide()
-	plate.text = "Ida Hart"
+
+	plate.text = "   Ida Hart"
 	plate.modulate = PALE
 	plate.font_size = 64
 	plate.pixel_size = .004
 	Signs.board(plate, 0, game.mats, {"hand": "hand", "mat": game.mats.iron, "glow": true})
 	var smear := plate.duplicate() as Label3D
 	smear.get_node("sign_board").free()
-	smear.text = "Ida Hare"
-	smear.modulate.a = .8
+	smear.text = "   Ida Hare"
+	smear.modulate.a = .65
+	plate.modulate.a = .65
 	smear.position = Vector3(.006, -.005, .002)
 	plate.add_child(smear)
-	plate.position = Vector3(-.134, -.064, -.32)
+	plate.hide()
+	plate.position = Vector3(-.15, -.042, -.32)
 	plate.rotation = Vector3(-.23, .31, .07)
-	plate.scale = Vector3.ONE * .19
+	plate.scale = Vector3.ONE * .174
 	var glove := game.weapon_rig.get_node("glove").duplicate() as Node3D
 	plate.add_child(glove)
-	glove.transform = Transform3D(Basis.from_scale(Vector3(-2, 2, 2)), Vector3(-.47, -.06, 0))
+	glove.transform = Transform3D(Basis.from_scale(Vector3(-2, 2, 2)), Vector3(-.556, -.06, 0))
 	var sleeve := game.weapon_rig.get_node("sleeve").duplicate() as Node3D
 	glove.add_child(sleeve)
 	sleeve.transform = Transform3D(Basis(Vector3.RIGHT, 2.65), Vector3(.063, -.035, .053))
