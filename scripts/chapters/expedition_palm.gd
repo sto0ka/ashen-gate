@@ -294,7 +294,8 @@ static func _build_instrument(game, root: Node3D, m: Dictionary, rt: Dictionary)
 	map_lee.visible = false
 	rt.map_lee = map_lee
 
-	var title := S.sign_at(table, Vector3(0.0, 2.15, -0.25), "SURVEY SIGHT", 0.0, 0.004)
+	var title := S.sign_at(table, Vector3(0.0, 0.71, 0.43), "SURVEY SIGHT", 0.0, 0.0029)
+	preload("res://scripts/signs.gd").board(title, 0.0, m, {"mat": m.iron, "room": "SHELTER FIXED", "glow": true})
 	rt.inst_sign = title
 
 
@@ -902,7 +903,6 @@ static func _sync(game, st: Dictionary, rt: Dictionary) -> void:
 		map_lee.visible = route == "long"
 	var inst_sign: Label3D = rt.get("inst_sign")
 	if is_instance_valid(inst_sign):
-		inst_sign.visible = not holding and _flat_dist(game.player.position, INSTRUMENT) > 2.6
 		if route == "palm":
 			inst_sign.text = "SHELTER FIXED"
 		elif route == "long":

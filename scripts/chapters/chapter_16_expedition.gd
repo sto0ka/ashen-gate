@@ -32,7 +32,7 @@ static func default_state() -> Dictionary:
 static func _post(root: Node3D,p: Vector3,m: Dictionary,title: String):
 	L.cylinder(root,"pedestal",p+Vector3.UP*.58,.49,1.16,m.stone,true,8)
 	S._ring(root,p+Vector3.UP*1.12,.51,m.brass,.067)
-	S.sign_at(root,p+Vector3(0,2.5,0),title,0,.006)
+	Signs.board(S.sign_at(root,p+Vector3(0,2.67,-.53),title,0,.005),0,m,{"mat":m.iron,"post":2.67,"glow":true})
 	C._lamp(root,p+Vector3.UP*1.88,Color("eda158"),5)
 
 
@@ -61,6 +61,8 @@ static func build(game,st: Dictionary):
 		game._story_event("expedition_arrival","BLACK GROUND","Past the last gate the snow stops. The ground is black and warm, and the trees grow like glass. The second column's camp still stands, with the field book on its post. Nobody came out to ask who I was.")
 	Basin.build(game,root,rt)
 	Mile.build(game,false)
+	for side in [-1,1]:
+		C._lamp(root,Mile.MILE+Vector3(side*2,3.8,.48),Color("ffae52"),4.5)
 	Road.build(game,true)
 	var m: Dictionary = rt.m
 	_post(root,LOG,m,"COLUMN II")
