@@ -155,7 +155,7 @@ func _test_axe_and_fire_patch(game) -> bool:
 		assert(game.swing_contact_done)
 		assert(game.mana == [16, 22, 34][step])
 		assert(game.green_mana == [2, 4, 8][step])
-		assert(int(primary.get_meta("hp")) == [354, 308, 242][step])
+		assert(int(primary.get_meta("hp")) == [377, 354, 288][step], "light blows glance off the shield")
 		assert(int(secondary.get_meta("hp")) == (34 if step == 2 else 100))
 	assert(not primary.get_meta("has_shield") and primary.get_meta("shield_hp") == 0.0)
 
