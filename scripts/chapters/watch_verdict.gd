@@ -75,7 +75,7 @@ const DOCK_USE := Vector3(-8.5, 0.0, -32.0)
 const PRESS_BOX := AABB(Vector3(10.6, 0.0, -35.0), Vector3(4.0, 2.4, 5.0))
 const PRESS_USE := Vector3(9.4, 0.0, -32.5)
 const DAIS_BOX := AABB(Vector3(-9.0, 0.0, -53.6), Vector3(18.0, 1.4, 8.6))
-const RUSK := Vector3(0.0, 1.4, -48.4)
+const RUSK := Vector3(0.0, 1.95, -48.4)
 const RUSK_USE := Vector3(0.0, 0.0, -42.3)
 const STAND_BOX := AABB(Vector3(-7.4, 0.0, -44.2), Vector3(1.8, 1.1, 1.8))
 const WITNESS_USE := Vector3(-4.9, 0.0, -41.2)
@@ -1003,6 +1003,8 @@ static func _build_bench(root: Node3D, rt: Dictionary) -> void:
 	L.box(root, "verdict_bench_top", Vector3(0, DAIS_BOX.end.y + 1.44, bench_z), Vector3(7.3, 0.08, 1.2), m.wood, false)
 	for k in 5:
 		L.box(root, "verdict_bench_panel", Vector3(-2.8 + float(k) * 1.4, DAIS_BOX.end.y + 0.7, bench_z + 0.52), Vector3(1.1, 1.0, 0.04), m.wood, false)
+	# Lift the chair above the sightline from the foot of the dais.
+	L.box(root, "verdict_rostrum", Vector3(0, DAIS_BOX.end.y + 0.275, -48.85), Vector3(1.8, 0.55, 1.9), m.dark_wood, false)
 	L.box(root, "verdict_chair_back", Vector3(0, DAIS_BOX.end.y + 1.8, -49.6), Vector3(1.4, 3.6, 0.2), m.felt, false)
 	L.box(root, "verdict_chair_crest", Vector3(0, DAIS_BOX.end.y + 3.7, -49.6), Vector3(1.6, 0.25, 0.26), m.brass, false)
 	# Ledgers and a lamp on the bench; the seal Caelen gives back sits here after WITNESS.

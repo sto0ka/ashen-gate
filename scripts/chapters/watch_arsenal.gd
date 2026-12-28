@@ -37,6 +37,7 @@ extends RefCounted
 ## prefixed arsenal_, read with defaults; runtime node refs live in level_root
 ## metadata under META_KEY.
 
+const Signs = preload("res://scripts/signs.gd")
 const L = preload("res://scripts/level_builder.gd")
 
 const CHAPTER := "ch15_watch"
@@ -579,7 +580,8 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 	# Gothic ribs across the vault and gaslight sconces.
 	# None in the middle, where it would stand in the doorway.
 	for z: float in [-12.0, -6.0, 6.0, 12.0]:
-		L.vaulted_rib(holder, Vector3(cx, 0.0, z), xl, WALL_H, m.stone, m.brass)
+		# The ribs must clear a standing player on the depot roof.
+		L.vaulted_rib(holder, Vector3(cx, DEPOT_ROOF_Y, z), xl, WALL_H - DEPOT_ROOF_Y, m.stone, m.brass)
 		for side: float in [-1.0, 1.0]:
 			L.cylinder(holder, "rib_post", Vector3(cx + side * (xl * 0.5 - 0.6), WALL_H * 0.5, z), 0.26, WALL_H, m.stone)
 	for lz: float in [-11.0, 0.0, 11.0]:
@@ -623,7 +625,8 @@ static func _build_depot(holder: Node3D, rt: Dictionary) -> void:
 		{"pos": Vector3(48.0, DEPOT_ROOF_Y + 0.05, 0.0), "size": Vector3(0.2, 0.1, 4.0)},
 	]:
 		L.box(holder, "hatch_rim", edge.pos, edge.size, m.brass, false)
-	_label(holder, Vector3(46.0, DEPOT_ROOF_Y + 0.9, 0.0), 0.0, "SKYLIGHT  •  OPEN", WATCH, 26)
+	var hatch := _label(holder, Vector3(46.0, DEPOT_ROOF_Y + 0.9, -2.1), 0.0, "SKYLIGHT  •  OPEN", WATCH, 26)
+	Signs.board(hatch, 0.0, m, {"post": 0.9, "glow": true})
 	# The command desk and the seal itself, at the far east end of the seal room.
 	L.box(holder, "seal_desk", SEAL + Vector3(0.0, 0.45, 0.0), Vector3(1.7, 0.9, 0.9), m.timber)
 	L.box(holder, "seal_ledger", SEAL + Vector3(0.28, 0.92, -0.1), Vector3(0.42, 0.05, 0.3), m.seal, false)
@@ -635,7 +638,8 @@ static func _build_depot(holder: Node3D, rt: Dictionary) -> void:
 	L.cylinder(seal, "seal_handle", Vector3(0, 0.18, 0), 0.06, 0.34, m.brass, false, 10)
 	L.cylinder(seal, "seal_face", Vector3(0, -0.06, 0), 0.18, 0.12, m.seal, false, 20)
 	rt.seal_light = _omni(holder, SEAL + Vector3(0, 1.6, 0), WATCH, 2.2, 5.0)
-	_label(holder, SEAL + Vector3(0, 1.7, 0), 0.0, "COMMAND SEAL", WATCH, 30)
+	var title := _label(holder, SEAL + Vector3(0.55, 1.75, 0), -PI * 0.5, "COMMAND SEAL", WATCH, 30)
+	Signs.board(title, -PI * 0.5, m, {"post": 1.75, "glow": true})
 	# The optional secret: a night porter's locker in the north-east corner.
 	var secret := Node3D.new()
 	secret.name = "NightPorterLocker"
@@ -646,15 +650,17 @@ static func _build_depot(holder: Node3D, rt: Dictionary) -> void:
 	L.box(secret, "locker_door", Vector3(0, 0.5, -0.1), Vector3(0.9, 0.9, 0.05), m.copper, false)
 	L.box(secret, "locker_handle", Vector3(0.25, 0.5, -0.06), Vector3(0.06, 0.16, 0.03), m.brass, false)
 	rt.secret_light = _omni(holder, SECRET_POS + Vector3(0, 1.4, -0.2), GAS, 2.4, 4.5)
-	_label(holder, SECRET_POS + Vector3(0, 1.7, -0.2), 0.0, "NIGHT PORTER", GAS, 24)
+	var plate := _label(secret, Vector3(0, 0.72, -0.015), 0.0, "NIGHT PORTER", GAS, 22)
+	plate.pixel_size = 0.0045
+	Signs.board(plate, 0.0, m, {"mat": m.iron, "glow": true})
 
 
 static func _build_gantry(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	# The south gantry: a guarded stair from the yard up to the depot roof.
 	L.staircase(holder, "arsenal_gantry", GANTRY_START, GANTRY_END, 2.2, m.dark, m.iron)
-	L.box(holder, "gantry_sign", Vector3(24.0, 1.2, 14.8), Vector3(0.1, 0.8, 1.6), m.iron, false)
-	_label(holder, Vector3(23.0, 1.4, 14.6), PI, "TO THE ROOF", WATCH, 26)
+	var sign := _label(holder, Vector3(21.95, 1.55, 12.45), -PI * 0.5, "TO THE ROOF", WATCH, 26)
+	Signs.board(sign, -PI * 0.5, m, {"mat": m.iron, "post": 1.55, "glow": true})
 	# Roof walkway rails so the high route reads as a deliberate path.
 	for z: float in [-14.0, 14.0]:
 		L.box(holder, "roof_rail", Vector3(41.0, DEPOT_ROOF_Y + 0.85, z), Vector3(14.0, 0.1, 0.14), m.brass, false)
@@ -677,11 +683,13 @@ static func _build_boiler(holder: Node3D, rt: Dictionary) -> void:
 	valve.rotation = Vector3(PI * 0.5, 0, 0)
 	holder.add_child(valve)
 	rt.boiler_wheel = valve
+	L.cylinder(holder, "valve_stem", BOILER_USE + Vector3(0, 0, -0.48), 0.085, 1.7, m.iron).rotation.x = PI * 0.5
 	L.cylinder(valve, "wheel", Vector3.ZERO, 0.5, 0.1, m.brass, false, 18)
 	for i in 4:
 		var a := float(i) * PI * 0.5
 		L.box(valve, "spoke", Vector3(cos(a) * 0.28, 0.06, sin(a) * 0.28), Vector3(0.45, 0.06, 0.08), m.brass, false).rotation.y = -a
-	rt.boiler_label = _label(holder, BOILER_USE + Vector3(0, 1.1, 0.55), 0.0, "ARMOUR BOILER", GAS, 26)
+	rt.boiler_label = _label(holder, BOILER_USE + Vector3(0, 1.1, -1.24), 0.0, "ARMOUR BOILER", GAS, 26)
+	Signs.board(rt.boiler_label, 0.0, m, {"mat": m.iron, "room": "ARMOUR BOILER  •  VENTED", "glow": true})
 	_omni(holder, BOILER + Vector3(0, 1.6, 1.2), GAS, 1.4, 6.0)
 
 

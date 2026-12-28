@@ -35,6 +35,7 @@ extends RefCounted
 ## a fallback). State is JSON-safe, prefixed ward_, read with defaults; runtime
 ## node references live in root metadata (META_KEY).
 
+const Signs = preload("res://scripts/signs.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Rings = preload("res://scripts/chapters/cathedral_crossing.gd")
 const Combat = preload("res://scripts/combat_systems.gd")
@@ -775,7 +776,7 @@ static func _build_terraces(holder: Node3D, rt: Dictionary) -> void:
 	# A couple of non-colliding flying buttresses on the lane-side facades for
 	# the Gothic silhouette.
 	for side: float in [-1.0, 1.0]:
-		for x: float in [-40.0, -22.0]:
+		for x: float in [-41.5, -21.5]:
 			var butt := L.gothic_buttress(holder, Vector3(x, 0.0, side * 4.6), 5.6, 1.4, m.brick, m.soot)
 			butt.rotation.y = side * PI * 0.5
 
@@ -873,11 +874,12 @@ static func _build_roof(holder: Node3D, rt: Dictionary) -> void:
 static func _build_cellar(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	# A recessed cellar door on the west wall, under the lamplighters' sign.
-	L.box(holder, "cellar_recess", Vector3(X_MIN + 0.7, 1.3, 0.0), Vector3(1.2, 2.6, 2.2), m.soot, false)
+	L.box(holder, "cellar_recess", Vector3(X_MIN + 0.7, 1.3, 0.0), Vector3(0.52, 2.6, 2.2), m.soot, false)
 	L.box(holder, "cellar_door", Vector3(X_MIN + 0.9, 1.15, 0.0), Vector3(0.3, 2.2, 1.6), m.timber, false)
-	L.cylinder(holder, "cellar_lamp", Vector3(X_MIN + 1.45, 2.3, 0.0), 0.16, 0.3, m.gas, false, 10)
-	_omni(holder, Vector3(X_MIN + 1.6, 2.4, 0.0), AMBER, 1.3, 5.0)
-	_label(holder, Vector3(X_MIN + 1.0, 3.1, 0.0), PI * 0.5, "LAMPLIGHTERS' CELLAR", AMBER, 28)
+	L.cylinder(holder, "cellar_lamp", Vector3(X_MIN + 1.10, 2.43, 0.0), 0.16, 0.3, m.gas, false, 10)
+	_omni(holder, Vector3(X_MIN + 1.95, 2.4, 0.0), AMBER, 1.65, 5.0)
+	var sign := _label(holder, Vector3(X_MIN + 0.56, 3.1, 0.0), PI * 0.5, "LAMPLIGHTERS' CELLAR", AMBER, 28)
+	Signs.board(sign, PI * 0.5, m, {"glow": true})
 
 
 static func _build_props(game, holder: Node3D, rt: Dictionary, st: Dictionary) -> void:
