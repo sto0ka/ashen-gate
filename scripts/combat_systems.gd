@@ -89,6 +89,10 @@ static func fire_voltaic_arc(game, origin: Vector3, dir: Vector3, range_m: float
 			game._hit_tower_pendulum()
 			result.hit_type = "pendulum"
 			return result
+		if target is RigidBody3D and target in game.breakables:
+			game._smash_pot(target)
+			result.hit_type = "target"
+			return result
 
 	var primary := target as CharacterBody3D
 	var enemies: Array = game.enemies

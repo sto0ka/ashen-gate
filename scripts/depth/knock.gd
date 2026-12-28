@@ -90,6 +90,7 @@ static func press(game) -> bool:
 	game.weapon_sway.y = clampf(game.weapon_sway.y - 0.03, -0.06, 0.06)
 	Sandbox.emit_noise(game.noise_events, hit.position, HEARD, 1.0)
 	game.noise_events.back()["on"] = kind
+	game.noise_events.back()["knock"] = true
 	return true
 
 

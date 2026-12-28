@@ -3542,7 +3542,7 @@ func _apply_frost_to_enemy(enemy: CharacterBody3D) -> void:
 			duration = _control_duration(enemy, "frost", duration)
 			elem.frozen_time = minf(elem.frozen_time, duration)
 	var res := elem.apply_frost(duration, low_hp)
-	_damage_enemy(enemy, int(16.0 * damage_mult))
+	_apply_warden_hit(enemy, int(16.0 * damage_mult), 8.0, "")
 	if res.thermal_shock and is_instance_valid(enemy) and enemies.has(enemy):
 		_trigger_thermal_shock(enemy)
 	elif is_instance_valid(enemy) and enemies.has(enemy) and elem.is_solid_frozen():
@@ -3636,6 +3636,8 @@ func _handle_frost_world_hit(col: Object, hit_pos: Vector3) -> void:
 	if chapter_id == "ch7_relay" and _state().shift_done and Relay.PARTS.exchange.freeze_at(self, hit_pos):
 		return
 	if chapter_id == "ch4_hollow" and Hollow.freeze(self, col):
+		return
+	if chapter_id == "ch13_iron" and Iron.Freight.freeze_vents(self, hit_pos):
 		return
 	if chapter_id == "ch2_tower" and col == level_root.get_meta("stillhouse").pipe:
 		ChapterTower.Stillhouse.release(self, true)
@@ -3959,8 +3961,11 @@ func _repulse() -> void:
 	if is_instance_valid(tower_pendulum) and not hit_bodies.has(tower_pendulum) and tower_pendulum.global_position.distance_to(player.global_position) < 7.5:
 		hit_bodies.append(tower_pendulum)
 	for pot in breakables:
-		if is_instance_valid(pot) and not hit_bodies.has(pot) and pot.global_position.distance_to(player.global_position) < 6.5:
-			hit_bodies.append(pot)
+		if is_instance_valid(pot) and not hit_bodies.has(pot):
+			var away: Vector3 = pot.global_position - player.global_position
+			# The push goes forward. Only what stands right beside you goes with it.
+			if away.length() < 2.6 or away.length() < 6.5 and Vector3(away.x, 0, away.z).normalized().dot(flat_fwd) > 0.0:
+				hit_bodies.append(pot)
 
 	for body in hit_bodies:
 		if not is_instance_valid(body):
@@ -3973,7 +3978,7 @@ func _repulse() -> void:
 			if level_root.has_meta("hollow_patrols"):
 				body.set_meta("tide_repulse_window", 1.25)
 			CombatSystems.damage_executioner_shield(self, body, 40.0)
-			_damage_enemy(body, int(16.0 * damage_mult))
+			_apply_warden_hit(body, int(16.0 * damage_mult), 20.0, "")
 			parry_window = 1.6
 		elif body == tower_pendulum:
 			_hit_tower_pendulum()
@@ -4349,7 +4354,8 @@ func _kill_player_by_fall(death_text: String, tint: Color) -> void:
 	KingVoice.on_death(self, true)
 
 func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75, 0.1, 0.05), attacker: CharacterBody3D = null, spare: int = 0) -> void:
-	if CombatSystems.evaluate_parry(self, attacker, amount):
+	# Steam and gas have no blade to turn: scenery (spare) is stepped out of, not parried.
+	if (spare == 0 or is_instance_valid(attacker)) and CombatSystems.evaluate_parry(self, attacker, amount):
 		_refresh_hud_numbers()
 		narrative.show_style_banner("PERFECT PARRY! (+25 MANA)", Color("ffd875"))
 		return
@@ -4394,6 +4400,9 @@ func _heal() -> void:
 	_message("ALCHEMICAL FLASK RESTORES 45 HP", 1.7)
 
 func _find_unpick_lock() -> Node3D:
+	if chapter_id == "ch4_hollow":
+		var box := level_root.get_node_or_null("strongbox") as Node3D
+		return box if _is_locked(box, _state()) and player.global_position.distance_to(box.global_position) < 2.2 else null
 	if chapter_id != "ch1_court":
 		return null
 	var st := _state()
@@ -4446,6 +4455,10 @@ func _step_unpick(delta: float) -> void:
 		if id == "sluice_lock":
 			st.sluice_unpicked = true
 		_sound_at("lever", target.global_position)
+		if id == "customs_box":
+			st.customs_box_open = true
+			_message("A Guild strongbox. My own mark on the hasp. Three turns, and it opens for me.", 4.5)
+			return
 		ChapterCourt.sync_visual_state(self, st)
 		_message("LOCK UNPICKED  [ • • • ]", 0.9)
 

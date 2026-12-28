@@ -594,7 +594,7 @@ static func _capture_noises(game, rt: Dictionary, st: Dictionary) -> void:
 		var strength := float(ev.get("strength", 0.0))
 		var ttl := float(ev.get("ttl", 0.0))
 		var ev_radius := float(ev.get("radius", 0.0))
-		if strength < LOUD_THRESHOLD or ttl <= 0.0 or ev_radius <= 0.0:
+		if (strength < LOUD_THRESHOLD and not ev.get("knock", false)) or ttl <= 0.0 or ev_radius <= 0.0:
 			continue
 		var ev_pos: Vector3 = ev.get("pos", Vector3.ZERO)
 		if absf(ev_pos.y) > 4.0:

@@ -190,7 +190,9 @@ static func _offices(game, root: Node3D, m: Dictionary, room: Dictionary) -> voi
 	# South: the evidence room, where bonded bundles and the quay records went.
 	L.box(root, "evidence_table", Vector3(-44, .45, 9.6), Vector3(2.6, .9, 1.2), m.timber)
 	L.box(root, "raft_plank", Vector3(-44, .95, 9.6), Vector3(2.2, .08, .4), m.timber, false)
-	L.box(root, "strongbox", Vector3(-57.4, .45, 12.2), Vector3(1.1, .9, .8), m.iron)
+	var strongbox := L.box(root, "strongbox", Vector3(-57.4, .45, 12.2), Vector3(1.1, .9, .8), m.iron)
+	strongbox.set_meta("unpick", not bool(game._state().get("customs_box_open", false)))
+	strongbox.set_meta("lock_id", "customs_box")
 	var mark := Label3D.new()
 	mark.text = "⚷ C"
 	mark.position = Vector3(-56.82, .6, 12.2)

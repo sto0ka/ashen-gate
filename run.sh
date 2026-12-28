@@ -13,7 +13,17 @@ elif [[ ! -x "$engine" ]]; then
   unzip -o -q "$archive" -d "$game_dir/.tools"
   chmod +x "$engine"
 fi
-if [[ ! -d "$game_dir/.godot/imported" ]]; then
+# Import again when an update brought fonts, pictures or sounds this folder has not seen.
+missing_import() {
+  local file
+  while IFS= read -r file; do
+    [[ -e "$file.import" ]] || return 0
+  done < <(find "$game_dir" \( -name '.*' -o -name docs -o -name dist -o -name out \) ! -path "$game_dir" -prune -o \
+    -type d -exec test -e '{}/.gdignore' ';' -prune -o -type f \
+    \( -name '*.ttf' -o -name '*.otf' -o -name '*.png' -o -name '*.jpg' -o -name '*.svg' -o -name '*.ogg' -o -name '*.wav' -o -name '*.mp3' -o -name '*.glb' \) -print)
+  return 1
+}
+if [[ ! -d "$game_dir/.godot/imported" ]] || missing_import; then
   "$engine" --headless --editor --import --path "$game_dir" --quit >/dev/null
 fi
 exec "$engine" --path "$game_dir" "$@"

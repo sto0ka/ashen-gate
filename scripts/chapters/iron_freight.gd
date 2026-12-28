@@ -51,6 +51,7 @@ const BOILER_FRONT := Vector3(0.0, 0.0, -11.0)
 const VENT := AABB(Vector3(1.0, -0.2, -11.35), Vector3(2.6, 1.6, 3.1))
 const WARNING_TIME := 2.5
 const VENT_PERIOD := 5.0
+const VENTS_SHUT := 12.0
 const GRATE_CENTER := Vector3(0.0, 0.0, -10.3)
 const GRATE_HALF_X := 1.7
 const GRATE_HALF_Z := 1.5
@@ -529,6 +530,21 @@ static func _in_vent(p: Vector3) -> bool:
 	return VENT.has_point(p)
 
 
+## Frost on the boiler front or the vents holds the steam back for a while.
+static func freeze_vents(game, hit: Vector3) -> bool:
+	var rt := runtime(game)
+	if rt.is_empty() or not rt.has("jets") or game.enemies.is_empty() or not (_in_vent(hit) or hit.distance_to(BOILER_FRONT + Vector3.UP) < 2.6):
+		return false
+	rt.vents_shut = VENTS_SHUT
+	rt.vent_time = 0.0
+	rt.warning.visible = false
+	for jet in rt.jets:
+		jet.emitting = false
+	_sound(game, "quench_hiss", BOILER_FRONT)
+	_msg(game, "THE VENTS FREEZE SHUT", 1.8)
+	return true
+
+
 static func _step_vents(game, rt: Dictionary, dt: float) -> void:
 	# Re-entering the wagon or reloading always gives a full warning.
 	if not _in_bounds(game.player.position) or game.enemies.is_empty():
@@ -536,6 +552,9 @@ static func _step_vents(game, rt: Dictionary, dt: float) -> void:
 		rt.warning.visible = false
 		for jet in rt.jets:
 			jet.emitting = false
+		return
+	if float(rt.get("vents_shut", 0.0)) > 0.0:
+		rt.vents_shut = float(rt.vents_shut) - dt
 		return
 	var t: float = rt.vent_time
 	if t == 0.0:

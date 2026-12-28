@@ -717,7 +717,8 @@ static func _build_props(game, holder: Node3D, rt: Dictionary, st: Dictionary) -
 	_omni(holder, LOG_POS + Vector3(0, 1.4, 0), GAS, 1.1, 4.0)
 	# Crated munitions and a lamppost or two in the yard.
 	for i in 3:
-		L.box(holder, "crate", Vector3(24.0 + i * 2.2, 0.45, -8.0), Vector3(1.2, 0.9, 1.2), m.timber, false)
+		var crate := L.add_pushable_block(game, Vector3(24.0 + i * 2.2, 0.45, -8.0), "arsenal_crate_%d" % i, Vector3(1.2, 0.9, 1.2), m.timber)
+		crate.set_meta("interact_hint", "MUNITIONS CRATE — PUSH OR GRASP [G]")
 	L.cylinder(holder, "lamppost", Vector3(20.0, 2.0, 8.0), 0.1, 4.0, m.iron, true, 8)
 	L.cylinder(holder, "lamp_glass", Vector3(20.0, 4.1, 8.0), 0.28, 0.5, m.gas, false, 8)
 	# Pickups for the road.
