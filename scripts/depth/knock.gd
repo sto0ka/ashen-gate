@@ -4,6 +4,7 @@ extends RefCounted
 ## it is made of, anything awake nearby hears it, and in a few places somebody
 ## answers. Nothing in the campaign ever needs it.
 const L = preload("res://scripts/level_builder.gd")
+const Ringing = preload("res://scripts/depth/ringing.gd")
 const Sandbox = preload("res://scripts/physics_sandbox.gd")
 
 const META := &"knock"
@@ -73,9 +74,12 @@ static func press(game) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, from - cam.global_basis.z * REACH, L.LAYER_WORLD)
 	q.exclude = [game.player.get_rid()]
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(q)
+	var spot := {} if hit.is_empty() else _spot(game, hit.position)
+	if spot.is_empty() and Ringing.strike(game):
+		rt.last = float(rt.time)
+		return true
 	if hit.is_empty():
 		return false
-	var spot := _spot(game, hit.position)
 	var kind: String = spot.get("kind", "") if not spot.is_empty() else material_of(hit.collider)
 	# Turning to another surface starts a new pattern.
 	var taps: Array = rt.taps

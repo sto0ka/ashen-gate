@@ -78,7 +78,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 - **You always know where to go next.** The goal at the top follows you through to the end of every chapter, and points onward after it.
 - **Furniture is built, not boxed.** Crates have battens, desks have panels and tops, and what the fires brought down lies where it fell.
 - **The campaign has an ending.** Once the island is settled, take the ferry home. The keeper writes down everybody who gets there, and wants to know who the lamps are for.
-- **Knock on things.** **K** knocks on whatever is in front of you. Most of it is a door, a crate or a wall. In a few places somebody answers, and in one chapter you'll be asked not to.
+- **Knock on things.** **K** knocks on whatever is in front of you. Most of it is a door, a crate or a wall. In a few places somebody answers, and in one chapter you'll be asked not to. Bells, horns, dials and organ pipes sound when you touch, knock on or hit them, and a bell brings whoever stands watch.
 - **People get to finish.** Doors onward and final choices wait until nobody is speaking. The way back never waits.
 - **The King is still listening.** From Chapter VI on, he may have something to say when you fall. What he says depends on what you did to the Great Lock in Chapter IV.
 - **Small things come back.** Play a game, take on a kind little job, or let somebody open a door for you. Some of it won’t matter until several chapters later.

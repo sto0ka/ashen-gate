@@ -5,6 +5,7 @@ const CombatCues = preload("res://scripts/depth/combat_cues.gd")
 const Echoes = preload("res://scripts/echoes/echoes.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
 const KingVoice = preload("res://scripts/depth/king_voice.gd")
+const Ringing = preload("res://scripts/depth/ringing.gd")
 const Knock = preload("res://scripts/depth/knock.gd")
 const Squad = preload("res://scripts/depth/squad.gd")
 const Resolve = preload("res://scripts/depth/resolve.gd")
@@ -3044,6 +3045,8 @@ func _interact_in_view(target: Node3D, anchor: Vector3, own: Array = []) -> bool
 
 func _update_prompt() -> void:
 	_update_prompt_raw()
+	if labels.prompt.text.is_empty():
+		labels.prompt.text = Ringing.prompt(self)
 	labels.prompt.text = Controls.format_text(labels.prompt.text, settings)
 	var scale := _text_scale()
 	if labels.prompt.text != _prompt_fit_text or not is_equal_approx(scale, _prompt_fit_scale):
@@ -4137,6 +4140,8 @@ func _axe_contact() -> void:
 			_hit_shootable_target(target, "axe")
 	if sweep.pendulum:
 		_hit_tower_pendulum()
+	elif sweep.enemies.is_empty() and sweep.breakables.is_empty() and sweep.wards.is_empty() and sweep.targets.is_empty() and Ringing.strike(self):
+		camera_shake = maxf(camera_shake, 0.03)
 	elif sweep.hit_world and sweep.enemies.is_empty() and sweep.breakables.is_empty() and sweep.wards.is_empty() and sweep.targets.is_empty():
 		var made_of := _tread(camera.global_position, camera.global_position + forward * 4.0)
 		_knock(camera.global_position + forward * 1.5, made_of, .9)
@@ -4525,6 +4530,8 @@ func _use() -> void:
 		if not st.get(flag, false):
 			pending.append(flag)
 	var previous: String = st.get("checkpoint_id", "")
+	if Ringing.use(self):
+		return
 	_use_target()
 	if not is_same(st, _state()) or st.get("checkpoint_id", "") != previous:
 		return
