@@ -49,6 +49,14 @@ func _run():
 	var st = game._state()
 	var o = game.level_root.get_meta("orchard")
 	assert(o.gate.visible and o.gate.collision_layer == 1)
+	# Every tree has its own leaves, and only the thin copy of them throws a shadow.
+	var leaves: Array[Node] = game.level_root.find_children("*foliage_clusters*", "MultiMeshInstance3D", true, false)
+	var shades: Array[Node] = game.level_root.find_children("*crown_shade*", "MultiMeshInstance3D", true, false)
+	assert(leaves.size() > 3 and leaves.size() == shades.size())
+	for i in leaves.size():
+		assert(leaves[i].cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(shades[i].cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+		assert(shades[i].multimesh.instance_count * 2 < leaves[i].multimesh.instance_count)
 	_walk(0, 25)
 	for tick in 260:
 		Orchard.step(game, st, 1.0 / 60)

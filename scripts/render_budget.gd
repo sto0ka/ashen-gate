@@ -46,7 +46,9 @@ static func fade_detail(visual: MeshInstance3D, node_name: String) -> void:
 		visual.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
-static func configure_shadows(viewport: Viewport, upscale: bool) -> void:
+## `fine` is for High: the bigger map costs a laptop up to 15 ms, and only a side by
+## side comparison shows it.
+static func configure_shadows(viewport: Viewport, upscale: bool, fine := true) -> void:
 	var moon := viewport.find_child("Moonlight", true, false) as DirectionalLight3D
 	if not moon:
 		return
@@ -54,7 +56,7 @@ static func configure_shadows(viewport: Viewport, upscale: bool) -> void:
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if upscale else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	moon.directional_shadow_max_distance = 26.0 if upscale else 46.0
 	moon.directional_shadow_fade_start = 0.75 if upscale else 0.8
-	RenderingServer.directional_shadow_atlas_set_size(2048 if upscale else 4096, false)
+	RenderingServer.directional_shadow_atlas_set_size(4096 if fine and not upscale else 2048, false)
 
 
 static func finish_chapter(level: Node3D, chapter: String) -> void:

@@ -9,6 +9,7 @@ extends RefCounted
 
 const Visuals = preload("res://scripts/visuals.gd")
 const FOLIAGE_SHADER := preload("res://shaders/orchard_canopy.gdshader")
+const SHADE_SHADER := preload("res://shaders/orchard_shade.gdshader")
 const META := "orchard_canopy"
 
 const HUB_TREES: Array[Vector3] = [
@@ -30,6 +31,9 @@ const TRUNK_COLLAR_R := 0.78
 const CLEARANCE_Y := 3.10
 const FRUIT_MIN_Y := 3.25
 const LEAF_MIN_Y := 3.35
+## One leaf cluster in this many throws a shadow, that much wider.
+const SHADE_EVERY := 3
+const SHADE_WIDER := 1.45
 
 # Open exterior corner groves: strictly |x| > 20 and |z| > 19, inside x[-65,65] z[-65,40].
 const CORNER_TREES: Array[Vector3] = [
@@ -328,6 +332,7 @@ static var _bark_tex: ImageTexture
 static var _bark_nrm: ImageTexture
 static var _leaf_tex: ImageTexture
 static var _foliage_mesh: ArrayMesh
+static var _shade_mesh: ArrayMesh
 static var _fruit_mesh: ArrayMesh
 static var _halo_mesh: QuadMesh
 static var _pollen_mesh: QuadMesh
@@ -407,7 +412,7 @@ static func build(game, root: Node3D, _st: Dictionary) -> void:
 	corner_node.material_override = bark_mat
 	container.add_child(corner_node)
 
-	# 3. Rich swaying copper/crimson autumn foliage clusters (single MultiMesh).
+	# 3. Rich swaying copper/crimson autumn foliage clusters (one MultiMesh per tree).
 	var foliage_mat := ShaderMaterial.new()
 	foliage_mat.shader = FOLIAGE_SHADER
 	foliage_mat.set_shader_parameter("leaf_tex", _leaf_tex)
@@ -415,10 +420,9 @@ static func build(game, root: Node3D, _st: Dictionary) -> void:
 	foliage_mat.set_shader_parameter("wind_strength", 1.0)
 	foliage_mat.set_shader_parameter("warning_energy", 0.0)
 	foliage_mat.set_shader_parameter("chorus_energy", 0.0)
-	_spawn_multimesh(
-		container, "foliage_clusters", _foliage_mesh, foliage_mat,
-		foliage_frames, foliage_colors, foliage_custom, true, 2.8
-	)
+	var shade_mat := ShaderMaterial.new()
+	shade_mat.shader = SHADE_SHADER
+	_spawn_crowns(container, foliage_mat, shade_mat, foliage_frames, foliage_colors, foliage_custom)
 
 	# 4. Shining hanging voice fruits + soft luminous twilight halos.
 	var fruit_mat := ShaderMaterial.new()
@@ -449,6 +453,7 @@ static func build(game, root: Node3D, _st: Dictionary) -> void:
 	var runtime := {
 		"container": container,
 		"foliage_mat": foliage_mat,
+		"shade_mat": shade_mat,
 		"fruit_mat": fruit_mat,
 		"halo_mat": halo_mat,
 		"pollen_mat": pollen_mat,
@@ -497,11 +502,11 @@ static func step(game, _st: Dictionary, delta: float, phase: String) -> void:
 	var p_time: float = runtime.phase_time
 	var w_str: float = runtime.wind_strength
 
-	var foliage_mat: ShaderMaterial = runtime.foliage_mat
-	foliage_mat.set_shader_parameter("wind_time", w_time)
-	foliage_mat.set_shader_parameter("wind_strength", w_str)
-	foliage_mat.set_shader_parameter("warning_energy", warn_e)
-	foliage_mat.set_shader_parameter("chorus_energy", chor_e)
+	for leaves: ShaderMaterial in [runtime.foliage_mat, runtime.shade_mat]:
+		leaves.set_shader_parameter("wind_time", w_time)
+		leaves.set_shader_parameter("wind_strength", w_str)
+		leaves.set_shader_parameter("warning_energy", warn_e)
+		leaves.set_shader_parameter("chorus_energy", chor_e)
 
 	var fruit_mat: ShaderMaterial = runtime.fruit_mat
 	fruit_mat.set_shader_parameter("wind_time", w_time)
@@ -1330,6 +1335,24 @@ static func _make_foliage_sprig_mesh() -> ArrayMesh:
 	return st.commit()
 
 
+## Three ragged leaves, cut out of nothing but triangles.
+static func _make_shade_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for card in 3:
+		var turn := Basis.from_euler(Vector3([.34, .42, -.28][card], card * TAU / 3.0, [.08, -.14, .05][card]))
+		var rim: Array[Vector3] = []
+		for i in 10:
+			var a := TAU * i / 10.0 + card
+			var out := (.52 if i % 2 == 0 else .24) * (1.0 + .16 * sin(i * 2.3 + card * 1.7))
+			rim.append(turn * Vector3(cos(a) * out, sin(a) * out, 0))
+		for i in 10:
+			for p: Vector3 in [Vector3.ZERO, rim[i], rim[(i + 1) % 10]]:
+				st.set_uv2(Vector2(clampf(p.length() * 1.45, .15, 1.0), 1.0))
+				st.add_vertex(p)
+	return st.commit()
+
+
 static func _emit_leaf_tri(
 	st: SurfaceTool,
 	a: Vector3, b: Vector3, c: Vector3,
@@ -1492,6 +1515,7 @@ static func _ensure_cached_assets() -> void:
 		_leaf_tex = _make_leaf_sprig_texture()
 	if _foliage_mesh == null:
 		_foliage_mesh = _make_foliage_sprig_mesh()
+		_shade_mesh = _make_shade_mesh()
 	if _fruit_mesh == null:
 		_fruit_mesh = _make_voice_fruit_mesh()
 	if _halo_mesh == null:
@@ -1643,6 +1667,38 @@ static func _make_leaf_sprig_texture() -> ImageTexture:
 
 
 # --- MultiMesh Utility & Math Helpers ---------------------------------------
+
+## A crown for each tree, so the ones out of sight and out of the moon's reach cost
+## nothing. A thinned copy with wider leaves throws the shadow.
+static func _spawn_crowns(parent: Node3D, mat: Material, shade_mat: Material, frames: Array[Transform3D], colors: Array[Color], customs: Array[Color]) -> void:
+	var trees := HUB_TREES + APPROACH_TREES + CORNER_TREES
+	var crowns: Array[PackedInt32Array] = []
+	crowns.resize(trees.size())
+	for i in frames.size():
+		var at := frames[i].origin
+		var nearest := 0
+		for k in trees.size():
+			if Vector2(at.x - trees[k].x, at.z - trees[k].z).length_squared() < Vector2(at.x - trees[nearest].x, at.z - trees[nearest].z).length_squared():
+				nearest = k
+		crowns[nearest].append(i)
+	for k in trees.size():
+		if crowns[k].is_empty():
+			continue
+		for shade: bool in [false, true]:
+			var own: Array[Transform3D] = []
+			var tints: Array[Color] = []
+			var sway: Array[Color] = []
+			for n in crowns[k].size():
+				if shade and n % SHADE_EVERY != 0:
+					continue
+				var i := crowns[k][n]
+				own.append(frames[i].scaled_local(Vector3.ONE * SHADE_WIDER) if shade else frames[i])
+				tints.append(colors[i])
+				sway.append(customs[i])
+			var crown := _spawn_multimesh(parent, ("crown_shade_%d" if shade else "foliage_clusters_%d") % k, _shade_mesh if shade else _foliage_mesh, shade_mat if shade else mat, own, tints, sway, shade, 2.8)
+			if shade:
+				crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+
 
 static func _spawn_multimesh(
 	parent: Node3D,
