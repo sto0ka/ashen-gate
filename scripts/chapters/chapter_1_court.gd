@@ -1075,7 +1075,9 @@ static func _ossuary(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> voi
 	for pos: Vector3 in [Vector3(21.5, -0.7, -11), Vector3(25, -0.7, 2.8), Vector3(18.7, -0.7, 8.1)]:
 		_urn(game, pos, "court_crypt_urn_%d" % int(pos.z), "mana")
 	# Keeper Avun is the Stalker.
-	game._enemy(Vector3(25.5, -0.7, -10), true, "court_stalker", false, "stalker")
+	if not st.dead.has("court_stalker"):
+		game._enemy(Vector3(25.5, -0.7, -10), true, "court_stalker", false, "stalker")
+		ctx["avun"] = game.enemies.back()
 	game._enemy(Vector3(22.5, -0.7, 2.0), false, "court_east_1", false, "shrieker")
 	game._enemy(Vector3(20.7, -0.7, 10.1), false, "court_east_aco", false, "acolyte")
 	_plaque(game, Vector3(12.5, 0, -4.8), "KEEPER AVUN", AVUN_TEXT)

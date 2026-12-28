@@ -103,6 +103,35 @@ func _run() -> void:
 	assert(Seats.remote_lure(game, st, ctx) == "" and game.noise_events.is_empty(),
 		"unseen -> no remote distraction")
 
+	# His weight winds the free pin. The wedge, leaving it and taking the crank
+	# can each stop it, and staying on the pin cannot deal repeated damage.
+	var avun: CharacterBody3D = ctx.avun
+	var pin5: Node3D = ctx.seat_pins[5]
+	var hp := int(avun.get_meta("hp"))
+	st.has_lever = false
+	game.player.position = Seats.CRANK_CENTER
+	avun.position = Seats.SEAT_POS[2]
+	Seats.step(game, st, ctx, .7)
+	assert(avun.get_meta("hp") == hp and not pin2.get_meta("glow").visible, "the wedged seat stays still")
+	avun.position = Seats.SEAT_POS[5]
+	Seats.step(game, st, ctx, .4)
+	assert(pin5.get_meta("glow").visible and not pin2.get_meta("glow").visible and avun.get_meta("hp") == hp, "only the loaded seat lights before it moves")
+	avun.position = Seats.NATURAL_LURE_POS
+	Seats.step(game, st, ctx, .3)
+	assert(not pin5.get_meta("glow").visible and avun.get_meta("hp") == hp, "he stepped off")
+	avun.position = Seats.SEAT_POS[5]
+	Seats.step(game, st, ctx, .4)
+	st.has_lever = true
+	Seats.step(game, st, ctx, .3)
+	assert(avun.get_meta("hp") == hp, "the crank is gone")
+	st.has_lever = false
+	Seats.step(game, st, ctx, .4)
+	Seats.step(game, st, ctx, .21)
+	assert(avun.get_meta("hp") == hp - 70 and avun.get_meta("stagger") >= 3 and pin5.scale.y > 2, "the rising pin holds him")
+	Seats.step(game, st, ctx, 4)
+	Seats.step(game, st, ctx, 1)
+	assert(avun.get_meta("hp") == hp - 70, "one spring per crossing")
+
 	print("PASS: seat pins telegraph the crank, one seat jams, Avun is drawn off, ware_outcome colours the room")
 	game.audio_3d.stop_all()
 	for i in 6:

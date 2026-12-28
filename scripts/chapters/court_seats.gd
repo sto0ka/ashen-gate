@@ -111,6 +111,7 @@ static func _build_pin(game, root: Node3D, idx: int, m: Dictionary) -> Node3D:
 	# The vulnerable tip; Ware's light / the braced ratchet can reveal it.
 	var glow := OmniLight3D.new()
 	glow.name = "vulnerable_glow"
+	glow.position.y = .55
 	glow.omni_range = 3.0
 	glow.light_energy = 0.0
 	glow.light_color = AMBER
@@ -177,6 +178,43 @@ static func step(game, st: Dictionary, ctx: Dictionary, delta: float) -> void:
 	# 3) Ware's outcome colours the pins / unlocks the braced tension line.
 	_sync_pins(game, st, ctx)
 	_sync_wedges(game, st, ctx)
+	_spring(game, st, ctx, delta, crank_free and d2c < SCRAPE_RADIUS)
+
+
+# His weight winds up the pin. Stepping off releases it, as does the wedge.
+static func _spring(game, st: Dictionary, ctx: Dictionary, delta: float, armed: bool) -> void:
+	var avun: Variant = ctx.get("avun")
+	armed = armed and is_instance_valid(avun) and not avun.is_queued_for_deletion()
+	for idx: int in JAMMABLE_SEATS:
+		var pin: Node3D = ctx.seat_pins[idx]
+		var glow: OmniLight3D = pin.get_meta("glow")
+		var t := float(pin.get_meta("pressure", 0.0))
+		if not armed or idx == st.jammed_seat or avun.position.distance_to(SEAT_POS[idx]) > 2.2:
+			if t > 0.0:
+				pin.set_meta("pressure", 0.0)
+				pin.scale.y = 1.0
+				glow.light_color = AMBER
+			continue
+		if t == 0.0:
+			game._sound_at("chain_strain", SEAT_POS[idx], 1.2)
+		var sprung := t + delta >= .6
+		if sprung and t < .6:
+			CombatSystems._stagger(avun, 3.0)
+			avun.velocity = Vector3.ZERO
+			game._sound_at("impact_deep", SEAT_POS[idx])
+			# Leave the last blow to the player.
+			if avun.get_meta("hp") > 1:
+				game._damage_enemy(avun, mini(70, avun.get_meta("hp") - 1), false)
+				avun.set_meta("hit_flash", 0.0 if game.settings.get("reduced_effects", false) else .35)
+		pin.set_meta("pressure", t + delta)
+		if t >= 3.6:
+			glow.light_color = AMBER
+			pin.scale.y = 1.0
+			continue
+		glow.visible = true
+		glow.light_color = Color("92dbff") if sprung else Color("ff641f")
+		glow.light_energy = 2.8 if game.settings.get("reduced_effects", false) else 5.0
+		pin.scale.y = 2.8 if sprung else 1.0 + t
 
 
 static func _scrape(game, ctx: Dictionary, wedged: int) -> void:
