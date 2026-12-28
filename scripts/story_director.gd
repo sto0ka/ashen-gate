@@ -433,6 +433,7 @@ func register_transition(area: Area3D, marker: Marker3D, route: Dictionary) -> v
 		"safe_return_id": str(route.get("safe_return_id", "")),
 		"is_open": open_pred if open_pred is Callable else Callable(),
 		"hears_out": bool(route.get("hears_out", false)),
+		"hears_sequence": str(route.get("hears_sequence", "")),
 		"area": area,
 		"marker": marker,
 		"armed": false,
@@ -2450,6 +2451,9 @@ func must_wait(route_id: String) -> bool:
 	var r: Variant = _routes.get(route_id, null)
 	if r == null or not bool(r.hears_out):
 		return false
+	# The breath between two lines is not the end of them.
+	if not str(r.hears_sequence).is_empty() and is_sequence_running(str(r.hears_sequence)):
+		return true
 	var g: Object = _g()
 	var n: Variant = g.get("narrative") if g != null else null
 	return is_instance_valid(n) and n.has_method("is_speaking") and bool(n.is_speaking())

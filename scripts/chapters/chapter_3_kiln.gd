@@ -1603,7 +1603,7 @@ static func _great_gate(game, root: Node3D, st: Dictionary) -> void:
 		sd.call("register_transition", passage, passage.get_meta("aperture"), {
 			"id":"kiln_to_quay", "destination":"ch4_hollow", "arrival_id":"quay_from_kiln",
 			"safe_return_id":"kiln_from_quay", "direction_local":Vector3.FORWARD,
-			"label":"THE HOLLOW BEYOND", "is_open":func() -> bool: return bool(st.act_complete)
+			"label":"THE HOLLOW BEYOND", "hears_out":true, "hears_sequence":SEQ_AFTERWORD, "is_open":func() -> bool: return bool(st.act_complete)
 		})
 	game._light(Vector3(0, 3.65, -40.1), Color("ddc0ff"), 4.6, 12)
 	_tympanum(game, root, sd)
@@ -2782,7 +2782,9 @@ static func _drive(game, root: Node3D, st: Dictionary, mem: Dictionary) -> void:
 	if sd != null and bool(st.act_complete) and is_instance_valid(holder) and holder is Node3D:
 		if game.player.global_position.distance_to((holder as Node3D).global_position) < 8.0:
 			mem.idle = float(mem.idle) + dt
-			if float(mem.idle) >= 30.0:
+			# Her last words come to him on the way out. Nobody has to ask for them.
+			if float(mem.idle) >= 1.5 and not game.narrative.is_speaking() and not sd.is_sequence_completed(SEQ_AFTERWORD) \
+					and not sd.is_sequence_running(SEQ_AFTERWORD):
 				sd.call("start_sequence", SEQ_AFTERWORD)
 
 

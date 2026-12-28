@@ -1342,10 +1342,10 @@ static func _complete(game, st: Dictionary, rt: Dictionary, left: String) -> voi
 	elif left != "sorters":
 		_say(game, "MARRIT — NIGHT SORTER", "...Open the gate. We'll walk out quiet.", 3.6, WELL_COL)
 	if heart == "caelen":
-		_say(game, "ILSE", "He's done. Look at his hands, they won't stop shaking. Take us back to the Register, Sera's waiting.", 4.8, ILSE_COL)
+		_say(game, "ILSE", "He's done. Look at his hands, they won't stop shaking. ...Somebody's tapping on the night line. Take us up at Junction.", 4.8, ILSE_COL)
 	elif heart == "ilse":
-		_say(game, "THE RELAY — ILSE'S VOICE", "...the tubes are quiet now. go back up, love. tell my sister what you heard down here...", 5.0, ILSE_COL)
+		_say(game, "THE RELAY — ILSE'S VOICE", "...the tubes are quiet now. only the night line's tapping. go up and see who it is, love. my sister will wait...", 5.0, ILSE_COL)
 	else:
-		_say(game, "CAELEN", "The line's settled. Let's go back to the Register.", 3.8, CAELEN_COL)
+		_say(game, "CAELEN", "The line's settled. Somebody's still tapping on the night wire. I'll go up at Junction and follow it.", 3.8, CAELEN_COL)
 	_banner(game, "THE LONG RELAY IS STILL", LIFT_GOLD if left.is_empty() else LOST_RED)
 	game._message("THE OUTFALL GATE RISES  •  THE RIDE BACK WAITS SOUTH", 5.0)

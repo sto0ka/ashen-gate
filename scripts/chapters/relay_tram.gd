@@ -230,7 +230,7 @@ static func finish(game, st: Dictionary):
 			"relay_home",
 			"THE LONG RELAY",
 			"On the way back, a woman asked if we could send her a window. She'd forgotten what rain looked like. Someone in Dispatch began to draw one.",
-			"CHAPTER VII COMPLETE   •   JUNCTION"
+			"CHAPTER VII COMPLETE   •   TAKE THE SURFACE LADDER"
 		)
 	)
 	game._on_checkpoint_reached("relay_home", "The Long Relay")

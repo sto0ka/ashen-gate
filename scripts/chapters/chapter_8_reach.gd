@@ -294,6 +294,10 @@ static func finish(game, st: Dictionary):
 		note += " I put Hild’s badge on the peg. The coat beneath it was warm."
 	note += " A boy off the Parish lift asked which one I was. He had already met me twice this week."
 	game._story_event("reach_home", "THE WATCH LOG", note, "CHAPTER VIII COMPLETE   •   THE GREY REACH")
+	if str(game.level_states.get("ch5_orchard", {}).get("heart_choice", "")) == "caelen":
+		game.narrative.say("ILSE", "He's signed the log. The lift's lit, love. He's going down to see who's been wearing his face.", 4.6, Color("e6d5ff"))
+	else:
+		game.narrative.say("CAELEN", "The log's signed. The lift's lit. Let's see who's been down there wearing my face.", 4.4, Color("c8dcff"))
 	game._on_checkpoint_reached("reach_home", "Grey Reach")
 
 

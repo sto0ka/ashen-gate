@@ -110,7 +110,7 @@ static func _tower(game, st: Dictionary) -> Dictionary:
 	# He is talking to Caelen. Nothing else is urgent until he has finished.
 	var at: Vector3 = game.player.global_position
 	if not st.malcor_balcony_done and not st.story_world.get("malcor_spoken", false) and not st.boss_dead and st.wards.is_empty() \
-			and absf(at.x) < 15.4:
+			and at.x > -15.4:
 		if at.z > 19.3:
 			return _go("INTO THE NAVE", Vector3(0, 0, 16))
 		return _go("HEAR THE WARDEN OUT", Vector3(-6.5, 6, -10.65))

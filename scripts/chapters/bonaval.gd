@@ -304,6 +304,12 @@ static func interact(game, use := false) -> String:
 		if use:
 			st.bonaval_past = not whole
 			_sync(room, st)
+			if "fourth_bowl" in game.story_flags and not "fourth_told" in game.story_flags:
+				game.story_flags.append("fourth_told")
+				if str(game.level_states.get("ch5_orchard", {}).get("heart_choice", "")) == "caelen":
+					game.narrative.say("ILSE", "He knows who hid under that table. He has three names to ask his mother for.", 4.6, Color("e6d5ff"))
+				else:
+					game.narrative.say("CAELEN", "I was the fourth at that table. I have three names to ask my mother for.", 4.4, Color("c8dcff"))
 			game._sound_at("bell", ROPE if at_rope else FONT, .64 if whole else 1.28)
 			if whole:
 				game._message("THE FIRE  •  A beam still reaches the little bell.", 3.5)

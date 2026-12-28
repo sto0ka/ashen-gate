@@ -36,7 +36,7 @@ func _run():
 		check(Save.read_save(true).chapter_id=="ch16_expedition","arrival save")
 		await walk(0,27)
 		game._use()
-		check(st.survey,"log")
+		check("column_log" in game.story_flags,"log")
 		await walk(0,18)
 		if verdict=="seal":
 			await walk(-19,18)

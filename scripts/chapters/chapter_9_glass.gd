@@ -214,7 +214,7 @@ static func record(game, st: Dictionary):
 					. get(st.get("crown_choice", ""), "The turnstile stands open.")
 				)
 				game._story_event(
-					"parish_home", "NIGHT SERVICE", note, "CHAPTER IX COMPLETE   •   THE GLASS PARISH"
+					"parish_home", "NIGHT SERVICE", note, "CHAPTER IX COMPLETE   •   THE BREACH GATE IS OPEN"
 				)
 			game._on_checkpoint_reached(
 				"parish_" + key, "House of Accounts" if key == "crown" else "Parish seals"

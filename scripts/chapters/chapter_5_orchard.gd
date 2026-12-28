@@ -106,13 +106,16 @@ static func build(game, st: Dictionary) -> void:
 			if mark
 			else "The harbour went dark behind me. I could still hear the oars."
 		)
+		var harbour: Dictionary = game.level_states.ch4_hollow
+		var iron := " I set the name-iron down on the raft. It belongs to the harbour." if harbour.get("carrying", false) else ""
+		harbour["carrying"] = false
 		(
 			game
 			. _story_event(
 				"orchard_arrival",
 				"THE FRUIT REMEMBERS",
 				(
-					line
+					line + iron
 					+ " Ilse answered my knock. Once, twice, once. From the branches above the two stairs. The hospital on my left and the mill on my right both feed the roots of the Mother Tree."
 				)
 			)

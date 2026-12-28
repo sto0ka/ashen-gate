@@ -71,7 +71,7 @@ func _run():
 	_check(core.text.contains("WEST") and core.text.contains("EAST"), "both sides named: " + core.text)
 
 	# XVI: a wrong horn after the lens is read names the next one, not the lens.
-	st = await _load("ch16_expedition", {"survey": true, "decoded": true}, Horns.HORNS[2] + Vector3(0, .1, 0))
+	st = await _load("ch16_expedition", {"decoded": true}, Horns.HORNS[2] + Vector3(0, .1, 0))
 	Horns.interact(game, true)
 	_check(game.labels.message.text.contains("RAIN"), "the first horn: " + game.labels.message.text)
 	_check(_guide(st).text.contains("RAIN"), "and the compass agrees: " + _guide(st).text)

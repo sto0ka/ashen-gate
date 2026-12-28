@@ -23,7 +23,7 @@ const SECRET := Vector3(-23,0,17)
 
 
 static func default_state() -> Dictionary:
-	return {"glass_call":"","survey":false,"decoded":false,"notes":0,"alarm":false,"rescued":false,
+	return {"glass_call":"","decoded":false,"notes":0,"alarm":false,"rescued":false,
 		"expedition_done":false,"signal_choice":"","campfire":false,"cycle":0.0,
 		"shift_crew":"","boot_x":18.0,"boot_to":18.0,
 		"palm_line":0.0,"palm_route":"","ilse_heard":false,"ilse_knocked":false}
@@ -58,7 +58,7 @@ static func build(game,st: Dictionary):
 	sky.set_shader_parameter("horizon",Color("ffa568"))
 	sky.set_shader_parameter("zenith",Color("231638"))
 	if not st.expedition_done:
-		game._story_event("expedition_arrival","BLACK GROUND","Past the last gate the snow stops. The ground is black and warm, and the trees grow like glass. The first column's camp still stands, with the field book on its post. Nobody came out to ask who I was.")
+		game._story_event("expedition_arrival","BLACK GROUND","Past the last gate the snow stops. The ground is black and warm, and the trees grow like glass. The second column's camp still stands, with the field book on its post. Nobody came out to ask who I was.")
 	Basin.build(game,root,rt)
 	Mile.build(game,false)
 	Road.build(game,true)
@@ -205,7 +205,6 @@ static func interact(game,use := false) -> String:
 		return shift
 	if p.distance_to(LOG)<2.3:
 		if use:
-			st.survey = true
 			var torn: bool = game.level_states.get("ch15_watch",{}).get("verdict_choice","")=="seal"
 			var entry := "My order lies here in two halves. The captain took volunteers north." if torn else "The prison cart is empty. Forty-two neighbours spoke for Orla. Nobody spoke for the men in these chains."
 			game._sound("page", 1.0, -17.0)
@@ -314,7 +313,7 @@ static func guide(game,st: Dictionary) -> Dictionary:
 		return {"text":"TWO SIGNAL POSTS  •  CHOOSE ONE","target":Vector3(0,0,-50)}
 	if st.decoded:
 		return {"text":"ANSWER "+NAMES[ORDER[st.notes]],"target":HORNS[ORDER[st.notes]]}
-	if not st.survey and st.notes==0:
+	if not "column_log" in game.story_flags and st.notes==0:
 		return {"text":"READ THE SECOND COLUMN'S LOG","target":LOG}
 	return {"text":"SURVEY LENS  •  LEARN THE HORN ORDER","target":LENS}
 

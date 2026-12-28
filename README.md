@@ -67,6 +67,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 - **Pick it up again after a month.** The last page of the journal says where you are, why you came, what is next and what you carry, and it opens there after a load. Up and Down jump between chapters. No names cover each other on the map.
 - **No find is wasted.** Come upon healing when you need none and you get a flask for later. The count of secrets on the map is honest too.
 - **People get to finish.** Ways onward wait for whoever is speaking, nobody can walk past the end of the story, and its last book can be read again.
+- **One chapter leads to the next.** Last words are heard before the door opens, each ending points to the next road, and short messages wait until the chapter card has gone.
 - **Signs belong to the streets now.** Words are carved, chalked, painted or printed on something you can walk up to, and none of them turn to follow you. The dead of the first three chapters are painted like everyone else.
 - **You can hear where you are.** Steps change on boards, iron, grass and water. A blow, a shield and a stone wall no longer sound alike, everyone who speaks has a voice, and the menus and the journal answer.
 - **Six rooms fight back.** In XI the water you let in is part of the fight, in XIII so is the boiler, and in XIV the hall breathes and takes everybody on the floor with it. The clock in XII, the gas lamps in XV and the glass in XVI now join in too. Watch the floor for the light that comes first.

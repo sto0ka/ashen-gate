@@ -2172,7 +2172,8 @@ func _physics_process(delta: float) -> void:
 	view_kick = move_toward(view_kick, 0.0, delta * 1.9)
 	camera.rotation.x = lerpf(camera.rotation.x, view_kick, minf(1.0, delta * 14.0))
 
-	if message_time > 0.0:
+	# A message waits for the chapter card to leave before its time runs.
+	if message_time > 0.0 and narrative.chapter_timer <= 0.0:
 		message_time -= delta
 		if message_time <= 0.0:
 			labels.message.text = ""

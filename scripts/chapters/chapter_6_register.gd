@@ -228,7 +228,7 @@ static func interact(game, use := false) -> String:
 					"register_home",
 					"PRESENT",
 					"The pen has stopped. For the first time I can hear the people on the other side of the desk. Under the gravel by the mailbox a tube is ringing, and somebody down there has picked up.",
-					"CHAPTER VI COMPLETE"
+					"CHAPTER VI COMPLETE   •   THE MAIL BOX IS RINGING"
 				)
 			)
 			game.narrative.say(
@@ -238,6 +238,7 @@ static func interact(game, use := false) -> String:
 				Color("ffe2ac")
 			)
 			r.mail_sign.text = "MAIL   •   THE LONG RELAY"
+			game._sound_at("bell", MAIL, 1.5)
 			game._on_checkpoint_reached("register_home", "The Garden")
 		return "[ E ] RIDE THE GARDEN LIFT"
 	# A player can explore the Indexes without picking up the head.
@@ -314,7 +315,7 @@ static func guide(game, st: Dictionary) -> Dictionary:
 			if not game.level_states.get("ch7_relay", {}).get("relay_home", false):
 				if Garden.Column.choice(st) == "" and not r.column.asked:
 					return {"text": "SERAPHINA IS WAITING   •   OR TAKE THE MAIL", "target": Garden.Column.LEAF}
-				return {"text": "USE THE GARDEN MAIL BOX", "target": MAIL}
+				return {"text": "ANSWER THE GARDEN MAIL BOX", "target": MAIL}
 			return {"text": "RETURN TO THE ORCHARD", "target": EXIT}
 		return {"text": "TURN THE PAGE", "target": Garden.TOP}
 	if st.press_done:
