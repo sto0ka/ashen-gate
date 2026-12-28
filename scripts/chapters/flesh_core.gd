@@ -451,6 +451,8 @@ static func _meet_tender(game, st: Dictionary, rt: Dictionary) -> void:
 		body += " She had been told to expect me: Varrow's apprentice, in his master's seat. She looked at my hands, not my face."
 		_say(game, rt, "THE TENDER", "Varrow's apprentice. The ticket said. Mind your feet, it's all alive.", 4.4, TENDER_COL)
 		_say(game, rt, "THE TENDER", "Your engine's heart sends its love. It dreams of here, you know.", 4.0, TENDER_COL)
+	if _level(game, "ch13_iron").get("heart_felt", false):
+		_say(game, rt, "THE TENDER", "That was your hand on the grate, then. I felt it here.", 4.0, TENDER_COL)
 	if _mute(game):
 		_say(game, rt, "THE TENDER", "Quiet one. Good. It hears better when nobody talks over it.", 3.8, TENDER_COL)
 	_say(game, rt, "THE TENDER", "Read the Mother Valve. It's been waiting for someone with your hands.", 4.4, TENDER_COL)

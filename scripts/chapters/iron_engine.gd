@@ -66,6 +66,8 @@ const PUNCH := Vector3(4.2, 0.0, -57.8)
 const RIDE_USE := Vector3(3.0, 0.0, -56.6)
 const FIREBOX := Vector3(0.0, 0.0, -61.5)
 const BURN_USE := Vector3(-0.6, 0.0, -59.0)
+const GRATE := Vector3(.6, 1.44, -60.17)
+const PALM_TIME := 1.2
 const REGULATOR := Vector3(-5.5, 0.0, -50.0)
 const REG_USE := Vector3(-4.2, 0.0, -50.0)
 const WITNESSES := {
@@ -100,6 +102,7 @@ const CAELEN_COL := Color("c8dcff")
 static func default_state() -> Dictionary:
 	return {
 		"engine_seen": false,
+		"heart_felt": false,
 		"engine_ticket": false,
 		"engine_heard": [],
 		"engine_regulator": false,
@@ -154,6 +157,8 @@ static func step(game, st: Dictionary, delta: float) -> void:
 		st.engine_speed = maxf(0.0, float(st.engine_speed) - dt / STOP_TIME)
 		if float(st.engine_speed) <= 0.0:
 			_stopped(game, st, rt)
+	if rt.palm.visible:
+		_touch_grate(game, st, rt, dt)
 	_animate(st, rt, dt)
 
 
@@ -180,7 +185,41 @@ static func interact(game, use := false) -> String:
 	for w: String in WITNESS_ORDER:
 		if _near(p, WITNESSES[w].use):
 			return _witness_prompt(game, st, rt, w, use)
+	if not st.heart_felt and st.engine_choice != "burn" and _at_grate(p):
+		if use:
+			rt.pending = ""
+			rt.palm_time = 0.0
+			rt.palm.show()
+		return "[ HOLD E ] LAY YOUR HAND ON THE GRATE"
 	return ""
+
+
+# Reach the right-hand bar from the aisle. The ticket always has the left.
+static func _at_grate(p: Vector3) -> bool:
+	return p.z > FIREBOX_BOX.end.z and _near(p, Vector3(GRATE.x, 0, GRATE.z), 1.1) and not _near(p, BURN_USE)
+
+
+static func _touch_grate(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
+	var p := _player_pos(game)
+	var t := float(rt.palm_time) + dt
+	rt.palm_time = t
+	var cancelled: bool = not game.unpick_held and not st.heart_felt
+	if cancelled or not _at_grate(p) or game.hp <= 0 or st.engine_choice == "burn" or t > PALM_TIME + .7:
+		rt.palm.hide()
+		_sync(st, rt)
+		return
+	var beat := sin(PI * clampf((t - PALM_TIME) / .5, 0, 1))
+	var elbow := p + Vector3(-.29, 1.02, .05)
+	var away := 1.0 - smoothstep(0, .28, t) + smoothstep(PALM_TIME + .4, PALM_TIME + .7, t)
+	rt.palm.position = GRATE.lerp(elbow, .55 * away) + Vector3.BACK * beat * .02
+	var reach: Vector3 = elbow - (rt.palm.position + Vector3.DOWN * .1)
+	rt.sleeve.position = Vector3.DOWN * .1 + reach * .5
+	rt.sleeve.basis = Basis(Quaternion(Vector3.UP, reach.normalized())).scaled_local(Vector3(1, reach.length(), 1))
+	rt.fire_light.light_energy = 2.6 - beat * 1.9
+	if t >= PALM_TIME and not st.heart_felt:
+		st.heart_felt = true
+		game._sound_at("heartbeat", GRATE, .92)
+		_caelen(game, rt, "There. Right through the brass.", "He felt that through the brass, love.", 3.2)
 
 
 static func guide(st: Dictionary) -> Dictionary:
@@ -749,6 +788,17 @@ static func _build_engine(root: Node3D, rt: Dictionary) -> void:
 	for i in 6:
 		L.box(root, "grate_bar", Vector3(-1.0 + i * 0.4, 1.2, FIREBOX_BOX.end.z + 0.07), Vector3(0.08, 1.4, 0.06), m.brass, false)
 	rt.fire_light = _omni(root, Vector3(0, 1.4, -59.6), EMBER, 2.6, 10.0)
+	var palm := Node3D.new()
+	palm.position = GRATE
+	root.add_child(palm)
+	palm.hide()
+	rt.palm = palm
+	var glove := _mat(Color("613c2b"))
+	preload("res://scripts/small_things.gd").hand(palm, "glove", Vector3.ZERO, .26, glove).rotation.y = PI
+	L.cylinder(palm, "cuff", Vector3.DOWN * .095, .054, .056, glove)
+	rt.sleeve = L.cone(palm, "sleeve", Vector3.ZERO, .046, .082, 1, m.coat, 12)
+	for y in [-.46, -.41]:
+		L.cylinder(rt.sleeve, "binding", Vector3.UP * y, .052, .033, glove, false, 12)
 	# The heart, in a brass cage above the firebox.
 	var heart := Node3D.new()
 	heart.name = "Heart"
