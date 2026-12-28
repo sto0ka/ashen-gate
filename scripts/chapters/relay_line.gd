@@ -887,6 +887,7 @@ static func _check_entry(game, st: Dictionary) -> void:
 		game._story_event("line_enter", "CHAPTER VII  •  THE LONG RELAY",
 			"With the warrant voided, the Register let go of everything it was holding in the voice tubes at once. The mains burst along the whole line. Up in the city they say the tubes have been singing ever since. Down here I can hear them myself.",
 			"CHAPTER VII  •  THE LONG RELAY")
+		game._on_checkpoint_reached("relay_line_entered", "The Last Line")
 
 
 static func _step_intro(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
@@ -1173,6 +1174,7 @@ static func _lift(game, st: Dictionary, rt: Dictionary, id: String) -> void:
 	if int(st.line_charges) == 0 and _remaining(st).size() > 0 and not bool(st.line_dry_heard):
 		st.line_dry_heard = true
 		_dry_line(game, st)
+	game._on_checkpoint_reached("relay_lift_%d" % (st.line_lifted as Array).size(), "The Last Line")
 
 
 static func _dry_line(game, st: Dictionary) -> void:

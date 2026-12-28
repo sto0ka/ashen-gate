@@ -149,7 +149,7 @@ static func step(game,st: Dictionary,delta: float):
 	if st.yesterday:
 		rt.minute.rotation.z = -.3-floorf(rt.elapsed)*TAU/60.
 		rt.hour.rotation.z = -2.15-rt.elapsed*TAU/720.
-	Keepsake.pose(rt,st,delta)
+	Keepsake.step(game,rt,st,delta)
 	for part in PARTS.values():
 		part.step(game,st,delta)
 	TrialCut.step(game,st,delta)

@@ -8,6 +8,7 @@ extends RefCounted
 ## hold the Great Lock open without him, he must choose and cannot undo it:
 ## douse the lantern barge, or file his own master's mark off the lock.
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Notch = preload("res://scripts/chapters/hollow_notch.gd")
 const KingVoice = preload("res://scripts/depth/king_voice.gd")
 
@@ -26,6 +27,7 @@ const BARGE_LINE := Vector3(12.6, 0, -30)
 const KEY_BED := Vector3(0, 0, -58.5)
 const MARK_PLATE := Vector3(4.2, 0, -61.6)
 const ORCHARD_DOOR := Vector3(-11.5, 0, -62.4)
+const ORCHARD_SIGN := "THE ORCHARD OF VOICES  •  UP THROUGH THE BLACK"
 const WAVE_SPOTS := [Vector3(-13, 0, -40), Vector3(13, 0, -40), Vector3(-13, 0, -49), Vector3(13, 0, -49),
 	Vector3(-8, 0, -55), Vector3(8, 0, -55), Vector3(-4, 0, -39), Vector3(4, 0, -39)]
 const TUMBLERS := [Vector3(-10, 0, -44), Vector3(0, 0, -51), Vector3(10, 0, -44)]
@@ -162,7 +164,8 @@ static func _great_lock(game, root: Node3D, room: Dictionary, m: Dictionary) -> 
 	# The Orchard door stays shut until the Lockyard holds open.
 	L.box(root, "orchard_frame", ORCHARD_DOOR + Vector3(0, 2.2, -1.05), Vector3(3.4, 4.4, .3), m.brass, false)
 	room.orchard_door = L.box(root, "orchard_door", ORCHARD_DOOR + Vector3(0, 1.9, -.9), Vector3(2.8, 3.8, .2), m.dark, false)
-	room.orchard_sign = _label(root, ORCHARD_DOOR + Vector3(0, 4.7, -.85), 0, "SEALED", VIOLET, 34)
+	room.orchard_sign = _label(root, ORCHARD_DOOR + Vector3(0, 4.34, -.42), 0, "SEALED", VIOLET, 34)
+	Signs.board(room.orchard_sign, 0, m, {"room": ORCHARD_SIGN, "mat": m.iron, "glow": true})
 
 
 static func build(game, root: Node3D, st: Dictionary) -> void:
@@ -224,7 +227,9 @@ static func _apply_outcome(game, st: Dictionary, room: Dictionary) -> void:
 		return
 	var m: Dictionary = game.mats
 	room.orchard_door.hide()
-	room.orchard_sign.text = "THE ORCHARD OF VOICES  •  UP THROUGH THE BLACK"
+	L.veil(L.box(game.level_root, "orchard_mirror", ORCHARD_DOOR + Vector3(0, 1.9, -.85), Vector3(2.8, 3.8, .08), m.portal, false))
+	game._light(ORCHARD_DOOR + Vector3(0, 2.4, .65), BLUE, 2.2, 5.0)
+	room.orchard_sign.text = ORCHARD_SIGN
 	room.orchard_sign.modulate = BLUE
 	if choice == "barge":
 		room.barge_flame.hide()
@@ -384,6 +389,7 @@ static func _set_tumbler(game, st: Dictionary, room: Dictionary, i: int) -> Stri
 	game._sound_at("iron_release", TUMBLERS[i], 1.0 - i * .15)
 	game.narrative.say("THE HOLLOW CHOIR", TUMBLER_VERSE[i], 3.0)
 	_spawn_wave(game, room, i)
+	game._on_checkpoint_reached("lockyard_pin_%d" % (set + 1), "The Lockyard")
 	if i == 2:
 		game.narrative.show_style_banner("THE KEEPER OF THE LOCKYARD WAKES", VIOLET)
 	return "%s TUMBLER SET  •  %d / 3" % [TUMBLER_NAMES[i], i + 1]

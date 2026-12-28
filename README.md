@@ -54,12 +54,15 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## What's new
 
+- **Falling costs less.** Long speeches stay heard and hard-won work stays done: the big fights now keep a checkpoint at the door and at every step, and you never get up without at least one flask. A new game never drops you back into an old one.
+- **The axe feeds the other weapons.** Every hit gives back a little green mana as well as blue.
+- **The quiet roads aren't empty.** Listen on the long walks in Bonaval, XI, XII and XVIII.
 - **Your own keys, or a gamepad.** Every action can be moved to another key or mouse button under **Controls** in the menu, and the prompts follow. Pick up a pad and they switch to its buttons.
 - **Set it up for your own eyes and hands.** The new **Comfort** page has field of view, larger text, press-once running, inverted look and camera shake.
 - **Saves keep more.** Pushed blocks, dropped flasks and what you were in the middle of are still there when you load.
 - **Signs belong to the streets now.** Words are carved, chalked, painted or printed on something you can walk up to, and none of them turn to follow you. The dead of the first three chapters are painted like everyone else.
 - **You can hear where you are.** Steps change on boards, iron, grass and water. A blow, a shield and a stone wall no longer sound alike, everyone who speaks has a voice, and the menus and the journal answer.
-- **Two rooms fight back.** In XI the water you let in is part of the fight, and in XIII so is the boiler. Watch the floor for the light before the steam.
+- **Three rooms fight back.** In XI the water you let in is part of the fight, in XIII so is the boiler, and in XIV the hall breathes and takes everybody on the floor with it. Watch the floor for the light that comes first.
 - **Furniture is built, not boxed.** Crates have battens, desks have panels and tops, and what the fires brought down lies where it fell.
 - **The campaign has an ending.** Once the island is settled, take the ferry home. The keeper writes down everybody who gets there, and wants to know who the lamps are for.
 - **Knock on things.** **K** knocks on whatever is in front of you. Most of it is a door, a crate or a wall. In a few places somebody answers, and in one chapter you'll be asked not to.
@@ -587,7 +590,7 @@ In the keep, climb the southern rampart and open the postern for a shorter way b
 | :---: | :---: |
 | ![The approach to the mausoleum](assets/gallery/briars-barrow.jpg) | ![The wind vane by the cloister](assets/gallery/briars-ridge.jpg) |
 
-**Pilgrim’s Rest** restores health and both kinds of mana and writes a checkpoint. You start with one rest. Each thorn adds another, so you can save a rest for the duel. After the fight, return to the crown and use the same choice twice within four seconds to confirm.
+**Pilgrim’s Rest** restores health, both kinds of mana and up to three flasks, and writes a checkpoint. You start with one rest. Each thorn adds another, so you can save a rest for the duel. After the fight, return to the crown and use the same choice twice within four seconds to confirm.
 
 ![Pilgrim’s Rest on the road to the hedge gate](assets/gallery/briars-rest.jpg)
 
@@ -640,7 +643,7 @@ These are the defaults. Change them under **Controls** in the pause or start men
 | `5` / right bumper | Fire the Last Word in VI, throw an iron button in VIII, splice a signal in IX or turn the hour in XII. |
 | `T` | Turn the hour in XII. |
 | `1` / `2` / `3` / `4` | Runed Cleaver-Axe / Briar Arbalest / Cinder Thurible / Voltaic Tuning Fork |
-| `LMB` | Attack / Fire / Hurl held object |
+| `LMB` | Attack / Fire / Hurl held object. Axe hits return 6 Blue and 2 Green Mana. |
 | `RMB` | Frost Bolt (10 Blue Mana) — freezes foes, water channels, spouts, and steam pipes, and cools the hot Ashen Key |
 | `MMB` / `X` | Timed Parry — negates blow, stuns attacker, restores +25 Blue Mana |
 | `Q` | Telekinetic Repulse (15 Blue Mana) — wall-slams foes, reflects orbs, swings pendulum; in X, kicks foes into spike palisades and off the rampart |

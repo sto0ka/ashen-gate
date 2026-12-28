@@ -612,7 +612,16 @@ static func _build_chains(game, root: Node3D, m: Dictionary, refs: Dictionary, s
 		sprocket.rotation.y = PI * 0.5
 		refs.gears.append(sprocket)
 		refs.guides.append(post)
-		_sign(root, gp + Vector3(-side * 1.2, 3.9, 0.0), -side * PI * 0.5, CHAIN_NAMES[i] + " CHAIN", HELL, m)
+		_sign(post, Vector3(-side * .645, 1.15, 0), -side * PI * .5, CHAIN_NAMES[i] + " CHAIN", HELL, m)
+		# The hot band lights the working face until the guide breaks.
+		var glow := OmniLight3D.new()
+		glow.name = "feed_glow"
+		glow.light_color = BRASS
+		glow.light_energy = 2.0
+		glow.omni_range = 4.0
+		glow.position = Vector3(-side * 1.65, .4, .45)
+		glow.hide()
+		post.add_child(glow)
 		# Stanchion footing stays after the break.
 		L.box(root, "guide_footing", gp + Vector3.UP * 0.12, Vector3(2.0, 0.24, 2.0), m.dark, false)
 		# The chain itself: a single stretched link mesh updated each frame.
@@ -820,6 +829,8 @@ static func _wake(game, st: Dictionary, refs: Dictionary) -> void:
 				_say(game, "THE FREED BELL", "...DONG...", 2.0, BRASS)
 				_break_chain(game, st, refs, i, "bell")
 				break
+	if not bool(st.get("press_fallen", false)):
+		game._on_checkpoint_reached("press_awake", "The Walking Press")
 
 
 static func _step_press(game, st: Dictionary, refs: Dictionary, dt: float) -> void:
@@ -944,6 +955,7 @@ static func _break_chain(game, st: Dictionary, refs: Dictionary, i: int, how: St
 		_banner(game, "THE PRESS KNEELS  •  DOCK THE LAST WORD", VOID_WHITE)
 		game._story_event("register_press_kneels", "THE PRESS KNEELS",
 			"With its last chain gone the press knelt in the nave like a man at a rail. Its platen opened where the head of my seal fits. One more stroke. The press will supply the power.")
+	game._on_checkpoint_reached("press_chain_%d" % n, "The Walking Press")
 
 
 static func _step_collapse(refs: Dictionary, dt: float) -> void:
@@ -1175,6 +1187,7 @@ static func _expose_guides(game, refs: Dictionary, st: Dictionary) -> void:
 			continue
 		if not game.breakables.has(post):
 			game.breakables.append(post)
+			post.get_node("feed_glow").show()
 
 
 static func _drop_bridge(game, st: Dictionary, refs: Dictionary) -> void:

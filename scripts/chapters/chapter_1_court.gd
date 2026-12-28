@@ -260,11 +260,10 @@ static func _normalize_state(st: Dictionary) -> void:
 	if bool(st.torin_hollowed):
 		st.torin_stage = 4
 	if bool(st.fractured) and not bool(st.coldopen_done) and not bool(st.gatehouse_open) and str(st.get("ware_outcome", "unseen")) == "unseen":
-		# Saved while the bar was still down: play the meeting again, so the guard
-		# outside still gets his answer.
+		# Saved while the bar was still down: ring the third bell again, so the
+		# guard outside still gets his answer. What was said before it stays said.
 		st.fractured = false
-		for s: String in ["gatehouse_meeting", "gatehouse_fracture"]:
-			(world.completed_sequences as Dictionary).erase(SEQ + s)
+		(world.completed_sequences as Dictionary).erase(SEQ + "gatehouse_fracture")
 		for id: String in COLDOPEN_IDS:
 			(st.dead as Array).erase(id)
 	var progressed := bool(st.gatehouse_open) or bool(st.has_lever) or bool(st.cistern_raised) \
@@ -1918,6 +1917,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_a("glance_back", 8.2, "look_at", "torin", {"at": "$player", "duration": 0.7}),
 		_say("c1.tor.05", 9.2, "torin", "Three nights she's barred herself in. Says the bell's ringing flat.", 3.4, "torin"),
 		_commit("torin_mark", 9.8, "court_torin_mark", "grate"),
+		_commit("hail_kept", 9.9, "court_checkpoint", ["court_hail", "The Viaduct"]),
 	], {"when": not_fractured})
 	_seq(d, "gatehouse_meeting", [
 		_b("lull_rephase", 0.0, "stop_loop", "", {"loop_id": "court_lull"}),
@@ -1957,6 +1957,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_a("ser_step_back", 1.9, "walk_to", "seraphina", {"mark": "seraphina_step_back", "speed": "walk"}),
 		_say("c1.tor.06", 3.8, "torin", "Oh— what's my mother's... I had it. I had it just now.", 3.2, "torin"),
 		_a("torin_kneel", 3.1, "gesture", "torin", {"name": "kneel", "hold": true}),
+		_commit("bell_kept", 5.9, "court_checkpoint", ["court_third_bell", "The Third Bell"]),
 		_commit("guard_show", 6.0, "court_guard_run"),
 		_a("guard_run", 6.0, "walk_to", "bellwatch_guard", {"mark": "guard_bar", "speed": 5.2}),
 		_say("c1.ser.08", 7.1, "seraphina", "The Tithe toll. Inverted.", 1.7, "seraphina"),
@@ -2543,6 +2544,8 @@ static func _tick_story(game, st: Dictionary, ctx: Dictionary, d: SD, delta: flo
 			d.start_sequence(SEQ + "gatehouse_meeting")
 		if float(ctx.hail_done_t) >= 0.0 and float(ctx.t) - float(ctx.hail_done_t) > 35.0 and not _started(d, "gatehouse_meeting"):
 			d.start_sequence(SEQ + "gatehouse_meeting")
+		if d.is_sequence_completed(SEQ + "gatehouse_meeting") and not _started(d, "gatehouse_fracture"):
+			d.start_sequence(SEQ + "gatehouse_fracture")
 	if float(ctx.collapse_wait) >= 0.0:
 		ctx.collapse_wait = float(ctx.collapse_wait) + delta
 		if pp.z < 35.6:

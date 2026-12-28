@@ -111,7 +111,7 @@ static func default_state() -> Dictionary:
 		"village_rope": false,
 		"village_alarm": false,
 		"village_reinforced": false,
-		"village_elder": false,
+		"village_elder": false, "village_sent": false,
 		"village_secret": false,
 	}
 
@@ -170,6 +170,9 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	if st.fourth in ["help", "alone"] and not st.fourth_elder and _near(p, ELDER, 3.5) and game.hp > 0:
 		st.fourth_elder = true
 		_say(game, "THE VILLAGE ELDER", "She got them out with that hook. Borrowed it off me. Said she'd be five minutes.", 4.5, GOLD)
+	elif bool(st.village_done) and not bool(st.village_sent) and not bool(st.get("forge_done", false)) and _near(p, ELDER, 6.0) and game.hp > 0:
+		st.village_sent = true
+		_say(game, "THE VILLAGE ELDER", "Ash House is east, over the road. Mind their fire.", 4.0, GOLD)
 	_step_guards(game, st, rt, dt)
 	_animate(st, rt, dt)
 

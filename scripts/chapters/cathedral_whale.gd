@@ -18,6 +18,8 @@ const FAST := 5.2
 const SLOW := .16
 const LINGER := 8.0
 const REST := 30.0
+## How long after a stop is drawn she is heard, far off, on the walk to the next.
+const PASSING := 7.0
 const HUSH := 26.0
 const AMBIENT := .34
 ## Under glass the whole sea dims. Indoors the lamps still have to do.
@@ -58,6 +60,15 @@ static func step(game, st: Dictionary, delta: float, vista: Script) -> void:
 		rt.ambient = env.ambient_light_energy
 		rt.exposure = env.tonemap_exposure
 	rt.left = maxf(0.0, float(rt.left) - delta)
+	var stops: int = (st.get("cathedral_stops", []) as Array).size()
+	if stops != int(rt.get("stops", stops)):
+		rt.passing = PASSING
+	rt.stops = stops
+	if float(rt.get("passing", 0.0)) > 0.0:
+		rt.passing = float(rt.passing) - delta
+		if float(rt.passing) <= 0.0 and str(rt.mode) == "idle":
+			var ear: Vector3 = game.player.global_position
+			game._sound_at("whale_call", ear + (vista.whale_position(v) - ear).limit_length(14.0), .6, -15.0)
 	var here: Vector3 = game.player.global_position
 	var speed := 1.0
 	match str(rt.mode):

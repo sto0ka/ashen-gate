@@ -89,6 +89,9 @@ static func _ward_waymark(game, root: Node3D, id: String, pos: Vector3, yaw: flo
 	var ward: Dictionary = L.BELFRY_WARDS[id]
 	var plaque := L.box(root, id + "_waymark", pos, Vector3(4.25, 0.72, 0.16), game.mats.dark, false)
 	plaque.rotation.y = yaw
+	if id in ["ward_1", "ward_2"]:
+		# Carry the sign past the nave pier and hang the lamp from the same arm.
+		L.box(plaque, "waymark_arm", Vector3(0, 0, -.84), Vector3(.24, .18, 1.56), game.mats.iron, false)
 	var glow: Material = game._material(ward.color, true)
 	for x: float in [-1.93, 1.93]:
 		var rune := L.box(plaque, "waymark_rune", Vector3(x, 0, 0.1), Vector3(0.25, 0.25, 0.045), glow, false)
@@ -152,7 +155,7 @@ static func _clockwork_gallery(game, root: Node3D, st: Dictionary) -> void:
 	Crossing.gallery_door(root, -16, -10.7, -1.2, game.mats)
 	L.box(root, "clockwork_entry_south_wall", Vector3(-16, 7.85, 8.925), Vector3(1, 16.7, 5.75), game.mats.dark)
 	L.box(root, "clockwork_entry_header", Vector3(-16, 11.075, 2.4), Vector3(0.9, 10.25, 7.6), game.mats.dark)
-	_ward_waymark(game, root, "ward_1", Vector3(-14.95, 6.65, 2.4), PI * 0.5)
+	_ward_waymark(game, root, "ward_1", Vector3(-13.56, 6.55, 2.4), PI * 0.5)
 	L.box(root, "clockwork_end_wall", Vector3(-25, 4.6, -10), Vector3(18, 9.2, 1.0), game.mats.dark)
 	L.box(root, "clockwork_outer_wall", Vector3(-34, 4.6, 1), Vector3(1.1, 9.2, 22), game.mats.dark)
 	L.box(root, "clockwork_roof", Vector3(-25, 8.8, 1), Vector3(18.15, 0.8, 22), game.mats.dark)
@@ -218,7 +221,7 @@ static func _pendulum_foundry(game, root: Node3D, st: Dictionary) -> void:
 	L.slab(root, "pendulum_foundry_floor", Rect2(15.92, -10, 18.08, 22), 0, game.mats.stone)
 	L.slab(root, "pendulum_foundry_balcony", Rect2(16, -10, 18, 10), 3.5, game.mats.timber)
 	L.archway(root, "pendulum_foundry_entry", Vector3(16, 0, 5), 7.8, 6, 1.4, game.mats.stone, game.mats.brass, PI * 0.5)
-	_ward_waymark(game, root, "ward_2", Vector3(14.95, 6.65, 5), -PI * 0.5)
+	_ward_waymark(game, root, "ward_2", Vector3(13.56, 6.55, 5), -PI * 0.5)
 	Crossing.gallery_door(root, 16, -10.775, 1.175, game.mats)
 	L.box(root, "foundry_entry_south_wall", Vector3(16, 7.85, 10.325), Vector3(1, 16.7, 3.05), game.mats.dark)
 	L.box(root, "foundry_entry_header", Vector3(16, 11.075, 5), Vector3(0.95, 10.25, 7.9), game.mats.dark)
@@ -924,6 +927,7 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 		if not st.nave_woken:
 			st.nave_woken = true
 			_spawn_nave(game)
+			game._on_checkpoint_reached("tower_nave_heard", "Lower Nave")
 	)
 	_seq(director, "arrival", [
 		_beat("rain_behind_doors", 0, "foley", "", {"pos": Vector3(0, 2, 35.5), "sound": "wind_gust", "vol_db": -13.0}),
@@ -1088,6 +1092,7 @@ static func _register_choir_and_belfry(game, root: Node3D, st: Dictionary, direc
 		st.choir_confronted = true
 		world.malcor_departed = true
 		_spawn_choir(game)
+		game._on_checkpoint_reached("tower_choir_heard", "Choir Loft")
 	)
 	_seq(director, "choir_departure", [
 		_beat("address", 0, "gesture", "malcor_live", {"name": "rise", "duration": 1.2}),

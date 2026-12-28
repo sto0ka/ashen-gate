@@ -56,6 +56,19 @@ static func pose(rt: Dictionary, st: Dictionary, dt: float):
 		leaf.rotation.y = -signf(leaf.position.x)*rt.angle
 
 
+## Yesterday it still goes, just loud enough to be noticed from the drive.
+static func step(game, rt: Dictionary, st: Dictionary, dt: float):
+	pose(rt,st,dt)
+	if not st.yesterday or game.player.position.distance_to(SPOT)>14.0:
+		rt.tick = 0.
+		return
+	rt.tick = rt.get("tick",0.)-dt
+	if rt.tick<=0.:
+		rt.tick += 1.
+		rt.tock = not rt.get("tock",false)
+		game._sound_at("tick",SPOT+Vector3.UP*1.28,.92 if rt.tock else 1.08,-8.0)
+
+
 static func interact(game, st: Dictionary, use: bool) -> String:
 	var p: Vector3 = game.player.position
 	if p.distance_to(Court.MAIL)>1.9 and (p.x > -10.5 or p.distance_to(SPOT)>1.5):

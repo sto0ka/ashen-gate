@@ -371,6 +371,12 @@ static func _seal(game, root: Node3D, m: Dictionary, room: Dictionary) -> void:
 	heartbeat.material_override = room.mats.voice
 	heartbeat.position = Vector3(.5, .4, 0)
 	knot.add_child(heartbeat)
+	var glow := OmniLight3D.new()
+	glow.light_color = VIOLET
+	glow.light_energy = 1.8
+	glow.omni_range = 3.5
+	glow.position = Vector3(1.3, .4, 0)
+	knot.add_child(glow)
 	knot.set_meta("interact_hint", "ROOT KNOT  •  IT IS LISTENING")
 	room.knot = knot
 	room.knot_label = _label(root, SEAL + Vector3(1.17, 2.55, 0), PI * .5, "", ASH, 26)

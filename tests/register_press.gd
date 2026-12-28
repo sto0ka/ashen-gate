@@ -64,6 +64,8 @@ func _run() -> void:
 	_check_no_cycles(refs, game.level_root, game, st)
 	_check_plain_state(st, "fresh")
 	_check_guide(Press.guide(st), "sealed")
+	for guide: Node3D in refs.guides:
+		_check(not guide.get_node("feed_glow").visible, "Dormant chain guides should be dark")
 	_check(str(Press.guide(st).text).contains("INDEXES"), "Before index_done the guide should point to the Red Indexes")
 
 	# 1. South opening x = -4..4 is clear (the parent owns the outer gate).
@@ -118,6 +120,9 @@ func _run() -> void:
 	for e_v: Variant in game.enemies:
 		_check(str((e_v as Node).get_meta("id")).begins_with("press_"), "Enemy ids should use the press_ prefix")
 	_check(game.breakables.size() == 3, "All three feed-chain guides should be exposed as breakables")
+	for guide: Node3D in refs.guides:
+		var glow := guide.get_node_or_null("feed_glow") as OmniLight3D
+		_check(glow != null and glow.visible and not glow.shadow_enabled and glow.omni_range <= 4.0 and glow.light_energy > 0.0, "Exposed guides need a small shadowless light")
 	_check_guide(Press.guide(st), "awake")
 	_run_steps(st, 2.6)
 
@@ -201,6 +206,7 @@ func _run() -> void:
 	_check(_press_enemy_count() == 0, "Finished district should spawn no press enemies on reload")
 	_check(str((refs2.warrant as Label3D).text).contains("VOID"), "Reloaded warrant should stay VOID")
 	_check(game.breakables.is_empty(), "Reloaded finished district should expose no guides")
+	_check(game.level_root.find_children("feed_glow", "OmniLight3D", true, false).is_empty(), "Broken guides leave no lights behind")
 	var ramp2 := await _walk(Vector3(11.0, 0.05, Press.RAMP_Z), Vector3(21.6, Press.BALCONY_Y, Press.RAMP_Z))
 	_check(ramp2.x > 20.5, "East shortcut ramp should persist across reloads (stopped at %s)" % ramp2)
 	var cross2 := await _walk(Vector3(21.5, Press.BALCONY_Y + 0.05, Press.BRIDGE_Z), Vector3(-21.5, Press.BALCONY_Y, Press.BRIDGE_Z))
@@ -231,6 +237,7 @@ func _run() -> void:
 	await _frames(2)
 	_check(_has_enemy("press_w2_exe_1") and _has_enemy("press_w1_shr_0"), "Mid-fight reload should restore the reinforcement waves")
 	_check(game.breakables.size() == 1, "Only the remaining guide should be breakable after reload (got %d)" % game.breakables.size())
+	_check(game.level_root.find_children("feed_glow", "OmniLight3D", true, false).size() == 1, "Only the surviving guide lights on reload")
 	_check(str(Press.guide(st4).text).contains("2/3"), "Reloaded guide should keep the chain count")
 	_check_plain_state(st4, "mid")
 

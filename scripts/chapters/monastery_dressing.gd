@@ -262,8 +262,9 @@ static func _bells(root: Node3D, kit: Dictionary) -> void:
 		bell.material_override = kit.brass
 		bell.position = pos + Vector3.UP * 1.27
 		root.add_child(bell)
-		for x: float in [-.52, .52]:
-			f.box("warm", pos + Vector3(x, 1.28, 0), Vector3(.09, .96, .14), Basis.IDENTITY, Color(.72, .6, .5))
-		f.box("warm", pos + Vector3(0, 1.72, 0), Vector3(1.2, .11, .16), Basis.IDENTITY, Color(.76, .64, .54))
+		# Face the table and the entrance on the west side of the room.
+		for z: float in [-.52, .52]:
+			f.box("warm", pos + Vector3(0, 1.28, z), Vector3(.14, .96, .09), Basis.IDENTITY, Color(.72, .6, .5))
+		f.box("warm", pos + Vector3(0, 1.72, 0), Vector3(.16, .11, 1.2), Basis.IDENTITY, Color(.76, .64, .54))
 		f.rod("ashlar", pos + Vector3.UP * .8, pos + Vector3.UP * .88, .56, 10, Color(.7, .66, .6))
 	f.build(root, kit, "bonaval_bells", false, 40.0)

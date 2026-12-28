@@ -197,6 +197,9 @@ static func serialize_game(game: Object) -> Dictionary:
 	for key: String in ["seen_echoes", "triggered_volumes"]:
 		var flags: Variant = game.get(key)
 		data[key] = flags.duplicate(true) if flags is Dictionary else {}
+	# Which playthrough this is, so that a new game never falls back on an old one.
+	var run: Variant = game.get("run_id")
+	data["run_id"] = run if run is String else ""
 	return data
 
 # Keep entry snapshots out of serialize_game so repeated visits never nest saves.

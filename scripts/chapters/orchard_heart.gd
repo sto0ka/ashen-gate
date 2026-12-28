@@ -316,8 +316,12 @@ static func _tiers(game, root: Node3D, st: Dictionary, room: Dictionary, m: Dict
 				seat.rotation.y = -a
 				L.box(root, "tier_lip", pos + Vector3(0, h * .5 + .02, 0) - Vector3(cos(a), 0, sin(a)) * .7, Vector3(.08, .04, 1.0), m.brass, false).rotation.y = -a
 			deg += 8.0
+	# Flat mounts for the two nameplates on the curved bottom riser.
+	for side in [-1, 1]:
+		L.box(root, "tier_mount", CENTER + Vector3(side * 9.72, .25, 0), Vector3(.15, .2, 1.6), m.iron, false)
 	# Reserved seats: four on the Hesk row, the last one small.
-	_label(root, HESK_ROW + Vector3(-1.2, 1.25, 0), PI * .5, "RESERVED  •  HESK  •  FOUR", Color("d8c7b0"), 30)
+	var reserved := _label(root, CENTER + Vector3(-9.6, .25, 0), PI * .5, "RESERVED  •  HESK  •  FOUR", Color("d8c7b0"), 30)
+	Signs.board(reserved, PI * .5, m, {"mat": m.iron, "glow": true})
 	for i in 4:
 		var cushion := L.box(root, "hesk_cushion", HESK_ROW + Vector3(-1.3, .55, -1.5 + i * 1.0), Vector3(.5, .1, .5 if i < 3 else .32), m.timber, false)
 		cushion.rotation.y = .1 * i
@@ -328,16 +332,19 @@ static func _tiers(game, root: Node3D, st: Dictionary, room: Dictionary, m: Dict
 		var a := deg_to_rad(350.0 - i * 6.0) if i < 3 else deg_to_rad(345.0 + (i - 3) * 6.0 + 3.0)
 		var r := 12.0 if i < 3 else 13.5
 		var h := 1.0 if i < 3 else 1.5
-		var seat := CENTER + Vector3(cos(a) * r, h, sin(a) * r)
+		var outward := Vector3(cos(a), 0, sin(a))
+		var seat := CENTER + outward * r + Vector3.UP * h
 		if graft == "free":
 			var body := Dressing.shade(root, ["ward_a", "ward_b", "ward_c"][i % 3], Color("d7c2ff"), 1.24 + .04 * (i % 4))
 			body.name = "patient_%d" % i
-			body.position = seat - Vector3.UP * .45
+			# Feet rest on the tread below, clear of the stone riser.
+			body.position = seat - outward * .95 - Vector3.UP * .5
 			body.rotation.y = atan2(-cos(a), -sin(a))
 			room.patients.append(body)
 		else:
 			L.box(root, "empty_sheet", seat + Vector3.UP * .06, Vector3(.6, .06, .8), m.ash, false)
-	_label(root, GALLERY + Vector3(1.2, 1.4, 0), -PI * .5, "THE PATIENTS' GALLERY", ILSE_COL, 30)
+	var gallery := _label(root, CENTER + Vector3(9.6, .25, 0), -PI * .5, "THE PATIENTS' GALLERY", ILSE_COL, 30)
+	Signs.board(gallery, -PI * .5, m, {"mat": m.iron, "glow": true})
 	# The home light sits on the north tier when the kitchen window answered.
 	room.home_lamp = L.cylinder(root, "home_lamp", CENTER + Vector3(-2.5, 1.85, -13.4), .16, .5, m.ember, false, 8)
 	room.home_light = game._light(CENTER + Vector3(-2.5, 2.4, -13.2), AMBER, 1.8, 7.0)
@@ -817,6 +824,7 @@ static func _wake(game, st: Dictionary, room: Dictionary) -> void:
 	])
 	var body := "The tree started talking the moment I set foot on the stage. In my voice. It told Ilse to come away from me. She can't tell us apart. Every chorus it hides my voice in one of the roots around the trunk. If I hold still and listen, I can find which, and hush it with the file."
 	game._story_event("heart_voice", "MY OWN VOICE", body, "WATCH WHICH ROOT SINGS IN YOUR VOICE")
+	game._on_checkpoint_reached("heart_woken", "The Mother Tree")
 
 
 static func _chorus_start(game, st: Dictionary, room: Dictionary, p: Vector3) -> void:
@@ -1072,12 +1080,14 @@ static func _pin(game, st: Dictionary, room: Dictionary, i: int) -> String:
 	game.narrative.say("ILSE", PIN_LINES[hushed], 4.4, ILSE_COL)
 	if hushed < WAVES.size():
 		_spawn_wave(game, room, hushed)
+		game._on_checkpoint_reached("heart_root_%d" % (hushed + 1), "The Mother Tree")
 		return "%s ROOT HUSHED  •  %d / 3  •  THE WATER STIRS" % [KNOT_NAMES[i], hushed + 1]
 	_spawn_echo(game, room)
 	game.narrative.show_style_banner("YOUR ECHO STEPS OUT OF THE HEART", AMBER)
 	game.narrative.say("ILSE", "It's wearing your coat. ...The prompter's stone. They'd stand there and let the actor finish.", 5.0, ILSE_COL)
 	var body := "With the last root hushed, the Choir put all of my voice in one place. It came out of the heart wearing my coat and my face, with my file in its hand. Ilse says actors who lost their line used to stand on the prompter's stone until someone fed it to them."
 	game._story_event("heart_echo", "MY ECHO", body, "")
+	game._on_checkpoint_reached("heart_root_3", "The Mother Tree")
 	return "ALL THREE ROOTS HUSHED  •  YOUR ECHO WAKES"
 
 

@@ -169,7 +169,7 @@ static func _secrets(game,root,rt,st):
 	L.box(root,"cap",FOX+Vector3(0,2.13,-1.2),Vector3(1.88,.17,.74),m.dark)
 	rt.fox = Node3D.new()
 	root.add_child(rt.fox)
-	rt.fox.position = FOX+Vector3(0,.7,-1) if st.isle_fox else Vector3(5,0,46)
+	rt.fox.position = FOX+Vector3(0,.7,-1) if st.isle_fox else Vector3(3,0,47)
 	var f = rt.fox
 	L.box(f,"body",Vector3(0,.33,0),Vector3(.32,.36,.6),amber,false)
 	for sign_x in [-1,1]:

@@ -141,6 +141,7 @@ func _test_axe_and_fire_patch(game) -> bool:
 	game.parry_window = 0.0
 	game.offhand_cooldown = 0.0
 	game.mana = 20
+	game.green_mana = 0
 	for step in 3:
 		game.cooldown = 0.0
 		game._attack()
@@ -153,6 +154,7 @@ func _test_axe_and_fire_patch(game) -> bool:
 		game._animate_weapon_3d(0.3, Vector2.ZERO, false)
 		assert(game.swing_contact_done)
 		assert(game.mana == [16, 22, 34][step])
+		assert(game.green_mana == [2, 4, 8][step])
 		assert(int(primary.get_meta("hp")) == [354, 308, 242][step])
 		assert(int(secondary.get_meta("hp")) == (34 if step == 2 else 100))
 	assert(not primary.get_meta("has_shield") and primary.get_meta("shield_hp") == 0.0)

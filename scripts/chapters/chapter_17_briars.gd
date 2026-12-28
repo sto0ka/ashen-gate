@@ -153,6 +153,7 @@ static func interact(game,use := false) -> String:
 			game.hp = game.max_hp
 			game.mana = game.max_mana
 			game.green_mana = game.max_mana
+			game.flasks = maxi(game.flasks, 3)
 			game._sound("vo_chime_echo")
 			_sync(game,st)
 			game._on_checkpoint_reached("briar_rest_"+str(st.rests),"Pilgrim’s Rest")

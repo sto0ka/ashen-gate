@@ -107,8 +107,9 @@ static func _hall(game, root: Node3D, m: Dictionary) -> void:
 		for x: float in [-31, -28.5, -26]:
 			L.cylinder(root, "queue_post", Vector3(x, .5, z), .08, 1, m.brass, false, 8)
 	for z: float in [-13.8, 13.8]:
-		L.box(root, "bench", Vector3(-28, .45, z), Vector3(8, .14, .7), m.timber)
-	var seats := [Vector3(-31, 0, -13.6), Vector3(-29.4, 0, -13.6), Vector3(-26.3, 0, 13.6),
+		L.box(root, "bench", Vector3(-28, .26, z), Vector3(8, .52, .7), m.timber)
+	# The seated paintings include the legs, just in front of the plank.
+	var seats := [Vector3(-31, 0, -13.32), Vector3(-29.4, 0, -13.23), Vector3(-26.3, 0, 13.32),
 		Vector3(-27.2, 0, -10.2), Vector3(-29.8, 0, 9.6), Vector3(-25.4, 0, -6.4)]
 	for i in seats.size():
 		_hollow_figure(root, seats[i], i, m)

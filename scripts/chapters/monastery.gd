@@ -30,7 +30,7 @@ const CLUES = [
 
 
 static func default_state() -> Dictionary:
-	return {"verse": 0, "answered": false}
+	return {"verse": 0, "answered": false, "tolled": false}
 
 
 static func gateway(game, root: Node3D, from_tower: bool) -> void:
@@ -163,6 +163,10 @@ static func build(game, st: Dictionary) -> void:
 			L.cylinder(root, "lantern", Vector3(x, 1.5, z), .19, .44, m.ember)
 			L.cylinder(root, "cap", Vector3(x, 1.76, z), .3, .12, m.brass)
 			game._light(Vector3(x, 1.6, z), AMBER, 2, 4)
+	# Cut in one of the stones, for whoever arrives after dark.
+	var late := _label(root, Vector3(-2.3, .82, 18.33), "A PLACE\nFOR THE ONE\nWHO COMES\nLATE")
+	late.pixel_size = .0016
+	Signs.board(late, 0, m, {"mat": m.stone})
 	# The raised presbytery needs a walkable approach to its side chapels.
 	var incline := L.box(root, "altar_ramp", Vector3(3.56, .08, 0), Vector3(1.86, .19, 4.4), Dressing.Surfaces.whole("floor", Color("b5a590"), .30))
 	incline.rotation.z = .195
@@ -209,9 +213,9 @@ static func build(game, st: Dictionary) -> void:
 	for i in 3:
 		var pos: Vector3 = BELLS[i]
 		L.cylinder(root, "bell_stand", pos + Vector3.UP * .42, .43, .84, m.dark, true)
-		var nameplate := _label(root, pos + Vector3(0, 1.72, .14), NAMES[i])
+		var nameplate := _label(root, pos + Vector3(-.14, 1.72, 0), NAMES[i])
 		nameplate.pixel_size = .0036
-		Signs.board(nameplate, 0, m, {"mat": m.iron})
+		Signs.board(nameplate, -PI / 2, m, {"mat": m.iron})
 		game._light(pos + Vector3.UP * 2.4, AMBER, 2, 4)
 	game._pickup(Vector3(9, .9, 0), "flask", "monastery_altar")
 	game._pickup(Vector3(-21, .6, -24), "mana", "monastery_garden")
@@ -231,6 +235,29 @@ static func build(game, st: Dictionary) -> void:
 static func _gift(game) -> void:
 	game._pickup(Vector3(-1, 1.32, -22.2), "flask", "monastery_fourth")
 	game._light(Vector3(-1, 1.5, -20.2), BLUE, 4, 6)
+
+
+## Once the table is answered, its three bells ring themselves, softly, behind
+## whoever is leaving. Once only.
+static func step(game, st: Dictionary, delta: float) -> void:
+	var root: Node3D = game.level_root
+	if not st.get("answered", false) or st.get("tolled", false):
+		return
+	var here: Vector3 = game.player.position
+	var wait := float(root.get_meta("toll_wait", 0.0)) - delta
+	var next := int(root.get_meta("toll_next", 0))
+	if next == 0 and here.distance_to(BELLS[1]) < 11.0:
+		return
+	if wait <= 0.0:
+		var i: int = ORDER[next]
+		# They follow a little way, so they carry through the cloister wall.
+		game._sound_at("bell", here + (BELLS[i] - here).limit_length(12.0) + Vector3.UP, [1.3, .74, 1.0][i], -17.0)
+		next += 1
+		wait = 1.7
+		if next == ORDER.size():
+			st.tolled = true
+	root.set_meta("toll_wait", wait)
+	root.set_meta("toll_next", next)
 
 
 static func guide(st: Dictionary) -> Dictionary:

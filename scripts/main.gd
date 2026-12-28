@@ -103,6 +103,8 @@ var chapter_id: String = "ch1_court"
 var stage := 0
 var level_states: Dictionary = {}
 var chapter_entry: Dictionary = {}
+var run_id := ""
+var fell_at := -100
 var map_bounds: Rect2 = Rect2(-32, -35, 64, 83)
 var map_caption: String = ""
 
@@ -307,6 +309,7 @@ func _ready() -> void:
 		"Seven years ago you helped forge Vaelor's resonance locks. Now the Ashen Gate has inverted, draining the living city outside. Meet Archivist Seraphina at the Gatehouse grate and descend into the Sunken Court.",
 		""
 	)
+	run_id = "%d-%d" % [int(Time.get_unix_time_from_system()), randi()]
 	_capture_chapter_entry()
 	# A returning player must be able to pick up where they stopped.
 	var kept := SaveSystem.latest_save()
@@ -1214,6 +1217,13 @@ func _sound_at(sname: String, pos: Vector3, pitch_scale: float = 1.0, vol_db := 
 		audio_3d.play_at(level_root, sname, pos, pitch_scale, 30.0, vol_db)
 
 func _message(text_value: String, seconds: float = 3.0) -> void:
+	# Nothing may cover the way back up. A warning that comes with the blow
+	# itself goes underneath: it says what it was.
+	if hp <= 0 and message_time > 9000.0 and seconds < 9000.0 and not text_value.is_empty():
+		if Engine.get_physics_frames() - fell_at < 3 and not "\n" in message_raw:
+			message_raw += "\n" + text_value
+			_fit_text(labels.message, Controls.format_text(message_raw, settings), 185.0, _scaled_size(21))
+		return
 	# Down to the reticle, never across it.
 	message_raw = text_value
 	var shown := Controls.format_text(text_value, settings)
@@ -1903,10 +1913,7 @@ func _press_action(action: StringName) -> void:
 				_use()
 		&"reload":
 			if hp <= 0:
-				if SaveSystem.has_checkpoint():
-					_load_game(true)
-				else:
-					get_tree().reload_current_scene()
+				_get_up()
 		&"attack":
 			if hp > 0 and not map_overlay.visible and not journal_panel.visible:
 				if is_instance_valid(held_body) or is_instance_valid(grasp.charge):
@@ -2420,6 +2427,9 @@ func _update_puzzles(delta: float) -> void:
 	Echoes.step(self, delta)
 	Knock.step(self, delta)
 
+	if chapter_id == "bonaval":
+		Monastery.step(self, st, delta)
+		return
 	if chapter_id == "ch4_hollow":
 		Hollow.step(self, st, delta)
 		return
@@ -2580,7 +2590,8 @@ func _update_puzzles(delta: float) -> void:
 			var pdelta: Vector3 = player.global_position - zinfo.pos
 			if hazard_timer <= 0.0 and absf(pdelta.x) < zinfo.half.x and absf(pdelta.z) < zinfo.half.y and player.global_position.y < 0.20:
 				if absf(player.global_position.z - 4.0) > 1.9 and absf(player.global_position.z + 10.0) > 1.9:
-					_hurt(12, Vector3.ZERO, Color("ff5c1a"))
+					# Once the Colossus is down it burns, but it cannot take the win back.
+					_hurt(12, Vector3.ZERO, Color("ff5c1a"), null, 1 if st.get("colossus_dead", false) else 0)
 					hazard_timer = 0.7
 			for entry in enemies.duplicate():
 				var e: CharacterBody3D = entry
@@ -4008,7 +4019,10 @@ func _axe_contact() -> void:
 		view_kick = -0.08 if heavy else -0.05
 
 	for enemy: CharacterBody3D in sweep.enemies:
+		# Green comes back slowly this way, so the arbalest and the thurible
+		# never go quiet for good between two crystals.
 		mana = mini(max_mana, mana + 6)
+		green_mana = mini(max_mana, green_mana + 2)
 		_refresh_hud_numbers()
 		var elem: ElementalComponent = enemy.get_meta("elemental")
 		var frozen := elem.is_solid_frozen()
@@ -4324,6 +4338,7 @@ func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75
 		if _text_scale() > 1.0:
 			_fit_text(labels.message, message_raw, 185.0, _scaled_size(21))
 		message_time = 9999.0
+		fell_at = Engine.get_physics_frames()
 		KingVoice.on_death(self, false)
 
 func _heal() -> void:
@@ -4595,10 +4610,26 @@ func _load_game(from_checkpoint: bool = false) -> void:
 		_message("NO SAVED GAME FOUND", 2.0)
 		return
 	_restore_game(data, "CHECKPOINT LOADED" if from_checkpoint else "QUICKSAVE LOADED")
-	# A checkpoint reached at 5 HP must not become a death loop. F5 saves stay exact.
-	if from_checkpoint and hp < max_hp / 2:
-		hp = max_hp / 2
+	# A checkpoint reached at 5 HP must not become a death loop, nor one reached
+	# with nothing left to drink or to cast. F5 saves stay exact.
+	if from_checkpoint:
+		hp = maxi(hp, max_hp / 2)
+		flasks = maxi(flasks, 1)
+		mana = maxi(mana, 30)
 		_refresh_hud_numbers()
+
+
+## After a death: the last checkpoint of this playthrough. Before there is one,
+## the start of the chapter, never somebody's older game.
+func _get_up() -> void:
+	if SaveSystem.has_checkpoint() and str(SaveSystem.read_save(true).get("run_id", "")) == run_id:
+		_load_game(true)
+	elif not chapter_entry.is_empty() and chapter_entry.get("chapter_id") == chapter_id:
+		var entry := chapter_entry
+		_restore_game(entry.duplicate(true), "CHAPTER ENTRY RESTORED")
+		chapter_entry = entry
+	else:
+		get_tree().reload_current_scene()
 
 
 func _capture_chapter_entry() -> void:
@@ -4636,6 +4667,7 @@ func _restore_game(data: Dictionary, notice: String) -> void:
 	has_thurible = bool(data.get("has_thurible", false))
 	has_voltaic = bool(data.get("has_voltaic", false))
 	has_ashen_key = bool(data.get("has_ashen_key", false))
+	run_id = str(data.get("run_id", ""))
 	max_hp = maxi(1, int(data.get("max_hp", 100)))
 	hp = clampi(int(data.get("hp", 100)), 0, max_hp)
 	max_mana = maxi(1, int(data.get("max_mana", 100)))

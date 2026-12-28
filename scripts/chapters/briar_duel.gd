@@ -514,6 +514,8 @@ static func step(game, st: Dictionary, delta: float) -> void:
 				_pose_rest(boss, 1.0)
 			_set_combat_active(game, boss, true)
 			if not bool(st.get("duel_active", false)):
+				# Kept just before he stands: a second try starts at the hedge.
+				game._on_checkpoint_reached("briar_duel_gate", "The Hedge Gate")
 				st["duel_active"] = true
 				_awaken(game, boss, st)
 		_run_ai(game, boss, st, delta)
