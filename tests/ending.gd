@@ -60,6 +60,17 @@ func _run() -> void:
 			for p in pages:
 				check(p.line.length() < 175, "fits: " + p.line)
 				check(p.who.is_empty() or Ending._portrait(p.who) != null, "face of " + p.who)
+	# How far the map got up Eda's arm shows, whichever way they went home.
+	for value: String in ["road", "walk"]:
+		var arms := {}
+		for north: Dictionary in [{}, {"palm_line": 1.0, "palm_route": "palm"}, {"palm_line": 0.0, "palm_route": "long"}]:
+			g.level_states.clear()
+			choose("signal", value)
+			g.level_states["ch16_expedition"].merge(north, true)
+			var line: String = Ending.book(g)[1].line
+			arms[line] = true
+			check(line.length() < 175, "fits: " + line)
+		check(arms.size() == (2 if value == "road" else 3), "Eda's arm, " + value)
 	# Two ways of deciding never read the same.
 	var seen := {}
 	for fact: String in told:

@@ -196,10 +196,22 @@ func doors() -> void:
 	knock(door + Vector3(0, .06, 1.5), door + Vector3(0, 1.3, 0))
 	said = answer()
 	check(Knock.WINTER.any(func(l): return l in said), "somebody is in: " + said)
+	# The yard of held doors: only the last one has anybody behind it.
+	var last: Vector3 = Knock.SPOTS.filter(func(s): return s.id == "held")[0].at
+	check(knock(last + Vector3(0, -1.24, 1.5), last), "the last held door can be knocked on")
+	said = answer()
+	check(Knock.HELD.any(func(l): return l in said), "somebody moved in behind it: " + said)
+	check(knock(Vector3(46.2, .06, -41), Vector3(43.85, 1.3, -41)), "the others are doors too")
+	check(answer(3.0) == "", "with nobody behind them")
 	st.winter_sheet = "marked"
 	knock(door + Vector3(0, .06, 1.5), door + Vector3(0, 1.3, 0))
 	said = answer()
 	check(Knock.WINTER_COUNTED.any(func(l): return l in said), "and remembers being counted: " + said)
+	st.winter_sheet = "blank"
+	knock(door + Vector3(0, .06, 1.5), door + Vector3(0, 1.3, 0))
+	said = answer()
+	check(Knock.WINTER_BLANK.any(func(l): return l in said), "a blank sheet counted nobody: " + said)
+	st.winter_sheet = "marked"
 	# Never over somebody who has something to say, but it does come afterwards.
 	g.narrative.say("HALLOWAY", "Six doors, please.", 4.0)
 	knock(door + Vector3(0, .06, 1.5), door + Vector3(0, 1.3, 0))
@@ -222,6 +234,9 @@ func doors() -> void:
 	await mount("ch12_house")
 	knock(Vector3(0, .06, -36.4), Vector3(0, 1.4, -38))
 	check(answer() == "", "nobody after the fire")
+	await mount("ch12_house", {"yesterday": true, "house_choice": "burn", "house_done": true})
+	knock(Vector3(0, .06, -36.4), Vector3(0, 1.4, -38))
+	check(answer() == "", "nor once the evening is given up")
 
 	await mount("ch13_iron")
 	knock(Vector3(-3.45, .06, 25.3), Vector3(-3.45, 1.25, 27))

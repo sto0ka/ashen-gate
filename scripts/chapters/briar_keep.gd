@@ -15,9 +15,9 @@ extends RefCounted
 ##                        deliberate opening fight and a broken stele of lore.
 ##   SOUTH RAMP (switchback) — two guarded flights up to the wall-walk.
 ##   RAMPARTS   (y 5.4) — an L-shaped wall-walk (south + west) held by ranged
-##                        acolytes, with a watcher's cache at its north dead end.
+##                        acolytes, over the old watch room.
 ##   CROWN      (y 7.5) — the keep's top, where the Iron Thorn stands, guarded
-##                        by an ash sentinel.
+##                        by an ash sentinel, with a watcher's cache behind it.
 ##
 ## The ascent is only half the walk. On the Crown a postern winch raises the
 ## north portcullis, opening a long north stair straight back down to the Court
@@ -137,6 +137,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_postern(holder, rt)
 	_build_secret(holder, rt)
 	_build_props(game, holder, rt)
+	preload("res://scripts/chapters/found_places.gd").keep(game, holder)
 	_build_enemies(game)
 	_sync(st, rt)
 

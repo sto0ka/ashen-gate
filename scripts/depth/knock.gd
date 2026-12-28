@@ -31,6 +31,7 @@ const SPOTS := [
 	{"id": "bond", "chapter": "ch4_hollow", "at": Vector3(-48.5, 0.5, 14.4), "half": Vector3(0.95, 0.8, 0.95), "kind": "wood"},
 	{"id": "low_door", "chapter": "ch8_reach", "at": Vector3(-17.0, 0.62, 21.12), "half": Vector3(0.75, 0.8, 0.4), "kind": "wood"},
 	{"id": "winter", "chapter": "ch9_glass", "at": Vector3.ZERO, "half": Vector3(0.75, 1.5, 0.5), "kind": "wood"},
+	{"id": "held", "chapter": "ch9_glass", "at": preload("res://scripts/chapters/found_places.gd").HOME, "half": Vector3(0.75, 1.5, 0.5), "kind": "wood"},
 	{"id": "merrow", "chapter": "ch11_cathedral", "at": Vector3(31.0, 1.15, 0.0), "half": Vector3(0.75, 1.3, 40.0), "kind": "wood"},
 	{"id": "study", "chapter": "ch12_house", "at": Vector3(0.0, 2.0, -38.0), "half": Vector3(2.0, 2.0, 0.6), "kind": "wood"},
 	{"id": "sleeper", "chapter": "ch13_iron", "at": Vector3(-3.45, 1.25, 27.0), "half": Vector3(1.6, 1.4, 0.5), "kind": "wood"},
@@ -51,6 +52,8 @@ const WARD_FREE := [
 ]
 const WINTER := ["Rent's Thursday.", "We gave at the kiosk.", "Mind the step. There isn't one."]
 const WINTER_COUNTED := ["We've been counted, love. Twice, if you count the baby.", "You wrote us down already.", "Same as before. Nobody's left."]
+const WINTER_BLANK := ["You called and wrote nothing. Good night to you.", "Halloway had the sheet back empty. We're still warm.", "Nobody here. You put so yourself."]
+const HELD := ["They took our door. So we came and moved in behind it.", "Wipe your feet. That's our mat as well.", "Do it again. It's nice, being knocked for."]
 const SLEEPER := ["Occupied.", "Still occupied.", "There's a whole train, you know."]
 const STUDY := ["It's open. It's always open.", "You never used to knock.", "Come in or go out, lad. The heat's getting away."]
 
@@ -173,7 +176,8 @@ static func _spot(game, p: Vector3) -> Dictionary:
 					return found
 				continue
 			"study":
-				if not bool(game._state().get("yesterday", false)):
+				# Nobody is in once the evening is over for good.
+				if not bool(game._state().get("yesterday", false)) or str(game._state().get("house_choice", "")) == "burn":
 					continue
 		if _in(p, s.at, s.half):
 			return found
@@ -212,8 +216,11 @@ static func _answer(game, rt: Dictionary, spot: Dictionary, count: int, pattern:
 				_knocks(rt, spot.at + Vector3.DOWN * .1, "wood", 3.2, [0.0, .75, 1.05, 1.8], "FROM INSIDE, LOW DOWN")
 				(rt.replies as Array).append({"t": float(rt.time) + 6.2, "page": "low_door"})
 		"winter":
-			var counted := str(game._state().get("winter_sheet", "")) != ""
-			_speak(game, rt, "BEHIND THE DOOR", WINTER_COUNTED if counted else WINTER, int(spot.index))
+			var sheet := str(game._state().get("winter_sheet", ""))
+			var lines: Array = {"marked": WINTER_COUNTED, "blank": WINTER_BLANK}.get(sheet, WINTER)
+			_speak(game, rt, "BEHIND THE DOOR", lines, int(spot.index))
+		"held":
+			_speak(game, rt, "BEHIND THE LAST DOOR", HELD, 0)
 		"merrow":
 			# Water in the hall: everything takes twice as long.
 			_knocks(rt, at, "wood", 1.5, _even(mini(count, 5), .8), "FROM INSIDE, THROUGH WATER", .72)

@@ -78,6 +78,11 @@ static func step(game,st: Dictionary,dt: float):
 	var rt: Dictionary = game.level_root.get_meta("sleeper")
 	rt.time += dt
 	rt.dial.visible = st.iron_radio
+	# Something behind the last rack still draws breath, until he has been round to look.
+	if dt > 0 and not st.iron_radio and rt.time > rt.get("breath",4.0):
+		rt.breath = rt.time+7.0
+		if game.player.position.distance_to(RADIO) < 11.0:
+			game._sound_at("valve_breath",RADIO+Vector3.UP*1.7,.8,-17.0)
 	rt.fire.visible = st.freight_done
 	rt.coals.visible = st.freight_done
 	for i in rt.lights.size():

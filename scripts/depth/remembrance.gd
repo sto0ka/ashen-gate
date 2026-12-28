@@ -19,6 +19,7 @@ const FACTS := {
 	"lock": ["ch4_hollow", "lk_choice", ["barge", "mark"]],
 	"graft": ["ch5_orchard", "graft_choice", ["free", "keep"]],
 	"heart": ["ch5_orchard", "heart_choice", ["caelen", "ilse"]],
+	"column": ["ch6_register", "column_choice", ["sign", "blank"]],
 	"line": ["ch7_relay", "line_choice", ["all_nell", "all_archive", "left_sorters", "left_runners", "left_clerks"]],
 	"relay_game": ["ch7_relay", "relay_game", ["played"]],
 	"station": ["ch8_reach", "station_choice", ["open", "private"]],
@@ -33,6 +34,7 @@ const FACTS := {
 	"house": ["ch12_house", "house_choice", ["keep", "burn"]],
 	"engine": ["ch13_iron", "engine_choice", ["ride", "burn"]],
 	"core": ["ch14_flesh", "core_choice", ["blind", "key"]],
+	"account": ["ch15_watch", "account_choice", ["file", "withhold"]],
 	"verdict": ["ch15_watch", "verdict_choice", ["witness", "seal"]],
 	"signal": ["ch16_expedition", "signal_choice", ["road", "walk"]],
 	"briars": ["ch17_briars", "briars_choice", ["wear", "plant"]],
@@ -41,11 +43,15 @@ const FACTS := {
 }
 
 ## Chronicle lines, in story order. Only choices the player has made appear.
+## This is what the city remembers: a name kept at home, the empty pin in Merrow
+## and the last words at the post-glass are private and stay off it.
 const LEDGER := [
+	["hesk", {"hesk_recorded": "Pip Hesk is on the record, by name."}],
 	["customs", {"filed": "Brand's dockets are filed. He calls it a kindness.", "broke": "Brand's cage is broken. He heard every slat go."}],
 	["lock", {"barge": "The lantern barge is dark. The Great Lock holds.", "mark": "My mark is filed off the Great Lock."}],
 	["graft", {"free": "The grafts are cut. The voices went home.", "keep": "The grafts are sealed. They live, and don't speak."}],
 	["heart", {"caelen": "The Mother Tree has my voice.", "ilse": "The Mother Tree has Ilse's voice."}],
+	["column", {"sign": "I signed the line Seraphina ruled for me.", "blank": "The line Seraphina ruled for me is still empty."}],
 	["line", {"all_nell": "Everyone came up from the Relay. The archive is whole.", "all_archive": "Everyone came up from the Relay. The archive burned.", "left_sorters": "The sorters are still below the Relay.", "left_runners": "The runners are still below the Relay.", "left_clerks": "The clerks are still below the Relay."}],
 	["relay_game", {"played": "I played Statue with the runners before they left the Relay."}],
 	["station", {"open": "The road home was called in the clear.", "private": "The road home went round by knock."}],
@@ -59,6 +65,7 @@ const LEDGER := [
 	["house", {"keep": "The House of Yesterday stands.", "burn": "The House of Yesterday is ash."}],
 	["engine", {"ride": "The Iron Line rode on to the Halt.", "burn": "The Iron Line's ticket burned."}],
 	["core", {"blind": "The First Engine is blind.", "key": "I hold the key to the First Engine's eyes."}],
+	["account", {"file": "Rusk has Seraphina's account on file.", "withhold": "Rusk never got Seraphina's account from me."}],
 	["verdict", {"witness": "Forty-two neighbours spoke for Orla.", "seal": "The city order is torn in two."}],
 	["signal", {"road": "The wagons brought the Expedition home.", "walk": "The Expedition walked south."}],
 	["briars", {"wear": "The road has a keeper. It's me.", "plant": "The crown has flowered in the ring of stones."}],
@@ -160,7 +167,7 @@ static func give(game, kind: String, amount: int) -> int:
 static func ledger(game) -> PackedStringArray:
 	var lines := PackedStringArray()
 	for row: Array in LEDGER:
-		var value := fact(game, row[0])
-		if not value.is_empty():
+		var value := hesk(game) if row[0] == "hesk" else fact(game, row[0])
+		if row[1].has(value):
 			lines.append(row[1][value])
 	return lines

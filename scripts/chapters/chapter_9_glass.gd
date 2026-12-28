@@ -97,6 +97,7 @@ static func build(game, st: Dictionary):
 	for part in PARTS.values():
 		part.build(game, root, st)
 	Checkpoint.build(game, root, st)
+	preload("res://scripts/chapters/found_places.gd").parish(game, root)
 	Dressing.build(game, root)
 	if not "parish_arrival" in game.story_flags:
 		(

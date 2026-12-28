@@ -810,9 +810,10 @@ static func _build_flooded_store(_game, root: Node3D, mats: Dictionary, room: Di
 # Room 3: East Bell Winch (-31.5 .. -20.5)
 # =============================================================================
 
-static func _build_bell_winch(_game, root: Node3D, mats: Dictionary, room: Dictionary, stage: int) -> void:
+static func _build_bell_winch(game, root: Node3D, mats: Dictionary, room: Dictionary, stage: int) -> void:
 	# East Upper Crossing Balcony (y 2.8, bottom y 2.5 -> 2.5m clear headroom above y 0 shortcut).
 	L.slab(root, "stores_east_balcony", Rect2(-31.8, 23.0, 2.8, 12.0), UPPER_Y, mats.stone, 0.3)
+	game._pickup(Vector3(-30.3, UPPER_Y + 0.55, 29.0), "flask", "stores_porters_flask")
 	for cz: float in [23.3, 25.8, 32.0, 34.7]:
 		L.cylinder(root, "stores_balcony_col", Vector3(-29.25, 1.25, cz), 0.20, 2.5, mats.iron, true, 10)
 	_rail(root, Vector3(-29.08, UPPER_Y, 25.4), Vector3(-29.08, UPPER_Y, 34.92), mats, true)

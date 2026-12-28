@@ -97,11 +97,17 @@ static func book(game) -> Array[Dictionary]:
 			add.call("orla", "ORLA DACE", "Home, on the word of forty-two neighbours. The Watch has all forty-two in its ledger.")
 		"seal":
 			add.call("orla", "ORLA DACE", "Home. Nobody had to swear to it, and nobody was asked.")
+	# How far up her arm the map got.
+	var north: Variant = game.level_states.get("ch16_expedition", {})
+	var drawn: bool = north is Dictionary and float(north.get("palm_line", 0.0)) > .01
+	var spared: bool = north is Dictionary and not drawn and str(north.get("palm_route", "")) == "long"
 	match fact.call("signal"):
 		"road":
-			add.call("eda", "EDA", "Home by wagon. They copied the lines off her hands before breakfast.")
+			add.call("eda", "EDA", "Home by wagon. They copied the lines off her hands before breakfast." + (
+				" For one of them she had to roll her sleeve up." if drawn else ""))
 		"walk":
-			add.call("eda", "EDA", "South. Just south.")
+			add.call("eda", "EDA", "South. Just south." + (
+				" With that cuff buttoned." if drawn else " With her sleeves rolled up." if spared else ""))
 	match fact.call("fourth"):
 		"help":
 			add.call("fishwife", "THE SAILOR", "I hauled up a sail. She got her crew out. There's a nick in the hook where the bolt sat.")

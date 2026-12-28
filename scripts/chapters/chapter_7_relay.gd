@@ -112,6 +112,7 @@ static func build(game, st: Dictionary):
 	sky.set_shader_parameter("zenith", Color("071627"))
 	sky.set_shader_parameter("horizon", Color("d48751"))
 	Station.build(game, root, st, r)
+	preload("res://scripts/chapters/found_places.gd").relay(game, root)
 	Station.work_lights(game, root, r)
 	Tram.build(game, root, st, r)
 	for part in PARTS.values():
