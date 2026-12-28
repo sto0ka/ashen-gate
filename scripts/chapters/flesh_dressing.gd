@@ -276,7 +276,7 @@ static func _lung(root: Node3D, holder: Node3D, rt: Dictionary, kit: Dictionary)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1408
 	for z: float in [-9.0, -3.0, 3.0, 9.0]:
-		for x: float in [-45.5, -34.5, -27.0, -19.5]:
+		for x: float in [-38.0, -32.5, -26.0, -19.5]:
 			var top := Vector3(x + rng.randf_range(-.8, .8), Lung.WALL_H, z + rng.randf_range(-.5, .5))
 			var low := top + Vector3(rng.randf_range(-.3, .3), -1.0, rng.randf_range(-.3, .3))
 			Grown.limb(stems, [top, top.lerp(low, .5) + Vector3(.14, 0, .1), low], [.17, .1, .07], 6)

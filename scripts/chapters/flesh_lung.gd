@@ -34,6 +34,7 @@ extends RefCounted
 ## mid-level ledge catches the worst of it. State is JSON-safe, prefixed lung_,
 ## read with defaults; runtime node references live in root metadata (META_KEY).
 
+const Signs = preload("res://scripts/signs.gd")
 const Rings = preload("res://scripts/chapters/cathedral_crossing.gd")
 const L = preload("res://scripts/level_builder.gd")
 
@@ -455,6 +456,7 @@ static func _sync(st: Dictionary, rt: Dictionary) -> void:
 	var gate: StaticBody3D = rt.get("gate")
 	if is_instance_valid(gate):
 		gate.collision_layer = 0 if open else L.LAYER_WORLD
+		rt.sealed.visible = not open
 		gate.position = Vector3(GATE_POS.x, 5.6 if open else GATE_POS.y, GATE_POS.z)
 	var wheel: Node3D = rt.get("valve_wheel")
 	if is_instance_valid(wheel):
@@ -473,7 +475,7 @@ static func _sync(st: Dictionary, rt: Dictionary) -> void:
 		slight.light_energy = 0.0 if bool(st.lung_secret) else 2.6
 	var block: Node3D = rt.get("breathlock_wheel")
 	if is_instance_valid(block):
-		block.rotation = Vector3(block.rotation.x, block.rotation.y, 1.6 if bool(st.lung_done) else 0.0)
+		block.basis = Basis(Vector3.RIGHT, 1.6 if bool(st.lung_done) else 0.0) * Basis(Vector3.BACK, -PI * 0.5)
 
 
 # =============================================================================
@@ -558,16 +560,20 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "east_north", Vector3(X_MAX - 0.25, WALL_H * 0.5, -(DOOR_HALF + leaf_z * 0.5)), Vector3(0.5, WALL_H, leaf_z), m.wall)
 	L.box(holder, "east_south", Vector3(X_MAX - 0.25, WALL_H * 0.5, DOOR_HALF + leaf_z * 0.5), Vector3(0.5, WALL_H, leaf_z), m.wall)
 	L.box(holder, "east_lintel", Vector3(X_MAX - 0.25, (DOOR_H + WALL_H) * 0.5, 0.0), Vector3(0.5, WALL_H - DOOR_H, DOOR_HALF * 2.0), m.wall)
-	# Faces into the hall, just clear of the centre rib post at the doorway.
-	_label(holder, Vector3(X_MAX - 0.95, DOOR_H + 0.7, 0.0), -PI * 0.5, "THE FLESHWORKS  •  WEST LUNG", BIOLUME, 38)
+	# On the inner face of the lintel.
+	_label(holder, Vector3(X_MAX - 0.52, DOOR_H + 0.7, 0.0), -PI * 0.5, "THE FLESHWORKS  •  WEST LUNG", BIOLUME, 38)
 
 	# Roof.
 	L.box(holder, "lung_roof", Vector3(cx, WALL_H + 0.25, cz), Vector3(xl, 0.5, zl), m.dark)
 
 	# Ivory-and-brass ribbed arches across the vault.
 	for z: float in [-12.0, -6.0, 0.0, 6.0, 12.0]:
-		L.vaulted_rib(holder, Vector3(cx, 0.0, z), xl, WALL_H, m.ivory, m.brass)
+		# Spring from the balcony rail, leaving the centre aisle open.
+		if z != 0.0:
+			L.vaulted_rib(holder, Vector3(-26.0, 7.3, z), 26.8, WALL_H - 7.3, m.ivory, m.brass)
 		for side: float in [-1.0, 1.0]:
+			if z == 0.0 and side > 0.0:
+				continue
 			L.cylinder(holder, "rib_post", Vector3(cx + side * (xl * 0.5 - 0.6), WALL_H * 0.5, z), 0.28, WALL_H, m.ivory)
 			L.cylinder(holder, "rib_cap", Vector3(cx + side * (xl * 0.5 - 0.6), WALL_H - 0.25, z), 0.34, 0.22, m.brass, false, 12)
 
@@ -598,15 +604,18 @@ static func _build_balcony(holder: Node3D, rt: Dictionary) -> void:
 	L.cylinder(holder, "breathlock_plinth", BREATHLOCK + Vector3.UP * 0.6, 0.7, 1.2, m.iron, true, 12)
 	var bl := Node3D.new()
 	bl.name = "BreathlockWheel"
-	bl.position = BREATHLOCK + Vector3(0, 1.5, 0.5)
-	bl.rotation = Vector3(PI * 0.5, 0, 0)
+	bl.position = BREATHLOCK + Vector3(0.76, 1.36, 0)
+	L.cylinder(holder, "breathlock_spindle", BREATHLOCK + Vector3(0.36, 1.36, 0), 0.09, 0.85, m.iron).rotation.z = PI * 0.5
+	L.cylinder(holder, "breathlock_neck", BREATHLOCK + Vector3.UP * 1.28, 0.14, 0.34, m.iron)
+	bl.rotation.z = -PI * 0.5
 	holder.add_child(bl)
 	rt.breathlock_wheel = bl
-	L.cylinder(bl, "wheel", Vector3.ZERO, 0.75, 0.1, m.brass, false, 20)
+	Rings._ring(bl, Vector3.ZERO, 0.7, m.brass, 0.06)
 	for i in 4:
 		var a := float(i) * PI * 0.5
-		L.box(bl, "spoke", Vector3(cos(a) * 0.35, 0.06, sin(a) * 0.35), Vector3(0.55, 0.07, 0.09), m.brass, false).rotation.y = -a
-	_label(holder, BREATHLOCK + Vector3(0, 2.7, 0.5), 0.0, "BREATHLOCK", BIOLUME, 36)
+		L.box(bl, "spoke", Vector3(cos(a) * 0.35, 0.0, sin(a) * 0.35), Vector3(0.7, 0.07, 0.09), m.brass, false).rotation.y = -a
+	var plate := _label(holder, BREATHLOCK + Vector3(0.76, 0.39, 0), PI * 0.5, "BREATHLOCK", BIOLUME, 28)
+	Signs.board(plate, PI * 0.5, m, {"mat": m.iron, "glow": true})
 
 	# The optional secret: a glowing cache in a niche at the south-west corner.
 	var secret := Node3D.new()
@@ -655,7 +664,9 @@ static func _build_windway(holder: Node3D, rt: Dictionary) -> void:
 	# The gate guarding the stair's foot.
 	var gate := L.box(holder, "windway_gate", GATE_POS, GATE_SIZE, m.wine)
 	rt.gate = gate
-	_label(holder, GATE_POS + Vector3(0, 2.0, 1.2), 0.0, "WINDWAY  •  SEALED", BIOLUME, 30)
+	var sealed := _label(gate, Vector3(0.43, 0.45, 0), PI * 0.5, "WINDWAY  •  SEALED", BIOLUME, 30)
+	Signs.board(sealed, PI * 0.5, m, {"mat": m.iron, "glow": true})
+	rt.sealed = sealed
 	# The windway valve on the north wall of the entry gallery.
 	var valve := Node3D.new()
 	valve.name = "WindwayValve"
@@ -669,7 +680,8 @@ static func _build_windway(holder: Node3D, rt: Dictionary) -> void:
 	for i in 3:
 		L.box(valve, "valve_spoke", Vector3.ZERO, Vector3(0.96, 0.05, 0.07), m.brass, false).rotation.y = i * PI / 3.0
 	rt.valve_light = _omni(holder, VALVE_POS + Vector3(0, 0, 1.0), BIOLUME, 1.1, 5.0)
-	rt.valve_label = _label(holder, VALVE_POS + Vector3(0, 1.1, 0.6), 0.0, "WINDWAY", BIOLUME, 30)
+	rt.valve_label = _label(holder, VALVE_POS + Vector3(0, 1.1, -0.83), 0.0, "WINDWAY", BIOLUME, 30)
+	Signs.board(rt.valve_label, 0.0, m, {"mat": m.iron, "room": "WINDWAY  •  OPEN", "glow": true})
 
 
 static func _build_bellows(holder: Node3D, rt: Dictionary) -> void:

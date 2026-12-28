@@ -595,7 +595,8 @@ static func _build_shell(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.box(holder, "east_north", Vector3(ex, WALL_H * 0.5, 9.75), Vector3(WALL_T, WALL_H, 12.5), m.dark, true)
 	L.box(holder, "east_lintel", Vector3(ex, (DOOR_H + WALL_H) * 0.5, 0.0), Vector3(WALL_T, WALL_H - DOOR_H, DOOR_HALF * 2.0), m.dark, true)
 	rt.eye_gate = L.box(holder, "eye_gate", Vector3(ex, DOOR_H * 0.5, 0.0), Vector3(WALL_T, DOOR_H, DOOR_HALF * 2.0), m.bone, true)
-	rt.eye_seal = Trim._ring(holder, Vector3(ex, DOOR_H * 0.5, 0.0), DOOR_HALF * 0.8, m.brass, 0.1)
+	rt.eye_seal = Trim._ring(holder, Vector3(ex - WALL_T * 0.5, DOOR_H * 0.5, 0.0), 1.9, m.brass, 0.1)
+	rt.eye_seal.rotation.z = PI * 0.5
 	# North and south walls + roof.
 	L.box(holder, "north_wall", Vector3(cx, WALL_H * 0.5, nz), Vector3(wid, WALL_H, WALL_T), m.dark, true)
 	L.box(holder, "south_wall", Vector3(cx, WALL_H * 0.5, sz), Vector3(wid, WALL_H, WALL_T), m.dark, true)
@@ -630,8 +631,10 @@ static func _build_loom(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
 		wx += 1.6
 		wi += 1
 	# The eye socket at the east end.
-	Trim._ring(holder, EYE + Vector3(0, 2.2, 0), 1.5, m.brass, 0.12)
-	Trim._ring(holder, EYE + Vector3(0, 2.2, 0), 1.15, m.bone, 0.08)
+	Trim._ring(holder, EYE + Vector3(0, 2.2, 0), 1.5, m.brass, 0.12).rotation.z = PI * 0.5
+	Trim._ring(holder, EYE + Vector3(0, 2.2, 0), 1.15, m.bone, 0.08).rotation.z = PI * 0.5
+	for side: float in [-1.0, 1.0]:
+		L.cylinder(holder, "eye_stay", EYE + Vector3(0, 2.9, side * 1.15), 0.055, 5.8, m.brass, false, 8)
 	rt.eye_core = _sphere(holder, "eye_core", EYE + Vector3(0, 2.2, 0), 0.9, m.cyan)
 	(rt.eye_core as Node3D).visible = false
 	rt.eye_light = _light(holder, EYE + Vector3(0, 2.2, 0), CYAN, 0.0, 8.0)
@@ -685,7 +688,7 @@ static func _build_shunt(holder: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	var arm := L.box(holder, "shunt_arm", SHUNT_LEVER + Vector3(0, 0.35, 0.15), Vector3(0.14, 0.6, 0.14), m.brass, false)
 	arm.rotation.x = -0.4
 	rt.shunt_arm = arm
-	var sh_lbl := _sign(holder, SHUNT_LEVER + Vector3(-0.41, 0.0, 0), "CHYMIC SHUNT", WINE_GLOW)
+	var sh_lbl := _sign(holder, SHUNT_LEVER + Vector3(-0.41, 0.22, 0), "CHYMIC SHUNT", WINE_GLOW)
 	sh_lbl.pixel_size = 0.0038
 	Signs.board(sh_lbl, -PI * 0.5, m, {"mat": m.iron})
 	_light(holder, SHUNT_LEVER + Vector3(0, 1.6, 0), WINE_GLOW, 1.2, 5.0)
