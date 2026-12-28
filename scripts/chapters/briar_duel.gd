@@ -18,6 +18,9 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Combat = preload("res://scripts/combat_systems.gd")
+const Cast = preload("res://scripts/cast.gd")
+const Fighter = preload("res://scripts/fighter.gd")
+const Small = preload("res://scripts/small_things.gd")
 
 # --- Owned district ------------------------------------------------------
 const ARENA_MIN_X := -21.0
@@ -299,6 +302,8 @@ static func _spawn_boss(game, root: Node3D, st: Dictionary, m: Dictionary) -> vo
 
 
 static func _build_knight_rig(m: Dictionary) -> Node3D:
+	if Cast.has("rust_knight"):
+		return Fighter.make("rust_knight_rig", 4.35, [["rust_knight", Vector2(.2, .42)], ["rust_knight_hail", Vector2(.2, .42)]], _build_sword(m))
 	var rig := Node3D.new()
 	rig.name = "rust_knight_rig"
 	# No "sprite_mat" meta, so stock rig animators no-op on this custom rig.
@@ -380,10 +385,15 @@ static func _build_crown(head: Node3D, m: Dictionary) -> void:
 static func _build_sword(m: Dictionary) -> Node3D:
 	var sword := Node3D.new()
 	sword.name = "rust_sword"
-	L.box(sword, "grip", Vector3(0.0, 0.1, 0.0), Vector3(0.14, 0.5, 0.14), m.timber, false)
-	L.box(sword, "crossguard", Vector3(0.0, 0.38, 0.0), Vector3(0.95, 0.12, 0.16), m.brass, false)
-	L.box(sword, "blade", Vector3(0.0, 1.6, 0.0), Vector3(0.42, 2.3, 0.1), m.rust_iron, false)
-	L.cone(sword, "tip", Vector3(0.0, 2.9, 0.0), 0.21, 0.0, 0.4, m.rust_iron, 4)
+	# A two-handed grip bound in wire, bent quillons, and an edge the rust has eaten.
+	L.cylinder(sword, "grip", Vector3(0.0, 0.0, 0.0), 0.062, 0.72, m.timber, false, 10)
+	for i in 6:
+		L.cylinder(sword, "wire", Vector3(0.0, -0.28 + 0.11 * i, 0.0), 0.069, 0.022, m.brass, false, 10)
+	Small.ball(sword, "pommel", Vector3(0.0, -0.42, 0.0), 0.11, m.rust_iron)
+	for side in [-1, 1]:
+		L.cylinder(sword, "crossguard", Vector3(side * 0.22, 0.41, 0.0), 0.045, 0.46, m.brass, false, 8).rotation.z = PI / 2 - side * 0.22
+		Small.ball(sword, "quillon", Vector3(side * 0.45, 0.46, 0.0), 0.07, m.brass)
+	Small.blade(sword, "blade", Vector3(0.0, 0.4, 0.0), 2.7, 0.3, m.rust_iron, 0.0, 0.3)
 	return sword
 
 
@@ -938,6 +948,7 @@ static func _telegraphs(boss: CharacterBody3D, on: bool, slam_target: Vector3) -
 		slam.visible = on and not slam_target.is_zero_approx()
 
 
+# The sword goes back behind the shoulder before a blow and comes down in front.
 static func _pose_rest(boss: CharacterBody3D, delta: float) -> void:
 	_sword_to(boss, Vector3(0.0, 0.0, 0.15), delta)
 	_body_lift(boss, 0.0, delta)
@@ -949,27 +960,27 @@ static func _pose_awaken(boss: CharacterBody3D, delta: float) -> void:
 
 
 static func _pose_raise(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(-0.7, 0.0, 0.0), delta)
+	_sword_to(boss, Vector3(0.6, 0.0, -0.35), delta)
 	_body_lift(boss, 0.05, delta)
 
 
 static func _pose_hold(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(-1.25, 0.0, 0.0), delta)
+	_sword_to(boss, Vector3(1.0, 0.0, -0.2), delta)
 	_body_lift(boss, 0.06, delta)
 
 
 static func _pose_sweep(boss: CharacterBody3D) -> void:
-	_sword_to(boss, Vector3(0.9, 0.0, 0.0), 1.0)
+	_sword_to(boss, Vector3(-1.2, 0.0, 1.0), 1.0)
 	_body_lift(boss, 0.0, 1.0)
 
 
 static func _pose_slam(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(0.9, 0.0, 0.0), delta)
+	_sword_to(boss, Vector3(-1.75, 0.0, 0.1), delta)
 	_body_lift(boss, -0.03, delta)
 
 
 static func _pose_lunge(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(0.5, 0.0, 0.0), delta)
+	_sword_to(boss, Vector3(-1.35, 0.0, 0.0), delta)
 	_body_lift(boss, -0.04, delta)
 
 

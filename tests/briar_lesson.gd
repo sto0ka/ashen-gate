@@ -294,7 +294,7 @@ func _iron_path() -> void:
 	_check(boss != null and boss.global_position.distance_to(Lesson.KNIGHT_POS) < 0.05, "the knight stands at the gap")
 	var pivot: Node3D = boss.get_meta("sword_pivot")
 	_step_secs(0.35)
-	_check(pivot.rotation.x < -0.4, "sweep windup uses the duel's raise pose (x %.2f)" % pivot.rotation.x)
+	_check(pivot.rotation.x > 0.4, "sweep windup uses the duel's raise pose (x %.2f)" % pivot.rotation.x)
 	var mid_t := float(rt.t)
 	_check(not _prompt().begins_with("[ E ] WATCH"), "no watch prompt while he plays out the move")
 	game._use()

@@ -29,6 +29,9 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Combat = preload("res://scripts/combat_systems.gd")
+const Cast = preload("res://scripts/cast.gd")
+const Fighter = preload("res://scripts/fighter.gd")
+const Small = preload("res://scripts/small_things.gd")
 
 # --- Owned district ------------------------------------------------------
 const MEADOW_MIN_X := -22.0
@@ -453,6 +456,8 @@ static func _resize_collider(boss: CharacterBody3D) -> void:
 
 
 static func _build_witness_rig(m: Dictionary) -> Node3D:
+	if Cast.has("witness_guard"):
+		return Fighter.make("witness_rig", 3.5, [["witness_guard", Vector2(.2, .42)], ["witness_rest", Vector2(.24, .6)]], _build_katana(m))
 	var rig := Node3D.new()
 	rig.name = "witness_rig"
 	var body := Node3D.new()
@@ -526,10 +531,14 @@ static func _build_kasa(head: Node3D, m: Dictionary) -> void:
 static func _build_katana(m: Dictionary) -> Node3D:
 	var sword := Node3D.new()
 	sword.name = "witness_katana"
-	L.box(sword, "grip", Vector3(0.0, 0.1, 0.0), Vector3(0.12, 0.44, 0.12), m.reed, false)
-	L.box(sword, "crossguard", Vector3(0.0, 0.32, 0.0), Vector3(0.7, 0.1, 0.14), m.lacquer, false)
-	L.box(sword, "blade", Vector3(0.0, 1.4, 0.0), Vector3(0.3, 2.0, 0.08), m.steel, false)
-	L.cone(sword, "tip", Vector3(0.0, 2.5, 0.0), 0.15, 0.0, 0.34, m.steel, 4)
+	# Cord crossed over the grip, an iron cap, a round guard and one curved edge.
+	L.cylinder(sword, "grip", Vector3(0.0, 0.02, 0.0), 0.052, 0.62, m.dark, false, 10)
+	for i in 7:
+		L.cylinder(sword, "cord", Vector3(0.0, -0.22 + 0.085 * i, 0.0), 0.06, 0.03, m.lacquer, false, 10).rotation.z = 0.3 if i % 2 else -0.3
+	L.cylinder(sword, "cap", Vector3(0.0, -0.31, 0.0), 0.062, 0.05, m.iron, false, 10)
+	L.cylinder(sword, "crossguard", Vector3(0.0, 0.345, 0.0), 0.17, 0.035, m.iron, false, 18)
+	L.cylinder(sword, "collar", Vector3(0.0, 0.39, 0.0), 0.062, 0.07, m.lacquer, false, 10)
+	Small.blade(sword, "blade", Vector3(0.0, 0.38, 0.0), 2.3, 0.15, m.steel, -0.24, 0.12)
 	return sword
 
 
@@ -797,11 +806,13 @@ static func _regard(game, boss: CharacterBody3D, delta: float) -> bool:
 			boss.set_meta("witness_state", "idle")
 			boss.set_meta("witness_timer", 0.8)
 			boss.set_meta("witness_lowered", 0.0)
+			Fighter.change(boss, 0)
 			return false
 		_telegraphs(boss, false, Vector3.ZERO)
 		_face_toward(boss, game.player.global_position, delta)
 		_move_boss(boss, Vector3.ZERO, delta, 14.0)
-		_sword_to(boss, Vector3(0.0, 0.0, 0.9), delta * 0.4)
+		Fighter.change(boss, 1)
+		_sword_to(boss, Vector3(-2.3, 0.0, 0.3), delta * 0.4)
 		return true
 	var held := 0.0
 	if state == "idle" and not swinging and game.pitch < LOWER_PITCH and _flat_dist(boss.global_position, game.player.global_position) < LOWER_RANGE:
@@ -1046,6 +1057,7 @@ static func _telegraphs(boss: CharacterBody3D, on: bool, slam_target: Vector3) -
 		slam.visible = on and not slam_target.is_zero_approx()
 
 
+# The sword goes back or out before a cut; only a thrust points at you first.
 static func _pose_rest(boss: CharacterBody3D, delta: float) -> void:
 	_sword_to(boss, Vector3(0.0, 0.0, 0.2), delta)
 	_body_lift(boss, 0.0, delta)
@@ -1057,43 +1069,44 @@ static func _pose_awaken(boss: CharacterBody3D, delta: float) -> void:
 
 
 static func _pose_raise(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(-0.7, 0.0, 0.0), delta)
+	_sword_to(boss, Vector3(0.6, 0.0, -0.35), delta)
 	_body_lift(boss, 0.04, delta)
 
 
 static func _pose_thrust_windup(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(-0.2, 0.0, 0.1), delta)
+	_sword_to(boss, Vector3(-1.15, 0.0, 0.1), delta)
 	_body_lift(boss, -0.03, delta)
 
 
 static func _pose_wide(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(-1.1, 0.0, 0.0), delta)
+	_sword_to(boss, Vector3(0.2, 0.0, -1.2), delta)
 	_body_lift(boss, -0.05, delta)
 
 
 static func _pose_hold(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(-1.25, 0.0, 0.0), delta)
+	_sword_to(boss, Vector3(1.0, 0.0, -0.2), delta)
 	_body_lift(boss, 0.05, delta)
 
 
 static func _pose_sweep(boss: CharacterBody3D) -> void:
-	_sword_to(boss, Vector3(0.85, 0.0, 0.0), 1.0)
+	_sword_to(boss, Vector3(-1.2, 0.0, 1.0), 1.0)
 	_body_lift(boss, 0.0, 1.0)
 
 
 static func _pose_thrust(boss: CharacterBody3D) -> void:
-	_sword_to(boss, Vector3(0.5, 0.0, 0.0), 1.0)
+	_sword_to(boss, Vector3(-1.5, 0.0, 0.0), 1.0)
 	_body_lift(boss, -0.04, 1.0)
 
 
 static func _pose_slam(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(0.9, 0.0, 0.0), delta)
+	_sword_to(boss, Vector3(-1.75, 0.0, 0.1), delta)
 	_body_lift(boss, -0.03, delta)
 
 
 static func _pose_yield(boss: CharacterBody3D, delta: float) -> void:
-	_sword_to(boss, Vector3(0.0, 0.0, 0.9), delta)
-	_body_lift(boss, -0.5, delta)
+	Fighter.change(boss, 1)
+	_sword_to(boss, Vector3(-2.3, 0.0, 0.3), delta)
+	_body_lift(boss, 0.0, delta)
 
 
 static func _sword_to(boss: CharacterBody3D, target: Vector3, delta: float) -> void:

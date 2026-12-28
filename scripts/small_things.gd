@@ -71,6 +71,46 @@ static func hand(parent: Node3D, title: String, at: Vector3, tall: float, mat: M
 	return _put(parent, title, at, tool.commit(), mat)
 
 
+## A sword blade standing on `at`: ridged down the middle, drawn to a point.
+## `curve` leans the tip back (one edge only), `nicks` bites pieces out of the edge.
+static func blade(parent: Node3D, title: String, at: Vector3, length: float, width: float, mat: Material, curve := 0.0, nicks := 0.0) -> MeshInstance3D:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(title)
+	const STEPS := 44
+	var rings: Array[PackedVector3Array] = []
+	for i in STEPS + 1:
+		var t := float(i) / STEPS
+		var half := width * .5 * lerpf(1.0, .72, t)
+		if t > .88:
+			half *= sqrt(maxf(0.0, (1.0 - t) / .12))
+		var bite := width * nicks * pow(rng.randf(), 7.0) if t < .88 else 0.0
+		var lean := curve * t * t
+		var thick := width * .15 * lerpf(1.0, .6, t) * (1.0 if t < 1.0 else 0.0)
+		var ridge := -.18 * width if curve != 0.0 else 0.0
+		rings.append(PackedVector3Array([Vector3(half - bite + lean, t * length, 0), Vector3(ridge + lean, t * length, thick),
+			Vector3(-half + (bite * .6 if curve == 0.0 else 0.0) + lean, t * length, 0), Vector3(ridge + lean, t * length, -thick)]))
+	for r in STEPS:
+		for i in 4:
+			var n := (i + 1) % 4
+			for v: Vector3 in [rings[r][i], rings[r + 1][n], rings[r + 1][i], rings[r][i], rings[r][n], rings[r + 1][n]]:
+				tool.set_uv(Vector2(v.x / width + .5, v.y / width))
+				tool.add_vertex(v)
+	tool.generate_normals()
+	tool.generate_tangents()
+	return _put(parent, title, at, tool.commit(), mat)
+
+
+static func ball(parent: Node3D, title: String, at: Vector3, radius: float, mat: Material) -> MeshInstance3D:
+	var round := SphereMesh.new()
+	round.radius = radius
+	round.height = radius * 2.0
+	round.radial_segments = 12
+	round.rings = 7
+	return _put(parent, title, at, round, mat)
+
+
 static func _put(parent: Node3D, title: String, at: Vector3, mesh: Mesh, mat: Material) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = title

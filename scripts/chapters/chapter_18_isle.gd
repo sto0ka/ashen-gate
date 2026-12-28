@@ -5,6 +5,7 @@ const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
 const Ferry = preload("res://scripts/chapters/isle_ferry.gd")
 const Told = preload("res://scripts/chapters/told_things.gd")
+const Fox = preload("res://scripts/fox.gd")
 const PARTS := {
 	"village":preload("res://scripts/chapters/isle_village.gd"),
 	"witness":preload("res://scripts/chapters/isle_witness.gd"),
@@ -164,32 +165,16 @@ static func status(st: Dictionary) -> String:
 static func _secrets(game,root,rt,st):
 	var m: Dictionary = game.mats
 	var pale = game._material(Color("ffebba"))
-	var amber = game._material(Color("d97328"))
 	# A low shrine behind a split screen of woven reeds.
 	L.box(root,"screen",FOX+Vector3(-3,1,-1.6),Vector3(.25,2,6.4),m.timber)
 	L.box(root,"offering",FOX+Vector3(0,.35,-1),Vector3(1.6,.7,.85),m.stone)
 	for x in [-.6,.6]:
 		L.box(root,"post",FOX+Vector3(x,1.4,-1.2),Vector3(.09,1.4,.09),rt.lacquer)
 	L.box(root,"cap",FOX+Vector3(0,2.13,-1.2),Vector3(1.88,.17,.74),m.dark)
-	rt.fox = Node3D.new()
+	rt.fox = Fox.new()
 	root.add_child(rt.fox)
 	rt.fox.position = FOX+Vector3(0,.7,-1) if st.isle_fox else Vector3(3,0,47)
-	var f = rt.fox
-	L.box(f,"body",Vector3(0,.33,0),Vector3(.32,.36,.6),amber,false)
-	for sign_x in [-1,1]:
-		for z in [-.2,.2]:
-			L.box(f,"paw",Vector3(sign_x*.1,.11,z),Vector3(.09,.22,.1),m.dark,false)
-		L.cone(f,"ear",Vector3(sign_x*.14,.84,.22),.116,.0,.28,amber,4)
-		L.box(f,"eye",Vector3(sign_x*.115,.64,.394),Vector3(.052,.038,.04),m.dark,false)
-	L.box(f,"head",Vector3(0,.6,.22),Vector3(.4,.31,.34),amber,false)
-	L.box(f,"muzzle",Vector3(0,.53,.44),Vector3(.21,.13,.16),pale,false)
-	L.box(f,"nose",Vector3(0,.55,.54),Vector3(.085,.07,.06),m.dark,false)
-	rt.tail = Node3D.new()
-	f.add_child(rt.tail)
-	rt.tail.position = Vector3(0,.25,-.22)
-	rt.tail.rotation.x = -.96
-	L.cone(rt.tail,"brush",Vector3.UP*.33,.055,.155,.66,amber,7)
-	L.cone(rt.tail,"snow",Vector3.UP*.8,.155,.0,.29,pale,7)
+	rt.tail = rt.fox.tail
 	rt.follow = st.isle_fox
 	rt.gift = Told.fox_gift(root,FOX+Vector3(0,.7,-1),m,st.isle_fox)
 	rt.notes = 0
@@ -221,7 +206,7 @@ static func _breeze(game,st,delta:float):
 	rt.reeds.set_shader_parameter("goal",Vector2(target.x,target.z))
 	rt.reeds.set_shader_parameter("clock",rt.time)
 	rt.reeds.set_shader_parameter("gale",smoothstep(.55,.68,st.gust)*(1.-smoothstep(.94,1.,st.gust)))
-	rt.tail.rotation.z = .23*sin(4*rt.time)
+	rt.tail.rotation.y = .23*sin(2.4*rt.time)
 	if game.player.position.distance_to(rt.fox.position)<4.8:
 		rt.follow = true
 	if rt.follow:

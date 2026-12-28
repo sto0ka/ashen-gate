@@ -277,6 +277,8 @@ static func _limbs(boss: CharacterBody3D) -> Dictionary:
 
 
 static func _reset_limbs(boss: CharacterBody3D) -> void:
+	if is_instance_valid(boss):
+		Duel.Fighter.change(boss, 0)
 	var limbs := _limbs(boss)
 	for key: String in ["arm", "head"]:
 		var n: Variant = limbs.get(key)
@@ -285,6 +287,8 @@ static func _reset_limbs(boss: CharacterBody3D) -> void:
 
 
 static func _idle_limbs(boss: CharacterBody3D, dt: float) -> void:
+	if is_instance_valid(boss):
+		Duel.Fighter.change(boss, 0)
 	var limbs := _limbs(boss)
 	for key: String in ["arm", "head"]:
 		var n: Variant = limbs.get(key)
@@ -679,6 +683,7 @@ static func _habit(st: Dictionary, rt: Dictionary, dt: float, boss: CharacterBod
 		rt.habit_reply = maxf(0.0, float(rt.habit_reply) - dt)
 		k = 1.0
 		replying = true
+	Duel.Fighter.change(boss, 1 if k > .5 else 0)
 	var limbs := _limbs(boss)
 	var arm: Variant = limbs.get("arm")
 	if is_instance_valid(arm):
