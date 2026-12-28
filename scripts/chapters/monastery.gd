@@ -7,6 +7,8 @@ const AMBER = Color("ffc47b")
 const BLUE = Color("8bdeff")
 const EXIT = Vector3(0, 0, 29)
 const TOWER = Vector3(23, 0, 34)
+const TABLE := Vector3(-1, .83, -22.2)
+const FOURTH := Vector3(-1.65, .96, -21.84)
 const BELLS = [Vector3(1.6, 0, -16.6), Vector3(1.6, 0, -20.2), Vector3(1.6, 0, -23.8)]
 const NAMES = ["WATER", "BREAD", "SALT"]
 const ORDER = [1, 2, 0]
@@ -14,17 +16,17 @@ const CLUES = [
 	[
 		Vector3(-9, 0, 1.7),
 		"THE LAY SISTER’S ACCOUNT",
-		"I baked for three. Four bowls came back clean. Bread first, before they could ask who was under the table."
+		"I baked for three. Four bowls came back clean. Bread first, before they could ask who was under the table. One knock from below meant he’d had enough."
 	],
 	[
 		Vector3(8, 0, -12),
 		"THE SACRISTAN’S ACCOUNT",
-		"Salt next. A pinch on the threshold. When the Watch asked why there were small wet footprints in it, I showed them my cat."
+		"Salt next. A pinch on the threshold. When the Watch asked why there were small wet footprints in it, I showed them my cat. I knocked back on the table with my thimble."
 	],
 	[
 		Vector3(-14.1, 0, -16.2),
 		"THE WELL KEEPER’S ACCOUNT",
-		"Water last. I lowered the empty bucket twice so they would hear the chain instead of the child climbing over the wall."
+		"Water last. I lowered the empty bucket twice so they would hear the chain instead of the child climbing over the wall. After water he always knocked once."
 	]
 ]
 
@@ -200,13 +202,17 @@ static func build(game, st: Dictionary) -> void:
 		L.box(root, "account", p + Vector3.UP, Vector3(.69, .055, .49), m.brass, false)
 		game._light(p + Vector3.UP * 1.5, BLUE, 2.5, 4)
 	# Four places, but only three bells. Leave room to walk around the table.
-	L.box(root, "refectory_table", Vector3(-1, .83, -22.2), Vector3(2.5, .14, 1.4), m.timber)
+	L.box(root, "refectory_table", TABLE, Vector3(2.5, .14, 1.4), m.timber)
 	for side in [-1, 1]:
 		for end in [-1, 1]:
 			L.box(
 				root, "table_leg", Vector3(-1 + side, .4, -22.2 + end * .5), Vector3(.13, .8, .13), m.timber
 			)
-			L.cylinder(root, "bowl", Vector3(-1 + side * .65, .96, -22.2 + end * .36), .20, .13, m.brass)
+			var bowl := L.cylinder(root, "bowl", Vector3(-1 + side * .65, .96, -22.2 + end * .36), .20, .13, m.brass)
+			if bowl.position.is_equal_approx(FOURTH):
+				root.set_meta("fourth_bowl", bowl.get_child(0))
+				if st.verse == 3 and not st.answered:
+					bowl.get_child(0).material_override = m.mana
 	Signs.board(_label(root, Vector3(-12, 3.7, -12.35), "CLOISTER   •   CHAPTER HOUSE"), 0, m)
 	Signs.board(_label(root, Vector3(0, 3.7, -12.815), "SACRISTY   ›"), 0, m)
 	Signs.board(_label(root, Vector3(-3.69, 3.6, -20.2), "THE FOURTH PLACE"), PI / 2, m)
@@ -263,6 +269,8 @@ static func step(game, st: Dictionary, delta: float) -> void:
 static func guide(st: Dictionary) -> Dictionary:
 	if st.answered:
 		return {"text": "SOUTH ROAD  ·  RETURN TO THE TOWER", "target": EXIT}
+	if st.get("verse", 0) == 3:
+		return {"text": "FOURTH PLACE  ·  KNOCK ON THE TABLE [K]", "target": FOURTH}
 	for i in 3:
 		if not st.get("account_" + str(i), false):
 			return {
@@ -292,32 +300,42 @@ static func interact(game, use := false) -> String:
 			return "[ E ] READ " + clue[1]
 	if st.answered:
 		return ""
+	if st.verse == 3:
+		return "[ K ] KNOCK ON THE TABLE  •  THE FOURTH PLACE" if p.distance_to(TABLE) < 3.2 else ""
 	for i in 3:
 		if p.distance_to(BELLS[i]) < 1.75:
 			if use:
 				game._sound_at("bell", BELLS[i], [1.3, .74, 1.0][i])
 				var step := clampi(int(st.verse), 0, 2)
 				if i != ORDER[step]:
-					st.verse = 0
-					game._message("The bowls rattle. Start again with the lay sister.", 3)
-				elif step < 2:
-					st.verse = step + 1
-					game._message("%s   •   %d / 3" % [NAMES[i], step + 1], 2)
+					game._message("The bowls rattle. Try %s." % NAMES[ORDER[step]].to_lower(), 3)
 				else:
-					st.answered = true
-					_gift(game)
-					(
-						game
-						. _story_event(
-							"fourth_bowl",
-							"THE FOURTH BOWL",
-							"I know who hid under that table. My mother told me she carried me past the Watch in her arms. She let me believe she’d done it alone. I have three more names to ask her for.",
-							"I WAS THE FOURTH.   •   A GIFT AT THE TABLE"
-						)
-					)
+					st.verse = step + 1
+					if st.verse == 3:
+						game.level_root.get_meta("fourth_bowl").material_override = game.mats.mana
+						game._sound_at("knock_wood", FOURTH + Vector3.DOWN * .3, .86)
+						game._message("A knock under the table.   •   Answer on the wood [K]", 5)
+					else:
+						game._message("%s   •   %d / 3" % [NAMES[i], step + 1], 2)
 				game._objective()
 			return "[ E ] RING  •  " + NAMES[i]
 	return ""
+
+
+static func answer(game) -> void:
+	var st: Dictionary = game._state()
+	if st.answered or st.verse != 3:
+		return
+	st.answered = true
+	game.level_root.get_meta("fourth_bowl").material_override = game.mats.brass
+	_gift(game)
+	game._story_event(
+		"fourth_bowl",
+		"THE FOURTH BOWL",
+		"I know who hid under that table. My mother told me she carried me past the Watch in her arms. She let me believe she’d done it alone. I have three more names to ask her for.",
+		"I WAS THE FOURTH.   •   A GIFT AT THE TABLE"
+	)
+	game._objective()
 
 
 # The risers of the original staircase are 24 cm high. A continuous helicoid

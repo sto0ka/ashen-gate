@@ -11,13 +11,14 @@ extends RefCounted
 ##
 ## THE PUZZLE. The seal sits on a desk at the far east end of the depot, behind
 ## an armoured enforcement golem (an executioner) that holds the only ground door
-## in from the yard. Two routes set st.arsenal_done = true:
+## in from the yard. Two routes reach the desk:
 ##   · DISABLE (physical) — turn the ARMOUR BOILER valve on the south yard wall.
 ##          The boiler vents and the golem powers down in its harness, leaving
 ##          the door open to walk straight through.
 ##   · SNEAK (high) — climb the south gantry to the depot roof and drop through
 ##          the skylight hatch behind the golem, never touching the boiler.
-## st.arsenal_method records "disable" or "sneak". The optional st.arsenal_secret
+## The ward can also send for an inspection (watch_case). All three routes
+## share arsenal_done and arsenal_method. The optional st.arsenal_secret
 ## is a night porter's cache in the depot's north-east corner; after the seal is
 ## taken a barred sally-port slides open as a shortcut back to the yard.
 ##
@@ -214,7 +215,7 @@ static func _defaults(st: Dictionary) -> void:
 			st[k] = []
 	for k: String in ["arsenal_done", "arsenal_seen", "arsenal_boiler", "arsenal_sneak", "arsenal_secret", "arsenal_log_read"]:
 		st[k] = bool(st[k])
-	if not str(st.get("arsenal_method", "")) in ["disable", "sneak", "direct"]:
+	if not str(st.get("arsenal_method", "")) in ["disable", "sneak", "direct", "case"]:
 		st["arsenal_method"] = ""
 	if bool(st.arsenal_done) and str(st.arsenal_method).is_empty():
 		st.arsenal_method = "disable"
@@ -295,7 +296,11 @@ static func _enter(game, st: Dictionary, rt: Dictionary) -> void:
 
 static func _seal_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
 	if bool(st.arsenal_done):
+		if st.arsenal_method == "case":
+			return "EMPTY  •  YOU TOOK THE SEAL AT THE INSPECTION"
 		return "THE COMMAND SEAL  •  TAKEN"
+	if rt.get("case_out", false):
+		return "SEAL OUT FOR INSPECTION  •  COIL LANE"
 	if use:
 		_take_seal(game, st, rt)
 		return ""
@@ -303,7 +308,7 @@ static func _seal_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> Str
 
 
 static func _take_seal(game, st: Dictionary, rt: Dictionary) -> void:
-	if bool(st.arsenal_done):
+	if bool(st.arsenal_done) or rt.get("case_out", false):
 		return
 	st.arsenal_done = true
 	st.arsenal_method = "disable" if bool(st.arsenal_boiler) else ("sneak" if st.arsenal_sneak else "direct")
@@ -458,12 +463,18 @@ static func _sync(game, st: Dictionary, rt: Dictionary) -> void:
 	if is_instance_valid(gate):
 		gate.collision_layer = 0 if done else L.LAYER_WORLD
 		gate.visible = not done
+	var away: bool = rt.get("case_out", false)
 	var seal: Node3D = rt.get("seal_node")
 	if is_instance_valid(seal):
-		seal.visible = not done
+		seal.visible = not done and not away
 	var seal_light: OmniLight3D = rt.get("seal_light")
 	if is_instance_valid(seal_light):
-		seal_light.light_energy = 0.0 if done else 2.2
+		seal_light.light_energy = 0.0 if done or away else 2.2
+	rt.seal_title.text = "COMMAND SEAL"
+	if done and st.arsenal_method == "case":
+		rt.seal_title.text = "MISSING  •  COIL LANE"
+	elif away:
+		rt.seal_title.text = "OUT ON INSPECTION"
 	var sec: Node3D = rt.get("secret_node")
 	if is_instance_valid(sec):
 		sec.visible = not bool(st.get("arsenal_secret", false))
@@ -639,7 +650,8 @@ static func _build_depot(holder: Node3D, rt: Dictionary) -> void:
 	L.cylinder(seal, "seal_face", Vector3(0, -0.06, 0), 0.18, 0.12, m.seal, false, 20)
 	rt.seal_light = _omni(holder, SEAL + Vector3(0, 1.6, 0), WATCH, 2.2, 5.0)
 	var title := _label(holder, SEAL + Vector3(0.55, 1.75, 0), -PI * 0.5, "COMMAND SEAL", WATCH, 30)
-	Signs.board(title, -PI * 0.5, m, {"post": 1.75, "glow": true})
+	rt.seal_title = title
+	Signs.board(title, -PI * 0.5, m, {"post": 1.75, "glow": true, "room": "MISSING  •  COIL LANE"})
 	# The optional secret: a night porter's locker in the north-east corner.
 	var secret := Node3D.new()
 	secret.name = "NightPorterLocker"

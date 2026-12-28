@@ -4699,6 +4699,8 @@ func _save_game() -> void:
 	if hp <= 0:
 		return
 	if SaveSystem.write_save(self, false):
+		if chapter_id == "ch15_watch":
+			WatchCity.PARTS.inspection.recall(self)
 		narrative.show_style_banner("QUICKSAVE WRITTEN", Color("ffd875"))
 		_sound("key_turn", 1.3, -16.0)
 

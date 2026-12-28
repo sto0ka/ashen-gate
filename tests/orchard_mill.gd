@@ -68,6 +68,10 @@ func _run() -> void:
 
 	var g0 := Mill.guide(st)
 	_check_guide(g0, "initial")
+	_check(g0.target == Mill.COILS[0] and "CHORUS" in g0.text, "The first coil leads without the bell walk")
+	_check(mill.pins == [null, null], "The governors stay down without the song")
+	var audio := game.audio_3d as TestAudio
+	audio.cues.clear()
 
 	# 1. West entrance z = -3..3 connects flush to west hub bridge at x = 18.
 	for z_off: float in [-2.2, 0.0, 2.2]:
@@ -77,6 +81,11 @@ func _run() -> void:
 	# Step once inside to fire entry story beat.
 	Mill.step(game, st, TICK, "calm")
 	_check(game.story_flags.has("orchard_mill_enter"), "Entering Voice-Mill should record entry story event")
+
+	for i in 120:
+		Mill.step(game, st, TICK, "calm")
+	_check(audio.cues.count("choir_whisper") == 2, "Call and answer sound even on a calm entry")
+	_check(not st.get("mill_caught", false), "Hearing the mill leaves the catching to the player")
 
 	# 2. Ledger board & Ballast Recall lever interactions.
 	_place(Mill.LEDGER_POS + Vector3(0.0, 0.05, 1.3))
@@ -175,6 +184,9 @@ func _run() -> void:
 	var crate1: RigidBody3D = mill.crates[1]
 	crate0.global_position = Mill.PAN_N + Vector3(0.0, 0.56, 0.0)
 	crate0.linear_velocity = Vector3.ZERO
+	for i in 30:
+		Mill.step(game, st, TICK, "calm")
+	_check(mill.pan_labels[0].text == "VOICE HELD" and not st.get("mill_halted", false), "One pan holds one voice")
 	crate1.global_position = Mill.PAN_S + Vector3(0.0, 0.56, 0.0)
 	crate1.linear_velocity = Vector3.ZERO
 
@@ -228,9 +240,9 @@ func _run() -> void:
 	_check(s3.x < 16.5, "Shortcut return route should reach the west hub bridge cleanly (stopped at %s)" % s3)
 
 	# =========================================================================
-	# PASS 2: Solution 2 — Shatter Both Crimson Governor Pins (via Repulse + Smash)!
+	# PASS 2: A caught song on reload. One blow snaps both pins.
 	# =========================================================================
-	var st2 := _mount_mill({"dead": [], "taken": [], "broken": [], "mill_done": false})
+	var st2 := _mount_mill({"dead": [], "taken": [], "broken": [], "mill_done": false, "mill_caught": true})
 	await _frames(2)
 	var mill2: Dictionary = game.level_root.get_meta(Mill.META_KEY)
 	_freeze_enemies()
@@ -246,19 +258,15 @@ func _run() -> void:
 	game._repulse()
 	Mill.step(game, st2, TICK, "calm")
 	_check(st2.broken.has(Mill.PIN_N_ID), "Repulse from North Gallery should shatter the North Governor Pin")
-	_check(not bool(st2.get("mill_halted", false)), "Breaking only one Governor Pin must not halt the mill yet")
-	_check(not (mill2.pin_struts[0] as Node3D).visible, "North governor strut should vanish once pin is broken")
-	var g_one_pin := Mill.guide(st2)
-	_check_guide(g_one_pin, "one_pin_n")
-	_check(g_one_pin.target.distance_to(Mill.PIN_S_POS) < 0.5, "With north pin broken, guide() should point to south pin")
+	_check(st2.broken.has(Mill.PIN_S_ID), "The caught note should break the other governor too")
+	_check(not mill2.pin_struts[0].visible and not mill2.pin_struts[1].visible, "Both struts part together")
 
 	# Put player inside Mill-Throat at low HP to prove axle-overload shockwave never instant-kills!
 	game.hp = 10
 	game.hurt_cooldown = 0.0
 	_place(Vector3(46.0, 0.05, 0.2))
 
-	# Break South Governor Pin -> violent axle overload ("shatter")!
-	game._smash_pot(pin_s)
+	# Let the axle overload reach the throat.
 	for _i in 100:
 		Mill.step(game, st2, TICK, "calm")
 	await _frames(2)
@@ -281,6 +289,11 @@ func _run() -> void:
 	_check(is_zero_approx(float(mill3.sail_speed)), "Reloading with mill_done=true should keep sails halted")
 	_check(not game.enemies.any(func(e: CharacterBody3D) -> bool: return is_instance_valid(e) and str(e.get_meta("id", "")) == "orchard_mill_exec_1"), "Dead enemies must not respawn on reload")
 	Mill.step(game, st3, TICK, "chorus")
+
+	var old := _mount_mill({"dead": [], "taken": [], "broken": [Mill.PIN_N_ID, Mill.PIN_S_ID]})
+	var restored: Dictionary = game.level_root.get_meta(Mill.META_KEY)
+	_check(old.mill_halted and old.mill_method == "shatter" and not restored.sluice_gate.visible, "Old broken pins still mean a shattered axle")
+	_check("orchard_mill_halt_shatter" in game.story_flags, "The broken axle still has its story")
 
 	# Clean shutdown.
 	game.audio_3d.stop_all()

@@ -10,7 +10,7 @@ const Heart = preload("res://scripts/chapters/orchard_heart.gd")
 const Echo = preload("res://scripts/chapters/orchard_echo.gd")
 const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 const PARTS = [Canopy, Hospital, Mill, Heart, Echo]
-const COIL_LABELS := ["I   •   CATCH IN CHORUS", "II   •   RELEASE IN CALM"]
+const COIL_LABELS := ["I  •  CATCH\nTHE CHORUS", "II  •  ANSWER\nIN THE CALM"]
 const PERIOD := 22.0
 const NORTH := Vector3(0, 0, -16)
 const RETURN := Vector3(0, 0, 36)
@@ -432,7 +432,6 @@ static func interact(game, use := false) -> String:
 
 static func guide(game, st: Dictionary) -> Dictionary:
 	var p: Vector3 = game.player.position
-	var o: Dictionary = game.level_root.get_meta("orchard", {})
 	if st.get("heart_lead", false):
 		if not game.level_states.get("ch6_register", {}).get("press_done", false):
 			return {"text": "CLIMB TO THE REGISTER", "target": Heart.ROOT_STAIR}
@@ -446,10 +445,8 @@ static func guide(game, st: Dictionary) -> Dictionary:
 	if p.x <= -18 and not st.hospital_done:
 		return Hospital.guide(st)
 	if p.x >= 18 and not st.mill_done:
-		if o.has("coils") and st.get("mill_caught", false) and not st.get("mill_halted", false):
-			return {"text": "FORK   •   STRIKE II IN THE CALM", "target": o.coils[1].node.position}
-		if o.has("coils") and st.chimes == 3 and not st.get("mill_halted", false):
-			return {"text": "FORK   •   CATCH THE CHORUS ON I", "target": o.coils[0].node.position}
+		if not game.has_voltaic and not st.get("mill_halted", false):
+			return {"text": "SET MILLSTONES ON BOTH VOICE PANS [G]", "target": Mill.PAN_N}
 		return Mill.guide(st)
 	if not st.hospital_done and (st.mill_done or p.x <= 0):
 		return {"text": "WEST   •   GRAFTING HOSPITAL", "target": Vector3(-19, 0, 0)}
@@ -545,12 +542,12 @@ static func _ornament(root: Node3D, m: Dictionary, o: Dictionary) -> void:
 static func _coils(game, st: Dictionary, o: Dictionary) -> void:
 	o.coils = []
 	for i in 2:
-		var pos := Vector3(27.6, 3.81, -4.15 if i == 0 else 4.15)
+		var pos: Vector3 = Mill.COILS[i]
 		var coil := L.add_voltaic_conduit(game, pos, "voice_coil_" + str(i), "VOICE-MILL")
 		var words: String = COIL_LABELS[i]
-		var label := Skyline.sign(coil, Vector3(-.37, -1.45, 0), words)
-		label.pixel_size = .0035
-		Signs.board(label, -PI * .5, game.mats, {"mat": game.mats.iron, "room": words})
+		var label := Skyline.sign(coil, Vector3(-.39, -1.89, 0), words)
+		label.pixel_size = .006
+		Signs.board(label, -PI * .5, game.mats, {"mat": game.mats.iron, "room": words, "glow": true})
 		o.coils.append({"node": coil, "label": label})
 	_refresh_coils(st, o)
 
@@ -560,11 +557,11 @@ static func _refresh_coils(st: Dictionary, o: Dictionary) -> void:
 	var done: bool = st.get("mill_halted", false) or st.mill_done
 	for i in 2:
 		var coil: Dictionary = o.coils[i]
-		var words: String = "I   •   STORED" if i == 0 and caught else COIL_LABELS[i]
+		var words: String = "I  •  VOICE\nHELD" if i == 0 and caught else COIL_LABELS[i]
 		coil.label.visible = not done
 		coil.label.text = "" if done else words
 		coil.node.collision_layer = 0 if done else L.LAYER_TARGET
-		coil.node.set_meta("interact_hint", "[4] FORK   •   " + words)
+		coil.node.set_meta("interact_hint", "[4] FORK   •   " + words.replace("\n", " "))
 		coil.node.get_child(0).material_override = o.mana if done or (i == 0 and caught) else o.brass
 
 
@@ -574,10 +571,14 @@ static func strike(game, target: Node3D) -> void:
 	if st.get("mill_halted", false) or st.mill_done:
 		return
 	if target == o.coils[0].node:
+		if st.get("mill_caught", false):
+			game._message("THE VOICE HOLDS   •   ANSWER ON II IN THE CALM", 2)
+			return
 		if phase(st) != "chorus":
 			game._message("THE COIL IS EMPTY   •   WAIT FOR THE CHORUS", 2)
 			return
 		st.mill_caught = true
+		Mill.raise_pins(game, game.level_root.get_meta(Mill.META_KEY))
 		game._sound_at("choir_whisper", target.global_position, .8)
 		game._message("VOICE CAUGHT   •   STRIKE II IN THE CALM", 3)
 	elif not st.get("mill_caught", false):
@@ -588,6 +589,7 @@ static func strike(game, target: Node3D) -> void:
 		return
 	else:
 		var mill: Dictionary = game.level_root.get_meta("orchard_mill")
+		game._sound_at("choir_whisper", target.global_position, 1.1)
 		Mill._start_halt(game, st, mill, "answer")
 		(
 			game

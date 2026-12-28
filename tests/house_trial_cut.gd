@@ -377,7 +377,7 @@ func _run() -> void:
 	_key(KEY_E, false)
 	_ticks(2)
 	game._update_prompt()
-	_check(str(game.labels.prompt.text).contains("SENT OUT UNDER VARROW'S MARK"), "cut plate prompt wrong: " + str(game.labels.prompt.text))
+	_check(str(game.labels.prompt.text).contains("SENT OUT UNDER VARROW’S MARK"), "cut plate prompt wrong: " + str(game.labels.prompt.text))
 	_key(KEY_E, true)
 	_ticks(15)
 	_key(KEY_E, false)

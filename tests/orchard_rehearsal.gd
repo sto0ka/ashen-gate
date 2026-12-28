@@ -79,6 +79,23 @@ func _run():
 	game.set_physics_process(false)
 	preload("res://tests/smoke.gd").TestAudio.install(game)
 	game.level_states["ch5_orchard"] = Orchard.default_state()
+	game._load_chapter("ch5_orchard", true, false)
+	await physics_frame
+	game.player.position = Vector3(22, .05, 0)
+	var st: Dictionary = game._state()
+	var coils: Array = game.level_root.get_meta("orchard").coils
+	game.has_voltaic = false
+	_check(Orchard.guide(game, st).target == Orchard.Mill.PAN_N, "without a fork, use the pans")
+	game.has_voltaic = true
+	_check(st.chimes == 0 and Orchard.guide(game, st).target == coils[0].node.position, "no bell walk needed")
+	st.season = 16
+	Orchard.strike(game, coils[0].node)
+	Orchard.strike(game, coils[1].node)
+	_check(st.mill_caught and not st.get("mill_halted", false), "the song holds through an early answer")
+	_check(Orchard.guide(game, st).target == coils[1].node.position, "follow the song to II")
+	st.season = 1
+	Orchard.strike(game, coils[1].node)
+	_check(st.mill_method == "answer" and "mill_answer" in game.story_flags, "the song goes back in the calm")
 	game.level_states.ch5_orchard.merge({
 		"mill_done": true, "hospital_done": true, "open_roots": true, "graft_choice": "keep",
 		"heart_met": true, "heart_woken": true, "heart_knots": 3, "heart_echo": "heard",
@@ -112,6 +129,7 @@ func _run():
 	_chorus()
 	_check(_durable() == before, "the Choir does no harm during a walk")
 	await _reloads()
+	_check(game._state().mill_method == "answer" and "mill_answer" in game.story_flags, "the answer survives both walks and reloads")
 	await _choices()
 
 	game.audio_3d.stop_all()

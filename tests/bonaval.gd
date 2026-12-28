@@ -1,4 +1,5 @@
 extends SceneTree
+const Monastery = preload("res://scripts/chapters/monastery.gd")
 const Abbey = preload("res://scripts/chapters/bonaval.gd")
 const Save = preload("res://scripts/save_system.gd")
 var game
@@ -114,6 +115,19 @@ func _run():
 	game._load_game(false)
 	await physics_frame
 	assert(game._state().steam_main_shut)
+	# Before the fourth knock, Water completed the table with verse still at two.
+	game.level_states.bonaval.merge({"verse": 2, "answered": true, "tolled": true}, true)
+	game.story_flags.append("fourth_bowl")
+	game._load_chapter("bonaval", true, false)
+	await physics_frame
+	assert(Save.write_save(game))
+	game._load_game(false)
+	await physics_frame
+	assert(game._state().answered and game._state().tolled)
+	assert(game.pickups.filter(func(e): return e.id == "monastery_fourth").size() == 1)
+	game.player.position = Vector3(-1.65, .05, -20.45)
+	assert(Monastery.interact(game).is_empty() and Monastery.guide(game._state()).target == Monastery.EXIT)
+	assert(game.story_flags.count("fourth_bowl") == 1)
 	game.audio_3d.stop_all()
 	for i in 6:
 		await process_frame

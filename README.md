@@ -283,7 +283,7 @@ Watch the lamps on the approach. They repeat a pattern you can play on the high 
 
 Visit the **Grafting Hospital** to the west and the **Voice-Mill** to the east in either order. At Bed III in the hospital, look at what the ferryman’s hand is reaching for. Watch the trees when he knocks. Return to his cot after deciding the fate of the grafts.
 
-At the mill you can move the ballast, climb the galleries to the governor pins, or use the **Voltaic Tuning Fork** on the coils above the windbreaks. The bell walk gives a clue to the timing. Once the sails stop, draw the trapped voice through a speaking tube in the silo. Listen for the hunter’s footsteps, then slip past or redirect the voice to the opposite wall. Follow the lit branches above the north gate to the **Mother Tree** once both districts are clear.
+At the mill, catch the Chorus with the **Voltaic Tuning Fork** on the first coil. Answer on the second in the quiet, or strike a red pin in the galleries while the first coil holds the song. For a way without timing, set a millstone on each pan. Once the sails stop, draw the trapped voice through a speaking tube in the silo. Listen for the hunter’s footsteps, then slip past or redirect the voice to the opposite wall. Follow the lit branches above the north gate to the **Mother Tree** once both districts are clear.
 
 | The bell walk above the listening trees | The Voice-Mill and its two coils |
 | --- | --- |

@@ -119,7 +119,7 @@ func _run():
 	assert(st.quay_open and q.lock.collision_layer == 0)
 	_walk(0, -23)
 	_walk(0, -12)
-	_at(Lock.BENCH, "MASTER'S FILE")
+	_at(Lock.BENCH, "MASTER’S FILE")
 	_at(Lock.DRUM, "DRUM")
 	var room = game.level_root.get_meta(Lock.META)
 	for i in 3:

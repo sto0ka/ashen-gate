@@ -183,8 +183,8 @@ static func interact(game, use := false) -> String:
 			if _account_filed(st):
 				return "THE WATCH-GLOBE  •  DRAWN EAST TOWARD THE SQUARE"
 			return _globe_prompt(game, st, rt, use)
-		if not bool(st.ward_roof) and _near(p, WINCH_POS, 2.4):
-			return _winch_prompt(game, st, rt, use)
+	if not st.ward_roof and (not st.ward_done or not st.get("arsenal_done", false)) and _near(p, WINCH_POS, 2.4):
+		return _winch_prompt(game, st, rt, use)
 	if not bool(st.ward_secret) and _near(p, SECRET_POS, 2.4):
 		return _secret_prompt(game, st, rt, use)
 	return ""
@@ -451,7 +451,8 @@ static func _lower_screen(game, st: Dictionary, rt: Dictionary) -> void:
 	game._sound_at("iron_release", WINCH_POS + Vector3.UP * 0.6, 1.0)
 	_banner(game, "THE WATCH-AWNINGS LOWER OVER THE LANE", BRASS)
 	var body := "The winch on the roof was greased by somebody who expected to need it. The old watch-awnings came down over the lane in one long breath of canvas, the lamplighters' summer sail, stitched to keep the rain off the wares and the eyes off the walkers. From up here the lane went quiet and hidden, a tunnel of shadow between two brick rows."
-	body += " Below me the neighbours can walk under it all the way to the hub. I only need to tell them it's time."
+	if not st.ward_done:
+		body += " Below me the neighbours can walk under it all the way to the hub. I only need to tell them it's time."
 	game._story_event("ward_roof", "THE WATCH-AWNINGS", body, "THE WATCH-AWNINGS  •  LOWERED")
 
 
@@ -850,7 +851,7 @@ static func _build_roof(holder: Node3D, rt: Dictionary) -> void:
 	for sx: float in [-0.4, 0.4]:
 		L.box(winch, "winch_post", Vector3(sx, 0.5, 0), Vector3(0.12, 1.0, 0.12), m.iron, false)
 	rt.winch_label = _label(holder, WINCH_POS + Vector3(0, 1.1, 0), 0.0, "ROOF WINCH", BRASS, 26)
-
+	Signs.board(rt.winch_label, -PI * .5, m, {"room": "AWNINGS  •  DOWN", "post": 1.1, "glow": true})
 	# The watch-awnings, hidden until lowered.
 	var screen := Node3D.new()
 	screen.name = "watch_awning"

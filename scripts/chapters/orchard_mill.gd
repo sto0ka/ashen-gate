@@ -5,16 +5,8 @@ extends RefCounted
 ## (x = 18..62, z = -16..16, y = 0). West entrance at x = 18, z = -3..3 connects flush
 ## to the central Orchard hub bridge.
 ##
-## Three systemic physical solutions halt the Voice-Mill and open the East Voice-Silo:
-##   1. Counterweight Brake ("ballast"): move both Heavy Millstone Ballast Blocks onto
-##      the North & South Brake Pans (via Grasp [G], pushing, or Repulse — or 1 block
-##      + player weight) to brake the flywheel cleanly (+bonus flask & mana at the sluice).
-##   2. Governor Overload ("shatter"): ascend the North & South Galleries (stairs or
-##      moving Counterweight Traverse Shuttle) and destroy both crimson Governor Pins
-##      (via Repulse, melee weapons, bolts, or Explosive Casks) to snap the main axle,
-##      shatter the Acoustic Sluice Gate, and crush any guard in the Mill-Throat.
-##
-##   3. Answer: catch the Chorus with the Fork on the first coil. Release it in calm on the second.
+## Catch the Chorus on I. Answer on II in the calm, or smash either singing
+## governor to snap the axle. The two millstone pans work at any hour.
 ##
 ## Beyond the sluice lie a Voice-Silo ambush, Name-Vessel racks, speaking tubes,
 ## supplies/font, the captive Heart-Tree payoff (st.mill_done = true), and a barred
@@ -35,6 +27,7 @@ const Z_MAX := 16.0
 const SLUICE_X := 51.0
 const GALLERY_Y := 3.4
 
+const COILS := [Vector3(27.6, 3.81, -4.15), Vector3(27.6, 3.81, 4.15)]
 const ENTRY_GUIDE := Vector3(19.5, 0.5, 0.0)
 const LEDGER_POS := Vector3(22.4, 0.0, -4.4)
 const RECALL_POS := Vector3(22.4, 0.0, 4.4)
@@ -153,7 +146,7 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	mill.time = float(mill.time) + dt
 	var t: float = float(mill.time)
 
-	_check_entry_beat(game, mill)
+	_check_entry_beat(game, st, mill)
 	_step_shuttle(mill, dt)
 	_step_wind_and_machinery(game, st, mill, dt, t, phase)
 	_step_shortcut_gate(mill, dt)
@@ -208,27 +201,24 @@ static func interact(game, use := false) -> String:
 	if not halted and p.distance_to(RECALL_POS) < 2.4:
 		if use:
 			_recall_ballast(game, mill)
-		return "[ E ] RECALL MILLSTONE BALLAST BLOCKS"
+		return "[ E ] RECALL MILLSTONES"
 
 	# 4. Miller's Harvest Ledger (West Forecourt)
 	if p.distance_to(LEDGER_POS) < 2.5:
 		if use:
 			var writing := (
-				"VOICE-MILL LEDGER — ORDERS OF THE SILO: "
-				+ "Two ways to stop the sails and open the Voice-Silo sluice. "
-				+ "Load both Millstone Ballast Blocks onto the North and South Brake Pans [G] to clamp the flywheel cleanly, "
-				+ "or climb the galleries and shatter both red Governor Pins with Repulse or weapons to snap the main axle. "
-				+ "A tuning fork can also catch a voice on coil I during the Chorus. Send it back through II in the quiet. "
-				+ "When the Chorus wind rises, take shelter behind the windbreaks, galleries, or South Cloister."
+				"Catch the Chorus on I with the fork. Give it back on II in the quiet. "
+				+ "Mind the red pins. Strike one while it sings and both will go. "
+				+ "No fork? Put a millstone on each pan [G]. The windbreaks shelter you."
 			)
 			game._story_event("orchard_mill_ledger", "THE VOICE-MILL LEDGER", writing)
-			game._message("VOICE-MILL LEDGER\nWeight the pans, break the pins or tune the coils. See [J].", 5.0)
+			game._message("Catch the Chorus on I. Give it back on II in the quiet.\nOr set a millstone on each pan [G].", 5.0)
 			game._sound_at("key_turn", LEDGER_POS, 1.0)
 		return "[ E ] READ VOICE-MILL LEDGER"
 
 	# 5. Sealed Acoustic Sluice Hint
 	if not halted and p.x < SLUICE_X and p.distance_to(Vector3(SLUICE_X, 0.0, 0.0)) < 3.6:
-		return "SEALED ACOUSTIC SLUICE  •  WEIGHT BRAKE PANS [G] OR BREAK GOVERNOR PINS"
+		return "SING BACK THROUGH II  •  OR LOAD BOTH MILLSTONE PANS [G]"
 
 	# 6. Optional Voice-Resonator: draw the trapped voice through a speaking tube.
 	var lure_prompt: String = Resonator.interact(game, st, mill, use)
@@ -243,14 +233,9 @@ static func guide(st: Dictionary) -> Dictionary:
 		return {"text": "VOICE-MILL SILENCED · RETURN WEST", "target": ENTRY_GUIDE}
 	if bool(st.get("mill_halted", false)):
 		return {"text": "ENTER SILO · FREE THE HEART-TREE", "target": PAYOFF_POS}
-	var broken: Array = st.get("broken", [])
-	var n_cut := broken.has(PIN_N_ID)
-	var s_cut := broken.has(PIN_S_ID)
-	if n_cut and not s_cut:
-		return {"text": "BREAK THE SOUTH GOVERNOR PIN", "target": PIN_S_POS}
-	if s_cut and not n_cut:
-		return {"text": "BREAK THE NORTH GOVERNOR PIN", "target": PIN_N_POS}
-	return {"text": "WEIGH THE PANS  •  OR BREAK THE PINS", "target": PAN_N + Vector3.UP * 0.5}
+	if st.get("mill_caught", false):
+		return {"text": "FORK [4]  •  ANSWER ON II IN THE CALM", "target": COILS[1]}
+	return {"text": "FORK [4]  •  CATCH THE CHORUS ON I", "target": COILS[0]}
 
 
 # =============================================================================
@@ -656,13 +641,13 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, mill: Dictionar
 	post.position = LEDGER_POS
 	root.add_child(post)
 	L.cylinder(post, "post_shaft", Vector3(0.0, 0.72, 0.0), 0.09, 1.44, m.brass, true, 10)
-	var board := _sign(post, Vector3(0.0, 1.58, 0.0), PI * 0.25, "VOICE-MILL  ·  LEDGER", AMBER, m)
+	var board := _sign(post, Vector3(0.0, 1.58, 0.0), -PI * 0.25, "VOICE-MILL  ·  LEDGER", AMBER, m)
 	board.font_size = 34
 
 	# Millstone Ballast Recall Lever (West Forecourt).
-	var recall := L.lever(root, "ballast_recall_lever", RECALL_POS, m.iron, m.brass, "[ E ] RECALL BALLAST BLOCKS")
+	var recall := L.lever(root, "ballast_recall_lever", RECALL_POS, m.iron, m.brass, "[ E ] RECALL MILLSTONES")
 	recall.rotation.y = PI * 0.5
-	_sign(root, RECALL_POS + Vector3(0.0, 2.05, 0.0), PI * 0.5, "RECALL BALLAST", AMBER, m)
+	_sign(root, RECALL_POS + Vector3(0.0, 2.05, 0.0), -PI * 0.75, "RECALL MILLSTONES", AMBER, m)
 	mill["recall_arm"] = recall.get_meta("lever_arm")
 
 	# Solution 1: Twin Ground Counterweight Brake Pans + Floor Conduits.
@@ -672,13 +657,15 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, mill: Dictionar
 		L.cylinder(root, "brake_pan_rim_%d" % i, pan + Vector3.UP * 0.024, 1.28, 0.048, m.brass, false, 24)
 		var plate := L.cylinder(root, "brake_pan_plate_%d" % i, pan + Vector3.UP * 0.052, 1.08, 0.036, m.mana if halted else m.dark, false, 24)
 		mill.pan_plates.append(plate.get_child(0))
+		for r: float in [.84, .61, .38]:
+			L.cylinder(plate, "voice_ring", Vector3(0, .04 - r * .02, 0), r, .012, m.copper if r != .61 else m.brass, false, 24)
 		for corner: Vector2 in [Vector2(-0.52, -0.52), Vector2(0.52, -0.52), Vector2(-0.52, 0.52), Vector2(0.52, 0.52)]:
 			L.box(plate, "pan_rivet", Vector3(corner.x, 0.025, corner.y), Vector3(0.13, 0.03, 0.13), m.copper, false)
 		var lbl := _sign(
 			root,
 			pan + Vector3(0.0, 2.25, side * 1.38),
 			0.0 if i == 0 else PI,
-			"BRAKE LOCKED" if halted else "BRAKE PAN  ·  LOAD BALLAST",
+			"BRAKE LOCKED" if halted else "VOICE PAN  ·  SET MILLSTONE",
 			TEAL if halted else AMBER,
 			m
 		)
@@ -698,7 +685,7 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, mill: Dictionar
 	for i in 2:
 		var cid := "orchard_mill_ballast_%d" % i
 		var crate := L.add_pushable_block(game, starts[i], cid, Vector3(1.12, 1.08, 1.12), m.copper)
-		crate.set_meta("interact_hint", "MILLSTONE BALLAST  •  PUSH OR GRASP [G] ONTO BRAKE PAN")
+		crate.set_meta("interact_hint", "MILLSTONE  •  PUSH OR GRASP [G] ONTO A VOICE PAN")
 		L.cylinder(crate, "lift_ring", Vector3(0.0, 0.62, 0.0), 0.18, 0.24, m.brass, false, 12)
 		for sz: float in [-0.57, 0.57]:
 			L.box(crate, "ballast_glyph", Vector3(0.0, 0.0, sz), Vector3(0.46, 0.46, 0.04), m.mana, false).rotation.z = PI * 0.25
@@ -706,15 +693,9 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, mill: Dictionar
 
 	# Solution 2: Twin Crimson Governor Pins on North & South Upper Galleries (y = 3.4).
 	# Frozen breakable RigidBodies -> smashable via Repulse, melee weapons, bolts, or Explosive Casks!
-	var pin_specs := [
-		{"id": PIN_N_ID, "pos": PIN_N_POS, "side": -1.0},
-		{"id": PIN_S_ID, "pos": PIN_S_POS, "side": 1.0},
-	]
 	for i in 2:
-		var spec: Dictionary = pin_specs[i]
-		var sp: Vector3 = spec.pos
-		var side: float = spec.side
-		var pid: String = spec.id
+		var sp := PIN_N_POS if i == 0 else PIN_S_POS
+		var side := -1.0 if i == 0 else 1.0
 		# Brass governor housing bracket on the mill pier edge.
 		L.box(root, "pin_housing_%d" % i, sp + Vector3(0.0, -0.58, -side * 0.35), Vector3(1.18, 1.2, 0.45), m.iron, false)
 		L.box(root, "pin_cap_%d" % i, sp + Vector3(0.0, 0.72, -side * 0.2), Vector3(1.26, 0.16, 0.52), m.brass, false)
@@ -722,7 +703,7 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, mill: Dictionar
 			root,
 			sp + Vector3(-0.45, 1.32, side * 0.05),
 			PI if side < 0.0 else 0.0,
-			"GOVERNOR PIN  ·  SMASH OR REPULSE",
+			"CATCH ON I  ·  STRIKE PIN",
 			CRIMSON,
 			m
 		)
@@ -735,21 +716,29 @@ static func _build_puzzle_rig(game, root: Node3D, m: Dictionary, mill: Dictionar
 		strut.visible = not already_broken
 		mill.pin_struts.append(strut)
 
-		if not already_broken:
-			L.add_rotten_barricade(game, sp, pid, Vector3(0.92, 1.18, 0.46))
-			var pin: RigidBody3D = game.breakables.back()
-			pin.get_child(0).material_override = m.blood
-			pin.set_meta("loot", "none")
-			pin.set_meta("interact_hint", "RED GOVERNOR PIN  •  REPULSE OR SMASH [1/2/3/4]")
-			for s_rot: float in [-1.0, 1.0]:
-				L.box(pin, "pin_chevron", Vector3(0.0, 0.0, side * 0.25), Vector3(0.11, 0.96, 0.05), m.ember, false).rotation.z = s_rot * 0.55
-			mill.pins.append(pin)
-		else:
-			mill.pins.append(null)
+		mill.pins.append(null)
+	if not halted and game._state().get("mill_caught", false):
+		raise_pins(game, mill)
 
 	# Two tactical Explosive Alchemical Casks on the upper galleries (usable on pins or enemies!).
 	L.add_explosive_cask(game, Vector3(41.8, GALLERY_Y, -9.2), "orchard_mill_cask_n")
 	L.add_explosive_cask(game, Vector3(41.8, GALLERY_Y, 9.0), "orchard_mill_cask_s")
+
+
+static func raise_pins(game, mill: Dictionary) -> void:
+	for i in 2:
+		var id := PIN_N_ID if i == 0 else PIN_S_ID
+		if id in game._state().get("broken", []):
+			continue
+		var sp := PIN_N_POS if i == 0 else PIN_S_POS
+		L.add_rotten_barricade(game, sp, id, Vector3(.92, 1.18, .46))
+		var pin: RigidBody3D = game.breakables.back()
+		pin.get_child(0).material_override = game.mats.blood
+		pin.set_meta("loot", "none")
+		pin.set_meta("interact_hint", "SINGING PIN  •  SMASH TO SNAP THE AXLE")
+		for tilt in [-.55, .55]:
+			L.box(pin, "pin_chevron", Vector3(0, 0, -.25 if i == 0 else .25), Vector3(.11, .96, .05), game.mats.ember, false).rotation.z = tilt
+		mill.pins[i] = pin
 
 
 # =============================================================================
@@ -1015,25 +1004,13 @@ static func _apply_chorus_wind_to_enemies(game) -> bool:
 static func _step_puzzle(game, st: Dictionary, mill: Dictionary, dt: float) -> void:
 	var m: Dictionary = game.mats
 
-	# Solution 2: Check crimson Governor Pins broken via Repulse / weapon / bolt / cask.
+	# The caught note carries a blow from one pin to the other.
 	var broken: Array = st.get("broken", [])
-	var n_cut := broken.has(PIN_N_ID)
-	var s_cut := broken.has(PIN_S_ID)
-	if n_cut and not bool(mill.n_broken):
-		mill.n_broken = true
-		_hide_strut(mill, 0)
-		game._sound_at("chain_snap", PIN_N_POS, 1.05)
-		game._sound_at("gear_grind", PIN_N_POS, 0.9)
-		if not s_cut:
-			_banner(game, "NORTH GOVERNOR SHATTERED  •  BREAK THE SOUTH PIN!", CRIMSON)
-	if s_cut and not bool(mill.s_broken):
-		mill.s_broken = true
-		_hide_strut(mill, 1)
-		game._sound_at("chain_snap", PIN_S_POS, 0.95)
-		game._sound_at("gear_grind", PIN_S_POS, 0.85)
-		if not n_cut:
-			_banner(game, "SOUTH GOVERNOR SHATTERED  •  BREAK THE NORTH PIN!", CRIMSON)
-	if n_cut and s_cut:
+	if (not mill.n_broken and PIN_N_ID in broken) or (not mill.s_broken and PIN_S_ID in broken):
+		for pin in mill.pins:
+			if is_instance_valid(pin):
+				game._smash_pot(pin)
+		game._sound_at("chain_snap", SAIL_HUB_POS)
 		_start_halt(game, st, mill, "shatter")
 		return
 
@@ -1045,7 +1022,7 @@ static func _step_puzzle(game, st: Dictionary, mill: Dictionary, dt: float) -> v
 		if weighted != bool(mill.pan_down[i]):
 			mill.pan_down[i] = weighted
 			_set_pan_visual(mill, m, i, weighted)
-			game._sound_at("lever", pans[i], 1.25 if weighted else 0.8)
+			game._sound_at("choir_whisper" if weighted else "lever", pans[i], .8 if i == 0 else 1.1)
 		both = both and weighted
 
 	if both:
@@ -1080,7 +1057,7 @@ static func _start_halt(game, st: Dictionary, mill: Dictionary, method: String) 
 	if method in ["ballast","answer"]:
 		game._sound_at("gear_grind", SAIL_HUB_POS, 0.78)
 		game._sound_at("iron_release", Vector3(SLUICE_X, 2.5, 0.0), 0.95)
-		_banner(game, "THE MILL ANSWERS" if method == "answer" else "COUNTERWEIGHTS LOCKED  •  VOICE-MILL BRAKING!", TEAL)
+		_banner(game, "THE MILL ANSWERS" if method == "answer" else "BOTH VOICES HELD  •  THE SAILS SLOW", TEAL)
 	else:
 		game._sound_at("bell_crack", SAIL_HUB_POS, 0.9)
 		game._sound_at("timber_groan", SAIL_HUB_POS, 0.85)
@@ -1264,7 +1241,7 @@ static func _recall_ballast(game, mill: Dictionary) -> void:
 		crate.sleeping = false
 	mill.balance_t = 0.0
 	game._sound_at("lever", RECALL_POS, 1.05)
-	game._message("MILLSTONE BALLAST BLOCKS RETURNED TO FORECOURT", 2.2)
+	game._message("THE MILLSTONES ROLL HOME", 2.2)
 
 
 static func _apply_halted_state(mill: Dictionary, m: Dictionary, method: String) -> void:
@@ -1312,18 +1289,24 @@ static func _apply_freed_state(mill: Dictionary, m: Dictionary) -> void:
 			L.set_speaking_tube_active(tube_v as Node3D, true)
 
 
-static func _check_entry_beat(game, mill: Dictionary) -> void:
-	if bool(mill.entered) or not is_instance_valid(game.player):
+static func _check_entry_beat(game, st: Dictionary, mill: Dictionary) -> void:
+	if st.get("mill_halted", false) or not _player_in_mill(game):
 		return
-	var p: Vector3 = game.player.global_position
-	if p.x >= X_MIN + 1.2 and p.x <= X_MAX - 1.0 and absf(p.z) <= 15.0:
+	if not mill.entered:
 		mill.entered = true
+		mill.reply_at = mill.time + 1.6
+		game._sound_at("choir_whisper", COILS[0], .8)
+		game._shockwave(COILS[0], WIND_CHORUS, 2.2)
 		game._story_event(
 			"orchard_mill_enter",
 			"THE VOICE-MILL",
-			"A colossal timber windmill rises over the eastern orchard, copper pipes drinking voices straight from the boughs. Weight both Brake Pans with millstone ballast — or ride the galleries to shatter both red Governor Pins.",
-			"THE VOICE-MILL  •  HALT THE HARVEST SAILS"
+			"One coil caught a woman singing. The other gave her the note back. Two millstone pans can still the sails if I cannot follow her.",
+			"I  •  CATCH THE CHORUS     II  •  GIVE IT BACK IN THE QUIET"
 		)
+	elif mill.has("reply_at") and mill.time >= mill.reply_at:
+		mill.erase("reply_at")
+		game._sound_at("choir_whisper", COILS[1], 1.1)
+		game._shockwave(COILS[1], TEAL, 2.2)
 
 
 static func _pan_weighted(game, pan: Vector3, crates: Array) -> bool:
@@ -1351,7 +1334,7 @@ static func _set_pan_visual(mill: Dictionary, m: Dictionary, i: int, on: bool) -
 		plate.material_override = m.mana if on else m.dark
 	var lbl: Label3D = mill.pan_labels[i]
 	if is_instance_valid(lbl):
-		lbl.text = "BRAKE WEIGHTED" if on else "BRAKE PAN  ·  LOAD BALLAST"
+		lbl.text = "VOICE HELD" if on else "VOICE PAN  ·  SET MILLSTONE"
 		lbl.modulate = TEAL if on else AMBER
 	var conduit: Node3D = mill.pan_conduits[i]
 	if is_instance_valid(conduit):

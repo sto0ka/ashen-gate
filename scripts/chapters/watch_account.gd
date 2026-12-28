@@ -342,7 +342,10 @@ static func _witness_first(game, st: Dictionary, rt: Dictionary) -> void:
 	elif ward_done and not arsenal_done:
 		_say(game, rt, "MAREN HOLME", "The lane emptied and my neighbours are waiting by the wall. We still need the seal from the east yard, and the sweep keeps walking the street.", 5.0, MAREN_COL)
 	elif arsenal_done and not ward_done:
-		_say(game, rt, "MAREN HOLME", "You already took the seal from the east yard. My neighbours are still pinned behind the west cellar door while the globe sweeps the lane.", 5.0, MAREN_COL)
+		_say(game, rt, "MAREN HOLME", "You've got the seal. My neighbours are still behind the west cellar door.", 5.0, MAREN_COL)
+
+	if not arsenal_done:
+		_say(game, rt, "MAREN HOLME", "West ward. Look down past the gutter by the flag. See where he's worn the paint off? That's where he puts the box.", 6.0, MAREN_COL)
 
 	if account and done == "":
 		_say(game, rt, "MAREN HOLME", "A runner from the Register left a sealed packet for you at Rusk's filing window beside the court wall. Seraphina Vant's wax is on it.", 5.2, MAREN_COL)
