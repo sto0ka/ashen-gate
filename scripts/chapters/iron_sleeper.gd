@@ -7,6 +7,28 @@ const RADIO := Vector3(-5,0,26)
 const STOVE := Vector3(3.6,0,16)
 
 
+## On the last blanket, to be seen from the aisle: a box with two knobs, a dial and a
+## wire, in thread, by a child. The thing itself stands behind the rack next to it.
+static func _drawing(root: Node3D,m: Dictionary):
+	var patch := Node3D.new()
+	patch.name = "blanket_drawing"
+	patch.position = Vector3(-3.65,.8,24.02)
+	patch.rotation.y = PI/2+.07
+	root.add_child(patch)
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color("b9ab8c")
+	cloth.roughness = 1.0
+	L.box(patch,"linen",Vector3.ZERO,Vector3(.82,.02,.66),cloth,false)
+	# Across, away from the aisle, length, turn: every line a little off.
+	for line: Array in [[0,.17,.56,.03],[.01,-.12,.54,-.04],[-.28,.03,.3,1.62],[.275,.02,.29,1.52],
+			[-.13,-.02,.13,.1],[-.13,.1,.12,-.12],[-.19,.04,.12,1.5],[-.07,.04,.12,1.66],
+			[.18,-.19,.16,1.1],[.24,-.26,.14,-.5]]:
+		var thread := L.box(patch,"thread",Vector3(line[0],.016,line[1]),Vector3(line[2],.012,.022),m.dark,false)
+		thread.rotation.y = line[3]
+	for x in [.06,.18]:
+		L.cylinder(patch,"knob",Vector3(x,.016,.05),.035,.012,m.dark,false,9)
+
+
 static func build(game,root: Node3D,st: Dictionary):
 	var rt := {"lights":[],"time":0.0}
 	root.set_meta("sleeper",rt)
@@ -42,6 +64,8 @@ static func build(game,root: Node3D,st: Dictionary):
 			L.box(root,"back",Vector3(side*4,1.03,z-.5),Vector3(3.45,1.35,.17),m.timber)
 			for j in 6:
 				L.box(root,"stitch",Vector3(side*(2.5+j*.54),.79,z),Vector3(.025,.015,.98),m.brass,false)
+	_drawing(root,m)
+	preload("res://scripts/chapters/iron_clocks.gd").hang(root,root,0,m)
 	for z in range(3,33,6):
 		L.cylinder(root,"stem",Vector3(0,4.95,z),.036,1.9,m.brass)
 		S._ring(root,Vector3(0,4,z),.82,m.brass,.06)

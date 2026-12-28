@@ -289,7 +289,8 @@ static func _build_sable_gate(game, root: Node3D, m: Dictionary, st: Dictionary)
 	L.add_alchemical_font(game, Vector3(-10.5, 0.0, 8.0))
 
 	L.add_trigger_volume(
-		game, Vector3(0.0, 2.0, 22.0), Vector3(28.0, 4.0, 4.0), "breach_gate_approach",
+		# Ahead of the chain, or the note would come after the deed.
+		game, Vector3(0.0, 2.0, 33.0), Vector3(28.0, 4.0, 4.0), "breach_gate_approach",
 		"", "breach_gate_note", "THE SABLE GATE",
 		"The mob is at the gate. Hold the mouth, then drop the portcullis on them.",
 		"THE MOB IS AT THE GATE"

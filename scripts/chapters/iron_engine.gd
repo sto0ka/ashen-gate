@@ -42,6 +42,7 @@ extends RefCounted
 const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Trim = preload("res://scripts/chapters/cathedral_crossing.gd")
+const Clocks = preload("res://scripts/chapters/iron_clocks.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 
 const CHAPTER := "ch13_iron"
@@ -565,6 +566,7 @@ static func _animate(st: Dictionary, rt: Dictionary, dt: float) -> void:
 
 
 static func _sync(st: Dictionary, rt: Dictionary) -> void:
+	Clocks.show((rt.holder as Node).get_parent(), str(st.get("engine_house", "")) == "burn" and not bool(st.engine_regulator))
 	var dead := str(st.engine_choice) == "burn"
 	var fire: Variant = rt.get("fire_light")
 	if fire is OmniLight3D and is_instance_valid(fire):
@@ -762,7 +764,7 @@ static func _build_engine(root: Node3D, rt: Dictionary) -> void:
 	L.box(root, "timetable", Vector3(0, 6.2, -60.2), Vector3(3.6, 1.0, 0.1), m.brass, false)
 	for x: float in [-1.4, 1.4]:
 		L.cylinder(root, "timetable_rod", Vector3(x, 6.93, -60.2), 0.035, 0.5, m.brass, false, 6)
-	rt.leaf = _label(root, Vector3(0, 6.2, -60.13), 0.0, "HOARFROST HALT", Color("3a2410"), 44)
+	rt.leaf = _label(root, Vector3(0, 6.2, -60.13), 0.0, "HOARFROST HALT", Color("f2dcae"), 44)
 	for i in 2:
 		Trim._ring(root,Vector3(0,4.08,-62.95),2.22+i*.19,m.brass,.066).rotation.x=PI/2
 	for side in [-1,1]:
@@ -773,6 +775,7 @@ static func _build_engine(root: Node3D, rt: Dictionary) -> void:
 			for y in [h-.2,1.3]:
 				L.cylinder(root,"collar",Vector3(x,y,-62.52),.2,.105,m.dark_iron)
 		_omni(root,Vector3(side*3.4,2.3,-60),BRASS,2.,6.)
+	Clocks.hang(root.get_parent(), root, 1, m)
 	# The regulator on the west wall.
 	L.box(root, "regulator", REG_BOX.get_center(), REG_BOX.size, m.wood)
 	L.cylinder(root, "reg_face", Vector3(REG_BOX.end.x + 0.02, 2.6, REGULATOR.z), 0.6, 0.05, m.brass).rotation.z = PI * 0.5
