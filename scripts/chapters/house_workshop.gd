@@ -609,7 +609,7 @@ static func _step_dial(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
 		# Leave the rest of the house out of the fight.
 		if not str(guard.get_meta("id")).begins_with("house_"):
 			continue
-		guard.set_meta("dormant", not inside)
+		guard.set_meta("dormant", not inside and int(guard.get_meta("hp", 1)) >= int(guard.get_meta("max_hp", 1)))
 		if guard.position.distance_to(p) < 10.:
 			near = true
 	if not inside or game.enemies.is_empty():

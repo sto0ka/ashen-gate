@@ -481,7 +481,7 @@ static func _step_guards(game, st: Dictionary, rt: Dictionary, dt: float) -> voi
 		if st.fourth == "haul" and g.get_meta("id", "") == "village_guard_d" and g.position.distance_to(Vector3(-30, 0, 39.8)) < 4:
 			g.set_meta("dormant", true)
 			continue
-		if bool(st.village_alarm):
+		if bool(st.village_alarm) or int(g.get_meta("hp", 1)) < int(g.get_meta("max_hp", 1)):
 			g.set_meta("dormant", false)
 			continue
 		if hidden or not inside:

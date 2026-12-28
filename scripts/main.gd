@@ -2827,6 +2827,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 		Atmosphere.apply_grade(world_env, Atmosphere.profile(chapter_id), moon)
 	Echoes.build(self)
 	story_director.finish_chapter_build()
+	EnemyAI.settle(self)
 	preload("res://scripts/stonework.gd").dress(level_root, chapter_id, mats)
 	preload("res://scripts/surfaces.gd").dress_boxes(level_root)
 	preload("res://scripts/signs.gd").dress(level_root, chapter_id)
@@ -4172,6 +4173,7 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 	enemy.set_meta("hp", health)
 	enemy.set_meta("hit_flash", 1.0)
 	enemy.set_meta("roused", true)
+	enemy.set_meta("unaware", false)
 	# Let bosses finish a telegraphed attack between ordinary hit reactions.
 	# Parry, reflected spells and environmental interrupts keep their own rules.
 	if health > 0 and knockback and float(enemy.get_meta("interrupt_recovery", 0.0)) <= 0.0:

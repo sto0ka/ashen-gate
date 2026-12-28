@@ -68,6 +68,8 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 - **No find is wasted.** Come upon healing when you need none and you get a flask for later. The count of secrets on the map is honest too.
 - **People get to finish.** Ways onward wait for whoever is speaking, nobody can walk past the end of the story, and its last book can be read again.
 - **One chapter leads to the next.** Last words are heard before the door opens, each ending points to the next road, and short messages wait until the chapter card has gone.
+- **Nobody sees through walls.** The people in a room have work to do until they see or hear you. Walk carefully and you can watch them first. Lose them and they go back to it.
+- **Three big fights use their room.** Keeper Avun, your own Echo and the Gate-Lord can each be caught out by the place they stand in. Every old way to win still works.
 - **Signs belong to the streets now.** Words are carved, chalked, painted or printed on something you can walk up to, and none of them turn to follow you. The dead of the first three chapters are painted like everyone else.
 - **You can hear where you are.** Steps change on boards, iron, grass and water. A blow, a shield and a stone wall no longer sound alike, everyone who speaks has a voice, and the menus and the journal answer.
 - **Six rooms fight back.** In XI the water you let in is part of the fight, in XIII so is the boiler, and in XIV the hall breathes and takes everybody on the floor with it. The clock in XII, the gas lamps in XV and the glass in XVI now join in too. Watch the floor for the light that comes first.

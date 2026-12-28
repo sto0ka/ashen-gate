@@ -8,6 +8,7 @@ const CombatSystems = preload("res://scripts/combat_systems.gd")
 const Visuals = preload("res://scripts/visuals.gd")
 const Squad = preload("res://scripts/depth/squad.gd")
 const Pathfinder = preload("res://scripts/depth/pathfinder.gd")
+const AtWork = preload("res://scripts/depth/at_work.gd")
 
 const GRAVITY := 18.0
 const LAYER_WORLD := CombatSystems.LAYER_WORLD
@@ -87,7 +88,10 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 		enemy.set_meta("windup", 0.0)
 		enemy.set_meta("pending", "")
 		if dormant:
+			# The chapter wakes these itself, all at once and on purpose.
+			enemy.set_meta("unaware", false)
 			enemy.velocity = Vector3.UP * minf(enemy.velocity.y, 0.0)
+			AtWork.step(game, enemy, delta)
 			_move(enemy, Vector3.ZERO, delta, false, 16.0)
 		else:
 			_update_emergence(game, enemy, emerge_timer, delta)
@@ -136,6 +140,10 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 	var sight := 60.0 if kind == "colossus" and enemy.get_meta("roused", false) else 28.0
 	var active: bool = distance < sight and (enemy.get_meta("boss", false) or absf(offset.y) < 5.0)
 	var airborne := false
+	if enemy.get_meta("unaware", false):
+		active = active and _notices(game, enemy, player, distance, stagger > 0.0, delta)
+		if not active and not frozen:
+			AtWork.step(game, enemy, delta)
 	if kind == "stalker":
 		active = true
 	elif kind == "warden":
@@ -164,7 +172,10 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 		if Squad.eligible(enemy):
 			_cancel_windup(enemy)
 		enemy.set_meta("rush_timer", 0.0)
-		_move(enemy, Vector3.ZERO, delta, airborne, 16.0)
+		var back := Vector3.ZERO
+		if enemy.get_meta("placed", false) and not frozen and stagger <= 0.0:
+			back = _back_to_work(enemy, home, delta)
+		_move(enemy, back, delta, airborne, 16.0)
 		if kind == "warden" and not frozen and stagger <= 0.0:
 			windup_progress = _answer_from_belfry(game, enemy, player, warning, delta)
 	elif stagger > 0.0:
@@ -197,6 +208,49 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 
 	if is_instance_valid(rig):
 		_animate(game, enemy, player, rig, elapsed, windup_progress, frozen, stagger > 0.0, parry_glint)
+
+
+## Everyone who stands in the chapter when it opens has not seen Caelen yet.
+## Whoever the story sends after him later knows where he is.
+static func settle(game) -> void:
+	for enemy: CharacterBody3D in game.enemies:
+		if Squad.eligible(enemy) and str(enemy.get_meta("kind", "shrieker")) != "stalker":
+			enemy.set_meta("placed", true)
+			enemy.set_meta("unaware", true)
+
+
+## Seen for a moment, heard, hurt, or told by another. Walls hide him, distance
+## and careful steps buy time, and a wall between halves how far a noise carries.
+static func _notices(game, enemy: CharacterBody3D, player: CharacterBody3D, distance: float, struck: bool, delta: float) -> bool:
+	var clear := _clear_to_player(game, enemy, player, 1.15)
+	var seen := float(enemy.get_meta("seen_for", 0.0))
+	seen = seen + delta * (.6 if game._careful_now else 1.0) if clear else maxf(0.0, seen - delta * .5)
+	var known := struck or float(enemy.get_meta("sensed_time", 0.0)) > 0.0
+	known = known or seen >= lerpf(.12, 1.2, clampf((distance - 4.0) / 20.0, 0.0, 1.0))
+	if not known:
+		for noise: Dictionary in game.noise_events:
+			var from: Vector3 = noise.pos
+			if absf(from.y - enemy.global_position.y) < 5.0 and _flat(from - enemy.global_position).length() < float(noise.radius) * (1.0 if clear else .5):
+				known = true
+				break
+	if known and float(enemy.get_meta("sensed_time", 0.0)) <= 0.0:
+		enemy.set_meta("sensed_target", player.global_position)
+		enemy.set_meta("sensed_time", SQUAD_MEMORY_SECONDS)
+	enemy.set_meta("seen_for", 0.0 if known else seen)
+	enemy.set_meta("unaware", not known)
+	return known
+
+
+## He is out of reach: they walk back to where they were and take up their work.
+static func _back_to_work(enemy: CharacterBody3D, home: Vector3, delta: float) -> Vector3:
+	enemy.set_meta("unaware", true)
+	var gap := _flat(home - enemy.global_position)
+	if gap.length() < .8 or absf(home.y - enemy.global_position.y) > 3.0:
+		return Vector3.ZERO
+	var lead := Pathfinder.lead(enemy, home, delta)
+	var way := lead if lead != Vector3.ZERO else gap.normalized()
+	_face(enemy, way, delta)
+	return _keep_footing(enemy, way * 1.7)
 
 
 static func _update_emergence(game, enemy: CharacterBody3D, time_left: float, delta: float) -> void:
