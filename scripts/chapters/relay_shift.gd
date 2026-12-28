@@ -1118,7 +1118,7 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	for i in 5:
 		var peg := L.cylinder(h, "coat_peg", Vector3(X_MIN + 0.75, 1.8, 30.5 + i * 0.8), 0.04, 0.3, m.brass, false, 6)
 		peg.rotation.z = PI * 0.5
-	L.box(h, "coat", Vector3(X_MIN + 0.85, 1.4, 31.3), Vector3(0.12, 0.9, 0.5), _mat(Color("5a4a3a")), false)
+	preload("res://scripts/cloth.gd").coat(h, "coat", Vector3(X_MIN + 0.86, 1.82, 32.9), 1.05, Color("5a4a3a")).rotation.y = PI * 0.5
 	L.box(h, "nell_cart", CART + Vector3(0, 0.45, 0), Vector3(0.9, 0.9, 1.5), m.iron)
 	L.box(h, "cart_tray", CART + Vector3(0, 0.92, 0), Vector3(0.95, 0.04, 1.55), m.copper, false)
 	var bar := Node3D.new()

@@ -35,6 +35,8 @@ func _initialize() -> void:
 	var flag := Cloth.hang(root3, "flag", Vector3.ZERO, Vector2(.5, 1.5), Color.RED, {"wind": .1, "torn": .05})
 	check(flag.get_aabb().size.is_equal_approx(Vector3(.5, 1.5, 0)), "a flag keeps its size")
 	check(flag.material_override.get_shader_parameter("hung") == true, "a flag hangs")
+	var coat := Cloth.coat(root3, "coat", Vector3(0, 1.8, 0), 1.0, Color.SADDLE_BROWN)
+	check(holds(coat.get_child(0).mesh) > .01 and coat.get_child_count() == 4, "a coat has a body, two sleeves and a collar: %.3f" % holds(coat.get_child(0).mesh))
 	for shaft: float in [0.0, .25]:
 		var shoe := SmallThings.shoe(root3, "shoe", Vector3.ZERO, Vector3(.1, .09, .27), Color.SADDLE_BROWN, shaft)
 		var box := shoe.get_aabb()

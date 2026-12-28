@@ -150,3 +150,40 @@ static func _lump(tool: SurfaceTool, centre: Vector3, size: Vector3, square: flo
 
 static func _pow(value: float, e: float) -> float:
 	return signf(value) * pow(absf(value), e)
+
+
+## A coat on a peg at `peg`, its back to -Z: a body that hangs from one point, a
+## collar and two empty sleeves. `tall` is collar to hem.
+static func coat(parent: Node3D, title: String, peg: Vector3, tall: float, tint: Color) -> Node3D:
+	var whole := Node3D.new()
+	whole.name = title
+	parent.add_child(whole)
+	whole.position = peg
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const DOWN := 12
+	const ROUND := 18
+	# Down from the peg: how far, half as wide, half as deep.
+	var cut := [[0.0, .015, .015], [.03, .05, .04], [.09, .15, .06], [.16, .185, .07], [.4, .17, .075], [.7, .20, .085], [1.0, .235, .095]]
+	for r in DOWN + 1:
+		var t := float(r) / DOWN
+		var k := 0
+		while k < cut.size() - 2 and t > cut[k + 1][0]:
+			k += 1
+		var w := (t - float(cut[k][0])) / (float(cut[k + 1][0]) - float(cut[k][0]))
+		for i in ROUND:
+			var a := TAU * i / ROUND
+			var fold := 1.0 + .16 * t * sin(a * 5.0 + 1.0) + .05 * sin(a * 9.0)
+			tool.add_vertex(Vector3(cos(a) * lerpf(cut[k][1], cut[k + 1][1], w), 0, sin(a) * lerpf(cut[k][2], cut[k + 1][2], w)) * tall * fold + Vector3(0, -t * tall + .012 * t * sin(a * 3.0), 0))
+	for r in DOWN:
+		for i in ROUND:
+			var n := (i + 1) % ROUND
+			for v: int in [r * ROUND + i, (r + 1) * ROUND + i, r * ROUND + n, r * ROUND + n, (r + 1) * ROUND + i, (r + 1) * ROUND + n]:
+				tool.add_index(v)
+	tool.generate_normals()
+	_place(whole, "coat_body", Vector3.ZERO, tool.commit(), _dye(tint, {}))
+	for side: float in [-1.0, 1.0]:
+		var sleeve := soft(whole, "coat_sleeve", Vector3(side * .19, -.40, .02) * tall, Vector3(.10, .62, .10) * tall, tint.darkened(.12), {"square": .35, "lumps": .08})
+		sleeve.rotation.z = side * .07
+	soft(whole, "coat_collar", Vector3(0, -.075, .045) * tall, Vector3(.21, .07, .08) * tall, tint.darkened(.25), {"square": .4, "lumps": .1})
+	return whole

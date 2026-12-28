@@ -222,10 +222,11 @@ static func _planted_sword(parent: Node3D, p: Vector3, m: Dictionary, rng: Rando
 	parent.add_child(s)
 	s.position = p
 	s.rotation = Vector3(rng.randf_range(-0.12, 0.12), rng.randf_range(0.0, TAU), rng.randf_range(-0.12, 0.12))
-	L.cylinder(s, "grip", Vector3(0.0, 0.62, 0.0), 0.05, 0.66, m.timber, false)
-	L.box(s, "guard", Vector3(0.0, 0.3, 0.0), Vector3(0.34, 0.07, 0.09), m.brass, false)
-	L.box(s, "blade_stub", Vector3(0.0, 0.18, 0.0), Vector3(0.07, 0.24, 0.02), m.steel, false)
-	L.cylinder(s, "pommel", Vector3(0.0, 0.98, 0.0), 0.065, 0.1, m.brass, false)
+	L.cylinder(s, "grip", Vector3(0.0, 0.63, 0.0), 0.042, 0.64, m.dark, false)
+	L.cylinder(s, "guard", Vector3(0.0, 0.29, 0.0), 0.13, 0.03, m.iron, false, 14)
+	L.box(s, "blade_stub", Vector3(0.0, 0.14, 0.0), Vector3(0.09, 0.32, 0.018), m.steel, false)
+	L.cylinder(s, "collar", Vector3(0.0, 0.33, 0.0), 0.056, 0.06, m.brass, false)
+	L.cylinder(s, "pommel", Vector3(0.0, 0.96, 0.0), 0.057, 0.05, m.iron, false)
 
 
 static func _memorial_blade(parent: Node3D, p: Vector3, m: Dictionary) -> void:

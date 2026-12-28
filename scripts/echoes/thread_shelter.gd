@@ -147,7 +147,7 @@ static func _interior(holder: Node3D, m: Dictionary, cloth: Material, cord: Mate
 			for z in [19.2, 20.0, 20.8]:
 				L.box(holder, "tool", Vector3(10.85, 1.0, z), Vector3(0.1, 0.22, 0.1), m.iron, false)
 			for z in [18.9, 21.1]:
-				Cloth.hang(holder, "child_coat", Vector3(9.3, 0.85, z), Vector2(0.5, 0.7), LINEN, {"torn": 0.25}).rotation.y = PI * 0.5
+				Cloth.coat(holder, "child_coat", Vector3(9.24, 1.25, z), 0.72, LINEN).rotation.y = PI * 0.5
 		_:
 			var roll := Cloth.soft(holder, "bedroll", Vector3(10.6, 0.22, 20.0), Vector3(1.0, 0.38, 0.38), LINEN, {"square": 0.45, "lumps": 0.06, "band": cord.albedo_color, "bands": 2})
 			roll.rotation.y = PI * 0.5

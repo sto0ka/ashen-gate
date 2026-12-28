@@ -848,8 +848,22 @@ static func _build_seraphina_vitrine(game, root: Node3D, m: Dictionary, data: Di
 
 	# Silhouette of Seraphina at her writing desk under moonlit glass.
 	L.box(vitrine, "vitrine_desk", Vector3(0.0, -0.95, 0.12), Vector3(2.2, 0.72, 0.45), m.timber, false)
-	L.cylinder(vitrine, "seraphina_figure", Vector3(0.0, -0.15, 0.16), 0.26, 1.25, m.dark, false, 8)
-	L.cylinder(vitrine, "seraphina_head", Vector3(0.0, 0.68, 0.16), 0.17, 0.34, m.ash, false, 8)
+	var painting: Texture2D = load("res://art/seraphina.png")
+	var moonlit := StandardMaterial3D.new()
+	moonlit.albedo_texture = painting
+	moonlit.albedo_color = Color(.62, .74, .86)
+	moonlit.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	moonlit.alpha_scissor_threshold = .5
+	moonlit.roughness = 1.0
+	var sheet := QuadMesh.new()
+	sheet.size = Vector2(2.5 * painting.get_width() / painting.get_height(), 2.5)
+	var figure := MeshInstance3D.new()
+	figure.name = "seraphina_figure"
+	figure.mesh = sheet
+	figure.material_override = moonlit
+	vitrine.add_child(figure)
+	figure.position = Vector3(-0.35, -0.12, 0.14)
+	figure.rotation.y = PI
 	L.cylinder(vitrine, "vitrine_lamp", Vector3(0.72, -0.45, 0.1), 0.12, 0.36, m.mana, false, 8)
 
 	# Twin brass shutters that part once the first rush begins, opening the sightline to Seraphina.

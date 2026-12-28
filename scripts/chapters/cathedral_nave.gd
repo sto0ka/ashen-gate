@@ -69,6 +69,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const Dressing = preload("res://scripts/chapters/cathedral_dressing.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Swimmers = preload("res://scripts/chapters/cathedral_swimmers.gd")
 const Whale = preload("res://scripts/chapters/cathedral_whale.gd")
 
 const CHAPTER := "ch11_cathedral"
@@ -1528,6 +1529,6 @@ static func _build_lanterns(root: Node3D, m: Dictionary, rt: Dictionary) -> void
 		lan.set_meta("phase", rng.randf_range(0.0, TAU))
 		lan.set_meta("column", column)
 		lh.add_child(lan)
-		L.cylinder(lan, "gillwright_body", Vector3(0, -0.55, 0), 0.18, 1.1, m.body, false, 6)
-		L.cylinder(lan, "gillwright_lantern", Vector3(0, 0.05, 0.2), 0.09, 0.16, m.lantern, false, 6)
+		Swimmers.add(lan, i)
+		preload("res://scripts/small_things.gd").ball(lan, "gillwright_lantern", Vector3(0, 0.03, 0.09), 0.045, m.lantern)
 		(rt.lanterns as Array).append(lan)
