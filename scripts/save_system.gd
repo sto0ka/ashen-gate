@@ -15,6 +15,8 @@ const CHAPTER_IDS := [
 ]
 const DIFFICULTIES := ["Story", "Cinder-Breaker", "Torment"]
 const GUIDANCE := ["Compass", "Landmarks"]
+const TEXT_SIZES := [100, 125, 150]
+const TOGGLE_MODES := ["hold", "toggle"]
 const WORD_KEYS := [KEY_5, KEY_V, KEY_T, KEY_B, KEY_Z]
 const GRAPHICS_PRESETS := {
 	"Low": {"volumetric_fog": false, "ssr": false, "ssao": false, "msaa": false, "ssil": false, "upscale": true},
@@ -33,6 +35,13 @@ const DEFAULT_SETTINGS := {
 	"graphics_preset": "High",
 	"reduced_motion": false,
 	"reduced_effects": false,
+	"fov": 82.0,
+	"text_size": 100,
+	"run_mode": "hold",
+	"tread_mode": "hold",
+	"invert_mouse_y": false,
+	"invert_stick_y": false,
+	"camera_shake": 100.0,
 }
 
 const WEAPON_AND_KEY_FIELDS := ["has_arbalest", "has_thurible", "has_voltaic", "has_ashen_key"]
@@ -90,7 +99,31 @@ static func normalize_settings(settings: Dictionary) -> Dictionary:
 		var enabled: Variant = settings.get(key)
 		if enabled is bool:
 			result[key] = enabled
+	if _is_number(settings.get("fov")):
+		result.fov = clampf(float(settings.fov), 70.0, 110.0)
+	if _is_number(settings.get("camera_shake")):
+		result.camera_shake = clampf(float(settings.camera_shake), 0.0, 100.0)
+	if _is_number(settings.get("text_size")):
+		result.text_size = _nearest_text_size(float(settings.text_size))
+	for key: String in ["run_mode", "tread_mode"]:
+		if settings.get(key) is String and settings[key] in TOGGLE_MODES:
+			result[key] = settings[key]
+	for key: String in ["invert_mouse_y", "invert_stick_y"]:
+		if settings.get(key) is bool:
+			result[key] = settings[key]
 	return result
+
+static func _nearest_text_size(value: float) -> int:
+	var best: int = TEXT_SIZES[0]
+	for size: int in TEXT_SIZES:
+		if absf(float(size) - value) < absf(float(best) - value):
+			best = size
+	return best
+
+## Text size as a multiplier: 100 % -> 1.0, 150 % -> 1.5.
+static func text_scale(settings: Dictionary) -> float:
+	var value: Variant = settings.get("text_size", 100)
+	return clampf(float(value), 100.0, 150.0) / 100.0 if _is_number(value) else 1.0
 
 static func save_settings(settings: Dictionary) -> void:
 	_write_json(SETTINGS_PATH, normalize_settings(settings))

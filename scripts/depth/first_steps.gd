@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Controls = preload("res://scripts/controls.gd")
+const Saves = preload("res://scripts/save_system.gd")
 
 ## The controls, one at a time, in Chapter I: each is shown when it is first
 ## needed and never again once used. `taught` in the chapter state holds the bits.
@@ -68,8 +69,30 @@ static func step(game, root: Node3D, st: Dictionary, delta: float) -> void:
 	var view: Vector2 = game.get_viewport().get_visible_rect().size
 	label.position = Vector2(0, view.y * .5 + 76)
 	label.size.x = view.x
-	label.text = Controls.tutorial_text(hint, game.settings, TEXT)
+	var shown := Controls.tutorial_text(hint, game.settings, TEXT)
+	var scale := Saves.text_scale(game.settings)
+	if shown != str(rt.get("text", "")) or not is_equal_approx(scale, float(rt.get("scale", -1.0))):
+		rt["text"] = shown
+		rt["scale"] = scale
+		label.text = shown
+		_fit_hint(label, shown, scale, view.x)
+	var room: float = game.narrative.subtitle_top() - label.get_line_height() - 6.0
+	if room < label.position.y:
+		# Above the subtitle there is space for one of the two, and the prompt is about now.
+		if not game.labels.prompt.text.is_empty():
+			return
+		label.position.y = room
 	label.show()
+
+
+static func _fit_hint(label: Label, text: String, scale: float, view_width: float) -> void:
+	var size := roundi(22.0 * scale)
+	if scale > 1.0:
+		var font := label.get_theme_font("font")
+		var room := maxf(240.0, view_width - 80.0)
+		while size > 22 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+			size -= 1
+	label.add_theme_font_size_override("font_size", size)
 
 
 ## Whatever the player does unprompted, they already know.

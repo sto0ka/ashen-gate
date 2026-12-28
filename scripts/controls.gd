@@ -136,7 +136,7 @@ static func _add_joy_button(action: String, button: int) -> void:
 	InputMap.action_add_event(action, event)
 
 
-static func reset_state() -> void:
+static func forget_input() -> void:
 	last_device = "key"
 	_pad_down.clear()
 	_pad_axes = {JOY_AXIS_LEFT_X: 0.0, JOY_AXIS_LEFT_Y: 0.0, JOY_AXIS_RIGHT_X: 0.0, JOY_AXIS_RIGHT_Y: 0.0}
@@ -522,6 +522,10 @@ static func move_input(settings: Dictionary) -> Vector2:
 
 static func treads_lightly(settings: Dictionary) -> bool:
 	return is_held(settings, "careful") or _light(_left_stick())
+
+
+static func light_touch() -> bool:
+	return _light(_left_stick())
 
 
 static func _light(stick: Vector2) -> bool:

@@ -55,6 +55,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 ## What's new
 
 - **Your own keys, or a gamepad.** Every action can be moved to another key or mouse button under **Controls** in the menu, and the prompts follow. Pick up a pad and they switch to its buttons.
+- **Set it up for your own eyes and hands.** The new **Comfort** page has field of view, larger text, press-once running, inverted look and camera shake.
 - **Saves keep more.** Pushed blocks, dropped flasks and what you were in the middle of are still there when you load.
 - **Signs belong to the streets now.** Words are carved, chalked, painted or printed on something you can walk up to, and none of them turn to follow you. The dead of the first three chapters are painted like everyone else.
 - **You can hear where you are.** Steps change on boards, iron, grass and water. A blow, a shield and a stone wall no longer sound alike, everyone who speaks has a voice, and the menus and the journal answer.
@@ -654,7 +655,7 @@ These are the defaults. Change them under **Controls** in the pause or start men
 | `F5` / `F9` | Quicksave / Quickload (plus automatic milestone checkpoints) |
 | `R` | Reload latest checkpoint after death |
 | `F11` / `Alt+Enter` | Fullscreen on or off |
-| `Escape` | Pause & Settings Menu (volume, music, fullscreen, sensitivity, keys, difficulty, graphics options) |
+| `Escape` | Pause & Settings Menu (volume, music, fullscreen, sensitivity, keys, comfort, difficulty, graphics options) |
 
 ### Gamepad
 

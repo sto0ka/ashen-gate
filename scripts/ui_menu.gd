@@ -48,6 +48,16 @@ var _previous_pause := false
 var _previous_mouse_mode: Input.MouseMode
 var _options: VBoxContainer
 var _controls_page: VBoxContainer
+var _comfort_page: VBoxContainer
+var _comfort_button: Button
+var _fov_slider: HSlider
+var _fov_value: Label
+var _shake_slider: HSlider
+var _shake_value: Label
+var _text_size_opt: OptionButton
+var _run_mode_opt: OptionButton
+var _tread_mode_opt: OptionButton
+var _comfort_checks: Dictionary = {}
 var _controls_rows: Dictionary = {}
 var _controls_button: Button
 var _capture_action := ""
@@ -120,8 +130,9 @@ func open_first(current_settings: Dictionary) -> void:
 
 func close_menu() -> void:
 	_capture_action = ""
-	if _controls_page != null and _controls_page.visible:
+	if (_controls_page != null and _controls_page.visible) or (_comfort_page != null and _comfort_page.visible):
 		_controls_page.hide()
+		_comfort_page.hide()
 		_options.show()
 		if _reference != null and not _premise.visible:
 			_reference.show()
@@ -189,8 +200,10 @@ func _input(event: InputEvent) -> void:
 				_cancel_new_game()
 			return
 		if visible:
-			if _controls_page != null and _controls_page.visible:
+			if is_controls_page():
 				_show_settings_page()
+			elif is_comfort_page():
+				_show_settings_page(_comfort_button)
 			else:
 				_resume_game()
 		else:
@@ -205,8 +218,12 @@ func is_controls_page() -> bool:
 	return _controls_page != null and _controls_page.visible
 
 
+func is_comfort_page() -> bool:
+	return _comfort_page != null and _comfort_page.visible
+
+
 func _popup_open() -> bool:
-	for option: OptionButton in [_difficulty, _guidance, _preset]:
+	for option: OptionButton in [_difficulty, _guidance, _preset, _text_size_opt, _run_mode_opt, _tread_mode_opt]:
 		if option != null and option.get_popup().visible:
 			return true
 	return false
@@ -218,6 +235,8 @@ func _reset_pages() -> void:
 		_options.show()
 	if _controls_page != null:
 		_controls_page.hide()
+	if _comfort_page != null:
+		_comfort_page.hide()
 	if _reference != null and not _premise.visible:
 		_reference.show()
 
@@ -225,6 +244,7 @@ func _reset_pages() -> void:
 func _show_controls_page() -> void:
 	_capture_action = ""
 	_options.hide()
+	_comfort_page.hide()
 	_controls_page.show()
 	_reference.hide()
 	_sync_controls()
@@ -232,14 +252,27 @@ func _show_controls_page() -> void:
 		_controls_rows["forward"].grab_focus()
 
 
-func _show_settings_page() -> void:
+func _show_comfort_page() -> void:
+	_capture_action = ""
+	_options.hide()
+	_controls_page.hide()
+	_comfort_page.show()
+	_reference.hide()
+	_sync_controls()
+	if _fov_slider != null:
+		_fov_slider.grab_focus()
+
+
+func _show_settings_page(focus_button: Button = null) -> void:
 	_capture_action = ""
 	_controls_page.hide()
+	_comfort_page.hide()
 	_options.show()
 	_reference.visible = not _premise.visible
 	_sync_controls()
-	if _controls_button != null:
-		_controls_button.grab_focus()
+	var target: Button = focus_button if focus_button != null else _controls_button
+	if target != null:
+		target.grab_focus()
 
 
 func _begin_capture(action: String) -> void:
@@ -338,7 +371,7 @@ func _build_menu() -> void:
 	body.add_child(columns)
 	var actions := VBoxContainer.new()
 	actions.custom_minimum_size.x = 238
-	actions.add_theme_constant_override("separation", 12)
+	actions.add_theme_constant_override("separation", 8)
 	columns.add_child(actions)
 	_resume = _action_button(actions, "Resume Game", _on_resume_pressed, true)
 	_confirm_new = VBoxContainer.new()
@@ -379,6 +412,7 @@ func _build_menu() -> void:
 	_fullscreen.toggled.connect(_on_graphics_toggled.bind("fullscreen"))
 	actions.add_child(_fullscreen)
 	_controls_button = _action_button(actions, "Controls", _show_controls_page)
+	_comfort_button = _action_button(actions, "Comfort", _show_comfort_page)
 
 	var options := VBoxContainer.new()
 	_options = options
@@ -460,8 +494,6 @@ func _build_menu() -> void:
 	graphics_grid.columns = 2
 	graphics_grid.add_theme_constant_override("h_separation", 18)
 	options.add_child(graphics_grid)
-	_add_graphics_checkbox(graphics_grid, "reduced_motion", "Less seal shake")
-	_add_graphics_checkbox(graphics_grid, "reduced_effects", "Dim seal flash")
 	_add_graphics_checkbox(graphics_grid, "volumetric_fog", "Volumetric Fog")
 	_add_graphics_checkbox(graphics_grid, "ssr", "SSR Reflections")
 	_add_graphics_checkbox(graphics_grid, "ssao", "SSAO")
@@ -504,6 +536,8 @@ func _build_menu() -> void:
 	_action_button(page_actions, "Back", _show_settings_page)
 	_action_button(page_actions, "Reset to Default", _reset_controls)
 
+	_build_comfort_page(columns)
+
 	var reference := PanelContainer.new()
 	reference.add_theme_stylebox_override("panel", _panel_style(Color("1c171b"), Color("493629"), 14.0))
 	body.add_child(reference)
@@ -517,6 +551,123 @@ func _build_menu() -> void:
 		var line_label := _label(line_text, 15, INK)
 		_reference_lines.append(line_label)
 		controls.add_child(line_label)
+
+func _build_comfort_page(parent: Container) -> void:
+	var page := VBoxContainer.new()
+	_comfort_page = page
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation", 10)
+	page.hide()
+	parent.add_child(page)
+	page.add_child(_label("Comfort", 24, GOLD, _heading_font))
+
+	var fov_row := _settings_row(page, "Field of View")
+	_fov_slider = HSlider.new()
+	_fov_slider.min_value = 70.0
+	_fov_slider.max_value = 110.0
+	_fov_slider.step = 1.0
+	_fov_slider.custom_minimum_size.x = 150
+	_fov_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fov_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fov_row.add_child(_fov_slider)
+	_fov_value = _label("", 16, GOLD)
+	_fov_value.custom_minimum_size.x = 45
+	_fov_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	fov_row.add_child(_fov_value)
+	_fov_slider.value_changed.connect(func(value: float) -> void:
+		_settings.fov = value
+		_fov_value.text = "%d°" % roundi(value)
+		settings_changed.emit(_settings.duplicate())
+	)
+
+	var shake_row := _settings_row(page, "Camera Shake")
+	_shake_slider = HSlider.new()
+	_shake_slider.min_value = 0.0
+	_shake_slider.max_value = 100.0
+	_shake_slider.step = 5.0
+	_shake_slider.custom_minimum_size.x = 150
+	_shake_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_shake_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	shake_row.add_child(_shake_slider)
+	_shake_value = _label("", 16, GOLD)
+	_shake_value.custom_minimum_size.x = 45
+	_shake_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	shake_row.add_child(_shake_value)
+	_shake_slider.value_changed.connect(func(value: float) -> void:
+		_settings.camera_shake = value
+		_shake_value.text = "%d%%" % roundi(value)
+		settings_changed.emit(_settings.duplicate())
+	)
+
+	var text_row := _settings_row(page, "Text Size")
+	_text_size_opt = OptionButton.new()
+	_text_size_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text_size_opt.tooltip_text = "Subtitles, prompts, messages, objectives, tutorials and journal pages"
+	for size: int in Saves.TEXT_SIZES:
+		_text_size_opt.add_item("%d%%" % size)
+	_text_size_opt.item_selected.connect(func(index: int) -> void:
+		touched.emit(1.0)
+		_settings.text_size = Saves.TEXT_SIZES[index]
+		settings_changed.emit(_settings.duplicate())
+	)
+	text_row.add_child(_text_size_opt)
+
+	var run_row := _settings_row(page, "Run")
+	_run_mode_opt = OptionButton.new()
+	_run_mode_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_run_mode_opt.tooltip_text = "Toggle Run ends when you stop, tread carefully, or press again"
+	for mode_caption in ["Hold", "Toggle"]:
+		_run_mode_opt.add_item(mode_caption)
+	_run_mode_opt.item_selected.connect(func(index: int) -> void:
+		touched.emit(1.0)
+		_settings.run_mode = Saves.TOGGLE_MODES[index]
+		settings_changed.emit(_settings.duplicate())
+	)
+	run_row.add_child(_run_mode_opt)
+
+	var tread_row := _settings_row(page, "Tread Carefully")
+	_tread_mode_opt = OptionButton.new()
+	_tread_mode_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tread_mode_opt.tooltip_text = "Toggle Tread ends when you stop, run, or press again"
+	for mode_caption in ["Hold", "Toggle"]:
+		_tread_mode_opt.add_item(mode_caption)
+	_tread_mode_opt.item_selected.connect(func(index: int) -> void:
+		touched.emit(1.0)
+		_settings.tread_mode = Saves.TOGGLE_MODES[index]
+		settings_changed.emit(_settings.duplicate())
+	)
+	tread_row.add_child(_tread_mode_opt)
+
+	_add_comfort_checkbox(page, "invert_mouse_y", "Invert Look Up/Down (Mouse)")
+	_add_comfort_checkbox(page, "invert_stick_y", "Invert Look Up/Down (Stick)")
+
+	var motion_grid := GridContainer.new()
+	motion_grid.columns = 2
+	motion_grid.add_theme_constant_override("h_separation", 18)
+	page.add_child(motion_grid)
+	_add_graphics_checkbox(motion_grid, "reduced_motion", "Less seal shake")
+	_add_graphics_checkbox(motion_grid, "reduced_effects", "Dim seal flash")
+
+	var page_actions := HBoxContainer.new()
+	page_actions.add_theme_constant_override("separation", 10)
+	page.add_child(page_actions)
+	_action_button(page_actions, "Back", func() -> void: _show_settings_page(_comfort_button))
+
+
+func _add_comfort_checkbox(parent: VBoxContainer, key: String, caption: String) -> void:
+	var checkbox := CheckBox.new()
+	checkbox.text = caption
+	checkbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	checkbox.add_theme_color_override("font_color", INK)
+	checkbox.add_theme_color_override("checkbox_unchecked_color", BOX)
+	checkbox.toggled.connect(func(enabled: bool) -> void:
+		touched.emit(1.2 if enabled else .9)
+		_settings[key] = enabled
+		settings_changed.emit(_settings.duplicate())
+	)
+	parent.add_child(checkbox)
+	_comfort_checks[key] = checkbox
+
 
 func _add_volume(parent: VBoxContainer, key: String, caption: String) -> void:
 	var row := _settings_row(parent, caption, 64)
@@ -580,7 +731,7 @@ func _key_button(action_id: String) -> Button:
 func _action_button(parent: Node, caption: String, action: Callable, primary: bool = false) -> Button:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size.y = 44
+	button.custom_minimum_size.y = 40
 	button.add_theme_font_size_override("font_size", 17)
 	button.add_theme_color_override("font_color", GOLD if primary else INK)
 	button.add_theme_color_override("font_disabled_color", MUTED.darkened(0.28))
@@ -629,6 +780,15 @@ func _sync_controls() -> void:
 	_preset.select(_preset.item_count - 1 if _settings.graphics_preset == "Custom" else Saves.GRAPHICS_PRESETS.keys().find(_settings.graphics_preset))
 	for key: String in _graphics:
 		_graphics[key].set_pressed_no_signal(_settings[key])
+	for key: String in _comfort_checks:
+		_comfort_checks[key].set_pressed_no_signal(bool(_settings.get(key, false)))
+	_fov_slider.set_value_no_signal(float(_settings.fov))
+	_fov_value.text = "%d°" % roundi(_fov_slider.value)
+	_shake_slider.set_value_no_signal(float(_settings.camera_shake))
+	_shake_value.text = "%d%%" % roundi(_shake_slider.value)
+	_text_size_opt.select(Saves.TEXT_SIZES.find(int(_settings.text_size)))
+	_run_mode_opt.select(Saves.TOGGLE_MODES.find(str(_settings.run_mode)))
+	_tread_mode_opt.select(Saves.TOGGLE_MODES.find(str(_settings.tread_mode)))
 	for action_id: String in _controls_rows:
 		var button: Button = _controls_rows[action_id]
 		button.text = "PRESS A KEY..." if action_id == _capture_action else Controls.binding_label(Controls.binding(_settings, action_id))

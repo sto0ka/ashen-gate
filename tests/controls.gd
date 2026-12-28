@@ -179,7 +179,7 @@ func _pure_tests() -> void:
 	check(is_equal_approx(loaded.pad_sens, 1.75), "stick sensitivity survives save and load")
 
 	# Tutorial lines stay exact by default and use pad names after a pad input.
-	Controls.reset_state()
+	Controls.forget_input()
 	Controls.last_device = "key"
 	check(Controls.tutorial_text(Steps.WALK, plain, Steps.TEXT) == Steps.TEXT[Steps.WALK], "tutorial walk unchanged by default")
 	check(Controls.tutorial_text(Steps.STRIKE, plain, Steps.TEXT) == Steps.TEXT[Steps.STRIKE], "tutorial strike unchanged by default")
@@ -188,7 +188,7 @@ func _pure_tests() -> void:
 	check(Controls.tutorial_text(Steps.DRINK, custom, Steps.TEXT) == "H   DRINK FROM THE FLASK", "tutorial follows rebound Heal")
 	Controls.last_device = "pad"
 	check(Controls.tutorial_text(Steps.STRIKE, plain, Steps.TEXT) == "RT   SWING THE AXE", "tutorial shows pad names")
-	Controls.reset_state()
+	Controls.forget_input()
 
 
 func _closed_menu() -> void:
@@ -201,7 +201,7 @@ func _closed_menu() -> void:
 
 func _game_tests() -> void:
 	Save.save_settings(Save.normalize_settings({}))
-	Controls.reset_state()
+	Controls.forget_input()
 	game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
 	await _frames(3)
@@ -281,7 +281,7 @@ func _keyboard_rebind_runtime() -> void:
 
 
 func _keyboard_move_rebind() -> void:
-	Controls.reset_state()
+	Controls.forget_input()
 	Controls.reset_bindings(game.settings)
 	_closed_menu()
 	game.hp = 100
@@ -303,7 +303,7 @@ func _keyboard_move_rebind() -> void:
 
 
 func _pad_walk_and_look() -> void:
-	Controls.reset_state()
+	Controls.forget_input()
 	Controls.reset_bindings(game.settings)
 	_closed_menu()
 	game.hp = 100
@@ -361,11 +361,11 @@ func _pad_walk_and_look() -> void:
 	await _frames(2)
 	check(fast_turn > slow_turn * 1.5, "stick sensitivity doubles the turn (%.3f vs %.3f)" % [fast_turn, slow_turn])
 	game.settings.pad_sens = 1.0
-	Controls.reset_state()
+	Controls.forget_input()
 
 
 func _pad_actions() -> void:
-	Controls.reset_state()
+	Controls.forget_input()
 	Controls.reset_bindings(game.settings)
 	_closed_menu()
 	game.hp = 100
@@ -432,7 +432,7 @@ func _pad_actions() -> void:
 	check(game.labels.message.text == "[ U ] HOLD", "keyboard prompt follows rebind again")
 	game._input(_key(KEY_U, false))
 	Controls.reset_bindings(game.settings)
-	Controls.reset_state()
+	Controls.forget_input()
 
 
 func _tap_pad(button: int) -> void:
@@ -449,7 +449,7 @@ func _find_button(parent: Node, caption: String) -> Button:
 
 
 func _menu_tests() -> void:
-	Controls.reset_state()
+	Controls.forget_input()
 	Controls.reset_bindings(game.settings)
 	_closed_menu()
 	game.pause_menu.open_menu(game.settings)
@@ -567,5 +567,5 @@ func _menu_tests() -> void:
 	_push(_pad(JOY_BUTTON_B, false))
 	await _process_frames(2)
 	check(not menu.visible and not paused, "pad B closes the menu from settings")
-	Controls.reset_state()
+	Controls.forget_input()
 	Controls.reset_bindings(game.settings)

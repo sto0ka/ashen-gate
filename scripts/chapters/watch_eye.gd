@@ -349,6 +349,7 @@ static func _enter_eye(game, rt: Dictionary, site_id: String) -> void:
 	var cam: Camera3D = site.get("cam")
 	if not is_instance_valid(cam):
 		return
+	cam.fov = EYE_FOV * _fov_scale(game)
 
 	var st: Dictionary = game._state()
 	normalize(st)
@@ -739,7 +740,7 @@ static func _build_site(game, holder: Node3D, site_id: String, spec: Dictionary,
 
 	var cam := Camera3D.new()
 	cam.name = "eye_cam_" + site_id
-	cam.fov = EYE_FOV
+	cam.fov = EYE_FOV * _fov_scale(game)
 	cam.far = EYE_FAR
 	cam.near = 0.08
 	cam.current = false
@@ -1070,6 +1071,17 @@ static func _reduced_motion(game) -> bool:
 static func _reduced_effects(game) -> bool:
 	var s: Variant = game.get("settings")
 	return s is Dictionary and bool((s as Dictionary).get("reduced_effects", false))
+
+
+## The eye narrows the view like the player's camera; keep that ratio at any setting.
+static func _fov_scale(game) -> float:
+	var s: Variant = game.get("settings")
+	if not s is Dictionary:
+		return 1.0
+	var raw: Variant = (s as Dictionary).get("fov")
+	if not (raw is float or raw is int):
+		return 1.0
+	return clampf(float(raw), 70.0, 110.0) / 82.0
 
 
 static func _player_pos(game) -> Vector3:

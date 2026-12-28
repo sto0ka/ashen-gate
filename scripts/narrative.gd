@@ -2,6 +2,7 @@ class_name NarrativeSystem
 extends Node
 
 const Controls = preload("res://scripts/controls.gd")
+const Saves = preload("res://scripts/save_system.gd")
 
 ## Subtitle director. A single line occupies the subtitle lane at a time.
 ## Story lines are selected by priority (FIFO within a priority), barks never
@@ -22,6 +23,10 @@ const DEFAULT_COLOR := Color("70d7df")
 const TUBE_SUFFIX := " — SPEAKING-TUBE"
 const ECHO_SUFFIX := " — ECHO"
 const ACT_BANNER_TIME := 11.0
+const SUB_SPEAKER_SIZE := 14
+const SUB_TEXT_SIZE := 17
+## The scaled subtitle panel never grows higher than this on a 720-high screen.
+const SUBTITLE_SAFE_TOP := 430.0
 
 const SPEAKER_PROFILES := {
 	"seraphina": {"label": "ARCHIVIST SERAPHINA", "color": "70d7df", "cue": "cue_seraphina", "italic": false},
@@ -247,15 +252,64 @@ func _fit_subtitle_height() -> void:
 	if sub_panel == null:
 		return
 	var vp := _viewport_size()
-	var lines := 1
-	if not sub_text_lbl.text.is_empty():
-		lines = clampi(sub_text_lbl.get_line_count(), 1, 3)
-	var height := maxf(72.0, 30.0 + float(lines) * 22.0 + 8.0)
-	sub_text_lbl.size.y = height - 32.0
+	var bottom := vp.y - 112.0 if vp.y >= 600.0 else vp.y * 0.845
+	var scale := _text_scale()
+	var speaker_size := roundi(float(SUB_SPEAKER_SIZE) * scale)
+	sub_speaker_lbl.add_theme_font_size_override("font_size", speaker_size)
+	if is_equal_approx(scale, 1.0):
+		sub_speaker_lbl.position = Vector2(18, 6)
+		sub_speaker_lbl.size.y = 24.0
+		sub_text_lbl.position = Vector2(18, 28)
+		sub_text_lbl.add_theme_font_size_override("font_size", SUB_TEXT_SIZE)
+		var lines := 1
+		if not sub_text_lbl.text.is_empty():
+			lines = clampi(sub_text_lbl.get_line_count(), 1, 3)
+		var height := maxf(72.0, 30.0 + float(lines) * 22.0 + 8.0)
+		sub_text_lbl.size.y = height - 32.0
+		sub_accent.size.y = height
+		sub_panel.size.y = height
+		sub_panel.position = Vector2(floorf((vp.x - sub_panel.size.x) * 0.5), bottom - height)
+		return
+	var speaker_h := ceilf(sub_speaker_lbl.get_theme_font("font").get_height(speaker_size))
+	var text_y := 6.0 + speaker_h + 2.0
+	var text_size := roundi(float(SUB_TEXT_SIZE) * scale)
+	var height := 72.0
+	var max_height := maxf(72.0, bottom - SUBTITLE_SAFE_TOP)
+	while text_size > 10:
+		sub_text_lbl.add_theme_font_size_override("font_size", text_size)
+		var lines := 1 if sub_text_lbl.text.is_empty() else maxi(1, sub_text_lbl.get_line_count())
+		var line_h := float(sub_text_lbl.get_line_height())
+		var spacing := float(sub_text_lbl.get_theme_constant("line_spacing"))
+		var text_h := float(lines) * line_h + float(lines - 1) * spacing
+		height = maxf(72.0 * scale, text_y + text_h + roundf(8.0 * scale))
+		if height <= max_height:
+			break
+		text_size -= 1
+	sub_speaker_lbl.position = Vector2(18, 6)
+	sub_speaker_lbl.size.y = speaker_h
+	sub_text_lbl.position = Vector2(18, text_y)
+	sub_text_lbl.size.y = height - text_y - roundf(4.0 * scale)
 	sub_accent.size.y = height
 	sub_panel.size.y = height
-	var bottom := vp.y - 112.0 if vp.y >= 600.0 else vp.y * 0.845
 	sub_panel.position = Vector2(floorf((vp.x - sub_panel.size.x) * 0.5), bottom - height)
+
+
+func _text_scale() -> float:
+	if is_instance_valid(game) and game.get("settings") is Dictionary:
+		return Saves.text_scale(game.settings)
+	return 1.0
+
+
+## Where the subtitle on screen begins, or far below the screen without one.
+func subtitle_top() -> float:
+	return sub_panel.global_position.y if sub_panel != null and sub_panel.is_visible_in_tree() else 1.0e6
+
+
+## Called when the text size setting changes.
+func refresh_text_size() -> void:
+	if sub_panel == null:
+		return
+	_fit_subtitle_height()
 
 
 # --- Legacy-compatible presentation entry points ----------------------------

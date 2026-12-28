@@ -47,6 +47,14 @@ const SaveSystem = preload("res://scripts/save_system.gd")
 const Controls = preload("res://scripts/controls.gd")
 
 const GRAVITY := 18.0
+## The view angle the game was tuned for; the slider scales every change from here.
+const BASE_FOV := 82.0
+## Base font sizes of the text the Text Size setting scales.
+const TEXT_BASE_SIZES := {
+	"goal": 16, "prompt": 20, "reticle_hint": 13, "message": 21,
+	"journal_heading": 34, "journal_title": 30, "journal_body": 24,
+	"journal_count": 19, "journal_keys": 17,
+}
 ## Actions that still work while the journal or map is open.
 const OVERLAY_ACTIONS := ["map", "journal", "journal_ledger", "page_prev", "page_next", "reload", "quicksave", "quickload"]
 const FATAL_FALL_SPEED := 26.5
@@ -198,6 +206,11 @@ var ambush_pending := false
 var hazard_timer := 0.0
 var camera_shake := 0.0
 var story_shake := 0.0
+var run_toggled := false
+var tread_toggled := false
+var _run_engaged := false
+var _tread_engaged := false
+var _careful_now := false
 var unpick_held := false
 var unpick_lock: Node3D
 var unpick_time := 0.0
@@ -236,6 +249,14 @@ var pause_menu: PauseMenu
 var sounds := {} # Kept for legacy test compatibility
 var mats := {}
 var labels := {}
+var _prompt_offsets := Vector2.ZERO
+var _prompt_top := 0.0
+var _hint_offsets := Vector2.ZERO
+var _goal_offsets := Vector2.ZERO
+var _prompt_fit_text := ""
+var _prompt_fit_scale := -1.0
+var _hint_fit_text := ""
+var _hint_fit_scale := -1.0
 var veil: ColorRect
 var ending_panel: ColorRect
 var survey := Survey.new()
@@ -256,7 +277,7 @@ var spell_glow_texture: ImageTexture
 
 func _ready() -> void:
 	rng.seed = 91475
-	Controls.reset_state()
+	Controls.forget_input()
 	Controls.ensure_pad_actions()
 	title_font = load("res://fonts/Cinzel.ttf")
 	settings = SaveSystem.load_settings()
@@ -730,7 +751,7 @@ func _build_player() -> void:
 	player.add_child(head)
 	camera = Camera3D.new()
 	camera.current = true
-	camera.fov = 82.0
+	camera.fov = _base_fov()
 	camera.far = 180.0
 	head.add_child(camera)
 	weapon_holder = Node3D.new()
@@ -1026,6 +1047,10 @@ func _build_hud() -> void:
 
 	for item: Control in hud.get_children():
 		_pin_hud(item)
+	_prompt_offsets = Vector2(labels.prompt.offset_left, labels.prompt.offset_right)
+	_prompt_top = labels.prompt.offset_top
+	_hint_offsets = Vector2(labels.reticle_hint.offset_left, labels.reticle_hint.offset_right)
+	_goal_offsets = Vector2(labels.goal.offset_left, labels.goal.offset_right)
 	narrative = NarrativeSystem.new()
 	narrative.game = self
 	add_child(narrative)
@@ -1110,9 +1135,13 @@ func _build_hud() -> void:
 		Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 		_apply_device_settings()
 		_refresh_key_text()
+		_apply_text_size()
+		if is_instance_valid(camera):
+			camera.fov = _base_fov()
 	)
 	pause_menu.quit_requested.connect(func() -> void: get_tree().quit())
 	pause_menu.touched.connect(func(pitch: float) -> void: _sound_ui("tick", pitch))
+	_apply_text_size()
 
 func _setup_pace() -> void:
 	if DisplayServer.get_name() == "headless":
@@ -1188,7 +1217,7 @@ func _message(text_value: String, seconds: float = 3.0) -> void:
 	# Down to the reticle, never across it.
 	message_raw = text_value
 	var shown := Controls.format_text(text_value, settings)
-	_fit_text(labels.message, shown, 185.0, 21)
+	_fit_text(labels.message, shown, 185.0, _scaled_size(21))
 	message_time = maxf(seconds, reading_time(text_value)) if seconds >= 1.0 else seconds
 
 
@@ -1220,6 +1249,7 @@ func _on_trigger_entered(trigger_id: String, objective_text: String, journal_id:
 		_message(short_msg, 3.8)
 	if objective_text != "":
 		labels.goal.text = "OBJECTIVE: " + objective_text
+		_fit_goal(labels.goal.text)
 	if trigger_id == "gatehouse_meeting":
 		for npc in npc_nodes:
 			if npc.id == "seraphina_gatehouse" and not npc.spoken:
@@ -1396,6 +1426,7 @@ func _update_compass() -> void:
 	var goal_text := Controls.format_text(guide.text, settings)
 	if labels.goal.text != goal_text:
 		labels.goal.text = goal_text
+		_fit_goal(goal_text)
 	var pin: Variant = Survey.pin(_state())
 	var target: Variant = pin if pin != null else guide.target
 	# Landmark guidance keeps the written objective and any pin the player set.
@@ -1430,6 +1461,109 @@ func _fit_text(label: Label, text_value: String, room: float, biggest: int, smal
 	label.add_theme_font_size_override("font_size", font_size)
 	label.text = text_value
 
+func _text_scale() -> float:
+	return SaveSystem.text_scale(settings)
+
+func _scaled_size(base: int) -> int:
+	return maxi(1, roundi(float(base) * _text_scale()))
+
+## Re-applies the chosen text size to every HUD text lane.
+func _apply_text_size() -> void:
+	if labels.is_empty() or not labels.has("prompt"):
+		return
+	var scale := _text_scale()
+	for key: String in ["reticle_hint", "message", "journal_heading", "journal_title", "journal_count", "journal_keys"]:
+		var label: Label = labels.get(key)
+		if label != null:
+			var base: int = int(TEXT_BASE_SIZES[key])
+			label.add_theme_font_size_override("font_size", base if scale <= 1.0 else _scaled_size(base))
+	_fit_prompt(labels.prompt.text)
+	_prompt_fit_text = labels.prompt.text
+	_prompt_fit_scale = scale
+	_fit_hint(labels.reticle_hint.text)
+	_hint_fit_text = labels.reticle_hint.text
+	_hint_fit_scale = scale
+	_fit_goal(labels.goal.text)
+	_fit_journal_title(labels.journal_title.text)
+	if not labels.message.text.is_empty() and message_raw != "":
+		_fit_text(labels.message, Controls.format_text(message_raw, settings), 185.0, _scaled_size(21))
+	if journal_panel.visible:
+		_refresh_journal()
+	if narrative != null:
+		narrative.refresh_text_size()
+
+func _fit_prompt(text_value: String) -> void:
+	var label: Label = labels.prompt
+	if label == null:
+		return
+	var base: int = int(TEXT_BASE_SIZES.prompt)
+	if _text_scale() <= 1.0:
+		label.add_theme_font_size_override("font_size", base)
+		label.offset_left = _prompt_offsets.x
+		label.offset_right = _prompt_offsets.y
+		return
+	var font := label.get_theme_font("font")
+	var size := _scaled_size(base)
+	while size > 12 and font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 1200.0:
+		size -= 1
+	label.add_theme_font_size_override("font_size", size)
+	var width := maxf(700.0, font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 4.0)
+	label.offset_left = -ceilf(width * 0.5)
+	label.offset_right = ceilf(width * 0.5)
+
+func _fit_hint(text_value: String) -> void:
+	var label: Label = labels.reticle_hint
+	if label == null:
+		return
+	var base: int = int(TEXT_BASE_SIZES.reticle_hint)
+	if _text_scale() <= 1.0:
+		label.add_theme_font_size_override("font_size", base)
+		label.offset_left = _hint_offsets.x
+		label.offset_right = _hint_offsets.y
+		return
+	var font := label.get_theme_font("font")
+	var size := _scaled_size(base)
+	while size > 12 and font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 1200.0:
+		size -= 1
+	label.add_theme_font_size_override("font_size", size)
+	var width := maxf(600.0, font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 4.0)
+	label.offset_left = -ceilf(width * 0.5)
+	label.offset_right = ceilf(width * 0.5)
+
+func _fit_goal(text_value: String) -> void:
+	var label: Label = labels.goal
+	if label == null:
+		return
+	var base: int = int(TEXT_BASE_SIZES.goal)
+	if _text_scale() <= 1.0:
+		label.add_theme_font_size_override("font_size", base)
+		label.offset_left = _goal_offsets.x
+		label.offset_right = _goal_offsets.y
+		return
+	var font := label.get_theme_font("font")
+	var size := _scaled_size(base)
+	while size > base and font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 500.0:
+		size -= 1
+	label.add_theme_font_size_override("font_size", size)
+	var width := font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var span := maxf(500.0, width + 4.0)
+	label.offset_right = _goal_offsets.y
+	label.offset_left = _goal_offsets.y - span
+
+func _fit_journal_title(text_value: String) -> void:
+	var label: Label = labels.journal_title
+	if label == null:
+		return
+	var base: int = int(TEXT_BASE_SIZES.journal_title)
+	if _text_scale() <= 1.0:
+		label.add_theme_font_size_override("font_size", base)
+		return
+	var font := label.get_theme_font("font")
+	var size := _scaled_size(base)
+	while size > base and font.get_string_size(text_value, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > 930.0:
+		size -= 1
+	label.add_theme_font_size_override("font_size", size)
+
 func _journal_keys_text() -> String:
 	var mode := "JOURNAL" if journal_ledger else "DECISIONS"
 	return "%s CLOSE    •    %s / %s TURN PAGE    •    %s %s" % [
@@ -1439,28 +1573,32 @@ func _journal_keys_text() -> String:
 
 func _refresh_journal() -> void:
 	labels.journal_keys.text = _journal_keys_text()
+	var body_size := _scaled_size(24)
 	if journal_ledger:
 		var kept := Remembrance.ledger(self)
 		labels.journal_title.text = "WHAT THE CITY REMEMBERS"
+		_fit_journal_title(labels.journal_title.text)
 		if kept.is_empty():
-			_fit_text(labels.journal_body, Controls.format_text("Nothing you've done has settled yet.", settings), 305.0, 24)
+			_fit_text(labels.journal_body, Controls.format_text("Nothing you've done has settled yet.", settings), 305.0, body_size)
 			labels.journal_count.text = "NO DECISIONS"
 			return
 		ledger_page = clampi(ledger_page, 0, (kept.size() - 1) / LEDGER_ROWS)
 		var first := ledger_page * LEDGER_ROWS
 		var last := mini(first + LEDGER_ROWS, kept.size())
-		_fit_text(labels.journal_body, Controls.format_text("\n".join(kept.slice(first, last)), settings), 305.0, 24)
+		_fit_text(labels.journal_body, Controls.format_text("\n".join(kept.slice(first, last)), settings), 305.0, body_size)
 		labels.journal_count.text = "DECISIONS %d TO %d OF %d" % [first + 1, last, kept.size()]
 		return
 	if journal_entries.is_empty():
 		labels.journal_title.text = "NO ENTRIES"
-		_fit_text(labels.journal_body, "", 305.0, 24)
+		_fit_journal_title(labels.journal_title.text)
+		_fit_text(labels.journal_body, "", 305.0, body_size)
 		labels.journal_count.text = ""
 		return
 	journal_index = clampi(journal_index, 0, journal_entries.size() - 1)
 	var entry: Dictionary = journal_entries[journal_index]
 	labels.journal_title.text = entry.title
-	_fit_text(labels.journal_body, Controls.format_text(entry.body, settings), 305.0, 24)
+	_fit_journal_title(labels.journal_title.text)
+	_fit_text(labels.journal_body, Controls.format_text(entry.body, settings), 305.0, body_size)
 	labels.journal_count.text = "ENTRY %d / %d" % [journal_index + 1, journal_entries.size()]
 
 func _refresh_hud_numbers() -> void:
@@ -1470,9 +1608,12 @@ func _refresh_hud_numbers() -> void:
 	labels.flask.text = "FLASK  %d" % flasks
 	labels.weapon.text = "CLEAVER-AXE" if mode == 0 else "BRIAR ARBALEST" if mode == 1 else "CINDER THURIBLE" if mode == 2 else "VOLTAIC FORK"
 
-func _apply_mouse_look(turn: Vector2, sens_override: float = -1.0) -> void:
+func _apply_mouse_look(turn: Vector2, sens_override: float = -1.0, stick: bool = false) -> void:
 	if map_overlay.visible or journal_panel.visible or pause_menu.visible or hp <= 0:
 		return
+	var invert := bool(settings.get("invert_stick_y", false)) if stick else bool(settings.get("invert_mouse_y", false))
+	if invert:
+		turn.y = -turn.y
 	var sens: float = float(settings.get("mouse_sens", 1.0)) if sens_override < 0.0 else sens_override
 	if chapter_id == "ch15_watch" and WatchCity.Eye.steer(self, turn * sens):
 		return
@@ -1491,7 +1632,7 @@ func _input(event: InputEvent) -> void:
 	if _let_go(event, "use"):
 		_release_use()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if pause_menu != null and pause_menu.visible and (pause_menu.is_capturing() or pause_menu.is_controls_page()):
+		if pause_menu != null and pause_menu.visible and (pause_menu.is_capturing() or pause_menu.is_controls_page() or pause_menu.is_comfort_page()):
 			return
 		_handle_escape()
 		return
@@ -1628,8 +1769,57 @@ func _handle_pad_input(event: InputEvent) -> void:
 	_press_action(StringName(action))
 
 
+## Works out careful and sprinting for this frame, ending any run/tread toggle
+## that the player has stopped, crossed or pressed again.
+func _gait_modes(move: Vector2) -> Dictionary:
+	var moving := move.length() > 0.1
+	var careful := Controls.light_touch()
+	var run_toggle := str(settings.get("run_mode", "hold")) == "toggle"
+	var tread_toggle := str(settings.get("tread_mode", "hold")) == "toggle"
+	var running_input := false
+	if run_toggle:
+		if run_toggled:
+			if careful or (not moving and _run_engaged):
+				run_toggled = false
+				_run_engaged = false
+			elif moving:
+				_run_engaged = true
+		running_input = run_toggled
+	else:
+		running_input = Controls.is_held(settings, "sprint")
+	if tread_toggle:
+		if tread_toggled:
+			if (not moving and _tread_engaged) or (running_input and moving and not careful):
+				tread_toggled = false
+				_tread_engaged = false
+			elif moving:
+				_tread_engaged = true
+		careful = careful or tread_toggled
+	else:
+		careful = careful or Controls.is_held(settings, "careful")
+	if careful and run_toggle and run_toggled:
+		run_toggled = false
+		_run_engaged = false
+		running_input = false
+	if careful:
+		running_input = false
+	var sprinting := not careful and running_input and moving
+	return {"careful": careful, "sprinting": sprinting}
+
 func _press_action(action: StringName) -> void:
 	match action:
+		&"sprint":
+			if str(settings.get("run_mode", "hold")) == "toggle":
+				run_toggled = not run_toggled
+				if run_toggled:
+					tread_toggled = false
+					_tread_engaged = false
+		&"careful":
+			if str(settings.get("tread_mode", "hold")) == "toggle":
+				tread_toggled = not tread_toggled
+				if tread_toggled:
+					run_toggled = false
+					_run_engaged = false
 		&"jump":
 			jump_buffer = 0.14
 		&"map":
@@ -1761,7 +1951,7 @@ func _apply_pad_look(delta: float) -> void:
 	if stick == Vector2.ZERO:
 		return
 	var sens := float(settings.get("pad_sens", 1.0))
-	_apply_mouse_look(stick * Controls.STICK_LOOK_RATE * delta, sens)
+	_apply_mouse_look(stick * Controls.STICK_LOOK_RATE * delta, sens, true)
 
 
 func _refresh_key_text() -> void:
@@ -1829,7 +2019,7 @@ func _update_gait(delta: float, careful: bool, sprinting: bool) -> void:
 	var roll := -gait_motion.x * .019 + sin(stride_phase) * .003 * gait_motion.length()
 	head.rotation.z = lerpf(head.rotation.z, roll, 1.0 - exp(-delta * 11.0))
 	var rush := smoothstep(8.5, 11.475, Vector2(player.velocity.x, player.velocity.z).length()) if sprinting else 0.0
-	var fov_goal := 91.0 if dash_time > 0.0 else 82.0 + rush * 4.0
+	var fov_goal := (91.0 if dash_time > 0.0 else 82.0 + rush * 4.0) * _fov_scale()
 	camera.fov = lerpf(camera.fov, fov_goal, 1.0 - exp(-delta * 7.0))
 
 
@@ -1918,8 +2108,7 @@ func _physics_process(delta: float) -> void:
 
 	camera_shake = maxf(0.0, camera_shake - delta * 0.95)
 	story_shake = maxf(0.0, story_shake - delta * 0.95)
-	var shake_direction := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), 0).limit_length()
-	camera.position = shake_direction * (camera_shake + story_shake)
+	_apply_camera_shake()
 	view_kick = move_toward(view_kick, 0.0, delta * 1.9)
 	camera.rotation.x = lerpf(camera.rotation.x, view_kick, minf(1.0, delta * 14.0))
 
@@ -1941,8 +2130,10 @@ func _physics_process(delta: float) -> void:
 		move = Controls.move_input(settings)
 	else:
 		jump_buffer = 0.0
-	var careful := Controls.treads_lightly(settings)
-	var sprinting := not careful and Controls.is_held(settings, "sprint") and move.length() > 0.1
+	var modes := _gait_modes(move)
+	var careful: bool = modes.careful
+	var sprinting: bool = modes.sprinting
+	_careful_now = careful
 	var speed := 3.4 if careful else 8.5 * (1.35 if sprinting else 1.0)
 	var direction := player.global_transform.basis * Vector3(move.x, 0, move.y)
 	var target := Vector2(dash_dir.x, dash_dir.z) * 23.0 if dash_time > 0.0 else Vector2(direction.x, direction.z) * speed
@@ -2083,7 +2274,7 @@ func _animate_weapon_3d(delta: float, move: Vector2, sprinting: bool) -> void:
 	var rest := _weapon_rest_transform()
 	var pos: Vector3 = rest.pos
 	var rot: Vector3 = rest.rot
-	var bob_scale := 0.65 if sprinting else (0.42 if Controls.treads_lightly(settings) else 1.0)
+	var bob_scale := 0.65 if sprinting else (0.42 if _careful_now else 1.0)
 	var motion := 0.25 if settings.get("reduced_motion", false) else 1.0
 	var charge := 0.0
 	# The head lags the wrist by a fraction of a step.
@@ -2614,9 +2805,14 @@ func _reset_arrival_motion() -> void:
 	coyote_time = 0.0
 	stride_phase = 0.0
 	gait_motion = Vector2.ZERO
+	run_toggled = false
+	tread_toggled = false
+	_run_engaged = false
+	_tread_engaged = false
+	_careful_now = false
 	head.position.y = 1.55
 	head.rotation.z = 0.0
-	camera.fov = 82.0
+	camera.fov = _base_fov()
 	player.reset_physics_interpolation()
 
 func _mount_chapter_arrival(dest_chapter_id: String, arrival_id: String) -> bool:
@@ -2647,6 +2843,23 @@ func _write_arrival_checkpoint(checkpoint_id: String) -> bool:
 
 func add_story_shake(amount: float) -> void:
 	story_shake = maxf(story_shake, clampf(amount, 0.0, StoryDirector.STORY_SHAKE_CAP))
+
+## Every shake source feeds camera_shake or story_shake; this is the one place
+## they move the camera, so the Camera Shake slider scales all of them alike.
+## reduced_motion is already applied by the sources that honour it; it is not
+## applied here again.
+func _shake_scale() -> float:
+	return clampf(float(settings.get("camera_shake", 100.0)) / 100.0, 0.0, 1.0)
+
+func _apply_camera_shake() -> void:
+	var shake_direction := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), 0).limit_length()
+	camera.position = shake_direction * (camera_shake + story_shake) * _shake_scale()
+
+func _fov_scale() -> float:
+	return _base_fov() / BASE_FOV
+
+func _base_fov() -> float:
+	return clampf(float(settings.get("fov", BASE_FOV)), 70.0, 110.0)
 
 func set_resonance_pulse(value: float, color: Color = Color("b87aff")) -> void:
 	Visuals.set_resonance_pulse(resonance_overlay, value, color)
@@ -2763,6 +2976,25 @@ func _interact_in_view(target: Node3D, anchor: Vector3, own: Array = []) -> bool
 func _update_prompt() -> void:
 	_update_prompt_raw()
 	labels.prompt.text = Controls.format_text(labels.prompt.text, settings)
+	var scale := _text_scale()
+	if labels.prompt.text != _prompt_fit_text or not is_equal_approx(scale, _prompt_fit_scale):
+		_prompt_fit_text = labels.prompt.text
+		_prompt_fit_scale = scale
+		_fit_prompt(labels.prompt.text)
+	_lift_prompt()
+
+
+## A long subtitle grows upwards: the prompt stands on top of it, not behind it.
+func _lift_prompt() -> void:
+	var label: Label = labels.prompt
+	var lift := 0.0
+	if not label.text.is_empty():
+		var base := label.global_position.y - label.offset_top + _prompt_top
+		lift = maxf(0.0, base + label.get_line_height() + 6.0 - narrative.subtitle_top())
+	if not is_equal_approx(label.offset_top, _prompt_top - lift):
+		var height := label.offset_bottom - label.offset_top
+		label.offset_top = _prompt_top - lift
+		label.offset_bottom = label.offset_top + height
 
 
 func _update_prompt_raw() -> void:
@@ -2930,6 +3162,11 @@ func _update_reticle_hint() -> void:
 		if labels.prompt.text.contains(lead):
 			hint = ""
 	labels.reticle_hint.text = Controls.format_text(hint, settings)
+	var hint_scale := _text_scale()
+	if labels.reticle_hint.text != _hint_fit_text or not is_equal_approx(hint_scale, _hint_fit_scale):
+		_hint_fit_text = labels.reticle_hint.text
+		_hint_fit_scale = hint_scale
+		_fit_hint(labels.reticle_hint.text)
 	labels.crosshair.modulate = tint
 
 func _enemy_reticle_hint(enemy: CharacterBody3D) -> String:
@@ -4084,6 +4321,8 @@ func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		message_raw = "YOU HAVE FALLEN  •  PRESS %s TO LOAD CHECKPOINT" % Controls.key_label(settings, "reload")
 		labels.message.text = message_raw
+		if _text_scale() > 1.0:
+			_fit_text(labels.message, message_raw, 185.0, _scaled_size(21))
 		message_time = 9999.0
 		KingVoice.on_death(self, false)
 
