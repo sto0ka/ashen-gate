@@ -48,6 +48,7 @@ extends RefCounted
 ## State is JSON-safe, every key and entity ID prefixed forge_. Runtime node
 ## references live in level_root metadata under META_KEY.
 
+const Signs = preload("res://scripts/signs.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Foliage = preload("res://scripts/foliage.gd")
 
@@ -855,7 +856,7 @@ static func _omni(parent: Node3D, pos: Vector3, color: Color, energy: float, rea
 	return lt
 
 
-static func _label(parent: Node3D, pos: Vector3, rot_y: float, text: String, color: Color, size := 32) -> Label3D:
+static func _label(parent: Node3D, m: Dictionary, pos: Vector3, rot_y: float, text: String, color: Color, size: int, opts := {}) -> Label3D:
 	var lb := Label3D.new()
 	lb.text = text
 	lb.position = pos
@@ -864,7 +865,8 @@ static func _label(parent: Node3D, pos: Vector3, rot_y: float, text: String, col
 	lb.modulate = color
 	lb.outline_size = 8
 	parent.add_child(lb)
-	lb.rotation = Vector3(0.0, rot_y, 0.0)
+	opts.glow = true
+	Signs.board(lb, rot_y, m, opts)
 	return lb
 
 
@@ -1033,7 +1035,7 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "gate_tiebeam", Vector3(X_MIN + 0.9, 5.42, DOOR_Z), Vector3(0.32, 0.28, DOOR_HALF * 2.0 + 1.8), m.lacquer, false)
 	L.box(holder, "gate_topbeam", Vector3(X_MIN + 0.9, 6.28, DOOR_Z), Vector3(0.52, 0.38, DOOR_HALF * 2.0 + 2.8), m.timber, false)
 	L.box(holder, "gate_cap", Vector3(X_MIN + 0.9, 6.56, DOOR_Z), Vector3(0.68, 0.18, DOOR_HALF * 2.0 + 3.0), m.slate, false)
-	_label(holder, Vector3(X_MIN + 1.05, 5.88, DOOR_Z), PI * 0.5, "HOUSE OF ASH  •  CLIFF FORGE", LANTERN_C, 34)
+	_label(holder, m, Vector3(X_MIN + 1.22, 6.26, DOOR_Z), PI * 0.5, "HOUSE OF ASH  •  CLIFF FORGE", LANTERN_C, 34)
 
 	# Crimson maple leaf wind-sheet sweeping across the entire cliff forge.
 	var lp := GPUParticles3D.new()
@@ -1111,7 +1113,7 @@ static func _build_south_terraces(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	# Stair 1: Forecourt (y 0.0) -> Tier 1 South Maple Terrace (y 2.4).
 	L.staircase(holder, "forge_stair_1", STAIR_1_A, STAIR_1_B, 2.6, m.stone, m.timber)
-	_label(holder, Vector3(18.6, 1.7, 3.8), 0.0, "TO MAPLE TERRACE", LANTERN_C, 24)
+	_label(holder, m, Vector3(19.0, 1.7, 3.8), PI, "TO MAPLE TERRACE", LANTERN_C, 24, {"post": 1.7, "both": true})
 
 	# Tier 1 — South Maple Terrace (x 26.5..37.0, z 0.5..9.5, top y 2.4, solid down to y 0.0).
 	L.slab(holder, "tier1_terrace", Rect2(26.5, 0.5, 10.5, 9.0), TIER1_Y, m.stone, TIER1_Y)
@@ -1166,7 +1168,7 @@ static func _build_south_terraces(holder: Node3D, rt: Dictionary) -> void:
 	L.box(sec, "cache_box", Vector3(0.0, 0.84, 0.0), Vector3(0.92, 0.38, 0.52), m.lacquer, false)
 	L.box(sec, "cache_cord", Vector3(0.0, 0.86, 0.0), Vector3(0.96, 0.1, 0.56), m.bronze, false)
 	rt.secret_light = _omni(holder, SECRET_POS + Vector3(0.0, 1.45, 0.0), LANTERN_C, 2.2, 6.5)
-	_label(holder, SECRET_POS + Vector3(0.0, 1.95, 0.0), -PI * 0.5, "MASTER-SMITH'S CACHE", LANTERN_C, 24)
+	_label(sec, m, Vector3(0.55, 1.75, 0.0), -PI * 0.5, "MASTER-SMITH'S CACHE", LANTERN_C, 20, {"post": 1.75})
 
 
 static func _build_suspended_bridge(holder: Node3D, rt: Dictionary) -> void:
@@ -1250,7 +1252,7 @@ static func _build_north_overlook(holder: Node3D, rt: Dictionary) -> void:
 
 	# Long North Cliff Shortcut Stair descending west to the Forecourt (y 0.0 -> 4.6).
 	L.staircase(holder, "forge_shortcut_stair", SHORTCUT_STAIR_A, SHORTCUT_STAIR_B, 2.6, m.stone, m.timber)
-	_label(holder, Vector3(17.2, 1.75, -16.0), 0.0, "NORTH CLIFF STAIR", LANTERN_C, 24)
+	_label(holder, m, Vector3(17.2, 1.75, -16.0), 0.0, "NORTH CLIFF STAIR", LANTERN_C, 24, {"post": 1.75})
 
 	# Barred Cliff Shortcut Gate enclosure at x 31.8 (1.3m landing east of stair top so stair never collides!).
 	var gate_h := 4.0
@@ -1280,7 +1282,7 @@ static func _build_north_overlook(holder: Node3D, rt: Dictionary) -> void:
 	scol.shape = sshape
 	sgate.add_child(scol)
 	rt.shortcut_gate = sgate
-	rt.shortcut_label = _label(holder, Vector3(SHORTCUT_X - 0.45, TIER2_Y + 3.9, SHORTCUT_Z), -PI * 0.5, "CLIFF SHORTCUT  •  BARRED", LANTERN_C, 24)
+	rt.shortcut_label = _label(holder, m, Vector3(SHORTCUT_X - 0.38, TIER2_Y + 3.64, SHORTCUT_Z), -PI * 0.5, "CLIFF SHORTCUT  •  BARRED", LANTERN_C, 24)
 	_omni(holder, Vector3(SHORTCUT_X + 1.2, TIER2_Y + 2.2, SHORTCUT_Z), LANTERN_C, 1.6, 7.5)
 
 	# South cliff parapets framing the Suspended Bridge north landing (x 38.0..41.2 open).
@@ -1319,7 +1321,7 @@ static func _build_louver(holder: Node3D, rt: Dictionary, side: String, pos: Vec
 	wheel.rotation.z = PI * 0.5
 	var light := _omni(holder, pos + Vector3(0.0, 2.1, 0.0), EMBER_C, 0.9, 8.5)
 	var conduit := L.add_floor_conduit(holder, flue_pts, m.ember_dim, m.ember, 0.26)
-	var lbl := _label(holder, pos + Vector3(0.0, 3.55, 0.0), rot_y, "SOUTH GALE-LOUVER" if side == "s" else "NORTH GALE-LOUVER", BRONZE_C, 26)
+	var lbl := _label(holder, m, pos + Vector3(0.0, 2.81, 0.635 * cos(rot_y)), rot_y, "SOUTH GALE-LOUVER" if side == "s" else "NORTH GALE-LOUVER", LANTERN_C, 22, {"room": "NORTH GALE-LOUVER  •  OPEN"})
 	rt.louver_nodes[side] = {
 		"slats": slats, "light": light, "conduit": conduit, "label": lbl,
 	}
@@ -1421,7 +1423,7 @@ static func _build_forge_shrine(holder: Node3D, rt: Dictionary) -> void:
 	# Under the gable eaves, clear of the slate, falling on the anvil.
 	L.focus_light(holder, BLADE_POS + Vector3(-2.6, 5.0, 0.0), BLADE_POS + Vector3(0.0, 1.1, 0.0), LANTERN_C, 3.8, 28.0, 0.22)
 	# Between the clamp and the hanging hammer head.
-	rt.blade_label = _label(holder, BLADE_POS + Vector3(0.0, 2.40, 0.0), -PI * 0.5, "CRUCIBLE CLAMP", BLADE_C, 28)
+	rt.blade_label = _label(holder, m, BLADE_POS + Vector3(-0.74, 2.4, 0.0), -PI * 0.5, "CRUCIBLE CLAMP", BLADE_C, 24, {"chain": 2.7, "room": "ASHEN HALF-BLADE  •  TAKEN"})
 
 	# Route B: Forging Drop-Hammer suspended over the Crucible, Rafter Gallery Stair 4, Winch & Shootable Tension Pin.
 	L.hanging_chain(holder, BLADE_POS + Vector3(0.0, 4.3, -0.45), BLADE_POS + Vector3(0.0, 2.9, -0.45), 0.07, m.iron)
@@ -1443,7 +1445,7 @@ static func _build_forge_shrine(holder: Node3D, rt: Dictionary) -> void:
 	L.hanging_chain(pin, Vector3(0.0, 1.4, 0.0), Vector3.ZERO, 0.06, m.iron)
 	L.cylinder(pin, "pin_core", Vector3.ZERO, 0.26, 0.52, m.ember, false, 10)
 	L.box(pin, "pin_ring", Vector3.ZERO, Vector3(0.62, 0.16, 0.62), m.bronze, false)
-	_label(pin, Vector3(0.0, 0.65, 0.0), -PI * 0.5, "TENSION PIN", EMBER_C, 22)
+	_label(pin, m, Vector3(-0.09, 0.65, 0.0), -PI * 0.5, "TENSION PIN", EMBER_C, 20)
 
 	# Stair 4 (y 6.8 -> 8.4) climbing east to the Rafter Gallery along the Shrine's south bay.
 	L.staircase(holder, "forge_stair_4", STAIR_4_A, STAIR_4_B, 2.0, m.timber, m.lacquer)
@@ -1455,7 +1457,7 @@ static func _build_forge_shrine(holder: Node3D, rt: Dictionary) -> void:
 	# Drop-Hammer Release Winch on the Rafter Gallery (HAMMER_POS).
 	L.box(holder, "hammer_winch_stand", HAMMER_POS + Vector3(0.0, 0.45, 0.0), Vector3(0.95, 0.9, 0.8), m.iron, true)
 	L.cylinder(holder, "hammer_winch_drum", HAMMER_POS + Vector3(0.0, 1.02, 0.0), 0.26, 0.85, m.bronze, false, 10).rotation.x = PI * 0.5
-	rt.hammer_label = _label(holder, HAMMER_POS + Vector3(0.0, 1.85, 0.0), -PI * 0.5, "DROP-HAMMER WINCH", BRONZE_C, 24)
+	rt.hammer_label = _label(holder, m, HAMMER_POS + Vector3(0.46, 1.85, 0.0), -PI * 0.5, "DROP-HAMMER WINCH", LANTERN_C, 22, {"post": 1.85, "room": "DROP-HAMMER  •  RELEASED"})
 	_omni(holder, HAMMER_POS + Vector3(-0.6, 1.8, 0.0), EMBER_C, 1.6, 7.5)
 	_omni(holder, Vector3(47.2, SHRINE_Y + 3.4, -18.5), LANTERN_C, 1.6, 15.0)
 
@@ -1466,7 +1468,7 @@ static func _build_props(game, holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "chronicle_base", LOG_POS + Vector3(0.0, 0.5, 0.0), Vector3(0.85, 1.0, 0.72), m.timber, true)
 	L.box(holder, "chronicle_board", LOG_POS + Vector3(0.0, 1.08, 0.0), Vector3(0.62, 0.12, 0.46), m.lacquer, false)
 	_omni(holder, LOG_POS + Vector3(0.0, 1.65, 0.0), LANTERN_C, 1.4, 6.0)
-	_label(holder, LOG_POS + Vector3(0.0, 1.85, 0.0), PI, "ASH-SMITH'S CHRONICLE", LANTERN_C, 24)
+	_label(holder, m, LOG_POS + Vector3(0.0, 1.85, 0.3), PI, "ASH-SMITH'S CHRONICLE", LANTERN_C, 22, {"post": 1.85})
 
 	# Pickups & systemic alchemical cask (all forge_ prefixed).
 	if is_instance_valid(game.level_root) and not game.level_root.has_meta("chapter_id"):
