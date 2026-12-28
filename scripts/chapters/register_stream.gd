@@ -40,6 +40,8 @@ extends RefCounted
 ##   * Restrained existing non-major Audio3D cues only, with strict anti-spam
 ##     cooldown and Receiving Floor listener gating.
 
+const Cloth = preload("res://scripts/cloth.gd")
+const SCARF := Color("8a6629")
 const L = preload("res://scripts/level_builder.gd")
 const STREAM_SHADER = preload("res://shaders/register_stream.gdshader")
 
@@ -512,10 +514,9 @@ static func _build_occupied_berth(parent: Node3D, mats: Dictionary, rig: Diction
 	berth.add_child(personal)
 
 	# 1. Folded ochre wool worker's scarf/cap draped over the west corner of the shelf.
-	L.box(personal, "scarf_fold_base", Vector3(-0.42, 0.06, 0.02), Vector3(0.46, 0.11, 0.34), mats.ochre_cloth, false).rotation.y = 0.14
-	L.box(personal, "scarf_fold_top", Vector3(-0.40, 0.14, 0.0), Vector3(0.38, 0.07, 0.28), mats.ochre_cloth, false).rotation.y = -0.08
-	L.box(personal, "scarf_stripe", Vector3(-0.40, 0.18, 0.02), Vector3(0.39, 0.022, 0.07), mats.ochre_stripe, false).rotation.y = -0.08
-	var tail := L.box(personal, "scarf_drape", Vector3(-0.56, -0.12, -0.26), Vector3(0.18, 0.34, 0.06), mats.ochre_cloth, false)
+	Cloth.soft(personal, "scarf_fold_base", Vector3(-0.42, 0.06, 0.02), Vector3(0.48, 0.12, 0.36), SCARF, {"layers": 2, "band": Color("4a2a16"), "bands": 2}).rotation.y = 0.14
+	Cloth.soft(personal, "scarf_fold_top", Vector3(-0.40, 0.15, 0.0), Vector3(0.40, 0.08, 0.30), SCARF, {"lumps": .08, "band": Color("4a2a16"), "bands": 2}).rotation.y = -0.08
+	var tail := Cloth.hang(personal, "scarf_drape", Vector3(-0.56, -0.12, -0.26), Vector2(0.20, 0.40), SCARF, {"torn": .05, "band": Color("4a2a16"), "bands": 2})
 	tail.rotation.x = 0.20
 
 	# 2. Glazed cream ceramic mug with handle.

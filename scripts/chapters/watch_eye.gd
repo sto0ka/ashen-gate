@@ -26,6 +26,7 @@ extends RefCounted
 ## Any interrupt (releasing E, being hit, dying, pause/map/journal, transition,
 ## reload or moving away) restores Caelen's own camera and viewmodel at once.
 
+const Cloth = preload("res://scripts/cloth.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Cast = preload("res://scripts/cast.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
@@ -849,8 +850,8 @@ static func _build_square_roof_detail(game, holder: Node3D, m: Dictionary) -> vo
 	# sightline drops to y = 3.65, revealing the entire deck and wall mark cleanly.
 	L.box(roof, "awning_parapet", Vector3(0.86, 0.06, 0.95), Vector3(0.12, 0.12, 5.02), m.dark, false)
 	# Folded ochre lamplighter's coat with russet scarf draped across it.
-	L.box(roof, "folded_coat", Vector3(-0.38, 0.09, 0.88), Vector3(0.92, 0.18, 0.68), m.coat, false).rotation.y = 0.22
-	L.box(roof, "coat_scarf", Vector3(-0.32, 0.20, 0.84), Vector3(0.58, 0.05, 0.24), m.scarf, false).rotation.y = -0.35
+	Cloth.soft(roof, "folded_coat", Vector3(-0.38, 0.09, 0.88), Vector3(0.94, 0.20, 0.70), m.coat, {"layers": 3, "lumps": .05}).rotation.y = 0.22
+	Cloth.soft(roof, "coat_scarf", Vector3(-0.32, 0.21, 0.84), Vector3(0.64, 0.07, 0.22), m.scarf, {"lumps": .10, "bands": 2}).rotation.y = -0.35
 	# Lamp-black tin, brass lid, hooded ember lantern on its side, two green bottles & coiled rope.
 	L.cylinder(roof, "lampblack_tin", Vector3(-0.55, 0.12, 0.18), 0.14, 0.24, m.tin, false, 10)
 	L.cylinder(roof, "lampblack_lid", Vector3(-0.24, 0.03, 0.34), 0.14, 0.04, m.brass, false, 10)

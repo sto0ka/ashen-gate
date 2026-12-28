@@ -18,6 +18,7 @@ extends RefCounted
 ## One-time plain speech by Eda is deduplicated via game.story_flags so reloads
 ## never repeat her answer. Runtime nodes live only in level_root metadata.
 
+const Cloth = preload("res://scripts/cloth.gd")
 const More := preload("res://scripts/chapters/more_to_say.gd")
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
@@ -381,7 +382,11 @@ static func _build_long_route(game, root: Node3D, m: Dictionary, rt: Dictionary)
 		else:
 			L.cylinder(marker, "stake", Vector3(0.0, 1.15, 0.0), 0.035, 1.9, m.iron, false, 6)
 		# Pale ochre wind-cloth strip pointing along the trail toward the next landmark.
-		var cloth := L.box(marker, "wind_cloth", Vector3(0.0, 1.88, -0.34), Vector3(0.03, 0.18, 0.72), m.cloth, false)
+		var cloth := Node3D.new()
+		cloth.name = "wind_cloth"
+		marker.add_child(cloth)
+		cloth.position.y = 1.88
+		Cloth.hang(cloth, "strip", Vector3(0.0, 0.0, -0.40), Vector2(0.80, 0.20), m.cloth, {"sideways": true, "wind": .08, "torn": .10}).rotation.y = PI * 0.5
 		cloth.rotation.y = float(info.yaw)
 		rt.cloths.append({"node": cloth, "base_yaw": float(info.yaw), "phase": float(idx) * 1.7})
 		if bool(info.mug):
@@ -425,7 +430,7 @@ static func _build_long_route(game, root: Node3D, m: Dictionary, rt: Dictionary)
 		L.box(lee, "hearth_stone", Vector3(cos(a) * 0.62, 0.10, sin(a) * 0.62), Vector3(0.28, 0.20, 0.24), m.cairn, false).rotation.y = a
 	L.box(lee, "kindling", Vector3(0.0, 0.10, 0.0), Vector3(0.45, 0.14, 0.36), m.timber, false)
 	L.cylinder(lee, "copper_kettle", Vector3(-0.85, 0.16, -0.85), 0.18, 0.26, m.copper, false, 10)
-	L.box(lee, "folded_tarp", Vector3(-1.45, 0.12, 0.65), Vector3(0.95, 0.24, 0.72), m.cloth, false)
+	Cloth.soft(lee, "folded_tarp", Vector3(-1.45, 0.12, 0.65), Vector3(0.97, 0.26, 0.74), m.cloth, {"layers": 4, "lumps": .04})
 	# Carved hearthstone tally tablet.
 	L.box(lee, "tally_stone", Vector3(-0.1, 0.42, -2.18), Vector3(0.76, 0.56, 0.14), m.slate, false).rotation.x = -0.2
 	preload("res://scripts/signs.gd").board(
@@ -473,7 +478,7 @@ static func _build_choice_marks(root: Node3D, m: Dictionary, rt: Dictionary) -> 
 	L.box(east_cairn, "ec_base", Vector3(0.0, 0.14, 0.0), Vector3(0.46, 0.28, 0.46), m.cairn, false)
 	L.box(east_cairn, "ec_mid", Vector3(0.0, 0.36, 0.0), Vector3(0.32, 0.18, 0.32), m.stone, false)
 	L.box(east_cairn, "ec_cap", Vector3(0.0, 0.50, 0.0), Vector3(0.20, 0.12, 0.20), m.chalk, false)
-	L.box(east_cairn, "ec_cloth", Vector3(0.0, 0.44, 0.18), Vector3(0.08, 0.04, 0.30), m.cloth, false)
+	Cloth.hang(east_cairn, "ec_cloth", Vector3(0.0, 0.36, 0.24), Vector2(0.10, 0.30), m.cloth, {"wind": .05, "torn": .10})
 	east_cairn.visible = false
 	rt.choice_cairn = east_cairn
 

@@ -48,6 +48,7 @@ extends RefCounted
 ## State is JSON-safe, every key and entity ID prefixed forge_. Runtime node
 ## references live in level_root metadata under META_KEY.
 
+const Cloth = preload("res://scripts/cloth.gd")
 const Signs = preload("res://scripts/signs.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Foliage = preload("res://scripts/foliage.gd")
@@ -947,8 +948,7 @@ static func _wind_banner(parent: Node3D, rt: Dictionary, pos: Vector3, height :=
 	piv.name = "ash_banner"
 	piv.position = pos
 	parent.add_child(piv)
-	L.box(piv, "banner_cloth", Vector3(0.0, -height * 0.5, 0.0), Vector3(0.06, height, 0.42), m.lacquer, false)
-	L.box(piv, "banner_hem", Vector3(0.0, -height + 0.08, 0.0), Vector3(0.08, 0.14, 0.44), m.bronze, false)
+	Cloth.hang(piv, "banner_cloth", Vector3(0.09, -height * 0.5, 0.0), Vector2(0.46, height), Color("8c1f1a"), {"wind": .07, "torn": .06, "band": Color("d2a35a"), "bands": 3}).rotation.y = PI * 0.5
 	(rt.banners as Array).append(piv)
 
 

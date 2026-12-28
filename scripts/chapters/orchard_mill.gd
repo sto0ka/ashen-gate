@@ -12,6 +12,7 @@ extends RefCounted
 ## supplies/font, the captive Heart-Tree payoff (st.mill_done = true), and a barred
 ## South Cloister Shortcut returning to the West Bridge sheltered from Chorus gales.
 
+const Cloth = preload("res://scripts/cloth.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 const Resonator = preload("res://scripts/chapters/orchard_resonator.gd")
@@ -308,8 +309,7 @@ static func _build_shell_and_cloister(game, root: Node3D, m: Dictionary, mill: D
 			pivot.name = "wind_banner"
 			pivot.position = pole
 			root.add_child(pivot)
-			L.box(pivot, "banner_cloth", Vector3(-0.55, 0.0, 0.0), Vector3(1.1, 0.42, 0.05), m.blood if side < 0.0 else m.copper, false)
-			L.box(pivot, "banner_trim", Vector3(-1.08, 0.0, 0.0), Vector3(0.08, 0.44, 0.06), m.brass, false)
+			Cloth.hang(pivot, "banner_cloth", Vector3(-0.62, 0.0, 0.0), Vector2(1.24, 0.46), Color("7a2320") if side < 0.0 else Color("a4602f"), {"sideways": true, "wind": .10, "fork": .24, "band": Color("d9b865"), "bands": 1}).rotation.y = PI
 			mill.banners.append(pivot)
 
 	# Overhead wind & orchard ambient lighting (modulated by calm/warning/chorus).
@@ -602,7 +602,7 @@ static func _build_windmill(game, root: Node3D, m: Dictionary, mill: Dictionary,
 		lattice.position = Vector3(0.0, 5.1, 0.72)
 		lattice.rotation.y = 0.22
 		arm.add_child(lattice)
-		L.box(lattice, "sail_canvas", Vector3(0.0, 0.0, 0.0), Vector3(0.07, 6.4, 1.38), m.stone, false)
+		Cloth.hang(lattice, "sail_canvas", Vector3(-0.09, 0.0, 0.0), Vector2(1.38, 6.4), Color("b9ab8c"), {"wind": .02, "torn": .03}).rotation.y = PI * 0.5
 		L.box(lattice, "sail_outer_spar", Vector3(0.0, 0.0, 0.68), Vector3(0.14, 6.5, 0.12), m.timber, false)
 		for r in 7:
 			var ry := -2.9 + float(r) * 0.96

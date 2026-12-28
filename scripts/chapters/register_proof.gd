@@ -24,6 +24,7 @@ extends RefCounted
 ## so a save mid-cycle is safe. Runtime refs live in root metadata under META_KEY
 ## and are never saved.
 
+const Cloth = preload("res://scripts/cloth.gd")
 const L = preload("res://scripts/level_builder.gd")
 
 const META_KEY := "register_proof"
@@ -48,7 +49,7 @@ const RAP_TIME := 0.42
 
 const VOID_WHITE := Color("f3efe2")
 const NAME_BLUE := Color("8fd0ff")
-const SCARF := Color("b8862f")
+const SCARF := Color("8a6629")
 
 
 static func build(game, root: Node3D, st: Dictionary) -> void:
@@ -234,8 +235,7 @@ static func _build_occupied(game, root: Node3D, m: Dictionary, refs: Dictionary,
 	L.box(shutter, "latch", Vector3(0.07, -0.05, 0.85), Vector3(0.08, 0.3, 0.12), m.brass, false)
 	refs["shutter"] = shutter
 	refs["shutter_x"] = shutter.position.x
-	var cloth: StandardMaterial3D = game._material(SCARF, false)
-	L.box(root, "berth_scarf", pos + Vector3(1.2, 1.35, 1.24), Vector3(0.05, 1.0, 0.24), cloth, false)
+	Cloth.hang(root, "berth_scarf", pos + Vector3(1.12, 1.35, 1.24), Vector2(0.26, 1.06), SCARF, {"torn": .04, "wind": .012, "band": Color("4a2a16"), "bands": 3}).rotation.y = -PI * 0.5
 	for z: float in [-0.55, -0.3]:
 		L.box(root, "berth_boot", pos + Vector3(1.4, 0.06, z), Vector3(0.34, 0.12, 0.14), m.dark, false)
 		L.box(root, "berth_boot_leg", pos + Vector3(1.28, 0.22, z), Vector3(0.14, 0.3, 0.14), m.dark, false)

@@ -20,6 +20,8 @@ extends RefCounted
 ##   * Zero writes to `st` (read-only state inspection) and zero `noise_events`.
 ##   * Respects `reduced_effects` and `reduced_motion` in `game.settings`.
 
+const Cloth = preload("res://scripts/cloth.gd")
+const OCHRE_CLOTH := Color("8a6629")
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 const Skyline = preload("res://scripts/chapters/hollow_skyline.gd")
@@ -348,7 +350,7 @@ static func _build_freight_lines(parent: Node3D, mats: Dictionary, rig: Dictiona
 				for bx: float in [-0.36, 0.36]:
 					L.box(carriage, "crate_strap", Vector3(bx, -0.18, 0), Vector3(0.07, 0.78, 0.76), mats.brass, false)
 			"bale":
-				L.box(carriage, "freight_bale", Vector3(0, -0.16, 0), Vector3(0.94, 0.62, 0.68), mats.ochre, false)
+				Cloth.soft(carriage, "freight_bale", Vector3(0, -0.16, 0), Vector3(0.96, 0.64, 0.70), OCHRE_CLOTH, {"square": .75, "lumps": .035})
 				L.box(carriage, "bale_lash", Vector3(0, -0.16, 0), Vector3(0.98, 0.12, 0.72), mats.iron, false)
 				L.box(carriage, "bale_lash_v", Vector3(0, -0.16, 0), Vector3(0.14, 0.66, 0.72), mats.brass, false)
 			"cask":
@@ -475,7 +477,7 @@ static func _build_porter_scene(game, parent: Node3D, mats: Dictionary, rig: Dic
 	bundle.position = Vector3(-9.3, 0.0, 2.95)
 	bundle.rotation.y = 0.35
 	abandoned.add_child(bundle)
-	L.box(bundle, "bundle_body", Vector3(0, 0.18, 0), Vector3(0.56, 0.34, 0.40), mats.ochre, false)
+	Cloth.soft(bundle, "bundle_body", Vector3(0, 0.18, 0), Vector3(0.58, 0.36, 0.42), OCHRE_CLOTH, {"square": .6, "lumps": .05})
 	L.box(bundle, "bundle_strap", Vector3(0, 0.18, 0), Vector3(0.58, 0.08, 0.42), mats.brass, false)
 	L.box(bundle, "bundle_chalk", Vector3(-0.34, 0.008, 0.04), Vector3(0.46, 0.012, 0.28), mats.chalk, false)
 
@@ -494,8 +496,8 @@ static func _build_porter_scene(game, parent: Node3D, mats: Dictionary, rig: Dic
 	lip_cue.position = Vector3(-17.8, 0.0, 1.85)
 	lip_cue.rotation.y = 0.18
 	abandoned.add_child(lip_cue)
-	L.box(lip_cue, "satchel", Vector3(0, 0.11, 0), Vector3(0.38, 0.20, 0.24), mats.ochre, false)
-	L.box(lip_cue, "chalk_cloth", Vector3(-0.24, 0.012, -0.06), Vector3(0.34, 0.018, 0.28), mats.chalk, false)
+	Cloth.soft(lip_cue, "satchel", Vector3(0, 0.11, 0), Vector3(0.40, 0.22, 0.24), OCHRE_CLOTH, {"square": .7, "lumps": .05})
+	Cloth.soft(lip_cue, "chalk_cloth", Vector3(-0.24, 0.022, -0.06), Vector3(0.36, 0.04, 0.30), mats.chalk, {"square": .7, "lumps": .10})
 	L.cylinder(lip_cue, "brass_pin", Vector3(-0.36, 0.12, -0.14), 0.025, 0.24, mats.brass, false, 6)
 
 	# Dry chalk bootprints marching west to the Stores hatch.
@@ -592,11 +594,11 @@ static func _build_handcart(
 
 	if abandoned:
 		# Hurried half-unloaded cargo: ochre tarp askew, two brass-bound boxes, spilled chalk sack.
-		var tarp: Node3D = L.box(bed, "ochre_tarp", Vector3(0.24, 0.34, -0.06), Vector3(0.84, 0.42, 0.68), mats.ochre, false)
+		var tarp: Node3D = Cloth.soft(bed, "ochre_tarp", Vector3(0.24, 0.34, -0.06), Vector3(0.88, 0.46, 0.72), OCHRE_CLOTH, {"square": .72, "lumps": .06})
 		tarp.rotation.y = 0.14
 		L.box(bed, "bonded_crate", Vector3(-0.36, 0.25, 0.14), Vector3(0.46, 0.34, 0.42), mats.timber, false)
 		L.box(bed, "bonded_strap", Vector3(-0.36, 0.25, 0.14), Vector3(0.49, 0.08, 0.45), mats.brass, false)
-		L.box(bed, "salt_sack", Vector3(-0.34, 0.22, -0.22), Vector3(0.44, 0.24, 0.32), mats.chalk, false)
+		Cloth.soft(bed, "salt_sack", Vector3(-0.34, 0.22, -0.22), Vector3(0.48, 0.27, 0.35), mats.chalk, {"square": .45, "lumps": .05})
 		var tag: Label3D = Skyline.sign(bed, Vector3(0, .29, .53), "NOLL   •   BONDED STORES")
 		tag.pixel_size = .0025
 		Signs.board(tag, 0, mats, {"mat": mats.iron})
@@ -606,7 +608,7 @@ static func _build_handcart(
 		# Neatly propped resting legs, smooth lashed ochre tarp, brass tie-down straps.
 		for side: float in [-0.32, 0.32]:
 			L.cylinder(bed, "prop_leg", Vector3(-0.72, -0.21, side), 0.035, 0.42, mats.iron, false, 6)
-		L.box(bed, "stowed_tarp", Vector3(0.04, 0.38, 0), Vector3(1.36, 0.50, 0.80), mats.ochre, false)
+		Cloth.soft(bed, "stowed_tarp", Vector3(0.04, 0.38, 0), Vector3(1.38, 0.52, 0.82), OCHRE_CLOTH, {"square": .85, "lumps": .025})
 		for sx: float in [-0.42, 0.04, 0.48]:
 			L.box(bed, "tie_strap", Vector3(sx, 0.38, 0), Vector3(0.06, 0.54, 0.84), mats.brass, false)
 		var tag_done: Label3D = Skyline.sign(bed, Vector3(0, .29, .53), "NOLL   •   DRY CROSSING")
