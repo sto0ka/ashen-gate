@@ -350,7 +350,6 @@ static func _read_board(game, st: Dictionary, rt: Dictionary) -> void:
 	game._story_event("quarter_board", "QUARTER NOTICE",
 		"House of Gillwright: masters of the tide-gills. 'We keep the quarter breathing. Ask at the lockhouse, but mind the pressure door — it dropped last spring tide and hasn't been the same since.' Below, a child's hand has written: come quick.",
 		"THE PRESSURE DOOR DROPPED  •  THE FAMILY IS INSIDE")
-	game.story_flags.append("quarter_board")
 
 
 static func _read_rhyme(game, st: Dictionary, rt: Dictionary) -> void:

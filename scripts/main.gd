@@ -22,6 +22,7 @@ const CourtTension = preload("res://scripts/chapters/court_tension.gd")
 const HeskVigil = preload("res://scripts/hesk_vigil.gd")
 const Survey = preload("res://scripts/survey.gd")
 const NavigationGuide = preload("res://scripts/navigation.gd")
+const WhereIAm = preload("res://scripts/where_i_am.gd")
 const ChapterCourt = preload("res://scripts/chapters/chapter_1_court.gd")
 const Monastery = preload("res://scripts/chapters/monastery.gd")
 const ChapterTower = preload("res://scripts/chapters/chapter_2_tower.gd")
@@ -268,6 +269,8 @@ var story_flags: Array[String] = []
 var journal_entries: Array[Dictionary] = []
 var journal_index := 0
 var journal_ledger := false
+## Just loaded: the first look into the journal opens on the page that says where he is.
+var journal_come_back := false
 var ledger_page := 0
 const LEDGER_ROWS := 7
 var seen_echoes: Dictionary = {}
@@ -1254,7 +1257,7 @@ func _story_event(event_id: String, title: String, body: String, short_message: 
 	if story_flags.has(event_id):
 		return
 	story_flags.append(event_id)
-	journal_entries.append({"id": event_id, "title": title, "body": body})
+	journal_entries.append({"id": event_id, "title": title, "body": body, "chapter": chapter_id})
 	if journal_panel.visible:
 		journal_index = journal_entries.size() - 1
 		_refresh_journal()
@@ -1590,7 +1593,7 @@ func _fit_journal_title(text_value: String) -> void:
 
 func _journal_keys_text() -> String:
 	var mode := "JOURNAL" if journal_ledger else "DECISIONS"
-	return "%s CLOSE    •    %s / %s TURN PAGE    •    %s %s" % [
+	return ("%s CLOSE    •    %s / %s TURN PAGE    •    " + ("" if journal_ledger else "UP / DOWN CHAPTER    •    ") + "%s %s") % [
 		Controls.key_label(settings, "journal"), Controls.key_label(settings, "page_prev"),
 		Controls.key_label(settings, "page_next"), Controls.key_label(settings, "journal_ledger"), mode]
 
@@ -1612,18 +1615,43 @@ func _refresh_journal() -> void:
 		_fit_text(labels.journal_body, Controls.format_text("\n".join(kept.slice(first, last)), settings), 305.0, body_size)
 		labels.journal_count.text = "DECISIONS %d TO %d OF %d" % [first + 1, last, kept.size()]
 		return
-	if journal_entries.is_empty():
-		labels.journal_title.text = "NO ENTRIES"
+	# One more page than there are entries: the last one says where he is now.
+	journal_index = clampi(journal_index, 0, journal_entries.size())
+	if journal_index == journal_entries.size():
+		labels.journal_title.text = WhereIAm.title(self)
 		_fit_journal_title(labels.journal_title.text)
-		_fit_text(labels.journal_body, "", 305.0, body_size)
-		labels.journal_count.text = ""
+		_fit_text(labels.journal_body, Controls.format_text(WhereIAm.body(self), settings), 305.0, body_size)
+		labels.journal_count.text = "WHERE I AM"
 		return
-	journal_index = clampi(journal_index, 0, journal_entries.size() - 1)
 	var entry: Dictionary = journal_entries[journal_index]
 	labels.journal_title.text = entry.title
 	_fit_journal_title(labels.journal_title.text)
 	_fit_text(labels.journal_body, Controls.format_text(entry.body, settings), 305.0, body_size)
 	labels.journal_count.text = "ENTRY %d / %d" % [journal_index + 1, journal_entries.size()]
+	var written := str(ChapterRegistry.get_chapter_meta(str(entry.get("chapter", ""))).get("title", "")) if entry.has("chapter") else ""
+	if not written.is_empty() and written != entry.title:
+		labels.journal_count.text += "    •    " + written
+
+
+## To the first page of the next chapter, or of this one and then the one before.
+func _turn_chapter(way: int) -> void:
+	if journal_ledger:
+		return
+	var of := func(i: int) -> String:
+		return str(journal_entries[i].get("chapter", "")) if i >= 0 and i < journal_entries.size() else "now"
+	var at := clampi(journal_index, 0, journal_entries.size())
+	if way > 0:
+		var here: String = of.call(at)
+		while at < journal_entries.size() and of.call(at) == here:
+			at += 1
+	elif at > 0:
+		at -= 1
+		while at > 0 and of.call(at - 1) == of.call(at):
+			at -= 1
+	if at != journal_index:
+		journal_index = at
+		_sound_ui("page", 1.15 if way > 0 else 1.05)
+		_refresh_journal()
 
 func _refresh_hud_numbers() -> void:
 	labels.hp.text = "HEALTH  %d" % hp
@@ -1705,6 +1733,9 @@ func _input(event: InputEvent) -> void:
 		_handle_pad_input(event)
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if journal_panel.visible and event.keycode in [KEY_UP, KEY_DOWN] and not Controls.action_for_key(settings, event.keycode) in OVERLAY_ACTIONS:
+			_turn_chapter(1 if event.keycode == KEY_DOWN else -1)
+			return
 		var action := Controls.action_for_key(settings, event.keycode)
 		if action.is_empty():
 			return
@@ -1719,6 +1750,10 @@ func _input(event: InputEvent) -> void:
 			_update_compass()
 			return
 		if journal_panel.visible:
+			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+				_press_action(&"page_prev")
+			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				_press_action(&"page_next")
 			return
 		if is_instance_valid(held_body) and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			var step := .4 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -.4
@@ -1786,6 +1821,9 @@ func _handle_pad_input(event: InputEvent) -> void:
 			action = "page_prev"
 		elif button == JOY_BUTTON_DPAD_RIGHT:
 			action = "page_next"
+		elif button == JOY_BUTTON_DPAD_UP or button == JOY_BUTTON_DPAD_DOWN:
+			_turn_chapter(1 if button == JOY_BUTTON_DPAD_DOWN else -1)
+			return
 	if chapter_id == "ch15_watch" and WatchCity.Eye.active(self) and not action in ["use", "map", "journal"]:
 		return
 	if (map_overlay.visible or journal_panel.visible) and not action in OVERLAY_ACTIONS:
@@ -1862,7 +1900,8 @@ func _press_action(action: StringName) -> void:
 			if journal_panel.visible:
 				if chapter_id == "ch15_watch":
 					WatchCity.Eye.release(self)
-				journal_index = journal_entries.size() - 1
+				journal_index = journal_entries.size() - (0 if journal_come_back or journal_entries.is_empty() else 1)
+				journal_come_back = false
 				_refresh_journal()
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if journal_panel.visible else Input.MOUSE_MODE_CAPTURED
 		&"journal_ledger":
@@ -4707,6 +4746,7 @@ func _restart_chapter() -> void:
 func _restore_game(data: Dictionary, notice: String) -> void:
 	journal_panel.visible = false
 	journal_ledger = false
+	journal_come_back = true
 	_message("", 0.0)
 	# What the running scenes settle when they are cut off belongs to the game being left.
 	story_director.cancel_chapter("unload")

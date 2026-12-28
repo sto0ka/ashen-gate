@@ -44,6 +44,9 @@ static func default_state() -> Dictionary:
 		},
 	}
 
+const CONFESSION := "Malcor found my notch the night before the Tithe. A hairline in the governor tooth. He could have filed it true, and he left it. It held for three thousand and eleven. He told me to ask the Archivist whose hand wrote the Roll. Then he reached for his own name, and it wasn't there."
+
+
 static func build(game, st: Dictionary) -> void:
 	var root: Node3D = game.level_root
 	var director: Node = game.get("story_director")
@@ -883,6 +886,10 @@ static func _action(id: String, at: float, action: String, payload: Variant = nu
 		args.payload = payload
 	return _beat(id, at, "commit", "", args)
 
+static func _page(id: String, at: float, title: String, body: String) -> Dictionary:
+	return _beat(id, at, "commit", "", {"journal": {"id": id, "title": title, "body": body}})
+
+
 static func _voice(id: String, at: float, speaker: String, line: String, duration: float, target: String = "") -> Dictionary:
 	var args := {"id": id, "speaker": speaker, "line": line, "duration": duration}
 	if speaker == "seraphina":
@@ -943,6 +950,8 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 	)
 	_seq(director, "arrival", [
 		_beat("rain_behind_doors", 0, "foley", "", {"pos": Vector3(0, 2, 35.5), "sound": "wind_gust", "vol_db": -13.0}),
+		_page("tower_arrival", 0.05, "THE BELL TOWER",
+			"The causeway ends at the tower doors. They stood open. Nobody leaves doors like those open by accident. The cracked bell hangs at the top, and Malcor is up there with it."),
 	])
 	_seq(director, "vestibule_doors", [
 		_beat("door_slam", 0, "foley", "", {"pos": Vector3(0, 2, 35), "sound": "door_slam"}),
@@ -994,6 +1003,8 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 		_beat("seal_ignites", t, "seal_ripple", "belfry_seal"),
 		_voice("c2.mal.07", t, "malcor", "Break them, and you break me. Then the bell is yours again. As it always was.", 5.2, "malcor_live"),
 		_action("spoken", t + 5.2, "malcor_spoken"),
+		_page("tower_wards", t + 5.2, "THREE CHAINS",
+			"Malcor bound the cracked bell to himself while I stood and watched. Three chains, three wards. \"Break them, and you break me.\" He always did give clear instructions."),
 		_beat("return_to_loft", t + 5.2, "walk_to", "malcor_live", {
 			"route": [Vector3(-6.5, 6, -14.5), Vector3(0, 6, -17.2), Vector3(4.9, 6, -20.6), "malcor_vigil"],
 			"speed": 2.5, "state_key": "malcor_mark",
@@ -1210,6 +1221,7 @@ static func _register_choir_and_belfry(game, root: Node3D, st: Dictionary, direc
 	_seq(director, "shaft_aftermath", [
 		{"id": "warden_falls", "at": 0, "op": "vanish", "target": "malcor_dying", "args": {"sound": ""}, "optional": true},
 		_beat("kiln_answer", 1.65, "foley", "shaft_emitter", {"sound": "impact_deep", "max_dist": 45.0}),
+		_page("tower_confession", 1.0, "WHAT MALCOR FOUND", CONFESSION),
 		_voice("c2.cho.04", 2.1, "hollow_choir", "...key-maker... come down...", 3.0, "shaft_emitter"),
 	])
 
@@ -1278,6 +1290,8 @@ static func _watch_story(game, root: Node3D, st: Dictionary, director: Node) -> 
 			var next := move_toward(leaf.rotation.y, target_angle, deg_to_rad(51.0) * timer.wait_time / 1.6)
 			if not is_equal_approx(leaf.rotation.y, next):
 				leaf.rotation.y = next
+		if not st.vestibule_shut and pos.z > 24.0:
+			director.start_sequence(PREFIX + "arrival")
 		if not st.vestibule_shut and pos.z < 29 and pos.z > 20 and pos.y < 2.0:
 			director.start_sequence(PREFIX + "vestibule_doors")
 		if not st.malcor_balcony_done and pos.z < 19.2 and not st.boss_dead:

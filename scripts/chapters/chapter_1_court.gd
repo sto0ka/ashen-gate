@@ -346,6 +346,18 @@ static func _sync_derived(game, st: Dictionary) -> void:
 		st.read_hesk_planks = true
 
 
+const FRACTURE_PAGE := "On the third count the bell screamed. The toll came inverted, a violet wave tore through the Court, and Brother Torin could not remember his mother's name."
+const TORIN_PAGE := "\"There. There, Master. Road's open.\" Then, kindly, to a stranger: \"Sorry— who did you say you were?\" Seraphina said she would write him down."
+
+
+## A save made in the middle of either scene must not cost him the page.
+static func _owed_pages(game, st: Dictionary) -> void:
+	if bool(st.coldopen_done) and bool(st.fractured):
+		game._story_event("story_ch1_fracture", "THE FRACTURE", FRACTURE_PAGE)
+	if bool(st.torin_hollowed):
+		game._story_event("story_ch1_torin", "BROTHER TORIN, BELL-WATCH", TORIN_PAGE)
+
+
 # =============================================================================
 # Build
 # =============================================================================
@@ -353,6 +365,7 @@ static func _sync_derived(game, st: Dictionary) -> void:
 static func build(game, st: Dictionary) -> void:
 	var root: Node3D = game.level_root
 	_normalize_state(st)
+	_owed_pages(game, st)
 	var d := _director(game)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3011
@@ -1741,7 +1754,7 @@ static func _register_story(game, root: Node3D, st: Dictionary, ctx: Dictionary,
 	for id: String in ["court_from_tower", "court_causeway_safe", "court_start"]:
 		d.register_arrival(id, ctx["arrival_" + id])
 	_register_commits(game, st, ctx, d)
-	_register_sequences(st, ctx, d)
+	_register_sequences(game, st, ctx, d)
 	# Story volumes (§6.3).
 	_story_volume(root, d, "torin_hail", Vector3(0, 1.5, 47.0), Vector3(11.6, 4, 2), "torin_hail")
 	_story_volume(root, d, "gatehouse_meeting", Vector3(0, 1.4, 33.6), Vector3(7.6, 2.8, 3.6), "gatehouse_meeting")
@@ -1885,7 +1898,7 @@ static func _seq(d: SD, id: String, beats: Array, extra: Dictionary = {}) -> voi
 	d.register_sequence(spec)
 
 
-static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
+static func _register_sequences(game, st: Dictionary, ctx: Dictionary, d: SD) -> void:
 	var cistern_present := func() -> bool: return not bool(_world(st).get("seraphina_cistern_left", false))
 	var not_fractured := func() -> bool: return not bool(st.fractured)
 	# Torin finishes introducing himself before Seraphina speaks. _tick_story starts her if the player got there first.
@@ -1894,8 +1907,12 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 	var gate_is_open := func() -> bool: return bool(st.gate_open)
 	var torin_awake := func() -> bool: return not bool(st.torin_hollowed)
 	var cistern_ready := func() -> bool: return bool(st.coldopen_done) and d.get_actor("seraphina_cistern") != null and not bool(_world(st).get("seraphina_cistern_left", false))
-	var fracture_reconcile := func() -> void: _reconcile_fracture(st, ctx)
-	var hollow_reconcile := func() -> void: _on_torin_hollowed_state(st)
+	var fracture_reconcile := func() -> void:
+		_reconcile_fracture(st, ctx)
+		_owed_pages(game, st)
+	var hollow_reconcile := func() -> void:
+		_on_torin_hollowed_state(st)
+		_owed_pages(game, st)
 	var ware_is := func(outcome: String) -> bool: return str(st.get("ware_outcome", "unseen")) == outcome
 	var ware_passed := func() -> bool: return ware_is.call("passed")
 	var ware_braced := func() -> bool: return ware_is.call("braced")
@@ -1940,7 +1957,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_b("chain_two_dust", 19.1, "dust", "", {"pos": Vector3(0, 3.7, 30.3), "dir": Vector3.DOWN, "kind": "stone"}),
 		_say("c1.ser.06", 19.6, "seraphina", "Two...", 1.4, "seraphina"),
 		_b("third_comes_early", 22.7, "chain", "", {"sequence": SEQ + "gatehouse_fracture"}),
-		_journal(1.0, "story_ch1_meeting", "THE ARCHIVIST BEHIND THE GRATE",
+		_journal(5.6, "story_ch1_meeting", "THE ARCHIVIST BEHIND THE GRATE",
 			"Seraphina Vant, Keeper of the Register, barred in the gatehouse cell. \"Entry: the exile returns. Three days after the writ.\""),
 	], {"when": hail_over})
 	_seq(d, "gatehouse_fracture", [
@@ -1995,8 +2012,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_commit("outer_arch_collapse", 20.7, "court_try_outer_collapse"),
 		_say("c1.tor.08", 21.2, "torin", "No— no, lad, no...", 2.2, "torin"),
 		_commit("breach", 21.8, "court_coldopen_breach"),
-		_journal(22.0, "story_ch1_fracture", "THE FRACTURE",
-			"On the third count the bell screamed. The toll came inverted, a violet wave tore through the Court, and Brother Torin could not remember his mother's name."),
+		_journal(22.0, "story_ch1_fracture", "THE FRACTURE", FRACTURE_PAGE),
 	], {"reconcile": fracture_reconcile, "deadline": 6.0})
 	_seq(d, "outer_arch_collapse", [
 		{"id": "rockfall", "at": 0.0, "op": "rockfall", "target": "gatehouse_outer_arch", "optional": true,
@@ -2037,7 +2053,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_a("point_north", 3.2, "gesture", "torin", {"name": "beckon", "duration": 1.2}),
 		_say("c1.tor.10", 3.2, "torin", "Gearbox wants its— the thing. The crank. Captain hid it in the ossuary.", 4.0, "torin"),
 		_commit("objective", 5.0, "court_directions"),
-		_journal(5.0, "story_ch1_camp", "THE FALLEN CAMP",
+		_journal(10.8, "story_ch1_camp", "THE FALLEN CAMP",
 			"Torin is losing his nouns. The crank for the portcullis gearbox is hidden in the east ossuary; the arbalest lies on the cistern shrine."),
 		_say("c1.tor.12", 7.4, "torin", "And weight for the plates. There's an arbalest on the cistern shrine.", 3.4, "torin"),
 		_a("promise_look", 12.0, "look_at", "torin", {"at": "$player", "duration": 1.2}),
@@ -2174,8 +2190,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_a("ser_leaves", 15.0, "walk_to", "seraphina_gallery", {"mark": "seraphina_gallery_door", "speed": "walk", "state_key": "seraphina_gallery_mark"}),
 		_commit("objective", 15.0, "court_objective", "CROSS THE BELL CAUSEWAY"),
 		_a("ser_gone", 19.2, "vanish", "seraphina_gallery", {"fx": false, "sound": ""}),
-		_journal(4.0, "story_ch1_torin", "BROTHER TORIN, BELL-WATCH",
-			"\"There. There, Master. Road's open.\" Then, kindly, to a stranger: \"Sorry— who did you say you were?\" Seraphina said she would write him down."),
+		_journal(13.1, "story_ch1_torin", "BROTHER TORIN, BELL-WATCH", TORIN_PAGE),
 	], {"reconcile": hollow_reconcile, "deadline": 6.0, "resume": ["sit", "stage_4", "hollowed"]})
 	# ---- Z6 Bell Causeway & the Keep doors ------------------------------------
 	_seq(d, "viaduct_toll", [

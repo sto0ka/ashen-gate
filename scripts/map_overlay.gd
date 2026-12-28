@@ -94,6 +94,7 @@ func _draw() -> void:
 	var state := _chapter_state(chapter_id)
 	var area := _map_area(bounds)
 
+	written.clear()
 	draw_rect(Rect2(Vector2.ZERO, size), Color("111619"))
 	draw_rect(Rect2(Vector2(4, 4), size - Vector2(8, 8)), Color("8b7864"), false, 2)
 	_print(str(chapter.get("title", "AUTOMAP")), Vector2(26, 31), size.x - 260, 22, Color("efd2aa"))
@@ -192,6 +193,9 @@ func _draw_grid(bounds: Rect2, area: Rect2) -> void:
 		z += step
 	draw_rect(area, Color("667875"), false, 2)
 
+## The captions drawn so far on this map, so that the next one keeps clear of them.
+var written: Array[Rect2] = []
+
 # Label landmarks outside the grid so nearby markers and the player stay visible.
 const BREACH_EXIT = preload("res://scripts/chapters/chapter_9_glass.gd").BREACH_EXIT
 const LANDMARKS := {
@@ -217,13 +221,16 @@ const LANDMARKS := {
 }
 
 func _draw_landmarks(bounds: Rect2, area: Rect2, chapter_id: String, state: Dictionary) -> void:
-	for item: Array in LANDMARKS.get(chapter_id, []):
+	var items: Array = LANDMARKS.get(chapter_id, []).duplicate()
+	items.sort_custom(func(a: Array, b: Array) -> bool: return a[2] < b[2])
+	for item: Array in items:
 		var point := _point(Vector3(item[1], 0, item[2]), bounds, area)
 		# The two estate mirrors share a wall. Put their captions on opposite sides.
 		if chapter_id == "ch12_house" and item[0] == "Iron Line" and not state.get("house_done",false):
 			continue
 		var left: bool = item[1] < 0 or (chapter_id == "ch12_house" and item[0] == "Merrow")
 		var edge := Vector2(area.position.x - 14 if left else area.end.x + 14, point.y)
+		edge.y = _free(item[0], Vector2(edge.x + (-190 if left else 8), edge.y + 5), 182, 15, left).y - 5
 		draw_line(point, edge, Color("8da5a875"), 1.0, true)
 		draw_circle(point, 2.5, Color("9fb6ba"))
 		draw_string(ThemeDB.fallback_font, edge + Vector2(-190 if left else 8, 5), item[0],
@@ -278,6 +285,9 @@ func _draw_loop(bounds: Rect2, area: Rect2, route: Array, title: String, opened:
 	var caption := Vector2(area.end.x + 22 if right else area.position.x - 204, anchor.y + 4 + shift)
 	var align := HORIZONTAL_ALIGNMENT_LEFT if right else HORIZONTAL_ALIGNMENT_RIGHT
 	var detail := status if status else ("Return open" if opened else "Return barred")
+	var moved := _free(title, caption, 182, 15, not right, detail).y - caption.y
+	caption.y += moved
+	shift += moved
 	draw_string(ThemeDB.fallback_font, caption, title, align, 182, 15, tint)
 	draw_string(ThemeDB.fallback_font, caption + Vector2(0, 18), detail, align, 182, 12, tint)
 	draw_line(Vector2(area.end.x + 14 if right else area.position.x - 14, anchor.y + shift), anchor, tint)
@@ -497,7 +507,34 @@ func _mark_exit(world_pos: Variant, bounds: Rect2, area: Rect2, kind: String, op
 	if not open:
 		draw_line(point + Vector2(-6, 0), point + Vector2(6, 0), Color(EXIT_LOCKED, 0.9), 2.0, true)
 	if not label.is_empty():
-		_print(label, point + Vector2(12, 4), 290, 12, fill if open else EXIT_LOCKED.lightened(.4))
+		_print(label, _free(label, point + Vector2(12, 4), 290, 12), 290, 12, fill if open else EXIT_LOCKED.lightened(.4))
+
+## Where a caption can stand without covering one already written: here, or a little lower.
+func _free(caption: String, at: Vector2, width: float, font_size: int, to_right := false, under := "") -> Vector2:
+	var font := ThemeDB.fallback_font
+	var wide := minf(width, maxf(font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x,
+		font.get_string_size(under, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x if under else 0.0))
+	var rect := Rect2(at.x + (width - wide if to_right else 0.0), at.y - font.get_ascent(font_size),
+		wide, font.get_height(font_size) + (15.0 if under else 0.0))
+	var spot := _clear(rect, 1)
+	# The key stands at the foot of the map. Down there the caption moves up instead.
+	if spot.end.y > size.y - 48:
+		rect.position.y = minf(rect.position.y, size.y - 48 - rect.size.y)
+		spot = _clear(rect, -1)
+	written.append(spot)
+	return Vector2(at.x, spot.position.y + font.get_ascent(font_size))
+
+
+func _clear(rect: Rect2, way: int) -> Rect2:
+	var clear := false
+	while not clear:
+		clear = true
+		for other: Rect2 in written:
+			if other.intersects(rect):
+				rect.position.y = other.end.y + 1.0 if way > 0 else other.position.y - rect.size.y - 1.0
+				clear = false
+	return rect
+
 
 func _diamond(point: Vector2, radius: float, tint: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([

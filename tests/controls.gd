@@ -272,7 +272,7 @@ func _keyboard_rebind_runtime() -> void:
 	check(Controls.key_with_pad(game.settings, "word") == "RB", "word status shows pad name after pad input")
 	Controls.last_device = "key"
 	Controls.reset_bindings(game.settings)
-	check(game.labels.journal_keys.text == "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    L DECISIONS", "journal keys unchanged by default")
+	check(game.labels.journal_keys.text == "J CLOSE    •    LEFT / RIGHT TURN PAGE    •    UP / DOWN CHAPTER    •    L DECISIONS", "journal keys unchanged by default")
 	Controls.bind_action(game.settings, "journal", KEY_B)
 	game._refresh_key_text()
 	check(game.labels.journal_keys.text.begins_with("B CLOSE"), "journal keys follow rebind")

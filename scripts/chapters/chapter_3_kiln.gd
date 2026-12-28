@@ -190,6 +190,8 @@ const LINES := {
 	"c3.ser.43": ["seraphina", "Go on, then. I'll be right behind you. I promise.", 3.4],
 }
 
+const VESSELS_PAGE := {"id": "kiln_the_vessels", "title": "WHERE NAMES BECOME IRON",
+	"body": "Each vessel holds someone from the Lower Ward. 3,011 in all. The fallen bell is still pouring new ones. On the first rack below the west side of the rim I saw the name Hesk."}
 const TITHE_ROLL_TEXT := "THE TITHE ROLL OF THE LOWER WARD — compiled for the Crown by S. Vant, Archivist of the Register. Three thousand and eleven entries, in a fair hand.\nEntry 1: VANT, ILSE — struck through. Beside it, the same hand: Replaced — HESK, Mara · HESK, Tomas · HESK, Anna · HESK, infant (unnamed). One hearth for one hearth.\nBelow, in another hand: Witness brought down after the Third Bell: VANT, ILSE. Hand-pour, by order. — O."
 
 
@@ -210,6 +212,9 @@ static func build(game, st: Dictionary) -> void:
 	var root: Node3D = game.level_root
 	_normalize_state(st)
 	var sd: Object = _bind_director(game, root, st)
+	# Saved while she was still explaining them: the page is owed.
+	if bool(st.vessels_seen) and not sd.call("is_sequence_running", SEQ_VESSELS):
+		game._story_event(VESSELS_PAGE.id, VESSELS_PAGE.title, VESSELS_PAGE.body)
 	_kiln_mats(game, root)
 	_foundry_rim(game, root, st)
 	_archive_stair(game, root, sd)
@@ -1286,17 +1291,16 @@ static func _tithe_lectern(game, root: Node3D, st: Dictionary, sd: Object) -> vo
 	L.focus_light(root, pos + Vector3(0.6, 3.2, 1.4), pos + Vector3(0, 1.15, 0), Color("cfe9ff"), 2.6, 18.0, 0.3)
 	_hitbox(root, "tithe_roll_hitbox", pos + Vector3(0, 1.2, 0), Vector3(1.0, 0.5, 0.8), "THE TITHE ROLL — READ [E]")
 	var on_read := func() -> void:
-		_mark_tithe_read(game, st)
+		_mark_tithe_read(st)
 	_inspectable(game, root, "tithe_roll", pos + Vector3(0.9, 0, 0.9), "THE TITHE ROLL", TITHE_ROLL_TEXT, "THE TITHE ROLL — READ [E]", on_read)
 	_target(sd, "tithe_lectern", desk)
 
 
-static func _mark_tithe_read(game, st: Dictionary) -> void:
+static func _mark_tithe_read(st: Dictionary) -> void:
 	if bool(st.get("read_tithe_roll", false)):
 		return
+	# The lectern has already put the whole roll in the journal.
 	st.read_tithe_roll = true
-	if game.has_method("_story_event"):
-		game._story_event("kiln_tithe_roll", "THE TITHE ROLL", "Seraphina's fair hand. Entry 1: VANT, ILSE — struck. Replaced by four Hesks. Below, Orrun's hand: the witness Ilse, hand-poured, by order.", "")
 
 
 # =============================================================================
@@ -1962,6 +1966,8 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 	sd.call("register_sequence", {"id": SEQ_ARRIVAL, "once": true, "beats": [
 		_b("furnace", 0.2, "foley", "", {"sound": "impact_deep", "pos": BELL_POS + Vector3(0, 2, 0), "pitch": 0.8, "max_dist": 60.0}),
 		_b("ash_settle", 0.3, "dust", "", {"pos": ARRIVAL_POS + Vector3(0, 0.2, 0.6), "kind": "ash"}),
+		_commit("page", 0.35, "", {"journal": {"id": "kiln_arrival", "title": "THE KILN OF ASH",
+			"body": "I followed the bell down the shaft. Below the Keep is the Kiln, where the Crown pours its iron. The furnaces are lit. The bell isn't falling any more, and it's still ringing."}}),
 		_b("rim_fallback", 12.0, "chain", "", {"sequence": SEQ_RIM}),
 	]})
 	sd.call("register_sequence", {"id": SEQ_RIM, "once": true, "deadline": 30.0, "beats": [
@@ -1984,8 +1990,8 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 	vessel_beats.append_array([
 		_v(1.2, "c3.cho.01", "", {"origin": "rack_w1"}), _v(4.3, "c3.cho.02", "", {"origin": "gate_tympanum"}),
 		_v(7.6, "c3.ser.05", ser), _v(13.3, "c3.ser.06", ser), _v(17.2, "c3.ser.07", ser), _v(20.7, "c3.ser.08", ser),
-		_commit("seen", 7.6, "", {"state": {"vessels_seen": true}, "journal": {"id": "kiln_the_vessels", "title": "WHERE NAMES BECOME IRON",
-			"body": "Each vessel holds someone from the Lower Ward. 3,011 in all. The fallen bell is still pouring new ones. On the first rack below the west side of the rim I saw the name Hesk."}}),
+		_commit("seen", 7.6, "", {"state": {"vessels_seen": true}}),
+		_commit("page", 24.6, "", {"journal": VESSELS_PAGE}),
 		_b("brief", 25.6, "chain", "", {"sequence": SEQ_BRIEF}),
 		_b("torin", 25.6, "chain", "", {"sequence": SEQ_TORIN}),
 	])
@@ -2741,7 +2747,7 @@ static func _drive(game, root: Node3D, st: Dictionary, mem: Dictionary) -> void:
 		root.remove_meta("legacy_cool_at")
 		_tag_key_pickup(game, false)
 	if not bool(st.read_tithe_roll) and game.story_flags.has("inscription_the_tithe_roll"):
-		_mark_tithe_read(game, st)
+		_mark_tithe_read(st)
 	if not bool(st.ilse_heard) and sd == null and game.story_flags.has("inscription_a_vessel,_half-poured"):
 		st.ilse_heard = true
 	Impressions.step(game, dt)

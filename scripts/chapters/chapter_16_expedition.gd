@@ -57,6 +57,8 @@ static func build(game,st: Dictionary):
 	var sky: ShaderMaterial = env.sky.sky_material
 	sky.set_shader_parameter("horizon",Color("ffa568"))
 	sky.set_shader_parameter("zenith",Color("231638"))
+	if not st.expedition_done:
+		game._story_event("expedition_arrival","BLACK GROUND","Past the last gate the snow stops. The ground is black and warm, and the trees grow like glass. The first column's camp still stands, with the field book on its post. Nobody came out to ask who I was.")
 	Basin.build(game,root,rt)
 	Mile.build(game,false)
 	Road.build(game,true)
