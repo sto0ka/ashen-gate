@@ -797,11 +797,11 @@ static func _fresh_rack(game, root: Node3D, sd: Object) -> void:
 	var letters := _label(mold, "arriving_name", "· · ·", Vector3(0.33, 0.05, 0), 28, 0.004, Color("ffcfa0"), PI * 0.5)
 	root.set_meta("filling_label", letters)
 	_omni(root, Vector3(-8.0, RIM_Y + 0.9, 22.6), Color("ff8a3a"), 1.6, 4.5)
-	_hitbox(root, "torin_vessel_hitbox", Vector3(-8.2, RIM_Y + 1.0, 21.5), Vector3(0.6, 0.8, 2.4), "NAME-VESSEL — \"TORIN, BELL-WATCH\" — STILL WARM")
+	_hitbox(root, "torin_vessel_hitbox", Vector3(-8.2, RIM_Y + 1.0, 21.5), Vector3(0.6, 0.8, 2.4), "NAME-VESSEL — \"TORIN, BELL-WATCH\" — STILL WARM • KNOCK [K]")
 	_hitbox(root, "filling_mold_hitbox", Vector3(-8.0, RIM_Y + 0.25, 23.4), Vector3(0.7, 0.5, 0.6), "AN UNFINISHED VESSEL — THE NAME IS STILL ARRIVING")
 	_inspectable(game, root, "fresh_pour", Vector3(-7.0, RIM_Y, 22.2), "THE FRESH POUR",
 		"Three vessels still glow orange: TORIN, BELL-WATCH · WENDEL WARE, BELL-WATCH · AGNA OF THE STEPS. A fourth mould is filling as you watch. The letters have not finished arriving.",
-		"NAME-VESSEL — \"TORIN, BELL-WATCH\" — STILL WARM")
+		"NAME-VESSEL — \"TORIN, BELL-WATCH\" — STILL WARM • KNOCK [K]")
 
 
 static func _malcor_helm(game, root: Node3D, sd: Object) -> void:
@@ -936,7 +936,7 @@ static func _crucible_hall(game, root: Node3D, st: Dictionary) -> void:
 	var mold := L.box(root, "key_mold", Vector3(0, 2.4, -5), Vector3(1.2, 0.65, 0.8), game.mats.cinder, false)
 	L.cylinder(mold, "mold_chain", Vector3(0, 2.85, 0), 0.105, 5.7, game.mats.iron, false, 8)
 	var tag := L.box(mold, "mold_tag", Vector3(0.0, -0.05, 0.43), Vector3(0.56, 0.3, 0.03), game.mats.brass, false)
-	_label(tag, "mold_tag_text", "DO NOT POUR — C.", Vector3(0, 0, 0.02), 26, 0.0035, Color("2a1a10"))
+	_label(tag, "mold_tag_text", "DO NOT\nPOUR — C.", Vector3(0, 0, 0.02), 26, 0.0032, Color("2a1a10"))
 	L.box(root, "hoist_crossbeam", Vector3(0, 8.15, -5), Vector3(12.5, 0.55, 0.92), game.mats.iron, false)
 	mold.visible = not st.key_forged
 	game.key_mold = mold

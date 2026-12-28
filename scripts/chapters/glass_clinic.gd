@@ -1520,7 +1520,7 @@ static func _build_roof(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	# Roof clutter: a water tank, a chimney, cables to the street.
 	L.cylinder(root, "water_tank", Vector3(-43.5, ROOF_Y + 1.0, -13.0), 1.0, 2.0, m.copper, true, 14)
 	L.box(root, "chimney", Vector3(-48.0, ROOF_Y + 0.9, -12.0), Vector3(0.9, 1.8, 0.9), m.brick)
-	_label(root, Vector3(-48.0, ROOF_Y + 2.1, -11.54), 0.0, "VEY", NEON_GOLD, 72)
+	_label(root, Vector3(-48.0, ROOF_Y + 1.2, -11.53), 0.0, "VEY", NEON_GOLD, 72)
 
 
 # =============================================================================
@@ -1553,7 +1553,8 @@ static func _build_passage(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.box(root, "mirror_frame", Vector3(-53.83, 2.65, 4.3), Vector3(0.1, 0.12, 1.8), m.brass, false)
 	_neon(root, rt, "booth_halo", Vector3(-51.35, 3.2, 4.3), Vector3(0.05, 0.05, 2.8), m.neon_gold)
 	_label(root, Vector3(-51.25, 3.55, 4.3), PI * 0.5, "CONFESSIONS  •  HALF A CROWN", NEON_GOLD, 40)
-	_label(root, Vector3(-51.3, 1.4, 2.3), PI * 0.5, "knock like family", Color("e8e3d2"), 36)
+	var chalk := _label(root, Vector3(-53.6, 1.4, 1.4), PI * 0.5, "knock like family", Color("e8e3d2"), 36)
+	chalk.set_meta(&"hand", "hand")
 	_omni(root, rt, Vector3(-52.6, 2.6, 4.3), NEON_GOLD, 0.9, 4.0)
 
 

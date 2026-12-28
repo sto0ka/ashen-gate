@@ -215,10 +215,10 @@ static func _shift_hall(parts: Dictionary, cyls: Dictionary) -> void:
 			_add(parts.brass, Vector3(15.25 * side, 1.24, z), Vector3(0.36, 0.12, 0.58))
 			_add(parts.brass, Vector3(15.25 * side, 6.18, z), Vector3(0.38, 0.16, 0.60))
 
-	# Brass-framed mounting plaque behind "A VOICE ANSWERED IS A CITY KEPT" at (15.36, 3.4, 25.0).
-	_add(parts.timber, Vector3(15.39, 3.40, 25.0), Vector3(0.05, 0.82, 4.10))
-	_add(parts.brass, Vector3(15.38, 3.84, 25.0), Vector3(0.08, 0.07, 4.20))
-	_add(parts.brass, Vector3(15.38, 2.96, 25.0), Vector3(0.08, 0.07, 4.20))
+	# Brass-framed mounting plaque behind "A VOICE ANSWERED IS A CITY KEPT" at (15.36, 3.4, 26.0).
+	_add(parts.timber, Vector3(15.39, 3.40, 26.0), Vector3(0.05, 0.82, 3.10))
+	_add(parts.brass, Vector3(15.38, 3.84, 26.0), Vector3(0.08, 0.07, 3.20))
+	_add(parts.brass, Vector3(15.38, 2.96, 26.0), Vector3(0.08, 0.07, 3.20))
 
 	# Perimeter pneumatic sorting cabinets in the quiet south corners of Dispatch Hall.
 	for side: float in [-1.0, 1.0]:

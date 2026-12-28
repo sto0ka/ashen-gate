@@ -1185,7 +1185,7 @@ static func _build_nave(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 		L.box(rose, "rose_petal", Vector3(cos(a), sin(a), 0) * 1.2, Vector3(0.24, 0.24, 0.05), m.glass_glow, false)
 	var heart := L.cylinder(rose, "rose_heart", Vector3.ZERO, 0.3, 0.06, m.gold, false, 16)
 	heart.rotation.x = PI * 0.5
-	rt.sign = _label(nv, Vector3(0, y0 + 5.85, z1 + 0.36), 0.0, "HOUSE OF ACCOUNTS", NEON_PINK, 90)
+	rt.sign = _label(nv, Vector3(0, y0 + 5.85, z1 + 0.36), 0.0, "HOUSE OF ACCOUNTS", NEON_PINK, 72)
 	rt.motto = _label(nv, Vector3(0, y0 + 6.7, WARD_Z + 0.45), 0.0, "ALL DEBTS ARE REMEMBERED", NEON_GOLD, 40)
 	L.box(nv, "door_neon_l", Vector3(-3.05, y0 + 2.75, z1 + 0.32), Vector3(0.07, 5.5, 0.05), m.pink, false)
 	L.box(nv, "door_neon_r", Vector3(3.05, y0 + 2.75, z1 + 0.32), Vector3(0.07, 5.5, 0.05), m.pink, false)
@@ -1221,9 +1221,9 @@ static func _build_nave(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 		preload("res://scripts/cast.gd").swap(fig, "glass_teller", 2.05)
 	_omni(nv, rt.parish_lights, TELLER + Vector3(0, 2.6, 1.0), TELLER_COL, 1.3, 7.0)
 	# Roll of Leases (west wall).
-	L.box(nv, "roll_board", Vector3(-9.55, y0 + 3.2, -42.2), Vector3(0.12, 4.6, 2.6), m.wet, false)
-	var roll := _label(nv, Vector3(-9.45, y0 + 3.2, -42.2), PI * 0.5, "ROLL OF LEASES\nRECALLED\n—\nCROFT, W. ......... 2s\nPORTER (FACE) ..... 2s\nGRANDMOTHER (NAME). 4s\nTRANSIT SEAL ...... 11s", NEON_GOLD, 30)
-	roll.pixel_size = 0.006
+	L.box(nv, "roll_board", Vector3(-9.55, y0 + 3.2, -42.9), Vector3(0.12, 4.6, 2.05), m.wet, false)
+	var roll := _label(nv, Vector3(-9.45, y0 + 3.2, -42.9), PI * 0.5, "ROLL OF LEASES\nRECALLED\n—\nCROFT, W. ......... 2s\nPORTER (FACE) ..... 2s\nGRANDMOTHER (NAME). 4s\nTRANSIT SEAL ...... 11s", NEON_GOLD, 30)
+	roll.pixel_size = 0.0052
 	# Name banners hanging in the nave.
 	var names := ["A. VOSS — LEASED", "MARL — RECALLED", "NO. 4471 — HELD", "T. ORRIN — LEASED", "SISTER (NAME) — RENT DUE", "NO. 0012 — RECALLED"]
 	for i in names.size():

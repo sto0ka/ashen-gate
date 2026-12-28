@@ -644,8 +644,8 @@ static func _build_flooded_store(_game, root: Node3D, mats: Dictionary, room: Di
 	# Twin Safe Recovery Stairs climbing out of the flooded sump back up to West Quay (y 0).
 	L.staircase(root, "stores_recovery_stair_n", Vector3(-39.6, SUMP_Y, 22.0), Vector3(-43.5, 0.0, 22.0), 2.2, mats.stone, mats.iron)
 	L.staircase(root, "stores_recovery_stair_s", Vector3(-39.6, SUMP_Y, 36.2), Vector3(-43.5, 0.0, 36.2), 2.0, mats.stone, mats.iron)
-	_sign(root, Vector3(-40.5, 0.35, 20.68), 0.0, "RECOVERY STAIR  ↑  WEIGH HOUSE", TEAL, mats.iron, 26)
-	_sign(root, Vector3(-40.5, 0.35, 37.32), PI, "RECOVERY STAIR  ↑  WEIGH HOUSE", TEAL, mats.iron, 26)
+	_sign(root, Vector3(-40.5, 1.3, 20.95), 0.0, "RECOVERY STAIR  ↑  WEIGH HOUSE", TEAL, mats.iron, 26)
+	_sign(root, Vector3(-40.5, 1.3, 37.05), PI, "RECOVERY STAIR  ↑  WEIGH HOUSE", TEAL, mats.iron, 26)
 
 	# Low brass safety bollards along West Quay edge (leaving raft, frost ramp, gangway & stairs clear).
 	for bz: float in [23.8, 31.6, 34.7]:

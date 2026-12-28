@@ -1034,7 +1034,7 @@ static func _build_crypt(holder: Node3D, rt: Dictionary) -> void:
 	# Guarded SW Crypt Entry Stair descending east from y 0 to y -3.2 through Hole A (x 19..28, z 14.8..18.2).
 	L.staircase(holder, "barrow_crypt_entry_stair", CRYPT_STAIR_A, CRYPT_STAIR_B, 2.6, m.stone, m.moss)
 	_label(holder, Vector3(18.5, 1.65, 14.3), PI, "TO THE ROOT-VAULT", TORCH_C, 26)
-	_brazier_sconce(holder, rt, Vector3(18.2, 0.0, 14.2), TORCH_C, 8.5)
+	_brazier_sconce(holder, rt, Vector3(16.6, 0.0, 14.3), TORCH_C, 8.5)
 
 	# Hole A stairwell walls (below ground y -3.5..0 AND above-ground safety parapets y 0..1.1).
 	L.box(holder, "hole_a_wall_n", Vector3(23.5, -1.2, 14.55), Vector3(9.4, 4.6, 0.5), m.wall, true)

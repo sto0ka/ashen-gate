@@ -23,6 +23,8 @@ const TEXT := {
 }
 ## These help but nobody has to use them, so they give up after a while.
 const PATIENCE := 8.0
+## Frost is needed further on, so that hint only rests for a while.
+const FROST_REST := 45.0
 const META := "first_steps"
 
 
@@ -59,11 +61,16 @@ static func step(game, root: Node3D, st: Dictionary, delta: float) -> void:
 			or game.story_director.is_transitioning():
 		return
 	_learn(game, rt, st)
+	rt.frost_rest = maxf(0.0, float(rt.get("frost_rest", 0.0)) - delta)
 	var hint := _wanted(game, rt, st)
 	if hint == 0:
 		return
 	rt.shown[hint] = float(rt.shown.get(hint, 0.0)) + delta
-	if hint in [GUARD, FROST, JUMP] and rt.shown[hint] > PATIENCE:
+	if hint == FROST and rt.shown[hint] > PATIENCE:
+		rt.shown[hint] = 0.0
+		rt.frost_rest = FROST_REST
+		return
+	if hint in [GUARD, JUMP] and rt.shown[hint] > PATIENCE:
 		st.taught = int(st.taught) | hint
 		return
 	var view: Vector2 = game.get_viewport().get_visible_rect().size
@@ -127,7 +134,7 @@ static func _wanted(game, rt: Dictionary, st: Dictionary) -> int:
 			return STRIKE
 		if near < 7.0 and not known & GUARD and game.hp < rt.hp:
 			return GUARD
-		if near > 4.0 and near < 14.0 and known & STRIKE and not known & FROST and game.mana >= 10:
+		if near > 4.0 and near < 14.0 and known & STRIKE and not known & FROST and game.mana >= 10 and float(rt.get("frost_rest", 0.0)) <= 0.0:
 			return FROST
 	if not known & WALK:
 		return WALK

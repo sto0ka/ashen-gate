@@ -970,7 +970,7 @@ static func _build_lockhouse(parent: Node3D, m: Dictionary, rt: Dictionary) -> v
 		var arm: Node3D = ass.get_meta("lever_arm")
 		var lamp := L.box(parent, "gill_lamp_%d" % i, gpos + Vector3(0, 1.9, 0.6), Vector3(0.22, 0.22, 0.22), m.teal, false)
 		rt.gills.append({"ass": ass, "arm": arm, "lamp": lamp})
-		_label(parent, gpos + Vector3(0, 2.3, 0.6), PI * 0.5, "GILL %d" % (i + 1), NEON_TEAL, 30)
+		_label(parent, gpos + Vector3(0, 2.3, 0.6), 0.0, "GILL %d" % (i + 1), NEON_TEAL, 30)
 
 
 static func _build_niche_and_duct(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:

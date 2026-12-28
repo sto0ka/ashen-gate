@@ -427,7 +427,7 @@ static func _build_side_floors(game, root: Node3D, m: Dictionary, refs: Dictiona
 	L.box(root, "sanctum_wall_west_outer", Vector3(-19.25, 3.0, -74.6), Vector3(8.5, 6.0, 0.8), m.basalt)
 	L.box(root, "sanctum_wall_west_inner", Vector3(-8.75, 3.0, -74.6), Vector3(1.5, 6.0, 0.8), m.basalt)
 	L.box(root, "sanctum_lintel_west", Vector3(-12.0, 5.6, -74.6), Vector3(5.0, 0.8, 0.8), m.basalt)
-	_sign(root, Vector3(-12.0, 6.4, -74.1), PI, "RETURN GATE  ·  NORTH FEED", BRASS, m)
+	_sign(root, Vector3(-12.0, 5.6, -75.08), PI, "RETURN GATE  ·  NORTH FEED", BRASS, m)
 
 
 static func _build_machinery(game, root: Node3D, m: Dictionary, refs: Dictionary) -> void:
@@ -542,8 +542,8 @@ static func _build_press(game, root: Node3D, m: Dictionary, refs: Dictionary, do
 	hull.add_child(firelight)
 	var warrant := Label3D.new()
 	warrant.name = "crown_warrant"
-	warrant.text = "BY WARRANT OF THE CROWN  ·  DEPARTED" if not done else "WARRANT  ·  VOID"
-	warrant.font_size = 44
+	warrant.text = "BY WARRANT OF THE CROWN\nDEPARTED" if not done else "WARRANT  ·  VOID"
+	warrant.font_size = 36
 	warrant.pixel_size = 0.006
 	warrant.position = Vector3(0.0, 8.0, 4.12)
 	warrant.modulate = CROWN if not done else VOID_WHITE

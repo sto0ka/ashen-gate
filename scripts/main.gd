@@ -1340,14 +1340,14 @@ func _toggle_grasp() -> void:
 			held_body = yanked
 			held_body.gravity_scale = 0.0
 			_sound("repulse", 1.55)
-			narrative.show_style_banner("SHIELD RIPPED! LMB TO HURL!", Color("70d7df"))
+			narrative.show_style_banner(Controls.format_text("SHIELD RIPPED!  •  [LMB] TO HURL", settings), Color("70d7df"))
 			return
 	elif target is RigidBody3D:
 		held_body = target
 		held_body.gravity_scale = 0.0
 		held_body.linear_velocity = Vector3.ZERO
 		_sound("repulse", 1.6)
-		_message("GRASP  •  WHEEL TO REACH  •  LMB TO HURL  •  G TO DROP", 1.8)
+		_message("GRASP  •  WHEEL TO REACH  •  [LMB] TO HURL  •  [G] TO DROP", 1.8)
 		return
 	_message("AIM AT AN URN, CASK, BLOCK, OR SHIELDED EXECUTIONER", 1.2)
 
@@ -2776,6 +2776,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	preload("res://scripts/surfaces.gd").dress_boxes(level_root)
 	preload("res://scripts/signs.gd").dress(level_root, chapter_id)
 	preload("res://scripts/torch_mounts.gd").fit(level_root, mats)
+	preload("res://scripts/torch_mounts.gd").fit_tubes(level_root, mats)
 	loose_things.lay_drops(self)
 	preload("res://scripts/render_budget.gd").finish_chapter(level_root, chapter_id)
 	if is_instance_valid(render_pace):
@@ -3163,7 +3164,7 @@ func _update_reticle_hint() -> void:
 			hint = _enemy_reticle_hint(target)
 			tint = Color("ffb18b")
 	if is_instance_valid(grasp.charge):
-		hint = "CAUGHT  •  %.1f s  •  LMB AIM & FIRE  /  G RELEASE" % grasp.remaining
+		hint = "CAUGHT  •  %.1f s  •  [LMB] AIM & FIRE  •  [G] RELEASE" % grasp.remaining
 		tint = Color("61dbed")
 	elif not is_instance_valid(held_body) and not enemy_bolts.is_empty() and not grasp.incoming(self).is_empty():
 		hint = "[G] CATCH SPELL"
@@ -3183,13 +3184,18 @@ func _update_reticle_hint() -> void:
 func _enemy_reticle_hint(enemy: CharacterBody3D) -> String:
 	if enemy.get_meta("env_only", false):
 		return "GATE-LORD  •  LURE UNDER THE CAPSTONE"
+	var shock := "SHOCK [4] • " if has_voltaic else ""
+	if chapter_id == "ch10_breach" and int(_state().get("spike_kills", 0)) + int(_state().get("drop_kills", 0)) == 0 and not enemy.get_meta("has_shield", false):
+		return "THE WALL HAS STAKES AND EDGES — REPULSE [Q]"
 	match enemy.get_meta("kind"):
 		"executioner":
-			return "IRON EXECUTIONER [SHIELDED] — GRASP [G] • SHOCK [4] • PARRY [X]" if enemy.get_meta("has_shield", false) else "IRON EXECUTIONER"
+			return "IRON EXECUTIONER [SHIELDED] — GRASP [G] • %sPARRY [X]" % shock if enemy.get_meta("has_shield", false) else "IRON EXECUTIONER"
+		"acolyte":
+			return "HOLLOW ACOLYTE — SEND ITS FIRE BACK [Q]"
 		"warden":
 			if not wards.is_empty():
 				return "LORD MALCOR — SEALED BY %d TOWER WARDS" % wards.size()
-			return "LORD MALCOR [AEGIS] — REFLECT [Q] • SHOCK [4] • PARRY [X]" if float(enemy.get_meta("aegis_hp")) > 0.0 else "LORD MALCOR — BELL WARDEN"
+			return "LORD MALCOR [AEGIS] — REFLECT [Q] • %sPARRY [X]" % shock if float(enemy.get_meta("aegis_hp")) > 0.0 else "LORD MALCOR — BELL WARDEN"
 		"stalker":
 			return "BELL-BOUND STALKER — BLIND HUNTER (LURE WITH URN [G])"
 		"ash_sentinel":

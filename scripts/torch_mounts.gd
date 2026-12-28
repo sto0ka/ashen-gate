@@ -40,6 +40,38 @@ static func fit(level: Node3D, mats: Dictionary) -> Dictionary:
 	return count
 
 
+## Speaking tubes too: two stays to a wall within reach, otherwise a stand.
+static func fit_tubes(level: Node3D, mats: Dictionary) -> Dictionary:
+	var count := {"held": 0, "stay": 0, "stand": 0, "loose": []}
+	var solids: Array = []
+	for tube: Node3D in level.get_tree().get_nodes_in_group("speaking_tubes"):
+		if not level.is_ancestor_of(tube):
+			continue
+		if solids.is_empty():
+			solids = _boxes(level)
+		var at := tube.global_transform * Vector3(0, .35, -.02)
+		var back := -tube.global_basis.z.normalized()
+		var near := solids.filter(func(b): return not tube.is_ancestor_of(b.of) and b.mid.distance_to(at) < b.reach + POST)
+		var gap := maxf(_reach(near, at, back, ARM), _reach(near, at + Vector3.UP * .4, back, ARM))
+		if gap < .12:
+			count.held += 1
+		elif gap < ARM:
+			for y: float in [-.02, .68]:
+				var stay := L.cylinder(tube, "tube_stay", Vector3(0, y, -gap * .5), .045, gap + .06, mats.iron, false, 6)
+				stay.rotation.x = PI * .5
+				L.box(tube, "stay_plate", Vector3(0, y, -gap + .01), Vector3(.2, .2, .04), mats.iron, false)
+			count.stay += 1
+		else:
+			var drop := _reach(near, at, Vector3.DOWN, POST)
+			if drop >= POST:
+				count.loose.append(at)
+				continue
+			L.cylinder(tube, "tube_post", Vector3(0, .85 - (drop + .5) * .5, -.05), .06, drop + .5, mats.iron, false, 8)
+			L.cylinder(tube, "tube_foot", Vector3(0, .4 - drop, -.05), .28, .1, mats.iron, false, 10)
+			count.stand += 1
+	return count
+
+
 static func _arm(level: Node3D, at: Vector3, way: Vector3, gap: float, mats: Dictionary) -> void:
 	var arm := L.cylinder(level, "torch_arm", at + way * gap * .5 + Vector3.UP * .12, .04, gap + .04, mats.iron, false, 6)
 	arm.global_basis = Basis(Quaternion(Vector3.UP, way))
@@ -71,13 +103,21 @@ static func _boxes(level: Node3D) -> Array:
 			_add(out, n, AABB(-size * .5, size))
 	for n: MeshInstance3D in level.find_children("*", "MeshInstance3D", true, false):
 		if (n.mesh is BoxMesh or n.mesh is CylinderMesh) and n.is_visible_in_tree() \
-				and not n.get_parent() is StaticBody3D and not n.get_parent().has_meta(&"torch"):
+				and not n.get_parent() is StaticBody3D and not n.get_parent().has_meta(&"torch") and not _light(n):
 			_add(out, n, n.mesh.get_aabb())
 	return out
 
 
+## A shaft of light holds nothing up.
+static func _light(n: MeshInstance3D) -> bool:
+	var mat := n.material_override if n.material_override else n.mesh.surface_get_material(0)
+	if mat is BaseMaterial3D:
+		return mat.blend_mode == BaseMaterial3D.BLEND_MODE_ADD
+	return mat is ShaderMaterial and mat.shader and "blend_add" in mat.shader.code
+
+
 static func _add(out: Array, n: Node3D, box: AABB) -> void:
-	out.append({"back": n.global_transform.affine_inverse(), "box": box, "mid": n.global_transform * box.get_center(),
+	out.append({"of": n, "back": n.global_transform.affine_inverse(), "box": box, "mid": n.global_transform * box.get_center(),
 		"reach": (box.size * n.global_basis.get_scale()).length() * .5})
 
 

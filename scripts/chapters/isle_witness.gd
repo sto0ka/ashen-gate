@@ -587,7 +587,7 @@ static func _awaken(game, boss: CharacterBody3D, st: Dictionary) -> void:
 	if is_instance_valid(game.narrative):
 		game.narrative.show_style_banner(BOSS_NAME, GALE_TINT)
 	if game.has_method("_message"):
-		game._message("PARRY HER STRIKES (X)  •  OR OFFER THE HALVES (E)", 4.0)
+		game._message("PARRY HER STRIKES [X]  •  OR OFFER THE HALVES [E]", 4.0)
 	if game.has_method("_sound_at"):
 		game._sound_at("iron_release", boss.global_position, 0.7)
 

@@ -93,7 +93,7 @@ const PAD_LABELS := {
 	"jump": "A", "dash": "B", "dash_alt": "B", "use": "X", "repulse": "Y",
 	"attack": "RT", "frost": "LT", "parry": "R3", "parry_mouse": "R3",
 	"grasp": "LB", "word": "RB", "turn_hour": "RB", "sprint": "L3",
-	"weapon_1": "D-PAD", "weapon_2": "D-PAD", "weapon_3": "D-PAD", "weapon_4": "D-PAD",
+	"weapon_1": "D-PAD LEFT/RIGHT", "weapon_2": "D-PAD LEFT/RIGHT", "weapon_3": "D-PAD LEFT/RIGHT", "weapon_4": "D-PAD LEFT/RIGHT",
 	"heal": "D-PAD UP", "map": "D-PAD DOWN", "careful": "LEFT STICK, LIGHTLY",
 	"page_prev": "D-PAD LEFT", "page_next": "D-PAD RIGHT",
 	"journal": "BACK+X", "journal_ledger": "BACK+LB", "knock": "BACK+RB",

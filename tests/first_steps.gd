@@ -135,6 +135,10 @@ func hints() -> void:
 	step()
 	g.swing_time = 0.
 	check(int(st.taught) & Steps.STRIKE and step() == Steps.TEXT[Steps.FROST], "frost next")
+	step(Steps.PATIENCE + .2)
+	check(step() == "" and not int(st.taught) & Steps.FROST, "the frost hint rests, but is not taken as learned")
+	step(Steps.FROST_REST)
+	check(step() == Steps.TEXT[Steps.FROST], "and comes back until it is used")
 	g.hp -= 10
 	check(step() == Steps.TEXT[Steps.GUARD], "how to get out of the way, once hurt")
 	step(Steps.PATIENCE + .2)

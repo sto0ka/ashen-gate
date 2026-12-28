@@ -23,7 +23,7 @@ static func dress(level: Node3D, chapter: String, mats: Dictionary) -> int:
 		var mesh := node as MeshInstance3D
 		if mesh and not mesh.mesh:
 			continue
-		var bounds := node.global_transform * node.get_aabb()
+		var bounds := node.global_transform * (_words(node) if node is Label3D else node.get_aabb())
 		if mesh and mesh.mesh is BoxMesh and _is_wall(mesh):
 			walls.append(mesh)
 		elif mesh and not mesh.mesh is BoxMesh and bounds.size.x > 14 and bounds.size.z > 14:
@@ -60,10 +60,20 @@ static func dress(level: Node3D, chapter: String, mats: Dictionary) -> int:
 		var trim := MultiMeshInstance3D.new()
 		trim.name = "stonework"
 		trim.multimesh = batch
+		trim.set_meta(&"pieces", pieces)
 		trim.material_override = trims[wall.material_override.get_meta(&"surface_kind")]
 		wall.add_child(trim)
 		count += pieces.size()
 	return count
+
+
+## A new sign does not know its own size until it has been drawn once.
+static func _words(label: Label3D) -> AABB:
+	var font := label.font if label.font else ThemeDB.fallback_font
+	var room := font.get_multiline_string_size(label.text, label.horizontal_alignment, -1, label.font_size) * label.pixel_size
+	if label.horizontal_alignment != HORIZONTAL_ALIGNMENT_CENTER:
+		room.x *= 2.0
+	return AABB(Vector3(-room.x, -room.y, 0) * .5, Vector3(room.x, room.y, 0))
 
 
 static func _tint(source: StandardMaterial3D, shade: float) -> StandardMaterial3D:

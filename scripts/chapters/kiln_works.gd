@@ -162,8 +162,8 @@ static func _charging_bridge(game, root: Node3D, st: Dictionary, works: Dictiona
 		leaves.append(pivot)
 		var barrier := L.box(root, "bascule_barrier_" + ("west" if side < 0.0 else "east"),
 			Vector3(side * (HINGE_X + 0.15), DECK_Y + 0.65, BZ), Vector3(0.18, 1.3, DECK_HALF * 2.0), iron) as StaticBody3D
-		L.box(barrier, "barrier_chain_sign", Vector3(-side * 0.12, 0.2, 0), Vector3(0.05, 0.36, 1.2), m.ember, false)
-		_label(barrier, "barrier_text", "BRIDGE UP", Vector3(-side * 0.16, 0.2, 0), 30, 0.005, Color("ffd486"), -side * PI * 0.5)
+		L.box(barrier, "barrier_chain_sign", Vector3(side * 0.12, 0.2, 0), Vector3(0.05, 0.36, 1.2), m.ember, false)
+		_label(barrier, "barrier_text", "BRIDGE UP", Vector3(side * 0.16, 0.2, 0), 44, 0.005, Color("2a0f06"), side * PI * 0.5)
 		works["barrier_" + str(int(side))] = barrier
 	works.leaves = leaves
 	# Steam at the hinges while the rams work.

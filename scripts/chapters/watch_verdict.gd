@@ -875,7 +875,7 @@ static func _build_shell(root: Node3D, rt: Dictionary) -> void:
 	L.box(root, "verdict_roof", Vector3(0, WALL_H + 0.2, zc), Vector3(xl, 0.4, zl), m.grime)
 	L.box(root, "verdict_lintel_trim", Vector3(0, DOOR_H + 0.15, Z_MAX - 0.5), Vector3(DOOR_HALF * 2.0 + 1.4, 0.3, 0.3), m.stone, false)
 	_label(root, Vector3(0, DOOR_H + 0.95, Z_MAX - 0.45), PI, "THE WATCH HOUSE", WATCH_COL, 56)
-	_label(root, Vector3(0, DOOR_H + 0.45, Z_MAX - 0.45), PI, "ORDER IS SIGHT", BRASS, 30)
+	_label(root, Vector3(0, DOOR_H + 0.15, Z_MAX - 0.67), PI, "ORDER IS SIGHT", BRASS, 30)
 	# Curfew notices on the inner face of the south wall.
 	for side: float in [-1.0, 1.0]:
 		var nx := side * 6.5

@@ -39,6 +39,9 @@ static func face(hand: String) -> Font:
 
 static func dress(level: Node3D, chapter: String) -> void:
 	for label: Label3D in level.find_children("*", "Label3D", true, false):
+		# From behind, words would read backwards.
+		if label.billboard == BaseMaterial3D.BILLBOARD_DISABLED:
+			label.double_sided = false
 		if label.font == null:
 			letter(label, _hand_of(label, chapter))
 

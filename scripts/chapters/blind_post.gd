@@ -98,7 +98,7 @@ static func build(game, root: Node3D, vista: Node3D) -> void:
 				if col < 4 and y < 2.6:
 					L.cylinder(root, "roll", slot + Vector3(.25, -.16, -.1), .11, .74, m.stone, false).rotation.x = PI * .5
 	L.add_speaking_tube(root, "tanners_row", RECEIVER, -PI * .5, m.brass, m.iron)
-	_label(root, RECEIVER + Vector3(-.22, 1.5, 0), -PI * .5, "TANNER’S ROW", BLUE)
+	_label(root, RECEIVER + Vector3(-.22, 2.0, 0), -PI * .5, "TANNER’S ROW", BLUE)
 	L.box(root, "seal_plate", DESK + Vector3(0, 1.88, .56), Vector3(2.6, .48, .12), m.iron, false)
 	var signature := _label(root, DESK + Vector3(0, 1.88, .45), PI, "", GOLD)
 	for x in [-15, -11, -7]:

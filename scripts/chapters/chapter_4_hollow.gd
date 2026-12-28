@@ -220,7 +220,8 @@ static func build(game, st: Dictionary) -> void:
 			)
 		)
 	)
-	game._message(fourth + "\nFollow the blue stones to the Hesk raft.", 6)
+	# Said once the chapter's title has left the screen.
+	root.get_meta("quay").greeting = {"text": fourth + "\nFollow the blue stones to the Hesk raft.", "wait": 4.8}
 
 
 static func _on_solved(_id: String, root: Node3D, st: Dictionary) -> void:
@@ -325,6 +326,11 @@ static func _sync(game, q: Dictionary, st: Dictionary) -> void:
 
 static func step(game, st: Dictionary, delta: float) -> void:
 	var q: Dictionary = game.level_root.get_meta("quay")
+	if q.has("greeting"):
+		q.greeting.wait -= delta
+		if q.greeting.wait <= 0.0:
+			game._message(q.greeting.text, 6)
+			q.erase("greeting")
 	if q.get("reply_time", 0.0) > 0:
 		q.reply_time = maxf(0, q.reply_time - delta)
 		q.window.visible = fmod(q.reply_time, 1.0) < .55

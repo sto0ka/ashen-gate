@@ -246,7 +246,6 @@ static func _shell(game, root: Node3D, room: Dictionary, m: Dictionary) -> void:
 			var x: float = side * (6.5 + (i % 2) * 2.5)
 			_dead_tree(root, room, Vector3(x, 0, z), i * 3 + (side + 1))
 	L.box(root, "entrance_lintel", Vector3(0, WALL_H - .3, -18.3), Vector3(7, .6, .9), m.timber, false)
-	_label(root, Vector3(0, WALL_H - .9, -17.8), 0, "THE MOTHER TREE  •  AMPHITHEATRE OF VOICES", VIOLET, 40)
 	# Ankle-deep black water over the bowl. Purely visual; the floor holds.
 	var water := MeshInstance3D.new()
 	water.name = "drowned_water"

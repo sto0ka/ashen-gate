@@ -79,7 +79,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	room.gate.set_meta("interact_hint", "BONAVAL  •  BELL RELEASE ON THE ABBEY SIDE")
 	# Keep the entire four-metre entrance clear between the innermost jambs.
 	_piece(abbey, "portal", Vector3(15.37, 0, 23.5), Vector3(1.48, 1.05, 1), PI / 2)
-	_sign(abbey, Vector3(14.45, 6.85, 23.5), -PI / 2, "BONAVAL   •   ABBEY OF TWO HOURS", AMBER)
+	Signs.board(_sign(abbey, Vector3(14.3, 5.1, 23.5), -PI / 2, "BONAVAL   •   ABBEY OF TWO HOURS", AMBER), -PI / 2, m)
 	Signs.board(_sign(abbey, Vector3(16.61, 5.32, 23.5), PI / 2, "LOWER NAVE", BLUE), PI / 2, m)
 	game._light(Vector3(14, 4, 23.5), AMBER, 2.7, 6)
 	(

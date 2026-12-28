@@ -102,6 +102,7 @@ static func offer(game, st: Dictionary, ctx: Dictionary) -> void:
 		return
 	w["offered"] = true
 	w["motion"] = {"kind": "offer", "t": 0.0, "dur": 0.6}
+	game._message("WARE'S LAMP IS IN THE CRADLE UNDER THE BAR  •  DRAW IT THROUGH, OR BRACE IT", 5.0)
 	_sfx(game, "chain_strain", CRADLE_REST, 0.9)
 	_sfx(game, "key_turn", BRACE_POS, 0.8)
 

@@ -577,7 +577,8 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 	L.slab(holder, "arsenal_roof", Rect2(X_MIN + 0.02, Z_MIN + 0.02, xl - 0.04, zl - 0.04), WALL_H, m.dark, 0.4)
 	_label(holder, Vector3(wx + 0.3, DOOR_H + 0.8, 0.0), PI * 0.5, "THE CURFEW ARSENAL", WATCH, 40)
 	# Gothic ribs across the vault and gaslight sconces.
-	for z: float in [-12.0, -6.0, 0.0, 6.0, 12.0]:
+	# None in the middle, where it would stand in the doorway.
+	for z: float in [-12.0, -6.0, 6.0, 12.0]:
 		L.vaulted_rib(holder, Vector3(cx, 0.0, z), xl, WALL_H, m.stone, m.brass)
 		for side: float in [-1.0, 1.0]:
 			L.cylinder(holder, "rib_post", Vector3(cx + side * (xl * 0.5 - 0.6), WALL_H * 0.5, z), 0.26, WALL_H, m.stone)

@@ -1070,7 +1070,7 @@ static func _build_room(game, h: Node3D, rt: Dictionary) -> void:
 		rt.tubes.append(tube)
 	_sign(h, Vector3(0, 4.6, Z_MAX - 0.62), PI, "RELAY DISPATCH  ·  CITY SPEAKING-TUBE BOARD", AMBER, 44)
 	_sign(h, Vector3(0, 4.6, Z_MIN + 0.62), 0.0, "NORTH LEADS  ·  TRUNK GALLERY", AMBER, 40)
-	_sign(h, Vector3(X_MAX - 0.64, 3.4, 25.0), -PI * 0.5, "A VOICE ANSWERED IS A CITY KEPT", CREAM, 34)
+	_sign(h, Vector3(X_MAX - 0.64, 3.4, 26.0), -PI * 0.5, "A VOICE ANSWERED IS A CITY KEPT", CREAM, 28)
 
 
 static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:

@@ -563,11 +563,11 @@ static func _build_pneumatic_infrastructure(game, root: Node3D, m: Dictionary, r
 	var tube_specs := [
 		{"id": "exchange_tube_south", "pos": Vector3(-7.4, 0.0, -2.6), "yaw": 0.4},
 		{"id": "exchange_tube_west", "pos": Vector3(-24.0, MID_Y, -21.5), "yaw": PI * 0.5},
-		{"id": "exchange_tube_north", "pos": Vector3(-5.5, HIGH_Y, -41.5), "yaw": 0.0},
+		{"id": "exchange_tube_north", "pos": Vector3(-5.5, HIGH_Y, -43.22), "yaw": 0.0},
 		{"id": "exchange_tube_east", "pos": TUBE_EAST_POS, "yaw": -PI * 0.35},
 	]
 	for ts: Dictionary in tube_specs:
-		var tube := L.add_speaking_tube(root, str(ts.id), ts.pos, float(ts.yaw), m.brass, m.iron)
+		var tube := L.add_speaking_tube(root, str(ts.id), ts.pos + Vector3.UP * 1.15, float(ts.yaw), m.brass, m.iron)
 		L.set_speaking_tube_active(tube, not done)
 		refs.speaking_tubes.append(tube)
 

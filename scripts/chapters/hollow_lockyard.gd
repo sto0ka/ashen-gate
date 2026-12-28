@@ -112,7 +112,7 @@ static func _lamp_room(game, root: Node3D, room: Dictionary, m: Dictionary) -> v
 	var post := L.box(root, "barge_line_winch", BARGE_LINE + Vector3(1.4, .7, 0), Vector3(1.2, 1.4, 1.2), m.iron)
 	L.cylinder(post, "barge_line", Vector3(0, 5, 0), .07, 8.6, m.brass, false, 6)
 	room.barge_flame = L.cylinder(post, "barge_flame_feed", Vector3(0, 1.0, 0), .2, .5, m.flame, false, 8)
-	_label(root, BARGE_LINE + Vector3(.75, 2.4, 0), PI * .5, "LINE TO THE LANTERN BARGE", AMBER, 30)
+	Signs.board(_label(root, BARGE_LINE + Vector3(1.2, 1.6, 1.75), -PI * .5, "LINE TO THE LANTERN BARGE", AMBER, 30), -PI * .5, m, {"post": 1.6})
 
 
 static func _yard(game, root: Node3D, st: Dictionary, room: Dictionary, m: Dictionary) -> void:
