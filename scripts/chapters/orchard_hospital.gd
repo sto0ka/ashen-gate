@@ -1,5 +1,6 @@
 extends RefCounted
 
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const Blossoms = preload("res://scripts/chapters/orchard_blossoms.gd")
 const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
@@ -1006,13 +1007,17 @@ static func _talk(game, st: Dictionary, room: Dictionary, use: bool) -> String:
 			_objective(game)
 		return "[ E ] SPEAK TO ILSE"
 	var choice := _choice(st)
-	if use:
+	if use and choice in ["free", "keep"]:
+		More.say(game, st, "hosp_ilse", "ILSE", Color("e6d5ff"), [
+			"I'll walk out with you. I want to hear myself say Sera's name properly.",
+			"I said Sera's name to the door, for practice. It came out in one piece.",
+		] if choice == "free" else [
+			"I'll sit with Orrin a while. Somebody should talk to her in a voice she knows.",
+			"Orrin's hand is warm. I'm telling her about the weather. It's mostly rain.",
+		])
+	elif use:
 		var line := "Read the charts. Listen to the trees. Somebody's voice is in each one."
-		if choice == "free":
-			line = "I'll walk out with you. I want to hear myself say Sera's name properly."
-		elif choice == "keep":
-			line = "I'll sit with Orrin a while. Somebody should talk to her in a voice she knows."
-		elif st.get("hosp_open", false):
+		if st.get("hosp_open", false):
 			line = "It's open. I'll be at the Witness Tree. I'm not choosing for them, Caelen."
 		elif _match_count(st) > 0:
 			line = "%d of them know where they're going now. Keep going." % _match_count(st)

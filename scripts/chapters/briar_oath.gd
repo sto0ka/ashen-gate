@@ -11,6 +11,7 @@ extends RefCounted
 ##
 ## State it reads (others own): keep_done (Iron Thorn), barrow_done (Silver
 ## Thorn), duel_done (Rust-Crowned Knight). State it owns: see default_state().
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
@@ -524,6 +525,13 @@ static func interact(game,use := false) -> String:
 			st.briars_witness = true
 			game._story_event("briars_witness","STONES FOR NO ONE",_witness_text(game),"THE ROAD-MENDER  •  SHE KEEPS ON MENDING")
 			rt.witness_tag.text = "THE ROAD-MENDER"
+		elif st.get("briars_done",false) and st.get("briars_witness",false):
+			if use:
+				More.say(game,st,"mender",VOICE,MENDER,[
+					"There's a new boot-print in my fresh stones. A deep one. That crown's heavier than it looks." if st.get("briars_choice","")=="wear" else "It's taken, out there in the field. I'll set flat stones round it, so nobody treads on it.",
+					"I'll do as far as the bend today. The bend's further than it was.",
+				])
+			return "[ E ] TALK TO THE ROAD-MENDER"
 		return "THE ROAD-MENDER  •  SHE KEEPS ON MENDING" if st.get("briars_witness",false) else "[ E ] SIT WITH THE ROAD-MENDER"
 	if flat.distance_to(IRON_MARK)<2.2:
 		if use:

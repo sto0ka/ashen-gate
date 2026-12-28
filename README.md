@@ -64,7 +64,10 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 - **Saves keep more.** Pushed blocks, dropped flasks and what you were in the middle of are still there when you load.
 - **Signs belong to the streets now.** Words are carved, chalked, painted or printed on something you can walk up to, and none of them turn to follow you. The dead of the first three chapters are painted like everyone else.
 - **You can hear where you are.** Steps change on boards, iron, grass and water. A blow, a shield and a stone wall no longer sound alike, everyone who speaks has a voice, and the menus and the journal answer.
-- **Three rooms fight back.** In XI the water you let in is part of the fight, in XIII so is the boiler, and in XIV the hall breathes and takes everybody on the floor with it. Watch the floor for the light that comes first.
+- **Six rooms fight back.** In XI the water you let in is part of the fight, in XIII so is the boiler, and in XIV the hall breathes and takes everybody on the floor with it. The clock in XII, the gas lamps in XV and the glass in XVI now join in too. Watch the floor for the light that comes first.
+- **The big fights play fair.** The ring on the floor is as wide as the blow that follows it, nothing that was called up can hurt you once its master has fallen, and there is no strip of floor where you can stand and wait it out.
+- **People have more to say.** Go back to somebody after things have changed and you will hear something new instead of the same line.
+- **You always know where to go next.** The goal at the top follows you through to the end of every chapter, and points onward after it.
 - **Furniture is built, not boxed.** Crates have battens, desks have panels and tops, and what the fires brought down lies where it fell.
 - **The campaign has an ending.** Once the island is settled, take the ferry home. The keeper writes down everybody who gets there, and wants to know who the lamps are for.
 - **Knock on things.** **K** knocks on whatever is in front of you. Most of it is a door, a crate or a wall. In a few places somebody answers, and in one chapter you'll be asked not to.

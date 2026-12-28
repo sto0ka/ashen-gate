@@ -132,7 +132,9 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 	var home: Vector3 = enemy.get_meta("home_pos")
 	var offset := player.global_position - enemy.global_position
 	var distance := _flat(offset).length()
-	var active: bool = distance < 28.0 and (enemy.get_meta("boss", false) or absf(offset.y) < 5.0)
+	# Once it has been hurt, the Ladle comes for whoever is shooting from the hall.
+	var sight := 60.0 if kind == "colossus" and enemy.get_meta("roused", false) else 28.0
+	var active: bool = distance < sight and (enemy.get_meta("boss", false) or absf(offset.y) < 5.0)
 	var airborne := false
 	if kind == "stalker":
 		active = true
@@ -163,6 +165,8 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 			_cancel_windup(enemy)
 		enemy.set_meta("rush_timer", 0.0)
 		_move(enemy, Vector3.ZERO, delta, airborne, 16.0)
+		if kind == "warden" and not frozen and stagger <= 0.0:
+			windup_progress = _answer_from_belfry(game, enemy, player, warning, delta)
 	elif stagger > 0.0:
 		if Squad.eligible(enemy):
 			_cancel_windup(enemy)
@@ -245,6 +249,28 @@ static func _update_colossus_overdrive(game, enemy: CharacterBody3D, rig: Node3D
 static func _warden_active(game, player_pos: Vector3) -> bool:
 	var at_belfry: bool = player_pos.y >= 8.5 and game.triggered_volumes.has("belfry_sanctum")
 	return game.wards.is_empty() and (player_pos.z < BELFRY_ENTRANCE_Z or at_belfry)
+
+
+## He does not leave the belfry, but whoever hurts him from the stairs is answered.
+static func _answer_from_belfry(game, warden: CharacterBody3D, player: CharacterBody3D, warning: Node3D, delta: float) -> float:
+	if not warden.get_meta("roused", false) or not game.wards.is_empty() or game.hp <= 0 \
+			or warden.global_position.distance_to(player.global_position) > 45.0 or not _can_attack(game, warden, player, "boss_triple"):
+		warden.set_meta("pending", "")
+		warden.set_meta("windup", 0.0)
+		return 0.0
+	_face(warden, player.global_position - warden.global_position, delta)
+	if str(warden.get_meta("pending", "")) != "boss_triple":
+		if _tick_timer(warden, "attack", delta) <= 0.0:
+			_begin_attack(warden, "warden", "boss_triple", Vector3.ZERO)
+		return 0.0
+	if is_instance_valid(warning):
+		warning.visible = true
+	var windup := _tick_timer(warden, "windup", delta)
+	if windup <= 0.0:
+		warden.set_meta("pending", "")
+		warden.set_meta("attack", 1.8)
+		game._enemy_cast_triple(warden)
+	return 1.0 - windup / float(warden.get_meta("windup_max", 0.55))
 
 
 static func _update_warden_phase(game, warden: CharacterBody3D) -> bool:
@@ -383,6 +409,9 @@ static func _update_tactics(game, enemy: CharacterBody3D, player: CharacterBody3
 		slot_open = _squad_slot_open(game, enemy, _squad_attack_class(attack) == "melee")
 	if attack_ready and not attack.is_empty() and _can_attack(game, enemy, player, attack) and slot_open:
 		_begin_attack(enemy, kind, attack, toward)
+		if attack == "tolling_wave" and int(enemy.get_meta("waves_told", 0)) < 2:
+			enemy.set_meta("waves_told", int(enemy.get_meta("waves_told", 0)) + 1)
+			game._message("THE BELL COMES DOWN  •  JUMP THE WAVE", 1.6)
 		desired = Vector3.ZERO
 	else:
 		desired += _separation(game.enemies, enemy)

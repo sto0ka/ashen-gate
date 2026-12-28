@@ -168,4 +168,7 @@ func _reload_with_key():
 	game._load_game(false)
 	game.hp = 100
 	await _frames(20)
-	check(game.has_ashen_key and game._state().gauntlet_triggered and is_instance_valid(game.boss), "a save made while waiting still wakes the Ladle")
+	check(game.has_ashen_key and game._state().meltdown_waits and not game._state().gauntlet_triggered, "a save made while waiting loads without a fight on top of the player")
+	game.player.global_position = Vector3(0, .1, -17)
+	await _frames(20)
+	check(game._state().gauntlet_triggered and is_instance_valid(game.boss), "a save made while waiting still wakes the Ladle")

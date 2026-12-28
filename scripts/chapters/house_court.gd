@@ -1,6 +1,7 @@
 extends RefCounted
 ## The two faces of the Guild court share their footprint and masonry.
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Sign = preload("res://scripts/chapters/cathedral_crossing.gd")
 const MAIL := Vector3(-6,0,7)
 const MIRROR := Vector3(8,0,-13)
@@ -93,7 +94,8 @@ static func build(game, rt: Dictionary):
 				for y in [1.4,3.9,4.6]:
 					L.box(root,"tracery",Vector3(x,y,z),Vector3(1.31,.09,.74),m.iron,false)
 		L.archway(root,"wing",Vector3(13.2*side,0,0),7.1,5,1,m.basalt,m.brass,PI/2)
-		Sign.sign_at(root,Vector3(12.43*side,5.58,0),"WORKSHOP" if side<0 else "CONSERVATORY",-side*PI/2,.006)
+		var wing := Sign.sign_at(root,Vector3(12.43*side,5.58,0),"HOROLOGIST'S WORKSHOP" if side<0 else "CONSERVATORY",-side*PI/2,.006)
+		Signs.board(wing,wing.rotation.y,m,{"mat":m.iron,"glow":true})
 	for z in [23,-15.6]:
 		L.archway(root,"passage",Vector3(0,0,z),7.1,6,1,m.basalt,m.brass)
 		var gate := L.box(root,"iron_grille",Vector3(0,3,z),Vector3(6,6,.4),m.iron)
@@ -105,8 +107,9 @@ static func build(game, rt: Dictionary):
 			L.box(gate,"brace",Vector3(0,y,0),Vector3(6,.14,.16),m.brass,false)
 		rt["entrance" if z>0 else "inner"] = gate
 		_lamp(root,Vector3(0,4,z+2),Color("ffc474"),8)
-	Sign.sign_at(root,Vector3(0,6.6,23.76),"THE HOUSE OF YESTERDAY")
+	Signs.board(Sign.sign_at(root,Vector3(0,6.6,23.76),"THE HOUSE OF YESTERDAY"),0.,m,{"mat":m.iron,"glow":true})
 	rt.board = Sign.sign_at(root,Vector3(0,6.55,-14.84),"",0,.0055)
+	Signs.board(rt.board,0.,m,{"mat":m.iron,"glow":true,"room":"ESCAPEMENT  +  LIVING KEY"})
 	# Suspended astronomical dial, high enough to frame the doorway.
 	var dial := Vector3(0,11,23)
 	for radius in [3.2,3.46,3.79]:
@@ -123,7 +126,7 @@ static func build(game, rt: Dictionary):
 		rt[key] = hand
 	L.box(root,"post",MAIL+Vector3.UP*.55,Vector3(1,1.1,.84),m.timber)
 	L.box(root,"post_slot",MAIL+Vector3.UP*1.17,Vector3(1.07,.16,.91),m.brass,false)
-	preload("res://scripts/signs.gd").board(Sign.sign_at(root,MAIL+Vector3(0,.72,.48),"LETTERS",0,.004),0.0,m,{"mat":m.iron})
+	Signs.board(Sign.sign_at(root,MAIL+Vector3(0,.72,.48),"LETTERS",0,.004),0.0,m,{"mat":m.iron})
 	_lamp(root,MAIL+Vector3.UP*2,Color("ffd07e"),4)
 	# The dial sits in an open bell frame. Its lower braces survive the fire.
 	for side: int in [-1,1]:

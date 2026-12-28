@@ -823,7 +823,7 @@ static func _build_shell(root: Node3D, rt: Dictionary) -> void:
 	L.box(pend, "rod", Vector3(0, -0.6, 0), Vector3(0.04, 1.2, 0.02), m.brass, false)
 	L.cylinder(pend, "bob", Vector3(0, -1.2, 0), 0.14, 0.04, m.brass, false, 12).rotation.x = PI / 2
 	rt.pendulum = pend
-	# Lock plate on the study door frame.
+	L.box(root, "study_head", Vector3(0, 4.12, STUDY_Z + 0.3), Vector3(4.6, 0.24, 0.22), m.wood, false)
 	L.box(root, "door_jamb_w", Vector3(-STUDY_DOOR - 0.1, 2.0, STUDY_Z + 0.3), Vector3(0.2, 4.0, 0.12), m.wood, false)
 	L.box(root, "door_jamb_e", Vector3(STUDY_DOOR + 0.1, 2.0, STUDY_Z + 0.3), Vector3(0.2, 4.0, 0.12), m.wood, false)
 
@@ -839,7 +839,16 @@ static func _build_yesterday(root: Node3D, rt: Dictionary) -> void:
 	for r in 4:
 		L.box(root, "ledgers", Vector3(12.38, 0.5 + r * 0.75, -30.0), Vector3(0.05, 0.4, 3.6), m.cloth, false)
 	rt.door = _box_of(root, "study_door", DOOR_BOX, m.wood)
-	L.box(rt.door, "lock_plate", Vector3(0.0, 0.0, 0.32), Vector3(0.5, 0.5, 0.04), m.brass, false)
+	for side: float in [-1.0, 1.0]:
+		for row: float in [-1.0, 1.0]:
+			var panel := Vector3(side * 0.92, row * 0.94, 0.32)
+			L.box(rt.door, "rebate", panel, Vector3(1.55, 1.6, 0.06), m.burnt, false)
+			L.box(rt.door, "panel", panel + Vector3.BACK * 0.05, Vector3(1.42, 1.47, 0.06), m.wood, false)
+		L.box(rt.door, "hinge", Vector3(-1.58, side * 1.4, 0.43), Vector3(0.88, 0.14, 0.08), m.brass, false)
+		L.cylinder(rt.door, "pin", Vector3(-1.98, side * 1.4, 0.43), 0.08, 0.35, m.brass, false, 8)
+	var plate := L.box(rt.door, "lock_plate", Vector3(0, -0.32, 0.36), Vector3(0.52, 0.68, 0.14), m.brass, false)
+	L.cylinder(plate, "keyhole", Vector3(0, 0.08, 0.08), 0.09, 0.03, m.burnt, false, 12).rotation.x = PI / 2
+	L.box(plate, "slot", Vector3(0, -0.07, 0.08), Vector3(0.09, 0.24, 0.025), m.burnt, false)
 	var open := L.box(root, "study_door_open", Vector3(-STUDY_DOOR + 0.15, 2.0, -36.2), Vector3(0.12, 4.0, 3.6), m.wood, false)
 	rt.door_open = open
 	L.box(root, "tapestry", BOX_USE + Vector3(0, 2.0, -1.65), Vector3(2.6, 2.8, 0.06), preload("res://scripts/chapters/iron_dressing.gd").weave(0, Vector2(1.3, 1.4), "35506a", "4a2329"), false)
@@ -853,7 +862,8 @@ static func _build_yesterday(root: Node3D, rt: Dictionary) -> void:
 	preload("res://scripts/cast.gd").swap(master, "master_varrow", 1.92)
 	rt.master = master
 	rt.clock_glow = _omni(root, CLOCK + Vector3(0, 3.0, 1.0), BRASS, 1.2, 4.0)
-	_label(root, CLOCK + Vector3(0, 4.0, 0.4), 0.0, "THE HOUSE CLOCK", BRASS)
+	var title := _label(root, CLOCK + Vector3(0, 3.78, 0.4), 0.0, "THE HOUSE CLOCK", BRASS)
+	preload("res://scripts/signs.gd").board(title, 0.0, m, {"mat": m.burnt, "glow": true})
 
 
 static func _build_today(root: Node3D, rt: Dictionary) -> void:
@@ -874,7 +884,7 @@ static func _build_today(root: Node3D, rt: Dictionary) -> void:
 	for i in 10:
 		var y := 0.55 + i * 0.12
 		L.box(root, "height_mark", Vector3(13.38, y, -30.0), Vector3(0.02, 0.02, 0.5), m.pencil, false)
-	_label(root, Vector3(13.22, 1.95, -30.0), -PI * 0.5, "C.", Color("e8e0d0"), 40)
+	_label(root, Vector3(13.37, 1.83, -30.0), -PI * 0.5, "C.", Color("e8e0d0"), 40)
 	# The strongbox the fire uncovered.
 	var sb := L.box(root, "strongbox", BOX_USE + Vector3(0, 1.0, -1.55), Vector3(1.0, 0.8, 0.5), m.iron, false)
 	L.box(sb, "box_lock", Vector3(0, 0, 0.26), Vector3(0.2, 0.2, 0.03), m.brass, false)

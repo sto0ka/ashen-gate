@@ -172,12 +172,67 @@ func _journal(id: String) -> String:
 	return ""
 
 
+func _sweep(st: Dictionary, start: float, frames: int) -> void:
+	for i in frames:
+		st.watch_phase = (start + i * DT) / 24.
+		Ward.step(game, st, DT)
+
+
+func _gaslight() -> void:
+	var st := await _mount({}, "blind")
+	var rt := Ward.runtime(game)
+	var at := Ward._lamp_pos(2)
+	_place(at + Vector3.BACK * 1.5)
+	var guard = game.enemies[0]
+	guard.position = at + Vector3.LEFT
+	game.hp = 4
+	game.hurt_cooldown = 0.
+	_sweep(st, 16.8, 80)
+	_check(not rt.pools.visible and game.hp == 4, "a sweep cannot expose a quiet crossing")
+	guard.set_meta("sensed_time", 4.)
+	_sweep(st, 21., 65)
+	_check(rt.pools.visible and not rt.lamps[2].shaft.visible and game.hp == 4, "light before the second stroke")
+	_sweep(st, 22.1, 22)
+	_check(rt.lamps[2].shaft.visible and game.hp == 1, "the stroke spares one health")
+	_check(guard.get_meta("hp") == 65 and guard.get_meta("stagger") >= 1., "patrol caught once under its own lamp")
+	_sweep(st, 23., 2)
+	_check(not rt.pools.visible, "light clears before the patrol turns")
+	game.hp = 100
+	game.hurt_cooldown = 0.
+	game._careful_now = true
+	_sweep(st, 16.8, 80)
+	_check(game.hp == 100 and guard.get_meta("hp") == 20, "careful tread slips through the first stroke")
+	game._careful_now = false
+	_sweep(st, 20., 2)
+	_sweep(st, 21., 45)
+	_use(at)
+	_sweep(st, 21.75, 44)
+	_check(not rt.lamps[2].pool.visible and game.hp == 100 and guard.get_meta("hp") == 20, "snuffing during warning shelters both")
+	var saved := Save.serialize_game(game)
+	st = await _mount(saved.level_states[CH], "blind")
+	rt = Ward.runtime(game)
+	_place(Ward._lamp_pos(1) + Vector3.RIGHT)
+	game.enemies[0].set_meta("sensed_time", 4.)
+	_sweep(st, 22.15, 9)
+	_check(not rt.pools.visible and game.hp == 100, "no unwarned hit on a late load")
+	_sweep(st, 16.8, 45)
+	_check(rt.pools.visible and not rt.lamps[2].pool.visible, "next sweep remembers the dark lamp")
+	st.account_choice = "file"
+	_sweep(st, 17.55, 38)
+	_check(not rt.pools.visible and not game.enemies[0].visible and game.hp == 100, "recall stops a live sweep")
+	st = await _mount({"dead":["ward_watch_patrol_0","ward_watch_patrol_1"]}, "blind")
+	_place(at)
+	_sweep(st, 16.8, 80)
+	_check(game.enemies.is_empty() and not Ward.runtime(game).pools.visible, "a cleared lane stays quiet")
+
+
 func _run() -> void:
 	game = TestGame.new()
 	root.add_child(game)
 	await _frames(3)
 	game.set_physics_process(false)
 	game.set_process(false)
+	game.pause_menu.close_menu()
 
 	# 1. Build, footprint, shell, opening, defaults, and the KEY-mode threat.
 	var st := await _mount({}, "key")
@@ -289,6 +344,7 @@ func _run() -> void:
 	_check((st.ward_lamps as Array).size() == 1 and (st.ward_lamps as Array).has(0), "junk lamp indices not sanitized")
 	_guide_ok(st, "done")
 
+	await _gaslight()
 	if failures.is_empty():
 		print("WATCH WARD PASS (%d checks)" % checks)
 		quit(0)

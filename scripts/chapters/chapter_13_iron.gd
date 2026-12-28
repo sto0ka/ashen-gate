@@ -122,10 +122,8 @@ static func interact(game,use := false) -> String:
 
 static func guide(game,st: Dictionary) -> Dictionary:
 	if st.engine_stopped:
-		if not game.level_states.get("ch14_flesh",{}).get("core_done",false):
-			var cold: bool = st.engine_choice!="ride" and not st.pipe_primed
-			return {"text":"PRIME THE COLD FEED PIPE" if cold else "DESCEND THROUGH THE FEED PIPE","target":Pipe.HATCH}
-		return {"text":"RETURN THROUGH THE REAR MIRROR","target":RETURN}
+		var cold: bool = st.engine_choice!="ride" and not st.pipe_primed
+		return {"text":"PRIME THE COLD FEED PIPE" if cold else "DESCEND THROUGH THE FEED PIPE","target":Pipe.HATCH}
 	if st.freight_done:
 		return Chapel.guide(st)
 	if game.player.position.z > 0:

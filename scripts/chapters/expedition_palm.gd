@@ -18,6 +18,7 @@ extends RefCounted
 ## One-time plain speech by Eda is deduplicated via game.story_flags so reloads
 ## never repeat her answer. Runtime nodes live only in level_root metadata.
 
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
@@ -650,13 +651,18 @@ static func interact(game, use := false) -> String:
 			if use:
 				_speak_plainly_once(game, st)
 			return "[ E ] ASK EDA ABOUT HER WRIST"
-		if _flat_dist(p, CAMP_TABLE) < 2.4:
+		if _flat_dist(p, CAMP_TABLE) < 2.4 and _flat_dist(p, CAMP_TABLE) <= _flat_dist(p, CAMP_EDA):
 			if use:
 				game._sound("page", 1.0, -17.0)
 				game._message(_camp_rubbing_note(st), 3.6)
 			return "[ E ] INSPECT THE WRIST RUBBING"
 		if _flat_dist(p, CAMP_EDA) < CAMP_REACH:
-			return "EDA  •  PACKING FOR THE SOUTH ROAD"
+			if use:
+				More.say(game, st, "eda", "EDA", EDA_COL, [
+					"One kettle between all of us. We take turns at being the one who complains.",
+					"South road. I've walked it twice in my head and got lost both times.",
+				])
+			return "[ E ] TALK TO EDA"
 
 	# Everything north of the Listening Wall requires the wall to be open.
 	if int(st.get("notes", 0)) < 3:

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const Blossoms = preload("res://scripts/chapters/orchard_blossoms.gd")
 const Dressing = preload("res://scripts/chapters/orchard_dressing.gd")
 
@@ -937,7 +938,15 @@ static func interact(game, use := false) -> String:
 			if use:
 				_lead(game, st)
 			return "[ E ] LISTEN UP THE ROOT STAIR"
-		return _optional(game, st, room, use)
+		var extra := _optional(game, st, room, use)
+		if extra.is_empty() and choice == "caelen" and room.ilse.visible and not _telling(game, OUTCOME) and _near(game, room.ilse.position):
+			if use:
+				More.say(game, st, "heart_ilse", "ILSE", ILSE_COL, [
+					"I'll do the talking now. You nod. We'll be fine.",
+					"One of the steps up there is loose. Careful. I'd have to do the swearing for both of us.",
+				])
+			return "[ E ] TALK TO ILSE"
+		return extra
 	if not echo.is_empty():
 		if _sv(st, "heart_heard") and not _telling(game, OFFER):
 			if _near(game, CAELEN_ROOT):
@@ -1047,8 +1056,6 @@ static func _talk(game, st: Dictionary, room: Dictionary) -> void:
 	elif str(_sv(st, "heart_choice", "")).is_empty():
 		line = ["Walk it first, if you want. From the stone. Either way round. It doesn't count.",
 			"Don't answer for me. Stand by your mark, or stand by me. I'll know what you mean."][room.talk % 2]
-	elif str(st.heart_choice) == "caelen":
-		line = "I'll do the talking now. You nod. We'll be fine."
 	game.narrative.say("ILSE", line, 4.6, ILSE_COL)
 
 

@@ -4125,6 +4125,7 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 	var health: int = int(enemy.get_meta("hp")) - damage
 	enemy.set_meta("hp", health)
 	enemy.set_meta("hit_flash", 1.0)
+	enemy.set_meta("roused", true)
 	# Let bosses finish a telegraphed attack between ordinary hit reactions.
 	# Parry, reflected spells and environmental interrupts keep their own rules.
 	if health > 0 and knockback and float(enemy.get_meta("interrupt_recovery", 0.0)) <= 0.0:
@@ -4198,6 +4199,7 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 			_state().boss_dead = true
 			level_root.set_meta("warden_death_position", enemy.global_position)
 			boss = null
+			_end_with_boss("warden_shr_")
 			story_director.start_sequence("ch2_tower/belfry_shaft")
 			ChapterTower.sync_visual_state(self, _state())
 			_objective()
@@ -4205,6 +4207,7 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 		elif kind == "colossus":
 			_state().colossus_dead = true
 			boss = null
+			_end_with_boss("kiln_meltdown_")
 			level_root.set_meta("ladle_fall_pos", enemy.global_position)
 			story_director.register_mark("ladle_fall", enemy.global_position + Vector3.UP)
 			story_director.start_sequence("ch3_kiln/colossus_falls")
@@ -4214,7 +4217,23 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 			if kind in ["executioner", "ash_sentinel", "stalker"] and not (chapter_id == "ch10_breach" and enemy.global_position.y < Breach.DROP_KILL_Y):
 				loose_things.drop(self, enemy.global_position + Vector3(0, 0.4, 0), "drop_" + enemy_id)
 			enemy.queue_free()
-			_message("FOE VANQUISHED", 1.0)
+			if enemy_id == "court_stalker":
+				_story_event("avun_quiet", "KEEPER AVUN", "He stopped with his head on one side, listening. I stood still until he had finished. I don't think anybody had let it be quiet for him in a long time.", "KEEPER AVUN  •  IT IS QUIET NOW")
+			else:
+				_message("FOE VANQUISHED", 1.0)
+
+
+## What a boss called up goes down with it, and nothing it threw is still in the air:
+## dying while it speaks its last words would mean the whole fight again.
+func _end_with_boss(called: String) -> void:
+	for enemy in enemies.duplicate():
+		if is_instance_valid(enemy) and str(enemy.get_meta("id", "")).begins_with(called):
+			_damage_enemy(enemy, 9999, false)
+	for thrown: Dictionary in enemy_bolts + active_shockwaves:
+		if is_instance_valid(thrown.node):
+			thrown.node.queue_free()
+	enemy_bolts.clear()
+	active_shockwaves.clear()
 
 func _start_wake(pos: Vector3, strength: float) -> void:
 	if not is_instance_valid(cistern_water_node):
@@ -4342,13 +4361,14 @@ func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75
 	away.y = 0
 	if away.length() > 0.01:
 		player.velocity += away.normalized() * (4.0 + scaled * 0.08)
-	view_kick = 0.11
+	var gentle := spare > 0 and bool(settings.get("reduced_motion", false))
+	view_kick = 0.025 if gentle else 0.11
 	# Scenery passes spare = 1: it can hurt badly but never lands the killing blow.
 	hp = maxi(mini(hp, spare), hp - scaled)
 	WatchCity.Eye.release(self)
-	flash = 1.0
+	flash = 0.25 if spare > 0 and settings.get("reduced_effects", false) else 1.0
 	flash_color = tint
-	camera_shake = maxf(camera_shake, 0.18)
+	camera_shake = maxf(camera_shake, 0.04 if gentle else 0.18)
 	_sound("hurt", clampf(1.12 - scaled * .009, .72, 1.1), -7.0)
 	_refresh_hud_numbers()
 	if hp <= 0:

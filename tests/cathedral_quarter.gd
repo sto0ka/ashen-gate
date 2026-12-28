@@ -114,6 +114,12 @@ func _clear(a: Vector3, b: Vector3) -> bool:
 	return _ray(a, b).is_empty()
 
 
+# A floor ray alone can pass under a roof that blocks the player's head.
+func _walk_clear(a: Vector3, b: Vector3) -> bool:
+	var start := Transform3D(Basis.IDENTITY, a + Vector3.UP * 0.04)
+	return not game.player.test_move(start, b - a, null, 0.001, true)
+
+
 func _floor_y(x: float, z: float, top := 4.5, bottom := -3.0) -> float:
 	var hit := _ray(Vector3(x, top, z), Vector3(x, bottom, z))
 	if hit.is_empty():
@@ -194,6 +200,8 @@ func _run() -> void:
 	_check(_clear(Vector3(49.5, 0.5, 12.5), Vector3(49.5, 0.5, 11.4)), "scuttle low gap missing")
 	_check(not _clear(Vector3(49.5, 3.0, 12.5), Vector3(49.5, 3.0, 11.4)), "scuttle should be sealed above head height")
 	_check((rt.gills as Array).size() == 3, "three gill levers missing")
+	for gill in rt.gills:
+		_check(not gill.lamp.visible, "shut gill shows an open lamp")
 	_check(rt.get("ysabel") is Node3D and rt.get("fenn") is Node3D, "family NPCs missing")
 
 	# ---------------------------------------------------------------------
@@ -213,6 +221,7 @@ func _run() -> void:
 	_check(int(st.quarter_bell_rung) == 1 and not bool(st.quarter_door_open), "empty gills should not open the door")
 	# Correct pattern [1, 0, 1] opens the door.
 	_set_gills(st, [1, 0, 1])
+	_check(rt.gills[0].lamp.visible and not rt.gills[1].lamp.visible and rt.gills[2].lamp.visible, "gill lamps disagree with the levers")
 	_use(Quarter.BELL_USE)
 	_check(bool(st.quarter_door_open), "tide chord did not free the family")
 	_check(_journal("quarter_rescued") != "", "rescue beat missing")
@@ -238,10 +247,12 @@ func _run() -> void:
 	st = await _mount({}, "", [])
 	rt = _rt()
 	_check(str(Quarter.guide(st).text).contains("RHYME"), "fresh guide wrong")
+	_check(_walk_clear(Quarter.STAIR2_TOP + Vector3.RIGHT * 0.5, Quarter.HATCH_USE), "roof blocks the gantry")
 	_use(Quarter.HATCH_USE)
 	_check(bool(st.quarter_hatch_open), "hatch did not open")
 	await _frames(2)
 	_check(_clear(Vector3(54.9, 6.8, -12.6), Vector3(55.1, 6.8, -11.4)), "open hatch still blocks")
+	_check(_walk_clear(Quarter.HATCH_USE, Vector3(55, Quarter.GANTRY_Y, -11)), "cannot walk through open hatch")
 	# Drop into the lockhouse and pull the release lever.
 	_place(Vector3(55, 0, -9))
 	_check(_use(Quarter.LEVER_USE).contains("LEVER") and bool(st.quarter_door_open), "release lever did not free the family")
@@ -259,6 +270,9 @@ func _run() -> void:
 	_check(_use(Quarter.CRATE_USE).contains("CRATE") and bool(st.quarter_crate), "salt crate did not shift")
 	await _frames(3)
 	_check(_clear(Vector3(24, 0.9, 13.2), Vector3(24, 0.9, 14.0)), "niche gap still sealed after the crate")
+	_check(_walk_clear(Quarter.CRATE_USE, Vector3(23.75, 0, 14.4)), "cannot enter the open niche")
+	_check(_walk_clear(Vector3(25, 0, 15.4), Vector3(48, 0, 15.4)), "duct lacks headroom")
+	_check(_walk_clear(Vector3(49.5, 0, 13), Vector3(49.5, 0, 11)), "cannot walk through scuttle")
 	_place(Vector3(23, 0, 14.4))
 	_check(_use(Quarter.NICHE_RELIC_USE).contains("NICHE") and bool(st.quarter_secret), "secret niche missing")
 	_check(_journal("quarter_secret") != "", "secret journal missing")

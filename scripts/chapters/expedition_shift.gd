@@ -6,6 +6,7 @@ const C = preload("res://scripts/chapters/house_court.gd")
 const Signs = preload("res://scripts/signs.gd")
 const Cast = preload("res://scripts/cast.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
+const Basin = preload("res://scripts/chapters/expedition_basin.gd")
 const FieldSound = preload("res://scripts/physics_sandbox.gd")
 
 const CALL := "expedition_shift"
@@ -264,8 +265,7 @@ static func _basin(game, st: Dictionary, job: Dictionary, use: bool) -> String:
 			game._sound_at("lever",CORD)
 			game._sound_at("bell",job.rain,.85)
 			game._sound_at("vo_chime_echo",CORD,.85,-16.)
-			FieldSound.emit_noise(game.noise_events,job.rain,42.,3.)
-			game.noise_events.back().conducted = true
+			Basin.decoy(game,st,game.level_root.get_meta("expedition"),job.rain,"CORD")
 		return "[ E ] PULL THE CORD   •   RING RAIN"
 	if st.shift_crew == "runners":
 		for reel: Vector3 in REELS:

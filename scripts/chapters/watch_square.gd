@@ -264,4 +264,4 @@ static func interact(game,use := false) -> String:
 static func guide(st: Dictionary) -> Dictionary:
 	if st.toll_method!="":
 		return {"text":"PASS THROUGH THE CORDON","target":Vector3(0,0,14)}
-	return {"text":"PASS THE GUARD OR FIND A WAY ROUND","target":GUARD}
+	return {"text":"TOLL GUARD  •  TALK, OR GO ROUND","target":GUARD}

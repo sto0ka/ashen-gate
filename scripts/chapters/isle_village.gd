@@ -21,6 +21,7 @@ extends RefCounted
 ## during which the reeds hide the player. Runtime node references live in root
 ## metadata (META_KEY). No travel, no checkpoints, no music are touched here.
 
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const L = preload("res://scripts/level_builder.gd")
 
 const Fourth = preload("res://scripts/chapters/isle_fourth.gd")
@@ -199,6 +200,16 @@ static func interact(game, use := false) -> String:
 		return _secret_prompt(game, st, rt, use)
 	if not bool(st.village_elder) and _near(p, ELDER, 2.2):
 		return _elder_prompt(game, st, rt, use)
+	if bool(st.village_elder) and _near(p, ELDER, 2.2):
+		if use:
+			More.say(game, st, "elder_home" if bool(st.village_crew) else "elder", "THE VILLAGE ELDER", GOLD, [
+				"They came in and sat down in their own chairs. Nobody said a word until the soup.",
+				"I've cut reeds here since I was nine. They grow back. It's the only thing about them.",
+			] if bool(st.village_crew) else [
+				"Reeds when the wind blows. Rope before you fight. That's all I know, and I've told you both.",
+				"They'll have heard you by now. They won't call out. They're not stupid.",
+			])
+		return "[ E ] TALK TO THE ELDER"
 	if not bool(st.village_crew) and _near(p, DOOR, 1.6):
 		return "THE REED HOUSE DOOR IS BARRED"
 	return Fourth.interact(game, st, rt, p, use, _windy(st))

@@ -181,7 +181,8 @@ static func _bell_landing(game, root: Node3D, st: Dictionary):
 	for i in 12:
 		var a := i*TAU/12
 		L.cylinder(root,"bell_frame",Vector3(sin(a)*2.41,1.92,-55+cos(a)*2.41),.14,2,m.iron)
-	var plate := Cathedral.Crossing.sign_at(root,Vector3(0,3.38,-52.44),"DIVING BELL" if st.rampart_done else "BELL  •  LOCKED",0,.006)
+	var plate := Cathedral.Crossing.sign_at(root,Vector3(0,4.64,-54.65),"DIVING BELL" if st.rampart_done else "BELL  •  LOCKED",0,.006)
+	preload("res://scripts/signs.gd").board(plate, 0.0, m, {"mat": m.iron, "room": "BELL  •  LOCKED", "chain": 0.82, "glow": true})
 	root.set_meta("bell_plate",plate)
 
 

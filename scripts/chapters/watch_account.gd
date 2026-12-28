@@ -331,6 +331,9 @@ static func _witness_first(game, st: Dictionary, rt: Dictionary) -> void:
 	var done := choice(st)
 
 	_say(game, rt, "MAREN HOLME", "Keep down by the stone. I came out of Coil Lane ahead of the rest.", 4.0, MAREN_COL)
+	if ward_done and arsenal_done:
+		_say(game, rt, "MAREN HOLME", "The lane's empty and you have the seal. The court doors are open. Go on in. We're right behind you.", 4.6, MAREN_COL)
+		return
 	if not ward_done and not arsenal_done:
 		if blind:
 			_say(game, rt, "MAREN HOLME", "Orla is already in the dock. Two Watch patrols hold the west lane, and the street sweep walks right across the court steps.", 5.0, MAREN_COL)
@@ -348,7 +351,7 @@ static func _witness_first(game, st: Dictionary, rt: Dictionary) -> void:
 	elif account and done == FILE:
 		_say(game, rt, "MAREN HOLME", "You already filed the packet. The sweep pulled off our street and the west globe turned east. They put your name up on the wall instead.", 5.0, MAREN_COL)
 	elif account and done == WITHHOLD:
-		_say(game, rt, "MAREN HOLME", "You kept Seraphina's sheet back. Fair enough. We'll slip past the sweep the old way.", 4.4, MAREN_COL)
+		_say(game, rt, "MAREN HOLME", "You kept Seraphina's sheet back. Fair enough. We crossed in the dark all the same." if ward_done else "You kept Seraphina's sheet back. Fair enough. We'll slip past the sweep the old way.", 4.4, MAREN_COL)
 	else:
 		if not ward_done:
 			_say(game, rt, "MAREN HOLME", "Nothing turns Rusk's eyes off our lane unless you snuff the four gaslamps and turn the globe, or lower the old roof awnings.", 5.0, MAREN_COL)
@@ -370,9 +373,9 @@ static func _witness_again(game, st: Dictionary, rt: Dictionary) -> void:
 		return
 	if done == FILE:
 		_say(game, rt, "MAREN HOLME", "The sweep pulled north onto your broadsheet. The west lane is quieter now, though they barred the storm drain against you.", 4.8, MAREN_COL)
-	elif done == WITHHOLD:
+	elif done == WITHHOLD and not bool(st.get("ward_done", false)):
 		_say(game, rt, "MAREN HOLME", "No names given to Rusk. Snuff the lane lamps or pull the awnings down, and we will reach court unseen.", 4.6, MAREN_COL)
-	elif has_account(game):
+	elif done == "" and has_account(game):
 		_say(game, rt, "MAREN HOLME", "Seraphina's packet is still on the sill by the Tribunal wall. File it to draw the Watch off us, or keep it back.", 4.8, MAREN_COL)
 	elif bool(st.get("ward_done", false)):
 		_say(game, rt, "MAREN HOLME", "The west lane is safe now. Only the command seal in the east yard left.", 4.0, MAREN_COL)

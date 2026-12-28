@@ -53,6 +53,8 @@ const LUNGE_RECOVER := 1.15
 const LUNGE_TIME := 0.34
 const LUNGE_SPEED := 10.5
 const LUNGE_DAMAGE := 22
+## The run and the point of the sword together.
+const LUNGE_REACH := 5.1
 const VOLLEY_WINDUP := 0.70
 const VOLLEY_RECOVER := 1.55
 const STAGGER_PAUSE := 0.35         # >= this stagger meta counts as a real stagger
@@ -526,7 +528,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 
 
 static func _player_inside_arena(p: Vector3) -> bool:
-	return absf(p.x) <= 20.0 and p.z <= SOUTH_WALL_Z - 0.5 and p.z >= ARENA_MIN_Z + 1.0
+	return absf(p.x) <= 20.9 and p.z <= SOUTH_WALL_Z - 0.5 and p.z >= ARENA_MIN_Z + 0.5
 
 
 static func _complete_duel(game, st: Dictionary, boss: CharacterBody3D) -> void:
@@ -921,9 +923,14 @@ static func _tick_meta(node: Node, key: StringName, delta: float) -> void:
 # --------------------------------------------------------------------------
 
 static func _telegraphs(boss: CharacterBody3D, on: bool, slam_target: Vector3) -> void:
-	var warn: Node3D = boss.get_meta("duel_warn")
+	var warn: MeshInstance3D = boss.get_meta("duel_warn")
 	if is_instance_valid(warn):
 		warn.visible = on
+		if on:
+			# As wide as the coming blow reaches; the slam and the volley land elsewhere.
+			var reach: float = {"sweep": SWEEP_REACH, "lunge": LUNGE_REACH}.get(str(boss.get_meta("duel_attack", "")), 1.3)
+			(warn.mesh as TorusMesh).inner_radius = reach - 0.09
+			(warn.mesh as TorusMesh).outer_radius = reach + 0.09
 	var slam: Node3D = boss.get_meta("duel_slam")
 	if is_instance_valid(slam):
 		if on and not slam_target.is_zero_approx():

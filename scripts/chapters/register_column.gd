@@ -15,6 +15,7 @@ extends RefCounted
 ##
 ## The leaf stands outside the Night Roll's reach, so both stay usable.
 
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 const Meshes3D = preload("res://scripts/meshes_3d.gd")
@@ -132,11 +133,17 @@ static func interact(game, st: Dictionary, r: Dictionary, use: bool) -> String:
 	match choice(st):
 		SIGN:
 			if use:
-				_again(game, "It's dry. You press hard. I can feel your name through the next three pages.")
+				_more(game, st, [
+					"It's dry. You press hard. I can feel your name through the next three pages.",
+					"I moved the lamp back a hand. Ink lasts longer out of the light.",
+				])
 			return "[ E ] LOOK AT YOUR LINE"
 		BLANK:
 			if use:
-				_again(game, "Still blank. I look every night. I don't touch it.")
+				_more(game, st, [
+					"Still blank. I look every night. I don't touch it.",
+					"Somebody asked who that line is for. I said it's taken.",
+				])
 			return "[ E ] LOOK AT THE BLANK LINE"
 	if not c.asked:
 		if use:
@@ -248,8 +255,9 @@ static func _ask(game, c: Dictionary) -> void:
 	_sera(game, "Take the pen, or lay the blotter on it. Or go on up the garden. I won't guess what you meant.", 5.0)
 
 
-static func _again(game, line: String) -> void:
-	if not game.narrative.is_group_live(GROUP):
+static func _more(game, st: Dictionary, lines: Array) -> void:
+	var line := More.next(game, st, "column", lines)
+	if line != "":
 		_sera(game, line, 4.0)
 
 

@@ -15,6 +15,7 @@ extends RefCounted
 ## supper_arm: the strokes on the drum, some of "f", "i", "s".
 ## supper_wrong: how many times the arm has served nobody.
 
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Cast = preload("res://scripts/cast.gd")
@@ -483,7 +484,14 @@ static func interact(game, use := false) -> String:
 				_sign(game, st, rt)
 			return "[ E ] STAMP YOUR OWN SLIP"
 		"done":
-			return ""
+			if not _near(p, BOWL_Z):
+				return ""
+			if use:
+				More.say(game, st, "cook", COOK, COLOURS[COOK], [
+					"Stay as long as you like. The bowls don't mind, and I don't either.",
+					"Somebody asked for seconds tonight. I nearly dropped the ladle.",
+				])
+			return "[ E ] TALK TO THE COOK"
 	if _near(p, LEVER_Z) and str(st.supper_arm) != "" and absf(p.z - LEVER_Z) < absf(p.z - STATIONS.s):
 		rt.last = "lever"
 		if use:

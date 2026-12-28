@@ -45,7 +45,7 @@ func _run() -> void:
 	var st: Dictionary = game._state()
 	var rt: Dictionary = Palm.runtime(game)
 	_check(not rt.is_empty(), "ExpeditionPalm runtime metadata should exist")
-	_check(game.enemies.size() == 2, "Default chapter must add no new enemies (got %d)" % game.enemies.size())
+	_check(game.enemies.size() == 4 and game.enemies.all(func(e): return e.get_meta("id").begins_with("basin_hunter_")), "Only the two pairs of basin hunters (got %d)" % game.enemies.size())
 	_check(is_equal_approx(float(st.get("palm_line", -1.0)), 0.0) and str(st.get("palm_route", "x")) == "", "Default palm state must start at 0.0 and empty")
 	_check(not (rt.shelter as Node3D).visible, "Shelter must start hidden")
 	_check(bool(rt.map_shelter_entry.departed), "Automap Shelter marker must start hidden")

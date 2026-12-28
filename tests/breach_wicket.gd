@@ -543,7 +543,7 @@ func _admit_flow() -> void:
 	_check(_journal_count("breach_dented_palm") == 1, "speaking to her should write one journal page")
 	_check(_journal_body("breach_dented_palm").contains("crescent") and not _journal_body("breach_dented_palm").contains("Tomas") and not _journal_body("breach_dented_palm").to_lower().contains("hesk"), "an unrecorded family must stay unnamed: %s" % _journal_body("breach_dented_palm"))
 	game._update_prompt()
-	_check(str(game.labels.prompt.text) == "SHE IS WATCHING WHO COMES IN", "she should have a resting prompt")
+	_check(str(game.labels.prompt.text) == "[ E ] SPEAK TO HER AGAIN", "she should have a resting prompt")
 	_tap()
 	_check(_journal_count("breach_dented_palm") == 1, "her page must not repeat")
 

@@ -860,7 +860,9 @@ static func _build_hall(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 			L.box(root, "buttress", Vector3(cx, 2.4, cz), Vector3(1.0, 4.8, 1.0), m.moss_stone)
 	L.box(root, "cornice_s", Vector3(0, DECK_Y - 0.5, z1 + 0.35), Vector3(HALL.size.x + 1.0, 0.25, 0.2), m.iron, false)
 	L.box(root, "cornice_n", Vector3(0, DECK_Y - 0.5, z0 - 0.35), Vector3(HALL.size.x + 1.0, 0.25, 0.2), m.iron, false)
-	_label(root, Vector3(0, WALL_H - 0.55, z1 + 0.33), 0.0, "GREY REACH LISTENING STATION  •  No. 4", AMBER, 48)
+	# Keep both ends of the name clear of the rain leaders.
+	var station := _label(root, Vector3(0, WALL_H - 0.78, z1 + 0.35), 0.0, "GREY REACH LISTENING STATION  •  No. 4", AMBER, 38)
+	Signs.board(station, 0.0, m, {"mat": m.iron, "glow": true})
 	# The operator's desk and log.
 	L.box(root, "log_desk", LOG_DESK + Vector3(0, 0.45, 0), Vector3(2.0, 0.9, 1.0), m.timber)
 	L.box(root, "log_book", LOG_DESK + Vector3(0, 0.93, 0.1), Vector3(0.7, 0.06, 0.5), m.paper, false)
@@ -989,7 +991,7 @@ static func _build_room(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.cone(root, "cupola", Vector3(0, ROOM_ROOF + 1.1, (z0 + z1) * 0.5), 3.4, 0.6, 1.4, m.copper, 8)
 	L.cylinder(root, "spire", Vector3(0, ROOM_ROOF + 2.6, (z0 + z1) * 0.5), 0.07, 1.8, m.brass)
 	# Console: receiver horn in the middle, open key west, sealed key east.
-	L.box(root, "console", CONSOLE + Vector3(0, 0.5, 0), Vector3(9.0, 1.0, 1.2), m.timber)
+	L.box(root, "console_desk", CONSOLE + Vector3(0, 0.5, 0), Vector3(9.0, 1.0, 1.2), m.timber)
 	L.box(root, "console_top", CONSOLE + Vector3(0, 1.03, 0.05), Vector3(9.2, 0.06, 1.35), m.brass, false)
 	var horn := L.cone(root, "receiver_horn", CONSOLE + Vector3(0, 1.75, -0.1), 0.06, 0.55, 1.2, m.brass, 16)
 	_flare(horn,m)
@@ -1010,11 +1012,13 @@ static func _build_room(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 		rt[spec[0] + "_glow"] = glow.get_child(0)
 		Signs.board(_label(root, base + Vector3(0, 1.48, -0.15), 0.0, spec[3], spec[2], 34), 0.0, m, {"mat": m.iron, "post": 0.42})
 		knob.name = "key_knob"
-	_label(root, CONSOLE + Vector3(0, 1.45, 0.66), 0.0, "THE ROAD  •  ONE KEY", STATIC_COL, 26)
+	var plate := _label(root, CONSOLE + Vector3(0, 0.72, 0.60), 0.0, "THE ROAD  •  ONE KEY", STATIC_COL, 26)
+	Signs.board(plate, 0.0, m, {"mat": m.iron, "glow": true})
 	_omni(root, rt, Vector3(0, ROOM_ROOF - 0.6, -49.0), LAMP, 1.6, 10.0)
 	L.cylinder(root, "room_lamp", Vector3(0, ROOM_ROOF - 0.5, -49.0), 0.22, 0.3, m.lamp)
-	# A map of the Reach pinned on the console end, and a chair.
-	L.box(root, "reach_map", Vector3(-5.2, y + 1.2, -52.6), Vector3(1.1, 0.04, 0.8), m.paper, false).rotation = Vector3(-0.3, 0.4, 0)
+	L.cylinder(root, "lamp_chain", Vector3(0, ROOM_ROOF - 0.2, -49.0), 0.03, 0.4, m.iron, false)
+	# The map lies between the open key and the receiver.
+	L.box(root, "reach_map", CONSOLE + Vector3(-1.8, 1.07, 0.05), Vector3(1.1, 0.02, 0.8), m.paper, false).rotation.y = 0.14
 	L.box(root, "stool", Vector3(0.8, y + 0.35, -51.0), Vector3(0.5, 0.7, 0.5), m.timber, false)
 
 

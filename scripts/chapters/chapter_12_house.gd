@@ -210,9 +210,7 @@ static func guide(game,st: Dictionary) -> Dictionary:
 			return {"text":"RETURN THROUGH THE COURT","target":NORTH}
 		if p.z<23 and not st.yesterday:
 			return {"text":"[ T ] OPEN THE DRIVE IN YESTERDAY","target":Court.GATE}
-		if not game.level_states.get("ch13_iron",{}).get("engine_done",false):
-			return {"text":"BOARD THE IRON LINE  •  SOUTH DRIVE","target":TRAIN}
-		return {"text":"RETURN TO MERROW  •  SOUTH MIRROR","target":Court.RETURN}
+		return {"text":"BOARD THE IRON LINE  •  SOUTH DRIVE","target":TRAIN}
 	if p.z>23:
 		return {"text":"CROSS THE DRIVE" if st.yesterday else "[ T ] ENTER YESTERDAY","target":Court.GATE}
 	if wing=="garden" and st.get("garden_planted",false):

@@ -125,9 +125,7 @@ static func guide(game,st: Dictionary) -> Dictionary:
 	if wing in ["lung","loom"] and st[wing+"_done"]:
 		return {"text":"RETURN TO THE BREATHING HALL","target":Vector3(signf(p.x)*11,0,0)}
 	if st.core_done:
-		if not game.level_states.get("ch15_watch",{}).get("verdict_done",false):
-			return {"text":"NORTH OPTIC LIFT  •  THE CITY","target":Lift.LOWER}
-		return {"text":"ASCEND THROUGH THE SOUTH PIPE","target":Pipe.RETURN}
+		return {"text":"NORTH OPTIC LIFT  •  THE CITY","target":Lift.LOWER}
 	if PARTS.has(wing):
 		return PARTS.lung.guide(st,p.y) if wing=="lung" else PARTS[wing].guide(st)
 	if st.lung_done and st.loom_done:

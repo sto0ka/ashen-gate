@@ -150,7 +150,9 @@ static func build(game, root: Node3D, height: float, opened: bool) -> Dictionary
 	var broken := Vector3(-7,0,-7)
 	L.cylinder(root,"silent_pipe",broken+Vector3.UP*.4,.53,.8,m.iron,true)
 	L.cylinder(root,"blind_flange",broken+Vector3.UP*.83,.58,.08,m.brass)
-	sign_at(root,broken+Vector3.UP*1.36,"AIR TO SPARE\nHIGH   DEEP   MIDDLE",PI*.25,.004)
+	var rhyme := sign_at(root,broken+Vector3(.035,1.36,.035),"AIR TO SPARE\nHIGH   DEEP   MIDDLE",PI*.25,.004)
+	L.cylinder(root,"plate_stem",broken+Vector3.UP*1.12,.05,.56,m.brass,false)
+	Signs.board(rhyme, PI*.25, m, {"mat": m.iron, "glow": true})
 	game._light(broken+Vector3.UP*2.2,Color("ffa34d"),1.3,5.)
 	var lamps := []
 	for i in TUBES.size():

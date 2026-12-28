@@ -119,9 +119,7 @@ static func guide(game,st: Dictionary) -> Dictionary:
 	if key in ["ward","arsenal"] and st[key+"_done"]:
 		return {"text":"RETURN TO THE SQUARE","target":Vector3(signf(p.x)*11,0,0)}
 	if st.verdict_done:
-		if not game.level_states.get("ch16_expedition",{}).get("expedition_done",false):
-			return {"text":"NORTH ROAD  •  BLACK EXPEDITION","target":Road.CITY}
-		return {"text":"EXPLORE  •  SOUTH LIFT TO FLESHWORKS","target":Lift.UPPER}
+		return {"text":"NORTH ROAD  •  BLACK EXPEDITION","target":Road.CITY}
 	if key!="square":
 		return PARTS[key].guide(st)
 	if p.z>16 and not st.get("crossed",false):

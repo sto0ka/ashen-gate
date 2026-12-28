@@ -7,6 +7,8 @@ const Fittings = preload("res://scripts/fittings.gd")
 const Foliage = preload("res://scripts/foliage.gd")
 const Iron = preload("res://scripts/chapters/iron_dressing.gd")
 
+const QUARTER_ROOF := 8.8
+
 static var _weed: ArrayMesh
 
 
@@ -180,14 +182,14 @@ static func _quarter(root: Node3D, m: Dictionary) -> void:
 	# Ribs and purlins under the glass, so the sea has something to lean on.
 	for i in 9:
 		var x := 17.6 + i * 5.35
-		f.box("iron", Vector3(x, 7.26, 0), Vector3(.2, .28, 33.4))
+		f.box("iron", Vector3(x, QUARTER_ROOF - .24, 0), Vector3(.2, .28, 33.4))
 		for side: float in [-1.0, 1.0]:
-			f.rod("iron", Vector3(x, 5.7, side * 16.55), Vector3(x, 7.16, side * 14.9), .07, 6)
+			f.rod("iron", Vector3(x, 5.7, side * 16.55), Vector3(x, QUARTER_ROOF - .34, side * 14.9), .07, 6)
 			f.box("iron", Vector3(x, 5.6, side * 16.5), Vector3(.3, .3, .24))
 			for z: float in [2.6, 8.0]:
-				f.rivet("brass", Vector3(x, 7.12, side * z), Vector3.DOWN, .07)
+				f.rivet("brass", Vector3(x, QUARTER_ROOF - .38, side * z), Vector3.DOWN, .07)
 	for z: float in [-12.0, -7.0, -2.4, 2.4, 7.0, 12.0]:
-		f.box("iron", Vector3(39, 7.33, z), Vector3(43.6, .13, .1))
+		f.box("iron", Vector3(39, QUARTER_ROOF - .17, z), Vector3(43.6, .13, .1))
 	# House sides seen from the square: nets, floats and oars, all flat to the wall.
 	for row: float in [-1.0, 1.0]:
 		var x := 28.64

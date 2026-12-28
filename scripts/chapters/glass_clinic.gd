@@ -54,8 +54,10 @@ extends RefCounted
 ## {text, target}, splice(game, point) -> bool for the ranged splicing tool.
 ## State is JSON-safe and read with defaults; runtime refs live in root meta.
 
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Locks = preload("res://scripts/locks.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 const Papers = preload("res://scripts/chapters/glass_checkpoint.gd")
@@ -796,6 +798,13 @@ static func _arrive(game, st: Dictionary, rt: Dictionary) -> void:
 
 
 static func _kett_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
+	if bool(st.clinic_done):
+		if use:
+			More.say(game, st, "kett", "MARROW KETT — FIXER", KETT_COL, [
+				"Two of him in the city now. I give it a month before one of them owes me money." if str(st.clinic_choice) == "copy" else "Vey counts her cradles in the morning. I'd be somewhere else in the morning.",
+				"No refunds on chits. Yours worked.",
+			])
+		return "[ E ] TALK TO MARROW KETT"
 	if not bool(st.clinic_kett):
 		if use:
 			st.clinic_kett = true
@@ -844,10 +853,18 @@ static func _wenna_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> St
 			st.clinic_wenna = 1
 			var known := "I'd know that knock in the dark." if _heart(game) == "caelen" else "I'd know that voice in the dark."
 			_say(game, rt, "WENNA CROFT", "You! You're the mast. %s Six of us walked in on your road, two small. We're selling lamp oil to the clinic now, if you can believe it." % known, 5.2, WENNA_COL)
-			_say(game, rt, "WENNA CROFT", "If you need Imre looking the other way, I owe you a great deal more than a chat at her counter.", 4.2, WENNA_COL)
+			if not bool(st.clinic_done):
+				_say(game, rt, "WENNA CROFT", "If you need Imre looking the other way, I owe you a great deal more than a chat at her counter.", 4.2, WENNA_COL)
 		return "[ E ] TALK TO WENNA CROFT"
 	if float(rt.clerk_away) > 0.0 and str(rt.clerk_by) == "wenna":
 		return "WENNA IS KEEPING IMRE BUSY"
+	if bool(st.clinic_done):
+		if use:
+			More.say(game, st, "wenna", "WENNA CROFT", WENNA_COL, [
+				"I bought a bottle in the end. I felt bad. I don't know what it's for.",
+				"The small ones have seen a tram. That's all we'll hear about until spring.",
+			])
+		return "[ E ] TALK TO WENNA CROFT"
 	if use:
 		st.clinic_wenna = 2
 		rt.clerk_away = DISTRACT_WENNA
@@ -1434,8 +1451,8 @@ static func _build_interior(root: Node3D, m: Dictionary, rt: Dictionary) -> void
 	L.box(root, "bell", Vector3(-40.4, 1.22, -14.6), Vector3(0.12, 0.08, 0.12), m.brass, false)
 	for z: float in [-22.6, -20.2]:
 		L.box(root, "bench", Vector3(-38.9, 0.28, z), Vector3(0.9, 0.56, 1.8), m.timber, false)
-	L.box(root, "gate_sign", Vector3(-41.75, 2.8, -12.8), Vector3(0.04, 0.4, 1.4), m.paper, false)
-	_label(root, Vector3(-41.72, 2.8, -12.8), PI * 0.5, "APPOINTMENTS ONLY", Color("5a2a3a"), 40)
+	var notice := _label(root, Vector3(-41.75, 2.8, -12.8), PI * 0.5, "APPOINTMENTS ONLY", Color("5a2a3a"), 32)
+	Signs.board(notice, PI * 0.5, m, {"hand": "print", "mat": m.paper, "glow": true})
 	for i in 6:
 		var hz := -23.2 + float(i) * 0.55
 		L.box(root, "hand_hook", Vector3(-41.65, 2.0, hz), Vector3(0.1, 0.06, 0.06), m.brass, false)
@@ -1545,6 +1562,8 @@ static func _build_passage(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	# The drawer of names.
 	L.box(root, "drawer_cabinet", DRAWER + Vector3(0, 0.6, 0), Vector3(0.6, 1.2, 1.4), m.timber)
 	L.box(root, "drawer_face", DRAWER + Vector3(0.31, 0.8, 0), Vector3(0.02, 0.25, 1.2), m.brass, false)
+	L.box(root, "drawer_lamp", DRAWER + Vector3(0, 1.25, 0), Vector3(0.32, 0.10, 0.32), m.lamp, false)
+	_omni(root, rt, DRAWER + Vector3(0.32, 1.52, 0), NEON_GOLD, 0.9, 3.4)
 	# The confessional: walls, curtain, mirror door.
 	_wall_x(root, m.timber, 6.0, -54.0, -51.4, [], ph)
 	_wall_x(root, m.timber, 2.6, -54.0, -51.4, [], ph)
@@ -1610,7 +1629,10 @@ static func _stall(root: Node3D, rt: Dictionary, m: Dictionary, at: Vector3, can
 	var awning := L.box(root, "stall_awning", at + Vector3(0, 2.85, -0.2), Vector3(2.8, 0.06, 2.4), canvas, false)
 	awning.rotation.x = -0.18
 	_neon(root, rt, "stall_edge", at + Vector3(0, 2.62, -1.42), Vector3(2.8, 0.05, 0.05), neon)
-	_label(root, at + Vector3(0, 2.25, -1.12), PI, text, color, 40)
+	var sign := _label(root, at + Vector3(0, 2.30, -1.14), PI, text, color, 40)
+	var width := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, sign.font_size).x
+	sign.pixel_size = minf(sign.pixel_size, 2.48 / width)
+	Signs.board(sign, PI, m, {"hand": "plain", "mat": m.iron, "glow": true, "chain": 0.39})
 
 
 static func _build_square(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
@@ -1686,16 +1708,19 @@ static func _lens(root: Node3D, m: Dictionary, rt: Dictionary, foot: Vector3, he
 static func _build_people(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	rt.clerk = _figure(root, "imre", CLERK_POS, PI * 0.5, m.coat_pink, m.skin)
 	rt.vey = _figure(root, "vey", VEY_BENCH, PI, m.coat_white, m.skin, m.glass_hand)
-	var brannoc := _figure(root, "brannoc", BED + Vector3(0, 0.62, 0), 0.0, m.coat_grey, m.skin, m.glass_hand)
-	brannoc.rotation = Vector3(0, PI * 0.5, PI * 0.5)
-	brannoc.position = BED + Vector3(-0.85, 0.95, 0.0)
+	# The same seated courier and glass hand the player can see on the wall.
+	var cast := preload("res://scripts/cast.gd")
+	var brannoc := Node3D.new()
+	brannoc.name = "brannoc"
+	brannoc.position = BED + Vector3(0, 0.02, 0.56)
+	root.add_child(brannoc)
+	cast.paint(brannoc, "courier", 1.56)
 	_figure(root, "kett", KETT, PI, m.coat_brown, m.skin)
 	if bool(rt.open_road):
 		rt.wenna = _figure(root, "wenna", WENNA, PI, m.coat_green, m.skin)
 	else:
 		_figure(root, "eye_seller", WENNA, PI, m.coat_grey, m.skin, m.glass_hand)
 	# A few patients waiting in the bright room, a smoker in the yard.
-	var cast := preload("res://scripts/cast.gd")
 	cast.swap(_figure(root, "patient", Vector3(-39.85, 0, -22.6), -PI * 0.5, m.coat_grey, m.skin), "patient_a", 1.8)
 	cast.swap(_figure(root, "patient", Vector3(-39.85, 0, -19.8), -PI * 0.5, m.coat_brown, m.skin, m.glass_hand), "patient_b", 1.76)
 	_figure(root, "yard_smoker", Vector3(-42.0, 0.0, -3.8), PI, m.coat_grey, m.skin)

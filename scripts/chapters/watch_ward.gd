@@ -36,6 +36,9 @@ extends RefCounted
 ## node references live in root metadata (META_KEY).
 
 const L = preload("res://scripts/level_builder.gd")
+const Rings = preload("res://scripts/chapters/cathedral_crossing.gd")
+const Combat = preload("res://scripts/combat_systems.gd")
+const GAS_REACH := 3.1
 
 const CHAPTER := "ch15_watch"
 const META_KEY := &"watch_ward"
@@ -129,6 +132,8 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_shell(holder, rt)
 	_build_terraces(holder, rt)
 	_build_lamps(holder, rt, mode)
+	if mode == "blind" and not _account_filed(st):
+		_build_pools(rt)
 	_build_globe(holder, rt)
 	_build_roof(holder, rt)
 	_build_cellar(holder, rt)
@@ -152,6 +157,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 	if not bool(st.ward_seen) and _inside(_player_pos(game)):
 		_enter(game, st, rt)
 	_animate(st, rt, dt)
+	_step_pools(game, st, rt, dt)
 
 
 static func interact(game, use := false) -> String:
@@ -496,6 +502,76 @@ static func _claim_secret(game, st: Dictionary, rt: Dictionary) -> void:
 # =============================================================================
 # Runtime visuals
 # =============================================================================
+
+# The patrol opens the gas twice during the six-second sweep. The lamps
+# mark their own reach. A snuffed lamp leaves a hole all the way across.
+static func _build_pools(rt: Dictionary) -> void:
+	var pools := Node3D.new()
+	rt.holder.add_child(pools)
+	rt.pools = pools
+	rt.warned = 0.0
+	pools.visible = false
+	var shaft := _mat(GAS, .85, .085)
+	for lamp in rt.lamps:
+		var foot := _lamp_pos(lamp.idx)
+		var pool := Node3D.new()
+		pools.add_child(pool)
+		pool.position = foot
+		lamp.pool = pool
+		Rings._ring(pool, Vector3.UP * .07, GAS_REACH, rt.mats.gas, .045)
+		lamp.shutter = Rings._ring(pool, Vector3.UP * .09, GAS_REACH, rt.mats.eye, .055)
+		lamp.shaft = L.cone(pool, "gas_light", Vector3.UP * 1.82, GAS_REACH, .18, 3.55, shaft, 32)
+		lamp.glare = _omni(pool, Vector3.UP * 1.6, GAS, 2., 5.)
+
+
+static func _step_pools(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
+	if not rt.has("pools"):
+		return
+	# A reload late in the warning skips that stroke. Never give the
+	# lamps a reason to find someone the foot patrol hasn't seen.
+	# The city bell at 16.8 seconds announces the first stroke at 18.
+	var seconds := float(rt.phase) * 24.
+	var beat := seconds - (22.2 if seconds >= 21. else 18.)
+	var patrol: Array = []
+	if beat >= -1.2 and beat <= .65 and _inside(game.player.position) and st.get("verdict_choice", "") != "seal":
+		for enemy in game.enemies:
+			if str(enemy.get_meta("id")).begins_with("ward_watch_patrol_") and enemy.get_meta("sensed_time", 0.) > 0.:
+				patrol.append(enemy)
+	if patrol.is_empty() or st.ward_globe or st.ward_roof or st.ward_done or _account_filed(st) or _lamps_all(st):
+		rt.pools.visible = false
+		rt.warned = 0.
+		return
+	var flare := beat >= 0.
+	if not rt.pools.visible:
+		if beat > -1.:
+			return
+		game._sound_at("valve_breath", GLOBE_USE + Vector3.UP, 1.3)
+		game._message("CURFEW  •  TREAD SOFTLY OR LEAVE THE LIGHT", 1.5)
+		rt.pools.visible = true
+	var strike: bool = flare and rt.warned >= .95
+	if not flare:
+		rt.warned += dt
+	elif rt.warned > 0.:
+		rt.warned = 0.
+		game._sound_at("quench_hiss", GLOBE_USE + Vector3.UP, .75)
+	for lamp in rt.lamps:
+		lamp.pool.visible = not _snuffed(st, lamp.idx)
+		if not lamp.pool.visible:
+			continue
+		lamp.shutter.position.y = .09 + 2.9 * smoothstep(0., .65, beat)
+		lamp.shutter.scale = Vector3.ONE * clampf(absf(beat) / 1.2, .06, 1.)
+		lamp.shaft.visible = flare
+		lamp.glare.light_energy = 6. if flare and not game.settings.get("reduced_effects", false) else 1.6
+		if not strike:
+			continue
+		var at := _lamp_pos(lamp.idx)
+		if not game._careful_now and game.player.position.distance_to(at) <= GAS_REACH:
+			game._hurt(10, at, GAS, null, 1)
+		for guard in patrol:
+			if guard.position.distance_to(at) <= GAS_REACH:
+				Combat._stagger(guard, 1.5)
+				game._damage_enemy(guard, 45, false)
+
 
 static func _animate(st: Dictionary, rt: Dictionary, dt: float) -> void:
 	var phase := float(rt.phase)

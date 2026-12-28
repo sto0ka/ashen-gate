@@ -188,9 +188,7 @@ static func interact(game,use := false) -> String:
 
 static func guide(game,st: Dictionary) -> Dictionary:
 	if st.briars_done:
-		if not game.level_states.get("ch18_isle",{}).get("isle_done",false):
-			return {"text":"TAKE THE NORTH FERRY","target":Ferry.PIER}
-		return {"text":"RETURN TO THE EXPEDITION","target":Road.CAMP}
+		return {"text":"TAKE THE NORTH FERRY","target":Ferry.PIER}
 	if st.duel_done:
 		return PARTS.oath.guide(st)
 	var p: Vector3 = game.player.position

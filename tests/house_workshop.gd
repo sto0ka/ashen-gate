@@ -8,6 +8,8 @@ extends SceneTree
 ##       --headless --path . --script tests/house_workshop.gd
 
 const L = preload("res://scripts/level_builder.gd")
+const House = preload("res://scripts/chapters/chapter_12_house.gd")
+const Save = preload("res://scripts/save_system.gd")
 const Workshop = preload("res://scripts/chapters/house_workshop.gd")
 
 const TICK := 1.0 / 60.0
@@ -156,6 +158,42 @@ func _check_footprint(holder: Node3D) -> void:
 	_check(ok, "All StaticBody3D solids must stay strictly inside x -54..-14, z -16..16")
 
 
+func _clock() -> void:
+	var st := _mount({})
+	var rt := Workshop.runtime(game)
+	var at := Vector3(-24, .08, 0)
+	_place(at)
+	_step_for(st, 1.1)
+	_check(rt.dial.visible and not rt.teeth.visible and game.hp == game.max_hp, "full turn before the stroke")
+	_check(Save.write_save(game, true), "checkpoint during a turn")
+	_place(Vector3.ZERO)
+	_step_for(st, .1)
+	_check(not rt.dial.visible and game.enemies.all(func(e): return e.get_meta("dormant")), "no clock or pursuit out of the workshop")
+	game._hurt(9999)
+	game._get_up()
+	await _frames(1)
+	st = game._state()
+	rt = Workshop.runtime(game)
+	_place(at + Vector3.RIGHT)
+	var guard = game.enemies.filter(func(e): return e.get_meta("id") == "house_exe_0")[0]
+	guard.position = at + Vector3.LEFT
+	_step_for(st, 1.5)
+	_check(rt.dial.visible and rt.dial.position.x == at.x and game.hp == game.max_hp, "reload restores the mark and renews its warning")
+	_check(House.shift(game), "turn the hour during the warning")
+	_step_for(st, .9)
+	_check(rt.turned and rt.teeth.visible and game.hp == game.max_hp, "turning the hour shelters the player")
+	_check(guard.get_meta("hp") == 40 and guard.get_meta("stagger") > 1., "the other hour catches the guard once")
+	_step_for(st, 3.)
+	game.hp = 2
+	_step_for(st, 2.2)
+	_check(game.hp == 1 and guard.get_meta("hp") == 15, "ordinary stroke hits both but spares the player")
+	var old := {"dead":["house_shr_0","house_shr_1","house_exe_0","house_aco_0"]}
+	st = _mount(old)
+	_place(at)
+	_step_for(st, 3.)
+	_check(game.enemies.is_empty() and not Workshop.runtime(game).dial.visible, "old cleared workshop stays quiet")
+
+
 func _run() -> void:
 	game = TestGame.new()
 	root.add_child(game)
@@ -289,6 +327,7 @@ func _run() -> void:
 	_check((rt_e.secret_lid as Node3D).rotation.z < -0.9, "Reloaded cache lid should stay open")
 	_check(Workshop.guide(saved).text.contains("HUB"), "Reloaded completed guide should point to hub")
 
+	await _clock()
 	if failures.is_empty():
 		print("HOUSE WORKSHOP PASS: contract, defaults, footprint, both era routes, can_shift, secret, save restore")
 		quit(0)

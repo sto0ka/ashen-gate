@@ -884,6 +884,10 @@ static func _build_elevated_routes_and_cistern(
 		for b: RigidBody3D in game.breakables:
 			if is_instance_valid(b) and str(b.get_meta("id", "")) == STASH_BAR_ID:
 				rt.stash_bar = b
+				# The battens go with the boards when the player breaks through.
+				for side: float in [-1.0, 1.0]:
+					L.box(b, "batten", Vector3(0.25, 0, side * 1.44), Vector3(0.09, 2.22, 0.16), m.wood, false)
+				L.box(b, "brace", Vector3(0.25, 0, 0), Vector3(0.09, 0.19, 3.32), m.wood, false).rotation.x = 0.56
 				break
 
 	# Sluice-Keeper's Iron Strongbox (Optional Stash!)

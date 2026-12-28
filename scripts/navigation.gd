@@ -27,7 +27,7 @@ static func current(game) -> Dictionary:
 	if game.chapter_id == "ch11_cathedral":
 		return preload("res://scripts/chapters/chapter_11_cathedral.gd").guide(game,st)
 	if game.level_states.get("ch18_isle", {}).get("isle_done", false) and game.chapter_id != "bonaval":
-		return {"text": "THE ISLE OF TWO BLADES  ·  EXPLORE FREELY", "target": null}
+		return {"text": "THE STORY IS TOLD  ·  WALK WHERE YOU LIKE", "target": null}
 	match game.chapter_id:
 		"ch4_hollow":
 			if st.get("lockyard_done", false) and "orchard_knock" in game.story_flags:
@@ -36,7 +36,7 @@ static func current(game) -> Dictionary:
 			if st.get("heart_lead", false):
 				return _go("CLIMB TO THE REGISTER", preload("res://scripts/chapters/orchard_heart.gd").ROOT_STAIR)
 		"ch6_register":
-			if st.get("press_done", false) and st.travel == 0 and game.player.position.y > 10 and game.player.position.z > 30 and "register_home" in game.story_flags:
+			if st.get("press_done", false) and game.level_states.get("ch7_relay", {}).get("relay_home", false) and st.travel == 0 and game.player.position.y > 10 and game.player.position.z > 30 and "register_home" in game.story_flags:
 				return _go("USE THE GARDEN MAIL BOX", preload("res://scripts/chapters/chapter_6_register.gd").MAIL)
 		"ch7_relay":
 			if st.get("relay_home", false) and game.player.position.z > 62 and not st.mail_dir and not st.relief_dir:
@@ -78,6 +78,13 @@ static func _court(game, st: Dictionary) -> Dictionary:
 	if st.gate_open or not st.coldopen_done or Court.needs_camp(st):
 		return _go(Court.objective_text(st), Court.objective_target(st))
 	if st.siege_stage > 0:
+		# The gate only rises while both plates are down, whoever is at the gearbox.
+		for plate: Dictionary in game.pressure_plates:
+			if not plate.pressed:
+				if plate.pos.x < 0:
+					return _go("THE GATE HAS STOPPED  ·  WEIGH THE WEST PLATE", plate.pos)
+				var loose: bool = game.water_channels.any(func(ch: Dictionary) -> bool: return ch.frozen_timer <= 0.0 and Vector2(ch.pos.x - plate.pos.x, ch.pos.z - plate.pos.z).length() < 6.0)
+				return _go("EAST WEIGHT SLIPPED  ·  FREEZE THE CURRENT [RMB]" if loose else "PUSH THE EAST WEIGHT BACK ON ITS PLATE", plate.pos)
 		return _go("HOLD THE COURT — KEEP THEM OFF TORIN AT THE GEARBOX", game.switch_node.global_position)
 	if not game.has_arbalest and not st.cistern_raised:
 		return _go("WEST CISTERN  ·  FIND THE ARBALEST", Vector3(-17.8, .95, -1.2))
@@ -140,10 +147,10 @@ static func _kiln(game, st: Dictionary) -> Dictionary:
 	if st.act_complete:
 		return _go("CROSS THE GREAT GATE  ·  THE HOLLOW BEYOND", Vector3(0, 0, -41.55))
 	if st.great_gate_open:
-		return _go("GO OUT THROUGH THE GATE", Kiln.MARKS.S5_edge.pos)
+		return _go("THE GREAT GATE IS OPENING  ·  WAIT", Kiln.MARKS.S5_edge.pos)
 	if game.has_ashen_key:
 		if st.get("meltdown_waits", false):
-			return _go("HEAR HER OUT  ·  OR HEAD FOR THE GATE", Kiln.GATE_APPROACH)
+			return _go("HEAR HER OUT  ·  OR HEAD FOR THE GATE" if game.story_director.is_sequence_running(Kiln.SEQ_TEMPER) else "HEAD FOR THE GREAT GATE", Kiln.GATE_APPROACH)
 		if not st.colossus_dead:
 			return _go("DEFEAT THE CRUCIBLE COLOSSUS", game.boss.global_position if is_instance_valid(game.boss) else Kiln.COLOSSUS_SPAWN)
 		return _go("TURN THE ASHEN KEY  ·  %d/3" % st.gate_turns, Kiln.GATE_APPROACH)
@@ -160,7 +167,7 @@ static func _kiln(game, st: Dictionary) -> Dictionary:
 		return _go("FREEZE THE FALLS  ·  JUMP UP TO THE VALVE", game.aqueduct_valve.global_position)
 	if not st.dam_broken:
 		return _go("EAST SMELTERY  ·  DRIVE THE ORE CART", game.ore_cart.global_position)
-	if game.level_root.has_meta("tempering"):
+	if game.level_root.has_meta("tempering") or game.story_director.is_sequence_running(Kiln.SEQ_TEMPER):
 		return _go("WATCH THE POUR", Kiln.KEY_PICKUP)
 	var blocker := Kiln.pour_blocker(game)
 	if blocker != null:

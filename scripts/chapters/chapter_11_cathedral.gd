@@ -226,11 +226,9 @@ static func guide(game,st: Dictionary) -> Dictionary:
 	if (p.x < -17 and st.works_done) or (p.x > 17 and st.quarter_done):
 		return {"text":"RETURN TO THE CROSSING","target":Vector3(signf(p.x)*16,0,0)}
 	if st.cathedral_done:
-		if not game.level_states.get("ch12_house",{}).get("house_done",false):
-			if p.z < -17:
-				return {"text":"RETURN TO THE CROSSING","target":GATE}
-			return {"text":"HOUSE OF YESTERDAY  •  EAST MIRROR","target":Estate.MIRROR}
-		return {"text":"DIVING BELL  •  RETURN TO THE WALL","target":BELL}
+		if p.z < -17:
+			return {"text":"RETURN TO THE CROSSING","target":GATE}
+		return {"text":"HOUSE OF YESTERDAY  •  EAST MIRROR","target":Estate.MIRROR}
 	if _ready_gate(st):
 		if p.z < -16:
 			return PARTS.nave.guide(st)

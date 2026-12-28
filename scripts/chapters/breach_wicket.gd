@@ -27,6 +27,7 @@ extends RefCounted
 ## The chapter supplies the default; everything here reads it with .get().
 ## Runtime refs live in root metadata under META_KEY and are never saved.
 
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
@@ -219,7 +220,12 @@ static func interact(game, use: bool = false) -> String:
 	var p: Vector3 = game.player.global_position
 	if _near_mother(refs, done, p):
 		if game.story_flags.has(MOTHER_FLAG):
-			return "SHE IS WATCHING WHO COMES IN"
+			if use:
+				More.say(game, st, "mother", "THE WOMAN WITH THE LANTERN", MOTHER_COL, [
+					"I'll keep the lantern up. He always said he could pick out my light in any street.",
+					"They come in, and they all look at my face first. Then at the hand.",
+				])
+			return "[ E ] SPEAK TO HER AGAIN"
 		if use:
 			_meet_mother(game)
 		return "[ E ] SPEAK TO THE WOMAN WITH THE LANTERN"

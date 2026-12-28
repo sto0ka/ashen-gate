@@ -525,7 +525,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 
 
 static func _player_inside_meadow(p: Vector3) -> bool:
-	return absf(p.x) <= MEADOW_MAX_X - 0.5 and p.z <= SOUTH_WALL_Z - 0.5 and p.z >= MEADOW_MIN_Z + 1.0
+	return absf(p.x) <= MEADOW_MAX_X - 0.5 and p.z <= SOUTH_WALL_Z - 0.5 and p.z >= MEADOW_MIN_Z + 0.5
 
 
 # A parry (evaluate_parry) staggers her to exactly PARRY_STAGGER; detect that
@@ -938,9 +938,14 @@ static func _tick_meta(node: Node, key: StringName, delta: float) -> void:
 # --------------------------------------------------------------------------
 
 static func _telegraphs(boss: CharacterBody3D, on: bool, slam_target: Vector3) -> void:
-	var warn: Node3D = boss.get_meta("witness_warn")
+	var warn: MeshInstance3D = boss.get_meta("witness_warn")
 	if is_instance_valid(warn):
 		warn.visible = on
+		if on:
+			# As wide as the coming blow reaches; the overhead has its own ring.
+			var reach: float = {"sweep": SWEEP_REACH, "thrust": THRUST_REACH, "whirlwind": WHIRL_REACH}.get(str(boss.get_meta("witness_attack", "")), 1.3)
+			(warn.mesh as TorusMesh).inner_radius = reach - 0.09
+			(warn.mesh as TorusMesh).outer_radius = reach + 0.09
 	var slam: Node3D = boss.get_meta("witness_slam")
 	if is_instance_valid(slam):
 		if on and not slam_target.is_zero_approx():

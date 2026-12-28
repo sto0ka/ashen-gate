@@ -235,14 +235,60 @@ func _discord(crew: String) -> void:
 	_horn(1)
 	_horn(2)
 	check(st.notes == (0 if crew=="" else 1),"discord progress "+crew)
-	check(st.alarm and game.enemies.size()==4,"alarm brings help "+crew)
+	check(st.alarm and game.enemies.size()==6,"alarm brings help "+crew)
 	_horn(2)
-	check(game.enemies.size()==4 and st.notes == (0 if crew=="" else 1),"no duplicate reinforcements")
+	check(game.enemies.size()==6 and st.notes == (0 if crew=="" else 1),"no duplicate reinforcements")
 	check(Save.write_save(game),"save alarm")
 	game._load_game(false)
 	await physics_frame
-	check(game._state().alarm and game.enemies.size()==4,"restore alarm")
+	check(game._state().alarm and game.enemies.size()==6,"restore alarm")
 	_finish(crew)
+
+
+func _glass() -> void:
+	await _mount("")
+	check(game.enemies.size()==4,"two pairs waiting")
+	_horn(1)
+	var rt: Dictionary = game.level_root.get_meta("expedition")
+	check(not rt.bed.visible,"first sound is safe")
+	_horn(1)
+	check(rt.bed.visible and rt.bed.position==E.HORNS[1],"Rain warns at the pipe")
+	E.step(game,game._state(),1.)
+	check(Save.write_save(game,true),"save with glass rising")
+	game.hurt_cooldown = 0.
+	game._hurt(9999)
+	game._get_up()
+	await physics_frame
+	var st: Dictionary = game._state()
+	rt = game.level_root.get_meta("expedition")
+	check(game.hp>0 and rt.bed.visible and st.notes==1,"get up with a full warning")
+	var hunter = game.enemies[0]
+	hunter.position = E.HORNS[1]+Vector3.LEFT*2
+	game.hp = 3
+	game.settings.reduced_motion = true
+	game.settings.reduced_effects = true
+	for i in 22:
+		E.step(game,st,.1)
+	check(game.hp==3 and hunter.get_meta("hp")==110,"nothing before the return")
+	game.hurt_cooldown = 0.
+	E.step(game,st,.15)
+	check(game.hp==1 and game.flash<=.25 and game.camera_shake<=.05,"nonlethal, dim and still")
+	check(hunter.get_meta("hp")==55 and hunter.get_meta("stagger")>1.,"glass catches the hunter")
+	E.step(game,st,.2)
+	check(hunter.get_meta("hp")==55 and st.glass_call=="","one strike per call")
+	_horn(0)
+	_horn(0)
+	check(rt.bed.position==E.HORNS[0] and st.notes==2,"Root moves the trap without losing Rain")
+	var old := Save.serialize_game(game)
+	var legacy: Dictionary = old.level_states[CH]
+	legacy.erase("glass_call")
+	legacy.erase("far_pair")
+	legacy.dead = ["basin_hunter_1","basin_hunter_-1"]
+	game._restore_game(old,"")
+	await physics_frame
+	check(game.enemies.is_empty(),"legacy cleared basin")
+	_horn(2)
+	check(game._state().notes==3,"Sun still opens an empty basin")
 
 
 func _run():
@@ -256,6 +302,7 @@ func _run():
 	await _runners()
 	await _discord("clerks")
 	await _discord("")
+	await _glass()
 	game.audio_3d.stop_all()
 	game.queue_free()
 	await process_frame

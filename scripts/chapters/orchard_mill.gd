@@ -250,7 +250,7 @@ static func guide(st: Dictionary) -> Dictionary:
 		return {"text": "BREAK THE SOUTH GOVERNOR PIN", "target": PIN_S_POS}
 	if s_cut and not n_cut:
 		return {"text": "BREAK THE NORTH GOVERNOR PIN", "target": PIN_N_POS}
-	return {"text": "WEIGHT PANS OR BREAK GOVERNOR PINS", "target": PAN_N + Vector3.UP * 0.5}
+	return {"text": "WEIGH THE PANS  •  OR BREAK THE PINS", "target": PAN_N + Vector3.UP * 0.5}
 
 
 # =============================================================================

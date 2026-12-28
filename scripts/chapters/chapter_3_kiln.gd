@@ -2326,14 +2326,18 @@ static func hold_meltdown(game) -> bool:
 	if not _confessing(game):
 		return false
 	L.chapter_state(game).meltdown_waits = true
+	(game.level_root as Node3D).set_meta("key_in_hand", true)
 	return true
 
 
 static func _confessing(game) -> bool:
 	var root: Node3D = game.level_root
 	var sd: Object = _sd_live(game, root)
-	return sd != null and bool(sd.call("is_sequence_running", SEQ_TEMPER)) \
-		and game.player.global_position.distance_to(KEY_PICKUP) < 9.0
+	if sd == null or game.player.global_position.distance_to(KEY_PICKUP) >= 9.0:
+		return false
+	# A save from this moment loads without her speech, and still gives the player
+	# the time to walk away from the trough.
+	return bool(sd.call("is_sequence_running", SEQ_TEMPER)) or not root.has_meta("key_in_hand")
 
 
 static func _cool_key(game, root: Node3D, st: Dictionary) -> void:

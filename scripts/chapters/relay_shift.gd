@@ -1099,7 +1099,8 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	# Twin iron brackets anchoring the card rack solidly to clock_pillar (fixes floating prop).
 	for by: float in [1.02, 1.58]:
 		L.box(h, "card_rack_bracket", CLOCK + Vector3(0.44, by, -0.06), Vector3(0.32, 0.07, 0.24), m.iron, false)
-	rt.tags.card = _sign(h, CLOCK + Vector3(0, 2.35, 0.2), 0.0, "TIME CLOCK\nPUNCH IN", CREAM, 26)
+	rt.tags.card = _sign(h, CLOCK + Vector3(0, 2.35, 0.005), 0.0, "TIME CLOCK\nPUNCH IN", CREAM, 26)
+	Signs.board(rt.tags.card, 0.0, m, {"hand": "plain", "mat": m.iron, "room": "RELIEF OPERATOR\n06:58", "glow": true})
 	# Foreman's desk and his own tube.
 	L.box(h, "quill_desk", QUILL_DESK + Vector3(0, 0.45, 0), Vector3(2.6, 0.9, 1.1), m.timber)
 	L.box(h, "quill_ledger", QUILL_DESK + Vector3(-0.5, 0.93, 0), Vector3(0.7, 0.05, 0.5), m.paper, false)
@@ -1145,13 +1146,21 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	shell.rotation.x = PI * 0.5
 	L.box(carrier, "carrier_slip", Vector3(0, 0.13, 0), Vector3(0.18, 0.02, 0.3), m.paper, false)
 	rt.hopper_carrier = carrier
-	_sign(h, HOPPER + Vector3(0.36, 2.2, 0), -PI * 0.5, "INCOMING CARRIERS", AMBER, 28)
+	var enamel := {"hand": "plain", "mat": m.iron, "glow": true}
+	Signs.board(
+		_sign(h, HOPPER + Vector3(0.37, 2.2, 0), -PI * 0.5, "INCOMING CARRIERS", AMBER, 28),
+		-PI * 0.5, m, enamel
+	)
 	# West routing board (set 2 cm behind speaking-tube wall plates at x=-15.30 to avoid z-fighting).
 	L.box(h, "board_back", Vector3(X_MIN + 0.64, 2.2, 23.5), Vector3(0.08, 2.8, 13.5), m.timber, false)
 	for key: String in BOARD:
 		var pos: Vector3 = BOARD[key].pos
-		_sign(h, Vector3(X_MIN + 1.02, 2.7, pos.z), PI * 0.5, BOARD[key].name, CREAM, 26)
-	_sign(h, Vector3(X_MIN + 1.02, 2.7, 17.2), PI * 0.5, "TRUNK RETURN", ALARM, 26)
+		var label := _sign(h, Vector3(X_MIN + 0.91, 2.7, pos.z), PI * 0.5, BOARD[key].name, CREAM, 26)
+		Signs.board(label, PI * 0.5, m, enamel)
+	Signs.board(
+		_sign(h, Vector3(X_MIN + 0.91, 2.7, 17.2), PI * 0.5, "TRUNK RETURN", ALARM, 26),
+		PI * 0.5, m, enamel
+	)
 	# Dot's switch desk.
 	L.box(h, "switch_desk", DOT_POS + Vector3(-0.2, 0.45, -1.1), Vector3(3.0, 0.9, 0.9), m.timber)
 	L.box(h, "plug_board", DOT_POS + Vector3(-0.2, 1.35, -1.5), Vector3(2.8, 0.9, 0.1), m.iron, false)
@@ -1169,7 +1178,10 @@ static func _build_stations(game, h: Node3D, rt: Dictionary) -> void:
 	for i in 3:
 		var dial := L.cylinder(h, "gauge", Vector3(X_MAX - 0.78, 2.3, 12.4 + i * 1.1), 0.32, 0.06, m.paper, false, 14)
 		dial.rotation.z = PI * 0.5
-	_sign(h, Vector3(X_MAX - 0.8, 3.4, 13.5), -PI * 0.5, "PRESSURE  ·  O. BRISK", CREAM, 24)
+	Signs.board(
+		_sign(h, Vector3(X_MAX - 0.81, 2.88, 13.5), -PI * 0.5, "PRESSURE  ·  O. BRISK", CREAM, 24),
+		-PI * 0.5, m, enamel
+	)
 	var dump := L.lever(h, "red_dump", DUMP, m.iron, m.red, "RED DUMP")
 	dump.rotation.y = -PI * 0.5
 	rt.dump = dump

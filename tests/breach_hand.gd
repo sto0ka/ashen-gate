@@ -237,4 +237,8 @@ func _wicket(family: String, heart: String, spare: bool):
 			_check(not (said + page).contains(word), "no name leak: " + word)
 	if family == Hesk.PRIVATE:
 		await _reload()
-		_check(Breach.interact(game) == "SHE IS WATCHING WHO COMES IN", "no repeat after load")
+		_check(Breach.interact(game) == "[ E ] SPEAK TO HER AGAIN", "she can be spoken to again")
+		preload("res://tests/smoke.gd").hear_out(game)
+		game._use()
+		said = str(game.narrative.queue) + str(game.narrative._active)
+		_check(said.contains("lantern up") and not said.contains("come through"), "no repeat after load")

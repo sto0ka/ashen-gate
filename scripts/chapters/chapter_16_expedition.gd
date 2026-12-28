@@ -23,7 +23,7 @@ const SECRET := Vector3(-23,0,17)
 
 
 static func default_state() -> Dictionary:
-	return {"survey":false,"decoded":false,"notes":0,"alarm":false,"rescued":false,
+	return {"glass_call":"","survey":false,"decoded":false,"notes":0,"alarm":false,"rescued":false,
 		"expedition_done":false,"signal_choice":"","campfire":false,"cycle":0.0,
 		"shift_crew":"","boot_x":18.0,"boot_to":18.0,
 		"palm_line":0.0,"palm_route":"","ilse_heard":false,"ilse_knocked":false}
@@ -97,6 +97,7 @@ static func build(game,st: Dictionary):
 	for side in [-1,1]:
 		game._pickup(Vector3(side*4,.6,24),"mana" if side==1 else "flask","column_supply_"+str(side))
 		game._enemy(Vector3(side*13,.1,6),false,"basin_hunter_"+str(side),false,"stalker")
+	Basin.build_bed(game,st,rt,HORNS)
 	if st.alarm:
 		_reinforce(game)
 	_pose(st,rt,0.)
@@ -173,6 +174,7 @@ static func step(game,st: Dictionary,delta: float):
 	if bool(rt.gates_rising) and not bool(rt.gates_stopped) and gate.position.y>=14.9:
 		rt.gates_stopped = true
 		game._sound_at("iron_release",Vector3(0,15.,-24.),.75)
+	Basin.step_bed(game,st,rt,delta)
 	Shift.step(game,st,rt,delta)
 	Palm.step(game,st,delta)
 	IlseRoots.step(game,st,delta)
@@ -205,7 +207,7 @@ static func interact(game,use := false) -> String:
 			var torn: bool = game.level_states.get("ch15_watch",{}).get("verdict_choice","")=="seal"
 			var entry := "My order lies here in two halves. The captain took volunteers north." if torn else "The prison cart is empty. Forty-two neighbours spoke for Orla. Nobody spoke for the men in these chains."
 			game._sound("page", 1.0, -17.0)
-			game._story_event("column_log","WARM SNOW",entry+" The first column marked three horns. A second tap draws the hunters. Their last note reads: What falls from the sky feeds what sleeps underfoot. Then dawn. The lens above the west stair can read their marks.","WHEN THE RING REACHES YOU, STAND STILL")
+			game._story_event("column_log","WARM SNOW",entry+" The first column marked three horns. A second tap draws the hunters. Clear the ring before the glass comes up. Their last note reads: What falls from the sky feeds what sleeps underfoot. Then dawn. The lens above the west stair can read their marks.","WHEN THE RING REACHES YOU, STAND STILL")
 			game._message("RAIN FEEDS THE ROOT BEFORE SUNRISE",5.)
 		return "[ E ] READ THE CAPTAIN'S FIELD BOOK"
 	if p.distance_to(SECRET)<1.65:
@@ -230,7 +232,7 @@ static func interact(game,use := false) -> String:
 		if ORDER.find(i)<int(st.notes):
 			if use:
 				game._sound_at("bell",HORNS[i],.65+i*.2)
-				FieldSound.emit_noise(game.noise_events,HORNS[i],35.,3.)
+				Basin.decoy(game,st,rt,HORNS[i],NAMES[i])
 			return "[ E ] RING "+NAMES[i]+" AS A DECOY"
 		if use:
 			if i==ORDER[st.notes]:
@@ -303,18 +305,16 @@ static func interact(game,use := false) -> String:
 
 static func guide(game,st: Dictionary) -> Dictionary:
 	if st.expedition_done:
-		if not game.level_states.get("ch17_briars",{}).get("briars_done",false):
-			return {"text":"CROSS THE LAST MILE  •  NORTH","target":Mile.MILE}
-		return {"text":"SOUTH ROAD  •  RETURN TO THE CITY","target":Road.CAMP}
+		return {"text":"CROSS THE LAST MILE  •  NORTH","target":Mile.MILE}
 	if st.notes==3:
 		if not st.rescued:
 			return {"text":"FIND THE FIRST COLUMN","target":GUIDE}
-		return {"text":"WAGONS OR WALK  •  TWO SIGNALS","target":Vector3(0,0,-50)}
+		return {"text":"TWO SIGNAL POSTS  •  CHOOSE ONE","target":Vector3(0,0,-50)}
 	if st.decoded:
 		return {"text":"ANSWER "+NAMES[ORDER[st.notes]],"target":HORNS[ORDER[st.notes]]}
 	if not st.survey and st.notes==0:
 		return {"text":"READ THE SECOND COLUMN'S LOG","target":LOG}
-	return {"text":"SOUND THE HORNS OR FOCUS THE LENS","target":LENS}
+	return {"text":"SURVEY LENS  •  LEARN THE HORN ORDER","target":LENS}
 
 
 static func status(st: Dictionary) -> String:

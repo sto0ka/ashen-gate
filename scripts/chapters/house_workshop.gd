@@ -39,6 +39,10 @@ extends RefCounted
 
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
+const Rings = preload("res://scripts/chapters/cathedral_crossing.gd")
+const Combat = preload("res://scripts/combat_systems.gd")
+const WINDUP := 2.2
+const DIAL_RADIUS := 4.1
 
 const META_KEY := &"house_workshop"
 const OWNER_TAG := "house_workshop"
@@ -151,6 +155,9 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	_build_escapement(game, holder, m, rt)
 	_build_secret(game, holder, m, rt, st)
 	_build_props(game, holder, m, st)
+	if not st.get("workshop_dial") is Dictionary or not st.workshop_dial.has_all(["x","z","past"]):
+		st.workshop_dial = {}
+	_build_dial(rt)
 	_build_enemies(game, st)
 	_sync_pins(rt, st)
 	_sync_visuals(rt, st)
@@ -173,6 +180,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 			_on_forced(game, st, rt)
 
 	_step_regulator(rt, st)
+	_step_dial(game, st, rt, dt)
 
 
 static func interact(game, use := false) -> String:
@@ -406,8 +414,6 @@ static func _build_shell(holder: Node3D, m: Dictionary) -> void:
 	L.box(holder, "wall_east_s", Vector3(ex, 4.0, -9.5), Vector3(t, 8.0, 13.0), m.stone, true)
 	L.box(holder, "wall_east_header", Vector3(ex, 6.2, 0.0), Vector3(t, 3.6, 6.0), m.stone, true)
 	L.box(holder, "wall_east_lintel", Vector3(ex + 0.07, 3.75, 0.0), Vector3(t + 0.06, 0.26, 6.6), m.brass, false)
-	# Below the wing arch's keystone, readable from the court.
-	Signs.board(_sign(holder, Vector3(-12.7, 4.42, 0.0), "HOROLOGIST'S WORKSHOP", AMBER), PI * 0.5, m, {"mat": m.iron, "chain": 0.56})
 	_light(holder, Vector3(cx, 7.0, 0.0), Color("9ac8d8"), 1.4, 20.0)
 
 
@@ -511,6 +517,11 @@ static func _build_secret(game, holder: Node3D, m: Dictionary, rt: Dictionary, s
 		for b: RigidBody3D in game.breakables:
 			if is_instance_valid(b) and str(b.get_meta("id", "")) == SECRET_BAR_ID:
 				rt.secret_bar = b
+				for side: float in [-1.0, 1.0]:
+					L.box(b, "batten", Vector3(0.29, 0, side * 1.52), Vector3(0.1, 2.22, 0.18), m.char_timber, false)
+					for y in [-0.88, 0.88]:
+						L.cylinder(b, "nail", Vector3(0.35, y, side * 1.52), 0.045, 0.04, m.brass, false, 8).rotation.z = PI / 2
+				L.box(b, "brace", Vector3(0.29, 0, 0), Vector3(0.1, 0.2, 3.35), m.char_timber, false).rotation.x = 0.56
 				break
 	var chest := Node3D.new()
 	chest.name = "MastersCache"
@@ -547,8 +558,12 @@ static func _build_props(game, holder: Node3D, m: Dictionary, _st: Dictionary) -
 	game._pot(Vector3(-35.0, 0.0, -12.0), "house_pot_2", "green")
 
 
-static func _build_enemies(game, _st: Dictionary) -> void:
-	if _st.get("workshop_forced",false):
+static func _build_enemies(game, st: Dictionary) -> void:
+	if not st.has("workshop_watch"):
+		st.workshop_watch = not st.workshop_done and ENEMY_SPAWNS.any(func(spec): return not spec.id in st.dead)
+	if st.workshop_watch:
+		game._enemy(Vector3(-38., .05, 4.), true, "house_exe_1", false, "executioner")
+	if st.get("workshop_forced",false):
 		for spec: Dictionary in REACTIVE_SPAWNS:
 			game._enemy(spec.pos,bool(spec.armored),str(spec.id),false,str(spec.kind))
 	for spec: Dictionary in ENEMY_SPAWNS:
@@ -558,6 +573,94 @@ static func _build_enemies(game, _st: Dictionary) -> void:
 # =============================================================================
 # Step
 # =============================================================================
+
+# The gear train casts its dial on the floor. Turn the hour before the
+# hand gets back to twelve and the stroke falls in the abandoned hour.
+static func _build_dial(rt: Dictionary) -> void:
+	var dial := Node3D.new()
+	rt.holder.add_child(dial)
+	rt.dial = dial
+	dial.visible = false
+	rt.stroke = 0.
+	rt.ink = rt.mats.brass_lit.duplicate()
+	rt.ink.metallic = .2
+	Rings._ring(dial, Vector3.UP * .08, DIAL_RADIUS, rt.ink, .05)
+	Rings._ring(dial, Vector3.UP * .08, .42, rt.ink, .048)
+	rt.hand = Node3D.new()
+	dial.add_child(rt.hand)
+	L.box(rt.hand, "hand", Vector3(0, .1, -1.9), Vector3(.115, .04, 3.), rt.ink, false)
+	rt.teeth = Node3D.new()
+	dial.add_child(rt.teeth)
+	for i in 36:
+		var a := i * TAU / 36.
+		var ray := Vector3.FORWARD.rotated(Vector3.UP, a)
+		var tick := i % 3 == 0
+		L.box(dial, "minute", ray * 3.62 + Vector3.UP * .08, Vector3(.085, .035, .63 if tick else .22), rt.ink, false).rotation.y = a
+		L.box(rt.teeth, "tooth", ray * 3.12 + Vector3.UP * .44, Vector3(.34, .87, .36), rt.mats.brass, false).rotation.y = a
+	Rings._ring(rt.teeth, Vector3.UP * .5, 2.88, rt.ink, .18)
+	rt.glow = _light(dial, Vector3.UP * 1.2, EMBER, 1.6, 6.)
+
+
+static func _step_dial(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
+	var p: Vector3 = game.player.position
+	var inside := _in_bounds(p)
+	var near := false
+	for guard in game.enemies:
+		# Leave the rest of the house out of the fight.
+		if not str(guard.get_meta("id")).begins_with("house_"):
+			continue
+		guard.set_meta("dormant", not inside)
+		if guard.position.distance_to(p) < 10.:
+			near = true
+	if not inside or game.enemies.is_empty():
+		rt.dial.visible = false
+		rt.stroke = 0.
+		st.workshop_dial.clear()
+		return
+	if rt.stroke == 0.:
+		if st.workshop_dial.is_empty():
+			if not near:
+				return
+			st.workshop_dial = {"x":clampf(p.x, -49., -18.5), "z":clampf(p.z, -11., 11.), "past":st.yesterday}
+		# The floor remembers where the hand started. Reload with a full turn.
+		var mark: Dictionary = st.workshop_dial
+		rt.dial.position = Vector3(mark.x, 0., mark.z)
+		rt.dial.visible = true
+		_sound(game, "gear_grind", rt.dial.position)
+		_msg(game, "THE CLOCK WILL STRIKE  ·  TURN THE HOUR OR STEP CLEAR", WINDUP)
+	rt.stroke += dt
+	var t: float = rt.stroke - WINDUP
+	if t > .75:
+		rt.dial.visible = false
+		if t > 3.:
+			rt.stroke = 0.
+		return
+	if not st.workshop_dial.is_empty():
+		rt.turned = st.workshop_dial.past != st.yesterday
+	var colour := SEA_CYAN if rt.turned else EMBER
+	rt.ink.albedo_color = colour
+	rt.ink.emission = colour
+	rt.glow.light_color = colour
+	rt.glow.light_energy = 4. if t >= 0. and not game.settings.get("reduced_effects", false) else 1.6
+	rt.hand.rotation.y = minf(1., rt.stroke / WINDUP) * TAU * (1. if rt.turned else -1.)
+	rt.teeth.visible = t >= 0.
+	rt.teeth.scale.y = .02 + smoothstep(0., .12, t) * (1. - smoothstep(.32, .75, t))
+	rt.teeth.rotation.y = maxf(0., t) * (1. if rt.turned else -1.)
+	if t < 0. or st.workshop_dial.is_empty():
+		return
+	st.workshop_dial = {}
+	_strike(game, rt.dial.position, rt.turned)
+
+
+static func _strike(game, at: Vector3, turned: bool) -> void:
+	_sound(game, "iron_release", at, 1.25 if turned else .75)
+	if not turned and _flat_dist(game.player.position, at) <= DIAL_RADIUS:
+		game._hurt(10, at, EMBER, null, 1)
+	for guard in game.enemies.duplicate():
+		if _flat_dist(guard.position, at) <= DIAL_RADIUS:
+			Combat._stagger(guard, 1.8 if turned else .45)
+			game._damage_enemy(guard, 85 if turned else 25, false)
+
 
 static func _step_regulator(rt: Dictionary, st: Dictionary) -> void:
 	var wound := bool(st.get("workshop_wound", false))

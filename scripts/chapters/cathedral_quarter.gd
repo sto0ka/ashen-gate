@@ -35,7 +35,9 @@ extends RefCounted
 ## -> String, guide(st) -> {text, target}. State is JSON-safe and read with
 ## defaults; runtime refs live in level_root meta &"cathedral_quarter".
 
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const L = preload("res://scripts/level_builder.gd")
+const Signs = preload("res://scripts/signs.gd")
 const Dressing = preload("res://scripts/chapters/cathedral_dressing.gd")
 const Foliage = preload("res://scripts/foliage.gd")
 const Iron = preload("res://scripts/chapters/iron_dressing.gd")
@@ -48,8 +50,8 @@ const X_MIN := 17.0
 const X_MAX := 61.0
 const Z_MIN := -17.0
 const Z_MAX := 17.0
-const WALL_H := 7.5
-const ROOF_Y := 7.5
+const ROOF_Y := Dressing.QUARTER_ROOF
+const WALL_H := ROOF_Y
 const WALK_Y := 3.0
 const GANTRY_Y := 6.5
 
@@ -418,7 +420,14 @@ static func _door_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> Str
 		if bool(st.quarter_lever):
 			_free_family(game, st, rt)
 			return "THE PRESSURE DOOR BREATHES OPEN"
-		_say(game, rt, "YSABEL GILLWRIGHT", "The pressure door won't answer from this side. The gills are out of tune, or the release lever's gone stiff inside.", 4.4, YSABEL_COL)
+		if not bool(st.get("quarter_door_tried", false)):
+			st.quarter_door_tried = true
+			_say(game, rt, "YSABEL GILLWRIGHT", "The pressure door won't answer from this side. The gills are out of tune, or the release lever's gone stiff inside.", 4.4, YSABEL_COL)
+		else:
+			More.say(game, st, "fenn_door", "FENN GILLWRIGHT — MUFFLED", FENN_COL, [
+				"Is someone there? The door's dropped again. Tune the gills or come through the roof — I'm not leaving my family in here.",
+				"Idris says one of your boots is louder. He's been listening to you go up and down out there.",
+			])
 		return "THE DOOR WON'T BUDGE"
 	return "[ E ] LISTEN AT THE PRESSURE DOOR"
 
@@ -444,12 +453,19 @@ static func _fenn_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> Str
 	if bool(st.quarter_done):
 		if use:
 			if not Slit.fenn_repeat_line(game, st, rt):
-				_say(game, rt, "FENN GILLWRIGHT", "Go. The cathedral's been waiting seven years for a bell-wright. It can wait out your silence.", 4.2, FENN_COL)
+				More.say(game, st, "fenn", "FENN GILLWRIGHT", FENN_COL, [
+					"Go. The cathedral's been waiting seven years for a bell-wright. It can wait out your silence.",
+					"I've wedged our door open. I don't trust it, and I'm the one who mends it.",
+				])
 		return "[ E ] SPEAK WITH FENN"
 	if not bool(st.quarter_door_open):
 		if use:
-			_say(game, rt, "FENN GILLWRIGHT — MUFFLED", "Is someone there? The door's dropped again. Tune the gills or come through the roof — I'm not leaving my family in here.", 4.6, FENN_COL)
-		return "[ E ] HEAR FENN THROUGH THE DOOR"
+			# Whoever stands here came down through the roof.
+			More.say(game, st, "fenn_shut", "FENN GILLWRIGHT", FENN_COL, [
+				"You came in by the salt garden. Idris heard you before I did. The release lever's on the wall there, and it's stiff.",
+				"Put your shoulder to the lever. I've tried. Mine's not what it was.",
+			])
+		return "[ E ] SPEAK WITH FENN"
 	if not bool(st.quarter_asked):
 		if use:
 			st.quarter_asked = true
@@ -519,9 +535,16 @@ static func _ysabel_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> S
 		return "[ E ] SPEAK WITH YSABEL"
 	if bool(st.quarter_done):
 		if use:
-			_say(game, rt, "YSABEL GILLWRIGHT", "You gave us back our street. Whatever's down there, you won't face it as a stranger.", 4.0, YSABEL_COL)
+			More.say(game, st, "ysabel_after", "YSABEL GILLWRIGHT", YSABEL_COL, [
+				"You gave us back our street. Whatever's down there, you won't face it as a stranger.",
+				"Idris wants to know if you do other doors. I said you do nothing else.",
+			])
 		return "[ E ] SPEAK WITH YSABEL"
-	if use:
+	# Every second time she only waits. The way in is told again after that.
+	if use and int(st.get("more_ysabel", 0)) % 2 == 1:
+		More.say(game, st, "ysabel", "YSABEL GILLWRIGHT", YSABEL_COL, ["", "I passed the bread in before it dropped. Half a loaf. Fenn will say he isn't hungry."])
+	elif use:
+		st.more_ysabel = int(st.get("more_ysabel", 0)) + 1
 		_say(game, rt, "YSABEL GILLWRIGHT", "The pressure door dropped last spring tide. Fenn and Idris are inside. Tune the three gills to the tide rhyme and strike the bell — or find another way in. I'd crawl the breath duct, if I could still fit.", 5.6, YSABEL_COL)
 		if bool(st.quarter_clue):
 			_say(game, rt, "YSABEL GILLWRIGHT", "The rhyme's on the lockhouse wall. Two of the gills drink, the middle one sleeps.", 4.0, YSABEL_COL)
@@ -596,8 +619,8 @@ static func _sync(st: Dictionary, rt: Dictionary) -> void:
 		if arm is Node3D and is_instance_valid(arm):
 			(arm as Node3D).rotation.x = -0.55 if int(state_gills[i]) else 0.35
 		var lamp: Variant = g.get("lamp")
-		if lamp is MeshInstance3D and is_instance_valid(lamp):
-			(lamp as MeshInstance3D).visible = int(state_gills[i]) == 1
+		if lamp is Node3D and is_instance_valid(lamp):
+			(lamp as Node3D).visible = int(state_gills[i]) == 1
 	var seal: Variant = rt.get("niche_seal")
 	if seal is CollisionObject3D and is_instance_valid(seal):
 		(seal as CollisionObject3D).collision_layer = 0 if bool(st.quarter_crate) else L.LAYER_WORLD
@@ -930,12 +953,14 @@ static func _build_lockhouse(parent: Node3D, m: Dictionary, rt: Dictionary) -> v
 	_wall_z(parent, m.stone, 48.0, -12.0, -3.0, [])
 	_wall_z(parent, m.stone, 48.0, 3.0, 12.0, [])
 	_wall_z(parent, m.stone, 61.0, -12.0, 12.0, [])
-	_wall_x(parent, m.stone, 12.0, 48.0, 61.0, [[49.0, 50.0]], WALL_H, 1.5)
+	_wall_x(parent, m.stone, 12.0, 48.0, 61.0, [[49.0, 50.0]], WALL_H, 2.0)
 	# North wall: solid below the gantry, with the salt-garden hatch gap up high.
-	L.box(parent, "lh_nwall_low", Vector3(54.5, 3.25, -12.0), Vector3(13.0, 6.5, 0.4), m.stone, true)
-	L.box(parent, "lh_nwall_up_l", Vector3(51.0, 7.0, -12.0), Vector3(6.0, 1.0, 0.4), m.stone, true)
-	L.box(parent, "lh_nwall_up_r", Vector3(58.5, 7.0, -12.0), Vector3(5.0, 1.0, 0.4), m.stone, true)
-	var hatch_plate := L.box(parent, "hatch_plate", Vector3(55.0, 7.0, -12.0), Vector3(2.0, 1.0, 0.4), m.timber, true)
+	L.box(parent, "lh_nwall_low", Vector3(54.5, GANTRY_Y * 0.5, -12.0), Vector3(13.0, GANTRY_Y, 0.4), m.stone, true)
+	var rise := WALL_H - GANTRY_Y
+	var mid := GANTRY_Y + rise * 0.5
+	L.box(parent, "lh_nwall_up_l", Vector3(51.0, mid, -12.0), Vector3(6.0, rise, 0.4), m.stone, true)
+	L.box(parent, "lh_nwall_up_r", Vector3(58.5, mid, -12.0), Vector3(5.0, rise, 0.4), m.stone, true)
+	var hatch_plate := L.box(parent, "hatch_plate", Vector3(55.0, mid, -12.0), Vector3(2.0, rise, 0.4), m.timber, true)
 	rt.hatch_plate = hatch_plate
 	# The pressure door (slide-up) across the west gap z -3..3.
 	_slider(parent, rt, "door", Vector3(48.0, 2.5, 0), Vector3(0.4, 5.0, 6.0), Vector3(0, -6.0, 0), m.iron)
@@ -970,32 +995,43 @@ static func _build_lockhouse(parent: Node3D, m: Dictionary, rt: Dictionary) -> v
 		var gpos: Vector3 = GILLS[i]
 		var ass := L.lever(parent, "gill_%d" % i, gpos + Vector3(0, 0, 0.6), m.iron, m.brass, "GILL LEVER — PULL [E]")
 		var arm: Node3D = ass.get_meta("lever_arm")
-		var lamp := L.box(parent, "gill_lamp_%d" % i, gpos + Vector3(0, 1.9, 0.6), Vector3(0.22, 0.22, 0.22), m.teal, false)
+		# Keep the brass handle lit even when the telltale is dark.
+		L.box(ass, "gill_post", Vector3(0, 1.72, -0.25), Vector3(0.1, 1.24, 0.1), m.brass, false)
+		L.box(ass, "gill_socket", Vector3(0, 1.92, -0.16), Vector3(0.31, 0.31, 0.16), m.iron, false)
+		var lamp := L.box(ass, "gill_lamp_%d" % i, Vector3(0, 1.92, -0.06), Vector3(0.22, 0.22, 0.06), m.teal, false)
+		_omni(parent, rt, ass.position + Vector3(0, 2.0, 0.65), LAMP_COL, 1.25, 3.4)
 		rt.gills.append({"ass": ass, "arm": arm, "lamp": lamp})
-		_label(parent, gpos + Vector3(0, 2.3, 0.6), 0.0, "GILL %d" % (i + 1), NEON_TEAL, 30)
+		var plate := _label(ass, Vector3(0, 2.3, -0.15), 0.0, "GILL %d" % (i + 1), NEON_TEAL, 30)
+		Signs.board(plate, 0.0, m, {"mat": m.iron, "glow": true})
 
 
 static func _build_niche_and_duct(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	# Secret niche (x 22..26, z 13.5..17, ceiling 2.5), behind the salt crate.
 	# Its north wall has a low gap (the entrance) that the crate keeps shut.
-	_wall_x(parent, m.stone, 13.5, 22.0, 26.0, [[23.0, 24.5]], 2.5, 1.5)
+	_wall_x(parent, m.stone, 13.5, 22.0, 26.0, [[23.0, 24.5]], 2.5, 2.0)
 	_wall_z(parent, m.stone, 22.0, 13.5, 17.0, [], 2.5, 2.5)
 	_wall_z(parent, m.stone, 26.0, 13.5, 14.5, [], 2.5, 2.5)
 	L.slab(parent, "niche_ceiling", Rect2(22.0, 13.5, 4.0, 3.5), 2.49, m.dark, 0.2)
 	# The low gap into the niche, sealed by a thin panel the crate keeps shut.
-	var seal := L.box(parent, "niche_seal", Vector3(23.75, 0.75, 13.5), Vector3(1.5, 1.5, 0.3), m.timber, true)
+	var seal := L.box(parent, "niche_seal", Vector3(23.75, 1.0, 13.5), Vector3(1.5, 2.0, 0.3), m.timber, true)
 	rt.niche_seal = seal
 	# The drowned bell-tuner's kit inside the niche.
-	L.box(parent, "tuner_peg", NICHE_RELIC + Vector3(-0.6, 0.6, 0), Vector3(0.08, 1.2, 0.08), m.timber, false)
-	L.cylinder(parent, "tuner_fork", NICHE_RELIC + Vector3(-0.2, 1.0, 0), 0.04, 0.5, m.brass, false, 6)
-	L.cylinder(parent, "tuner_bell", NICHE_RELIC + Vector3(0.3, 0.7, 0), 0.22, 0.4, m.brass, false, 10)
+	var shelf := Vector3(24.5, 0.78, 16.5)
+	L.box(parent, "tuner_shelf", shelf, Vector3(1.75, 0.1, 0.62), m.timber, false)
+	for side: float in [-1.0, 1.0]:
+		L.box(parent, "shelf_leg", shelf + Vector3(side * 0.76, -0.39, -0.21), Vector3(0.09, 0.78, 0.09), m.timber, false)
+		L.cylinder(parent, "tine", shelf + Vector3(-0.3 + side * 0.06, 0.5, 0), 0.022, 0.34, m.brass, false, 8)
+	L.box(parent, "fork_base", shelf + Vector3(-0.3, 0.33, 0), Vector3(0.16, 0.05, 0.05), m.brass, false)
+	L.cylinder(parent, "tuner_fork", shelf + Vector3(-0.3, 0.19, 0), 0.04, 0.28, m.brass, false, 8)
+	L.cone(parent, "tuner_bell", shelf + Vector3(0.3, 0.27, 0), 0.24, 0.1, 0.44, m.brass, 12)
 	_omni(parent, rt, NICHE_RELIC + Vector3(0, 1.6, 0), Color("9be8e0"), 1.0, 3.5)
-	# Breath duct (low crawl) along the south wall: floor y0, ceiling y1.5, z 14.5..16.5,
+	# Breath duct along the south wall: floor y0, ceiling y2, z 14.5..16.5,
 	# from the niche east to the open south aisle, where the scuttle into the
 	# lockhouse (low gap in its south wall) waits a few steps north.
-	L.slab(parent, "duct_ceiling", Rect2(26.0, 14.5, 21.0, 2.0), 1.5, m.wet, 0.2)
-	L.box(parent, "duct_wall", Vector3(36.5, 0.74, 14.5), Vector3(21.0, 1.48, 0.3), m.stone, true)
-	_label(parent, NICHE_RELIC + Vector3(0, 0.15, -0.9), 0, "BREATH DUCT  •  EAST", Color("9be8e0"), 26)
+	L.slab(parent, "duct_ceiling", Rect2(26.0, 14.5, 21.0, 2.3), 2.2, m.wet, 0.2)
+	L.box(parent, "duct_wall", Vector3(36.5, 1.0, 14.5), Vector3(21.0, 2.0, 0.3), m.stone, true)
+	var duct := _label(parent, Vector3(24.5, 1.78, 16.75), PI, "BREATH DUCT  •  EAST", Color("9be8e0"), 26)
+	Signs.board(duct, PI, m, {"mat": m.iron, "glow": true})
 
 
 static func _build_people(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:

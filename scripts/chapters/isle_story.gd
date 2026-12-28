@@ -28,6 +28,7 @@ extends RefCounted
 ## interact(game,use:=false) -> String, guide(st) -> {text<=42,target},
 ## status(st) -> String. The parent owns the gate at GATE, the guide until
 ## witness_done, checkpoints and the return to FERRY.
+const More := preload("res://scripts/chapters/more_to_say.gd")
 const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
@@ -405,7 +406,15 @@ static func interact(game,use := false) -> String:
 			st.isle_ferry = true
 			game._story_event("isle_ferry","THE CROSSING",_keeper_text(game,st),"THE FERRY-KEEPER  •  SPLICING ROPE")
 			rt.keeper_tag.text = "THE FERRY-KEEPER"
-		return "THE FERRY-KEEPER  •  SPLICING ROPE" if st.get("isle_ferry",false) else "[ E ] SIT WITH THE FERRY-KEEPER"
+		elif use:
+			More.say(game,st,"keeper_done" if st.get("isle_done",false) else "keeper","THE FERRY-KEEPER",KEEPER_COL,[
+				"I put a new loop in the rope while you were gone. The old one had worn to the shape of my hand.",
+				"Sit where you like. It's a small boat, but it's never been this quiet.",
+			] if st.get("isle_done",false) else [
+				"This rope? Forty years old. There isn't a strand of the first one left in it.",
+				"I count the hats that go over. Eleven this year. I've only ever got one back.",
+			])
+		return "[ E ] TALK TO THE FERRY-KEEPER" if st.get("isle_ferry",false) else "[ E ] SIT WITH THE FERRY-KEEPER"
 	if flat.distance_to(SITE)>3.6:
 		return ""
 	var witness: bool = st.get("witness_done",false)
@@ -419,7 +428,15 @@ static func interact(game,use := false) -> String:
 			st.isle_heard = true
 			game._story_event("isle_heard","FOR TWO HANDS",_witness_text(game),"THE LAST WITNESS  •  SHE WATCHES THE SEA")
 			_pose(game,st,rt,0.)
-		return "THE LAST WITNESS  •  SHE WATCHES THE SEA" if st.get("isle_heard",false) else "[ E ] SIT WITH THE LAST WITNESS"
+		elif use:
+			More.say(game,st,"witness_mend" if choice=="mend" else "witness","THE LAST WITNESS",WITNESS_COL,[
+				"Keep the wet off it. My side of it rusts first. It always did.",
+				"Go on. I'm only looking at the water. It isn't a sad thing to do.",
+			] if choice=="mend" else [
+				"Take your time. He did. It's the only thing I ever saw him do slowly.",
+				"The stone's cold until noon. I've had years to find that out.",
+			])
+		return "[ E ] TALK TO THE LAST WITNESS" if st.get("isle_heard",false) else "[ E ] SIT WITH THE LAST WITNESS"
 	if choice=="mend":
 		return "THE BLADE  •  MENDED, IN ONE HAND"
 	if choice=="share":

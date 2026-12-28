@@ -293,7 +293,7 @@ static func guide(st: Dictionary) -> Dictionary:
 				return {"text": "CROSS GANGWAY  •  TURN BELL WINCH", "target": WINCH}
 			_:
 				return {"text": "CROSS STORE  •  TURN THE BELL WINCH", "target": WINCH}
-	return {"text": "WEIGH PAN, FROST RAFT, OR FORCE LEVER", "target": PAN}
+	return {"text": "WEIGH THE PAN  •  OR FREEZE THE RAFT", "target": PAN}
 
 
 # =============================================================================

@@ -3,6 +3,10 @@ const L = preload("res://scripts/level_builder.gd")
 const Dressing = preload("res://scripts/chapters/expedition_dressing.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
+const Combat = preload("res://scripts/combat_systems.gd")
+const Sound = preload("res://scripts/physics_sandbox.gd")
+const REACH := 4.0
+const RETURN := 2.3
 
 
 static func _tree(root: Node3D, p: Vector3, h: float, m: Dictionary, solid: bool):
@@ -121,3 +125,77 @@ static func _growth(root: Node3D,m: Dictionary,rng: RandomNumberGenerator):
 		reeds.multimesh = mm
 		reeds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(reeds)
+
+
+# The second note calls the hunters in. The returning note lifts the bed
+# of glass around the foot of that horn, including under the player's feet.
+static func build_bed(game, st: Dictionary, rt: Dictionary, horns: Array):
+	# Remember whether this visit began with the far pair. An old, cleared
+	# basin stays clear even when the player comes back for the instrument.
+	if not st.has("far_pair"):
+		st.far_pair = st.notes < 3 and not ("basin_hunter_-1" in st.dead and "basin_hunter_1" in st.dead)
+	if st.far_pair:
+		for side in [-1,1]:
+			game._enemy(Vector3(side*9,.1,-6),false,"basin_hunter_far_"+str(side),false,"stalker")
+	var bed := Node3D.new()
+	game.level_root.add_child(bed)
+	rt.bed = bed
+	bed.visible = false
+	S._ring(bed,Vector3.UP*.09,REACH,rt.m.sun,.054)
+	rt.ripple = S._ring(bed,Vector3.UP*.11,REACH,rt.m.pale,.05)
+	rt.glint = C._lamp(bed,Vector3.UP*1.4,Color("64ecee"),6.)
+	var facets := SurfaceTool.new()
+	facets.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 88:
+		var ray := Vector3.RIGHT.rotated(Vector3.UP,2.4*i)
+		var foot := ray*sqrt(1.+14.*i/88.)
+		Dressing.shard(facets,foot,Vector3.UP-ray*.32,1.1+.55*sin(i*1.9),.11+.078*cos(i),.18,.75)
+	rt.teeth = MeshInstance3D.new()
+	rt.teeth.mesh = facets.commit()
+	rt.teeth.material_override = Dressing.glass(.65 if game.settings.get("reduced_effects",false) else 2.)
+	bed.add_child(rt.teeth)
+	# Replay the lure and give the full warning again on a mid-note save.
+	if st.glass_call in ["ROOT","RAIN","CORD"] and st.notes < 3:
+		decoy(game,st,rt,horns[0 if st.glass_call=="ROOT" else 1],st.glass_call)
+
+
+static func decoy(game, st: Dictionary, rt: Dictionary, at: Vector3, call_id: String):
+	Sound.emit_noise(game.noise_events,at,42. if call_id=="CORD" else 35.,3.)
+	if call_id=="CORD":
+		game.noise_events.back().conducted = true
+	if game.enemies.is_empty():
+		return
+	st.glass_call = call_id
+	rt.bed.position = at
+	rt.bed.visible = true
+	rt.return_time = 0.
+	rt.ripple.scale = Vector3.ONE
+	rt.teeth.scale.y = .08
+	game._sound_at("resonance_wave",at,1.25)
+	if game.player.position.distance_to(at)<REACH:
+		game._message("THE GLASS IS RISING  •  LEAVE THE RING",RETURN)
+
+
+static func step_bed(game, st: Dictionary, rt: Dictionary, delta: float):
+	if not rt.bed.visible:
+		return
+	rt.return_time += delta
+	var t: float = rt.return_time-RETURN
+	if t>.75 or game.enemies.is_empty() or st.notes==3:
+		rt.bed.visible = false
+		st.glass_call = ""
+		return
+	rt.ripple.scale = Vector3.ONE*clampf(-t/RETURN,.04,1.)
+	rt.teeth.scale.y = .08+.92*smoothstep(-.07,.1,t)*(1.-smoothstep(.3,.75,t))
+	rt.glint.light_energy = (1. if game.settings.get("reduced_effects",false) else 3.)*(1.+rt.teeth.scale.y)
+	if t<0 or st.glass_call=="":
+		return
+	st.glass_call = ""
+	var at: Vector3 = rt.bed.position
+	game._sound_at("glass_burst",at,.85)
+	for hunter in game.enemies.duplicate():
+		if hunter.position.distance_to(at)<=REACH:
+			Combat._stagger(hunter,1.6)
+			game._damage_enemy(hunter,55,false)
+	if game.player.position.distance_to(at)<=REACH:
+		game._hurt(10,at,Color("63ddd1"),null,1)

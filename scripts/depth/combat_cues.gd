@@ -728,9 +728,11 @@ static func _show_tactical_posture(rig: CueRig, enemy: CharacterBody3D, tactical
 static func _is_eligible(enemy: CharacterBody3D) -> bool:
 	if not is_instance_valid(enemy) or enemy.is_queued_for_deletion() or not enemy.is_inside_tree():
 		return false
-	if bool(enemy.get_meta("boss", false)):
+	# The Gate-Lord cannot be wounded, so only the path of his charge is shown.
+	var charging := bool(enemy.get_meta("env_only", false)) and (str(enemy.get_meta("pending", "")) == "shield_charge" or float(enemy.get_meta("rush_timer", 0.0)) > 0.0)
+	if (bool(enemy.get_meta("boss", false)) or bool(enemy.get_meta("env_only", false))) and not charging:
 		return false
-	if bool(enemy.get_meta("briar_duelist", false)) or bool(enemy.get_meta("hollow_autonomous", false)) or bool(enemy.get_meta("env_only", false)):
+	if bool(enemy.get_meta("briar_duelist", false)) or bool(enemy.get_meta("hollow_autonomous", false)):
 		return false
 	var kind := str(enemy.get_meta("kind", "shrieker")).to_lower()
 	if kind == "isle_witness" or kind == "warden" or kind == "colossus":
