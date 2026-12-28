@@ -6,6 +6,7 @@ const TestAudio = preload("res://tests/smoke.gd").TestAudio
 const Registry = preload("res://scripts/chapters/chapter_registry.gd")
 const AI = preload("res://scripts/enemy_ai.gd")
 const AtWork = preload("res://scripts/depth/at_work.gd")
+const Remembrance = preload("res://scripts/depth/remembrance.gd")
 const STEP := 1.0 / 60.0
 
 var g
@@ -247,6 +248,32 @@ func tasks() -> void:
 	check(int(e.get_meta("work_said", 0)) == 2, "and one more")
 	await think(e, 9.0)
 	check(int(e.get_meta("work_said", 0)) == AtWork.WORDS, "then only the work is heard")
+	# In the rooms themselves: whoever has news says it where Caelen can hear.
+	for told: Array in [["ch8_reach", "reach_pump_exe_0", "left_clerks"], ["ch14_flesh", "flesh_lung_aco_0", "burn"], ["ch18_isle", "village_guard_d", "plant"]]:
+		await mount(told[0])
+		var spec: Array = Remembrance.FACTS[AtWork.NEWS[told[1]][0]]
+		var st: Dictionary = g.level_states.get(spec[0], {})
+		st[spec[1]] = told[2]
+		g.level_states[spec[0]] = st
+		e = one(told[1])
+		check(e != null, told[1] + ": is there")
+		spot(e, 5, 14, false)
+		await think(e, 1.5)
+		check(g.narrative.sub_text_lbl.text == AtWork.NEWS[told[1]][1][told[2]], told[1] + ": says it aloud")
+	check(AtWork.word(g, "tower_west_exec", 0) == AtWork.TASKS["tower_west_exec"][1][0], "no news, only work")
+	for id: String in AtWork.NEWS:
+		var news: Array = AtWork.NEWS[id]
+		check(AtWork.TASKS.has(id), id + ": somebody to say it")
+		if news[0] == "hesk":
+			continue
+		var spec: Array = Remembrance.FACTS[news[0]]
+		check(news[1].keys() == spec[2], id + ": a word for every answer")
+		g.level_states.erase(spec[0])
+		check(AtWork.word(g, id, 0) == AtWork.TASKS[id][1][0], id + ": nothing to tell yet")
+		for answer: String in spec[2]:
+			g.level_states[spec[0]] = {spec[1]: answer}
+			check(AtWork.word(g, id, 0) == news[1][answer], "%s hears of %s" % [id, answer])
+		check(AtWork.word(g, id, 1) == AtWork.TASKS[id][1][1], id + ": then back to work")
 	for id: String in AtWork.TASKS:
 		var task: Array = AtWork.TASKS[id]
 		check(task[1].size() == AtWork.WORDS and task[3] >= 2.0, id + ": complete")

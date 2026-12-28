@@ -178,7 +178,7 @@ func _run():
 		if choice == "caelen":
 			_check(_narrative_has("ILSE", "He's here. I'll answer for him."), "mute Caelen: Ilse answers for him in the Register arrival")
 		else:
-			_check(_narrative_has("CAELEN", "The trees are singing in her voice."), "Ilse-rooted: Caelen speaks in the Register arrival")
+			_check(_narrative_has("CAELEN", "The trees are singing in Ilse's voice."), "Ilse-rooted: Caelen speaks in the Register arrival")
 		game.player.position = Vector3(0, .08, -40)
 		game._update_puzzles(.05)
 		var press_body := _journal_body("register_press_enter")

@@ -472,7 +472,7 @@ func submit_bark(speaker_id: String, speaker_label: String, line: String, world_
 		"speaker_id": speaker_id,
 		"speaker": label,
 		"line": text,
-		"duration": clampf(1.0 + 0.045 * float(text.length()), 1.2, 2.8),
+		"duration": clampf(1.0 + 0.045 * float(text.length()), 1.2, 3.6),
 		"color": Color(str(profile.get("color", "c9b8a0"))),
 		"body_color": Color(str(profile.get("body", "e8e2d5"))),
 		"italic": bool(profile.get("italic", false)),

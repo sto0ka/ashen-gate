@@ -149,9 +149,9 @@ static func build(game, st: Dictionary):
 		var mute: bool = game.level_states.ch5_orchard.get("heart_choice", "") == "caelen"
 		game.narrative.say(
 			"ILSE" if mute else "CAELEN",
-			"Sera? He's here. I'll answer for him." if mute else "Sera? The trees are singing in her voice.",
+			"Sera? He's here. I'll answer for him." if mute else "Sera? The trees are singing in Ilse's voice.",
 			4,
-			Color("c8dcff")
+			Color("e6d5ff") if mute else Color("c8dcff")
 		)
 
 
