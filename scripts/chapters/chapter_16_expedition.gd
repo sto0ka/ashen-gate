@@ -8,10 +8,12 @@ const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
+const Cast = preload("res://scripts/cast.gd")
 const Rig = preload("res://scripts/meshes_3d.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
 const IlseRoots = preload("res://scripts/depth/ilse_roots.gd")
 const FieldSound = preload("res://scripts/physics_sandbox.gd")
+const COOK := Vector3(6.5,0,26.4)
 const LOG := Vector3(-2,0,27)
 const LENS := Vector3(-22,3.2,16)
 const HORNS := [Vector3(-16,0,1),Vector3(20,0,1),Vector3(0,0,-16)]
@@ -24,7 +26,7 @@ const SECRET := Vector3(-23,0,17)
 
 static func default_state() -> Dictionary:
 	return {"glass_call":"","decoded":false,"notes":0,"alarm":false,"rescued":false,
-		"expedition_done":false,"signal_choice":"","campfire":false,"cycle":0.0,
+		"expedition_done":false,"cook_splinted":false,"signal_choice":"","campfire":false,"cycle":0.0,
 		"shift_crew":"","boot_x":18.0,"boot_to":18.0,
 		"palm_line":0.0,"palm_route":"","ilse_heard":false,"ilse_knocked":false}
 
@@ -139,6 +141,43 @@ static func _pose(st: Dictionary,rt: Dictionary,delta: float):
 	rt.front.scale = Vector3.ONE*(.4+7.*(maxf(8.,st.cycle)-8.))
 	rt.scout.visible = st.notes==3
 	Rig.animate_npc_rig(rt.scout,rt.time,rt.timeout>0)
+	if st.expedition_done and not rt.has("cook"):
+		_camp(rt,st)
+
+
+static func _camp(rt: Dictionary,st: Dictionary):
+	var root: Node3D = rt.scout.get_parent()
+	var m: Dictionary = rt.m
+	Cast.paint(root,"traveller_a",1.81).position = Vector3(9.75,0,26.46)
+	Cast.paint(root,"straggler_b",1.65).position = Vector3(8.55,0,25.96)
+	C._lamp(root,Vector3(8.16,.86,25.74),Color("ffbf76"),4).light_energy = .85
+	var pot := L.cone(root,"cookpot",COOK+Vector3(1,.16,-.32),.21,.28,.32,m.iron,16)
+	S._ring(pot,Vector3.UP*.17,.28,m.brass,.016)
+	L.cylinder(pot,"broth",Vector3.UP*.163,.263,.01,m.copper,false,16)
+	L.cylinder(pot,"ladle",Vector3(.13,.33,0),.018,.45,m.timber).rotation.z = -.45
+	var cook := Node3D.new()
+	cook.name = "column_cook"
+	root.add_child(cook)
+	cook.position = COOK
+	Cast.paint(cook,"patient_a",1.73)
+	rt.cook = cook
+	var cloth := StandardMaterial3D.new()
+	cloth.albedo_color = Color("ad9071")
+	for x in [-.17,-.06]:
+		L.box(cook,"splint",Vector3(x,.265,.068),Vector3(.033,.41,.035),m.timber,false)
+	for y in [.15,.37]:
+		L.box(cook,"band",Vector3(-.115,y,.093),Vector3(.16,.044,.012),cloth,false)
+	rt.strip = L.box(cook,"strip",Vector3(-.18,.37,.11),Vector3(.04,.33,.012),cloth,false)
+	rt.knot = L.box(cook,"knot",Vector3(-.11,.37,.112),Vector3(.054,.06,.038),cloth,false)
+	rt.tying = -1.
+	_wrap(rt,1. if st.get("cook_splinted",false) else 0.)
+
+
+static func _wrap(rt: Dictionary,t: float):
+	rt.strip.scale.y = 1.-.74*t
+	rt.strip.rotation.z = lerpf(-.28,.8,t)
+	rt.strip.position = Vector3(-.18+.07*t,.37,.11) - rt.strip.basis.y*.165
+	rt.knot.visible = t>=1.
 
 
 static func step(game,st: Dictionary,delta: float):
@@ -182,6 +221,23 @@ static func step(game,st: Dictionary,delta: float):
 	Shift.step(game,st,rt,delta)
 	Palm.step(game,st,delta)
 	IlseRoots.step(game,st,delta)
+	if st.expedition_done:
+		var way := p-COOK
+		rt.cook.rotation.y = atan2(way.x,way.z)
+		if rt.tying>=0:
+			if not game.unpick_held or game.hp<=0 or way.length()>=1.8:
+				rt.tying = -1.
+				_wrap(rt,0.)
+				return
+			rt.tying = minf(1.,rt.tying+delta)
+			_wrap(rt,rt.tying)
+			if rt.tying>=1.:
+				rt.tying = -1.
+				st.cook_splinted = true
+				game.narrative.say("THE COOK","That'll hold. How many am I feeding?",3.4,Color("ffda98"))
+				for page in game.journal_entries:
+					if page.id=="signal_end":
+						page.body += " I tied the cook's splint with a strip of his apron."
 
 
 static func _save(game,id: String,title: String):
@@ -303,6 +359,10 @@ static func interact(game,use := false) -> String:
 				rt.timeout = 4.
 				Palm.on_choice_armed(game,st,i)
 		return "[ E ] "+("CONFIRM  •  " if confirm else "")+choice
+	if st.expedition_done and not st.get("cook_splinted",false) and p.distance_to(COOK)<1.8:
+		if use:
+			rt.tying = 0.
+		return "[ HOLD E ] TIE THE COOK'S SPLINT"
 	return ""
 
 
