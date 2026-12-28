@@ -331,7 +331,7 @@ static func _shake(game, amount: float) -> void:
 static func _enter(game, st: Dictionary, rt: Dictionary) -> void:
 	st.engine_seen = true
 	game._sound_at("iron_whistle", FIREBOX + Vector3.UP * 5.0, 0.8)
-	var body := "The engine is a chapel. Iron ribs for a vault, pews bolted to the deck, and where the altar should be, a firebox breathing through a brass grate. The whole front of it is glass. Beyond it the frozen waste runs white to the end of the world, the rails drawn on it in black ink, and the aurora hangs over the line like a curtain someone forgot to close."
+	var body := "The engine is a chapel. Iron ribs for a vault, pews bolted to the deck, and where the altar should be, a firebox breathing through a brass grate. The whole front of it is glass. Beyond it the frozen waste runs white to the end of the world, the rails drawn on it in black ink, and the aurora hangs over the line like a curtain left open."
 	match _house(game):
 		"keep":
 			body += " The clock over the grate says twenty to seven. So does every clock aboard. His evening, still running."
@@ -450,7 +450,7 @@ static func _set_regulator(game, st: Dictionary, rt: Dictionary) -> void:
 	if _house(game) == "burn":
 		body = "The regulator's movement had a hole in it the exact shape of what I carried out of the house. The escapement went in warm and caught at once. Every clock aboard ticked together for the first time since the fire."
 	else:
-		body = "Every clock aboard says twenty to seven, but the regulator had drifted, chasing a time nobody keeps. I listened for the house clock under the noise of the rails, his evening, his tick, and set the regulator to it. It settled like a dog lying down."
+		body = "Every clock aboard says twenty to seven, but the engine's own regulator had drifted, chasing a time nobody keeps. I listened for the house clock under the noise of the rails, his evening, his tick, and set the regulator to it. It settled like a dog lying down."
 	body += " With the time true, the timetable over the grate turned its brass leaves. Hoarfrost Halt. The Pilgrim Stair. And a last leaf nobody had ever seen turn: THE FLESHWORKS, BELOW THE HOLLOW. CARGO: AS WRITTEN."
 	game._story_event("engine_regulator", "THE TIMETABLE", body, "THE TIMETABLE TURNS  •  JOURNAL")
 	_say(game, rt, "THE CONDUCTOR", "There. Now you know the line as well as I do. Punch it, or feed it.", 4.4, CONDUCTOR_COL)
@@ -492,7 +492,7 @@ static func _complete(game, st: Dictionary, rt: Dictionary, choice: String) -> v
 		body = "I gave the ticket back to the Conductor and he punched it: a clean hole through ANSEL VARROW, and under it, in his own hand, APPRENTICE. A master's seat is worth a carriage, he said, and he walked down the train with a pencil, striking the families' tickets one by one. They step off free at Hoarfrost Halt."
 		if hesk == Hesk.PUBLIC:
 			body += " Mara Hesk's ticket was the last he struck. She'll ask for Pip at the Halt instead, out loud."
-		body += " The heart behind the grate beat on, slower, the way a sleeper's does. It's dreaming of where it was grown. Below the Hollow they're expecting an apprentice in his master's seat now. They'll open the door for me. I don't know yet if that's better."
+		body += " The heart behind the grate beat on, slower than before. It's dreaming of where it was grown. Below the Hollow they're expecting an apprentice in his master's seat now. They'll open the door for me. I don't know yet if that's better."
 		_say(game, rt, "THE CONDUCTOR", "Punched. Your seat's at the front. Mind the heart, it likes company.", 4.4, CONDUCTOR_COL)
 		_caelen(game, rt, "He took my place once. I'm only giving it back.",
 			"He let the Conductor punch it. He says he's only giving the seat back.")

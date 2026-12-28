@@ -513,7 +513,7 @@ static func _consent(game, st: Dictionary, rt: Dictionary, choice: String) -> vo
 			"He watches Fenn's mouth shape the name, and something in the bell answers before the sound is done.")
 	else:
 		body = "Fenn wrote the name on a clean slate and turned it over so only I could read it. I struck the Tide Bell without a voice. It rang once, soft, and the flood-lock turned over in the dark. Nothing answered. Not even the drowned."
-		body += " The name stays unwitnessed, the way the family has kept it for a generation."
+		body += " The name stays unwitnessed, as the family has kept it for a generation."
 		_caelen(game, rt, "No one heard. That's the point of writing things down.",
 			"He holds the slate up to the bell. The bell rings, and the silence afterwards is the same silence he carries.")
 	if bool(st.quarter_secret):

@@ -187,7 +187,7 @@ static func _read(game, line: String) -> void:
 static func _journal(line: String, posted := false) -> String:
 	match line:
 		"left_sorters":
-			return "The relay crews came up and chalked the way ahead. The clerks wrote the queue, the way they always wrote it. The horns answer in this order: rain, then root, then sun."
+			return "The relay crews came up and chalked the way ahead. The clerks wrote the queue, as they always wrote it. The horns answer in this order: rain, then root, then sun."
 		"left_runners":
 			return "The crews chalked the basin for whoever came after. The sorters set the note in order. What falls from the sky feeds what sleeps underfoot. Rain feeds the root before sunrise."
 		"left_clerks":

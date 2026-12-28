@@ -308,7 +308,7 @@ static func _take_thorn(game, st: Dictionary, rt: Dictionary) -> void:
 	_sync(st, rt)
 	game._sound_at("key_turn", IRON_THORN + Vector3.UP, 1.0)
 	_banner(game, "THE IRON THORN", THORN)
-	var body := "The Iron Thorn lifts free of the stone without resistance, as if the keep had only been holding it for whoever came up the hill. It is cold and heavier than it looks, a spine of black iron the length of a forearm, and the briar around the pedestal has grown toward it — not around it, toward it — for what looks like a hundred years."
+	var body := "The Iron Thorn lifts free of the stone without resistance, as if the keep had been holding it for whoever came up the hill. It is cold and heavier than it looks, a spine of black iron the length of a forearm, and the briar around the pedestal has grown toward it — not around it, toward it — for what looks like a hundred years."
 	if bool(st.get("keep_postern", false)):
 		body += " The north postern already stands open beside the crown. I can walk straight down instead of circling the wall-walk."
 	else:

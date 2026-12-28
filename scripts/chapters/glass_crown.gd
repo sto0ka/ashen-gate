@@ -485,7 +485,7 @@ static func _talk_teller(game, st: Dictionary, rt: Dictionary) -> void:
 	st.crown_teller = i + 1
 	game._sound_at("vo_chime_echo", TELLER, 1.0)
 	_say(game, rt, "GLASS TELLER", TELLER_LINES[i % TELLER_LINES.size()], 4.6, TELLER_COL)
-	var body := "The teller is a figure of blown glass with a lamp where its heart should be. It explained the Parish without being asked: every name in the district that is not born is leased here. A face the wards will read, a seal the rail gates will take, a signature the clinic will honour. Rent is due at every bell. Miss one and the lease is recalled into the Glass Crown in the sanctum, and the city simply stops remembering you."
+	var body := "The teller is a figure of blown glass with a lamp where its heart should be. It leases every name that is not born here: a face the wards will read, a seal the rail gates will take, a signature the clinic will honour. Rent is due at every bell. Miss one and the lease is recalled into the Glass Crown in the sanctum, and the city simply stops remembering you."
 	var station := _station(game)
 	if station == "open":
 		body += " It mentioned, proudly, a rush of new custom: families who walked in from the Reach on some open band, all needing names at once."

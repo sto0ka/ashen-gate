@@ -314,7 +314,7 @@ static func _answer(game, st: Dictionary, o: Dictionary, index: int) -> void:
 			. _story_event(
 				"ilse_knock",
 				"THE BELL-WRIGHT’S SUPPER",
-				"Once, twice, once. Seraphina and Ilse used to bring the bell-wright his supper. I taught them to knock like that so I wouldn’t lift the latch for a Crown man. All these years she’s been telling me it’s safe to come out. Her next words were for the mill. “Catch the chorus on the first coil with your fork. Answer on the second when it goes quiet.”",
+				"Once, twice, once. Seraphina and Ilse used to bring the bell-wright his supper. I taught them to knock like that so I wouldn’t lift the latch for a Crown man. All these years that knock has been telling me it’s safe to come out. Then she spoke for the mill. “Catch the chorus on the first coil with your fork. Answer on the second when it goes quiet.”",
 				"ILSE ANSWERS   •   A FLASK ON THE WALK"
 			)
 		)

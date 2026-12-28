@@ -130,7 +130,7 @@ static func arrival(game, st: Dictionary) -> void:
 	var rt := runtime(game)
 	var body := ""
 	if str(st.core_engine) == "burn":
-		body = "The feed pipe was going cold. I went down it on my back, heels and elbows, the way you'd climb a chimney, and the walls stopped breathing round me halfway. Nobody was waiting at the bottom. The pipe opens into a hall the size of a cathedral and the walls are skin. Somewhere a heart is missing a beat it used to keep. That was the engine. That was me."
+		body = "The feed pipe was going cold. I went down it on my back, heels and elbows, and the walls stopped breathing round me halfway. Nobody was waiting at the bottom. The pipe opens into a hall the size of a cathedral and the walls are skin. Somewhere a heart is missing a beat it used to keep. That was the engine. That was me."
 	else:
 		body = "The feed pipe swallowed me. I don't know how else to say it. It was warm and it took me down in slow pulls, and my punched ticket went hot in my coat like a coal. At the bottom a valve the size of a door opened on its own and let me out. Someone down here was told an apprentice was coming in his master's seat."
 	body += " The Fleshworks. Pipes grow out of the walls like roots. A bellows to the west, breathing; a loom to the east, threads lit like nerves. Every eight seconds the whole place beats once, and the ribs part above my head."
@@ -477,7 +477,7 @@ static func _read_valve(game, st: Dictionary, rt: Dictionary) -> void:
 	game._sound_at("key_turn", VALVE_USE + Vector3.UP * 1.6, 0.9)
 	_shake(game, 0.05)
 	var body := "On the outbreath the valve opened and I put my hand inside, and my fingers knew it before I did. There's a key-plate in the brass, under the muscle. Three leaves and a notch-step. It's the first ward Master Varrow ever let me cut alone. I was fourteen. He said my practice pieces went to the melt."
-	body += " They came here. The flesh grows round them the way a vine grows round a trellis, and learns the shape, and beats it. Every heart the Fleshworks has grown in thirty years is grown on a lock I cut as a boy. The engine's heart. All of them. My first mark is still on the plate, a small C. Struck over it, deep, in his hand: ANSEL VARROW, MASTER."
+	body += " They came here. The flesh grows round them, and learns the shape, and beats it. Every heart the Fleshworks has grown in thirty years is grown on a lock I cut as a boy. The engine's heart. All of them. My first mark is still on the plate, a small C. Struck over it, deep, in his hand: ANSEL VARROW, MASTER."
 	match str(st.core_house):
 		"keep":
 			body += " Pinned behind the plate there's a delivery note in his writing, dated the evening the clocks stopped. Twenty to seven. ONE APPRENTICE, TO FOLLOW."

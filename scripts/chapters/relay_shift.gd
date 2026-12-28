@@ -537,14 +537,14 @@ static func _collapse(game, st: Dictionary, rt: Dictionary, p: Vector3) -> void:
 	_story_event(game, "relay_header", "THE HEADER",
 		"The overhead header came down across the north door. It's still live: steam screams from both broken ends. Otto's dump is the only thing that can kill it.")
 	_say(game, "OTTO BRISK", "My hands — I can't hold it — the red dump, by my gauges! Pull the red one!", 4.0, C_OTTO)
-	_say(game, "NELL HASKETT", "Who opened the deep trunk?! The hatch has warped shut — it's filling with steam down here!", 4.4, C_NELL)
+	_say(game, "NELL HASKETT", "Who opened the deep trunk? The hatch has warped shut — it's filling with steam down here!", 4.4, C_NELL)
 	var c := _companion(game)
 	if _caelen_mute(game):
 		_say(game, c, "Caelen. Listen. One of them sounds like Sera. Don't stop moving.", 3.8, _companion_color(game))
 	else:
 		_say(game, c, "I did that. I turned it. ...Then I'm the one who gets them out.", 3.8, _companion_color(game))
 		if game.level_states.get("ch5_orchard", {}).get("heart_choice", "") == "ilse":
-			_say(game, "THE TUBES", "Caelen? The roots come all the way down here. I can hear you.", 3.6, Color("c8ffd8"))
+			_say(game, "THE TUBES", "...caelen? the roots come all the way down here, love. i can hear you...", 3.6, Color("c8ffd8"))
 
 
 static func _step_jets(game, st: Dictionary, rt: Dictionary, delta: float, p: Vector3) -> void:

@@ -754,7 +754,7 @@ static func _activate_seal(game, st: Dictionary, rt: Dictionary) -> void:
 		game._story_event(
 			"cathedral_west_seal",
 			"THE WEST SEAL",
-			"The ballast lock fell silent and the west seal slid open like a held breath released. Beyond it, the drowned nave of the cathedral waits in the dark.",
+			"The ballast lock fell silent and the west seal slid open. Beyond it, the drowned nave of the cathedral waits in the dark.",
 			"WEST SEAL OPEN  ·  RETURN TO THE HUB"
 		)
 	else:

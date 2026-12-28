@@ -286,7 +286,7 @@ static func _enter(game, st: Dictionary, rt: Dictionary) -> void:
 	_sound(game, "iron_whistle", SEARCH + Vector3.UP, 0.7)
 	var body := "The Curfew Arsenal. A police depot under martial law: soot-black brick, gaslight hissing in iron cages, and an open yard where the Watch parks its lanterns and its armour. At the far end the depot proper, and in its doorway something armoured stands and does not breathe."
 	if str(_core_choice(game)) == "key":
-		body += " The rented eyes in every lamp slide off me like water, but the Watch keeps ears: somewhere in this yard a listener is walking my footsteps."
+		body += " The rented eyes in every lamp miss me, but the Watch keeps ears: somewhere in this yard a listener is walking my footsteps."
 	else:
 		body += " The City is blind tonight, so the Watch walks it by hand: soldiers, and lantern patrols, and a searchlight that sweeps the yard when the curfew bell rings."
 	body += " A boiler chuffs against the north wall, feeding the armour. A gantry climbs the south wall to the roof."

@@ -2,6 +2,7 @@ extends SceneTree
 ## Coming back after a month: every chapter leaves a page on arrival, the last page says
 ## where you are, old pages can be reached, no page is lost to a save in mid-scene, and
 ## no two captions on any map cover each other.
+const Controls = preload("res://scripts/controls.gd")
 const Chapters = preload("res://scripts/chapters/chapter_registry.gd")
 const Saves = preload("res://scripts/save_system.gd")
 const Smoke = preload("res://tests/smoke.gd")
@@ -63,6 +64,15 @@ func _run() -> void:
 	root.add_child(game)
 	Smoke.TestAudio.install(game)
 	await physics_frame
+	# One kind of quotation mark on the page, however it was typed.
+	for pair: Array in [
+		["He'd cut 'E.' under it.", "He’d cut ‘E.’ under it."],
+		["\"Knock twice. I'll knock once.\"", "“Knock twice. I’ll knock once.”"],
+		["said: \"...he couldn't.\"\nThe Hesks' door", "said: “...he couldn’t.”\nThe Hesks’ door"],
+		["'Don't,' she said. 'Go.'", "‘Don’t,’ she said. ‘Go.’"],
+		["“Already neat’s fine”", "“Already neat’s fine”"],
+	]:
+		check(Controls.neat(pair[0]) == pair[1], "neat marks: " + Controls.neat(pair[0]))
 	var first := {"ch2_tower": "tower_arrival", "ch3_kiln": "kiln_arrival", "ch16_expedition": "expedition_arrival"}
 	for chapter: String in Chapters.get_chapter_ids():
 		_fresh(chapter)

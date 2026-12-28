@@ -713,7 +713,7 @@ static func _set_offer(game, st: Dictionary, rt: Dictionary, offer: String) -> v
 	else:
 		body = "I set the Tithe Roll in the empty place: three thousand and eleven names that were never asked. The drum had to grow to hold them. Pins rose out of the brass in rows like frost. Then Merrow sang the Lower Ward one name at a time, as if each of them had walked in here and set their own pin. Somewhere up in the iron of the Ashen Gate the Choir went quiet to listen. You can't give a name back to someone who's gone. You can make sure it was given, once, by somebody."
 		if hesk == Hesk.PUBLIC:
-			body += " PIP HESK came round in the song like every other name, out loud, the way the Register's board already has it."
+			body += " PIP HESK came round in the song like every other name, out loud, as the Register's board already has it."
 		elif hesk == Hesk.PRIVATE:
 			body += " One family I set in a hand only Merrow can read. When the round reached them it went quiet for a breath, and sang on."
 	game._story_event("cathedral_offer_" + offer, "THE EMPTY PIN", body, "THE PIN IS SET  •  MERROW COMES TO THE GLASS")
@@ -777,7 +777,7 @@ static func _complete(game, st: Dictionary, rt: Dictionary, tide: String) -> voi
 	_shake(game, 0.12)
 	var body := ""
 	if tide == "keep":
-		body = "I turned the tide wheel to KEEP. Merrow stays under. The lanterns sank back down to the streets, the round settled into its old tide, and the deep under the bay stays shut the way it has for seven hundred years, held by a city that agreed to hold it."
+		body = "I turned the tide wheel to KEEP. Merrow stays under. The lanterns sank back down to the streets, the round settled into its old tide, and the deep under the bay stays shut as it has for seven hundred years, held by a city that agreed to hold it."
 		if offer == "name":
 			body += " My name holds with theirs now. When the King calls his lock-smith, the deep answers first."
 		else:

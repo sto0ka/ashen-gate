@@ -348,7 +348,37 @@ static func _replace_bracket(inside: String, settings: Dictionary) -> String:
 
 ## Replaces bracketed key tokens only when a binding differs from the default
 ## or the last input was a pad. Default keyboard text is returned untouched.
+## One kind of quotation mark and apostrophe on the screen, however a page was typed.
+static func neat(text: String) -> String:
+	if not text.contains("'") and not text.contains('"'):
+		return text
+	var out := ""
+	for i in text.length():
+		var mark := text[i]
+		if mark != "'" and mark != '"':
+			out += mark
+			continue
+		var before := text[i - 1] if i > 0 else " "
+		var opens := before in " \n\t([“‘—•\"'" and i + 1 < text.length() and not text[i + 1] in " \n\t"
+		if mark == '"':
+			out += "“" if opens else "”"
+		elif opens and _closes_later(text, i + 1):
+			out += "‘"
+		else:
+			out += "’"
+	return out
+
+
+## A quotation ends with a mark that no letter follows. A dropped letter has none.
+static func _closes_later(text: String, from: int) -> bool:
+	for i in range(from, text.length()):
+		if text[i] == "'" and text[i - 1] != " " and (i + 1 == text.length() or text[i + 1] in " \n\t.,;:?!)]”—…\""):
+			return true
+	return false
+
+
 static func format_text(text: String, settings: Dictionary) -> String:
+	text = neat(text)
 	if text.is_empty() or not text.contains("["):
 		return text
 	if last_device != "pad" and not has_custom_bindings(settings):

@@ -611,7 +611,7 @@ static func _take_blade(game, st: Dictionary, rt: Dictionary) -> void:
 	_banner(game, "ASHEN HALF-BLADE RECOVERED", BLADE_C)
 	var body := ""
 	if str(st.forge_method) == "both":
-		body = "I drove the mountain gale down both flues and dropped the forging hammer on the clamp alike, stripping the House of Ash crucible of every seal before lifting the Ashen Half-Blade from the anvil. Warm as banking coals, its broken edge hums toward the western cliffs."
+		body = "I drove the mountain gale down both flues and dropped the forging hammer on the clamp, stripping the House of Ash crucible of every seal before lifting the Ashen Half-Blade from the anvil. Warm as banking coals, its broken edge hums toward the western cliffs."
 	elif str(st.forge_method) == "hammer":
 		body = "Leaving the wind-louvers pinned shut, I brought the forging drop-hammer straight down on the crucible lock and drew the Ashen Half-Blade out of the cracked iron jaws. Heavy, dark-folded steel — the House of Ash half of the sundered blade is mine."
 	else:

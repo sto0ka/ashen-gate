@@ -513,7 +513,7 @@ static func _take_thorn(game, st: Dictionary, rt: Dictionary) -> void:
 	_banner(game, "THE SILVER THORN IS YOURS", SILVER)
 	var body := ""
 	if str(st.barrow_method) == "both":
-		body = "I burned the Briar Gate out of the wind and severed its taproot beneath the crypt alike, leaving the mausoleum stripped of every ward before I lifted the Silver Thorn from its basalt bier. Cold as hoarfrost, light as a needle, it hums against my palm."
+		body = "I burned the Briar Gate out of the wind and severed its taproot beneath the crypt, leaving the mausoleum stripped of every ward before I lifted the Silver Thorn from its basalt bier. Cold as hoarfrost, light as a needle, it hums against my palm."
 	elif str(st.barrow_method) == "crypt":
 		body = "While the Briar Gate still clung shut to the front arch, I came up through the weeping root-vault behind the guardian and lifted the Silver Thorn from its bier. The living thorns never felt the hand that bypassed them from below."
 	elif str(st.barrow_method) == "postern":

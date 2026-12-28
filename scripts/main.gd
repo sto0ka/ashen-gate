@@ -1624,7 +1624,7 @@ func _refresh_journal() -> void:
 		labels.journal_count.text = "WHERE I AM"
 		return
 	var entry: Dictionary = journal_entries[journal_index]
-	labels.journal_title.text = entry.title
+	labels.journal_title.text = Controls.neat(entry.title)
 	_fit_journal_title(labels.journal_title.text)
 	_fit_text(labels.journal_body, Controls.format_text(entry.body, settings), 305.0, body_size)
 	labels.journal_count.text = "ENTRY %d / %d" % [journal_index + 1, journal_entries.size()]

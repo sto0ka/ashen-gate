@@ -346,7 +346,7 @@ static func _complete_loom(game, st: Dictionary, rt: Dictionary, route: String) 
 		_sound(game, "vo_chime_echo", EYE + Vector3.UP * 2.0, 1.0)
 		_banner(game, "THE LOOM OPENS ITS EYE", CYAN)
 		_story(game, "flesh_loom_nerves", "THE LOOM SEES",
-			"The last ganglion turns and the current runs the whole warp in one breath. The eye flares cyan and the eastern shutter opens. For a moment I see through it — the whole Fleshworks by the City's rented sight, every nerve alive and watching. It is not cloth the loom weaves. It is sight, and the City pays for it in wine.",
+			"The last ganglion turns and the current runs the whole warp in one breath. The eye flares cyan and the eastern shutter opens. For a moment I see through it — the whole Fleshworks by the City's rented sight, every nerve alive and watching.",
 			"THE EYE TURNS EAST")
 	else:
 		_sound(game, "steam_ram", SHUNT_LEVER, 1.0)
@@ -369,7 +369,7 @@ static func _claim_secret(game, st: Dictionary, rt: Dictionary) -> void:
 	_sound(game, "pickup", SECRET_POS, 1.0)
 	_banner(game, "THE WINE OF SIGHT (+1 FLASK)", Color("ffd875"))
 	_story(game, "flesh_loom_secret", "THE WINE OF SIGHT",
-		"A warden's off-duty eye floats in a jar of the rent-wine, turning slowly to face me. On the jar, in the loom's own hand: RETURNED 6:40 — RINSED — READY FOR THE NEXT WATCH. The City does not see. It borrows seeing from the dead machinery, and pays in this.",
+		"A warden's off-duty eye floats in a jar of the rent-wine, turning slowly to face me. On the jar, in the loom's own hand: RETURNED 6:40 — RINSED — READY FOR THE NEXT WATCH. The City does not see. It borrows seeing from the loom, and pays in this.",
 		"SECRET: THE WINE OF SIGHT")
 	_sync(game, st, rt)
 
