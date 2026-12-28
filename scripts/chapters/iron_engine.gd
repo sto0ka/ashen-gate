@@ -44,6 +44,7 @@ const L = preload("res://scripts/level_builder.gd")
 const Trim = preload("res://scripts/chapters/cathedral_crossing.gd")
 const Clocks = preload("res://scripts/chapters/iron_clocks.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Twice = preload("res://scripts/chapters/asked_twice.gd")
 
 const CHAPTER := "ch13_iron"
 const META_KEY := &"iron_engine"
@@ -505,8 +506,9 @@ static func _choice_prompt(game, st: Dictionary, rt: Dictionary, choice: String,
 		return "THE CONDUCTOR HAS THE TICKET" if choice == "ride" else "THE FIREBOX  •  IT IS NOT HUNGRY FOR COAL"
 	if not bool(st.engine_regulator):
 		return "THE TIMETABLE IS STILL SHUT  •  SET THE REGULATOR"
-	if game.narrative.is_speaking():
-		return "THE PUNCH STAND  •  LET THEM FINISH" if choice == "ride" else "THE FIREBOX  •  LET THEM FINISH"
+	var talk := Twice.cut_in(game, "THE PUNCH STAND" if choice == "ride" else "THE FIREBOX", use)
+	if not talk.is_empty():
+		return talk
 	var label := "RIDE  •  PUNCH HIS TICKET FOR YOU" if choice == "ride" else "BURN  •  FEED HIS TICKET TO THE FIRE"
 	if use:
 		if str(rt.pending) == choice and float(rt.time) - float(rt.pending_t) <= CONFIRM_TIME:

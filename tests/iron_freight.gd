@@ -157,7 +157,7 @@ func _check_footprint(holder: Node3D) -> void:
 
 
 func _check_blowdown() -> void:
-	var st := _mount({"freight_valves": [2, 0, 1]})
+	var st := _mount({"freight_valves": [1, 2, 2]})
 	var rt := Freight.runtime(game)
 	var audio := game.audio_3d as TestAudio
 	_place(Vector3(1.5, 0.05, -10.4))
@@ -255,22 +255,21 @@ func _run() -> void:
 	_check(Freight.guide(st_c).text.contains("NORTH"), "Completed guide should point north")
 
 	# =========================================================================
-	# PASS 3: tactile route — set the three steam cocks to SHUT OPEN SHUT
+	# PASS 3: tactile route — set the three steam cocks to HALF SHUT OPEN
 	# =========================================================================
 	var st_v := _mount({})
 	await _frames(2)
 	var rt_v := Freight.runtime(game)
-	# Cock I -> SHUT (2).
-	_place(Freight.VALVE_POS[0] + Vector3(0.0, 0.05, 1.5))
+	# Cock II -> SHUT (2), past HALF.
+	_place(Freight.VALVE_POS[1] + Vector3(0.0, 0.05, 1.5))
 	Freight.interact(game, true)
 	_check(game.labels.message.text.contains("ONE COCK HOLDS"), "The gauge answers a wrong setting: " + game.labels.message.text)
 	Freight.interact(game, true)
 	_check(game.labels.message.text.contains("TWO COCKS HOLD"), "And climbs for a right one: " + game.labels.message.text)
-	# Cock III -> SHUT (2). Cock II stays OPEN (0).
-	_place(Freight.VALVE_POS[2] + Vector3(0.0, 0.05, 1.5))
+	# Cock I -> HALF (1). Cock III stays OPEN (0).
+	_place(Freight.VALVE_POS[0] + Vector3(0.0, 0.05, 1.5))
 	Freight.interact(game, true)
-	Freight.interact(game, true)
-	_check(st_v.get("freight_valves") == [2, 0, 2], "Cocks should read [2,0,2]")
+	_check(st_v.get("freight_valves") == [1, 2, 0], "Cocks should read [1,2,0]")
 	_check(bool(st_v.get("freight_primed", false)), "Correct cock code must set freight_primed")
 	_check(bool(st_v.get("freight_done", false)), "Setting the cocks must set freight_done")
 
@@ -294,7 +293,7 @@ func _run() -> void:
 	# =========================================================================
 	# PASS 5: JSON save/reload persistence
 	# =========================================================================
-	var st_e := {"freight_done": true, "freight_secret": true, "freight_valves": [2, 0, 2], "freight_stoked": true, "freight_primed": true, "freight_route": "coal", "freight_log_read": true, "dead": [], "taken": [], "broken": ["iron_freight_secret_panel"]}
+	var st_e := {"freight_done": true, "freight_secret": true, "freight_valves": [1, 2, 0], "freight_stoked": true, "freight_primed": true, "freight_route": "coal", "freight_log_read": true, "dead": [], "taken": [], "broken": ["iron_freight_secret_panel"]}
 	var saved := _json_roundtrip(st_e)
 	_mount(saved)
 	await _frames(2)

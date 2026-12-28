@@ -55,6 +55,7 @@ const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Locks = preload("res://scripts/locks.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Twice = preload("res://scripts/chapters/asked_twice.gd")
 
 const CHAPTER := "ch15_watch"
 const META_KEY := &"watch_verdict"
@@ -525,8 +526,9 @@ static func _choice_prompt(game, st: Dictionary, rt: Dictionary, choice: String,
 		return "THE WITNESS STAND  •  HEAR THE DOCK FIRST" if choice == "witness" else "THE SEALING PRESS  •  HEAR THE DOCK FIRST"
 	if not bool(st.verdict_rusk):
 		return "THE WITNESS STAND  •  HEAR THE MAGISTRATE FIRST" if choice == "witness" else "THE SEALING PRESS  •  HEAR THE MAGISTRATE FIRST"
-	if game.narrative.is_speaking():
-		return "THE WITNESS STAND  •  LET THEM FINISH" if choice == "witness" else "THE SEALING PRESS  •  LET THEM FINISH"
+	var talk := Twice.cut_in(game, "THE WITNESS STAND" if choice == "witness" else "THE SEALING PRESS", use)
+	if not talk.is_empty():
+		return talk
 	var label := "WITNESS  •  LAY THE WARD'S LIST BEFORE THE BENCH" if choice == "witness" else "SEAL  •  STAMP THE STAND-DOWN, BURN THE LIST"
 	if use:
 		if str(rt.pending) == choice and float(rt.time) - float(rt.pending_t) <= CONFIRM_TIME:

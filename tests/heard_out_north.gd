@@ -188,6 +188,14 @@ func threshold(id: String, over: Dictionary, way: String) -> void:
 	d._fade_rect.visible = false
 
 
+## Pressing while they speak only makes it quiet: the choice still asks for its own press.
+func cut(prompt: Callable, choices: Array) -> void:
+	for choice: String in choices:
+		check("CUT THEM SHORT" in prompt.call(choice, false) and g.narrative.is_speaking(), choice + " waits")
+	check("CUT THEM SHORT" in prompt.call(choices[0], true), "a press cuts in")
+	check(not g.narrative.is_speaking() and not "CONFIRM" in prompt.call(choices[0], false), "and chooses nothing")
+
+
 ## XI. The pin and the tide.
 func tide() -> void:
 	var st := await mount("ch11_cathedral", {"descent": 1.0})
@@ -216,24 +224,19 @@ func ticket() -> void:
 	var rt := Engine13.runtime(g)
 	Engine13._set_regulator(g, st, rt)
 	g.narrative.tick(.1)
-	for i in 2:
-		for choice in ["ride", "burn"]:
-			check("LET THEM FINISH" in Engine13._choice_prompt(g, st, rt, choice, true), choice + " waits")
+	cut(func(choice: String, use: bool) -> String: return Engine13._choice_prompt(g, st, rt, choice, use), ["ride", "burn"])
 	check(not bool(st.engine_done), "no ticket is spent mid-sentence")
-	listen()
 	check("RIDE" in Engine13._choice_prompt(g, st, rt, "ride", false), "then it can be")
 
 
 func valve_and_verdict() -> void:
 	var st := await mount("ch14_flesh", {"core_tender": true, "core_valve": true, "core_assessor": true})
 	talk()
-	for i in 2:
-		check("LET THEM FINISH" in Core._choice_prompt(g, st, Core.runtime(g), "key", true), "the valve waits")
+	cut(func(choice: String, use: bool) -> String: return Core._choice_prompt(g, st, Core.runtime(g), choice, use), ["key", "blind"])
 	check(not bool(st.core_done), "and is not cut")
 	st = await mount("ch15_watch", {"verdict_dock": true, "verdict_rusk": true})
 	talk()
-	for i in 2:
-		check("LET THEM FINISH" in Verdict._choice_prompt(g, st, Verdict.runtime(g), "witness", true), "the stand waits")
+	cut(func(choice: String, use: bool) -> String: return Verdict._choice_prompt(g, st, Verdict.runtime(g), choice, use), ["witness", "seal"])
 	check(not bool(st.verdict_done), "and nothing is on the record")
 
 

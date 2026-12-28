@@ -56,6 +56,7 @@ extends RefCounted
 const Cast := preload("res://scripts/cast.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
+const Twice = preload("res://scripts/chapters/asked_twice.gd")
 
 const CHAPTER := "ch14_flesh"
 const META_KEY := &"flesh_core"
@@ -535,8 +536,9 @@ static func _choice_prompt(game, st: Dictionary, rt: Dictionary, choice: String,
 		return "THE EYES ARE OPEN  •  READ THE VALVE FIRST"
 	if not bool(st.core_assessor):
 		return "THE OPTIC CABLE  •  HEAR THE ASSESSOR FIRST" if choice == "blind" else "YOUR WARD  •  HEAR THE ASSESSOR FIRST"
-	if game.narrative.is_speaking():
-		return "THE OPTIC CABLE  •  LET THEM FINISH" if choice == "blind" else "YOUR WARD  •  LET THEM FINISH"
+	var talk := Twice.cut_in(game, "THE OPTIC CABLE" if choice == "blind" else "YOUR WARD", use)
+	if not talk.is_empty():
+		return talk
 	var label := "BLIND  •  NOTCH THE OPTIC VALVE" if choice == "blind" else "KEY  •  RECUT THE VALVE IN YOUR MARK"
 	if use:
 		if str(rt.pending) == choice and float(rt.time) - float(rt.pending_t) <= CONFIRM_TIME:

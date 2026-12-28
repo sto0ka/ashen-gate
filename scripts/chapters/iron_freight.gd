@@ -14,7 +14,7 @@ extends RefCounted
 ## Two distinct physical routes to the same steam:
 ##   · COAL (kinetic): push two coal blocks across the deck into the firebox
 ##     grate. When both are over the grate the fire catches.
-##   · COCKS (tactile): turn the three steam cocks to SHUT · OPEN · SHUT (the
+##   · COCKS (tactile): turn the three steam cocks to HALF · SHUT · OPEN (the
 ##     code in the stoker's log). The frozen feed thaws and the boiler primes.
 ## Either route sets `st.freight_done = true`. The optional `st.freight_secret`
 ## is the stoker's cache behind a rotten panel on the west catwalk.
@@ -62,7 +62,7 @@ const SECRET_POS := Vector3(-4.92, 2.65, -21.0)
 
 # Steam cocks: three wheels, positions 0 = OPEN, 1 = HALF, 2 = SHUT.
 const VALVE_NAMES := ["I", "II", "III"]
-const VALVE_CODE := [2, 0, 2]
+const VALVE_CODE := [1, 2, 0]
 const VALVE_POS := [
 	Vector3(-1.5, 2.75, -11.9),
 	Vector3(0.0, 2.95, -11.9),
@@ -635,11 +635,11 @@ static func _read_log(game, st: Dictionary) -> void:
 		game._story_event(
 			"iron_freight_log",
 			"STOKER'S LOG",
-			"Feed the firebox two blocks of coal, or set the three cocks to SHUT · OPEN · SHUT to thaw the frozen feed. Either way the boiler finds its voice. The stoker kept a cache behind the west panel.",
-			"LOG READ · COAL OR COCKS: SHUT · OPEN · SHUT"
+			"Feed the firebox two blocks of coal, or set the three cocks to HALF · SHUT · OPEN to thaw the frozen feed. Either way the boiler finds its voice. The stoker kept a cache behind the west panel.",
+			"LOG READ · COAL OR COCKS: HALF · SHUT · OPEN"
 		)
 	else:
-		_msg(game, "LOG: COAL OR COCKS SHUT · OPEN · SHUT", 3.8)
+		_msg(game, "LOG: COAL OR COCKS HALF · SHUT · OPEN", 3.8)
 
 
 static func _claim_secret(game, st: Dictionary, rt: Dictionary) -> void:

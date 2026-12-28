@@ -195,11 +195,10 @@ func _run() -> void:
 	_place(RelayBunks.RACK + Vector3(0.0, 0.0, -1.2))
 	_check(Heat.interact(game, false) == "", "iron_heat must keep clear of relay_bunks")
 
-	# Earn freight_done through real steam cocks in the boiler car (SHUT OPEN SHUT).
+	# Earn freight_done through real steam cocks in the boiler car (HALF SHUT OPEN).
 	_place(Freight.VALVE_POS[0] + Vector3(0.0, 0.0, 1.5))
 	Line.interact(game, true)
-	Line.interact(game, true)
-	_place(Freight.VALVE_POS[2] + Vector3(0.0, 0.0, 1.5))
+	_place(Freight.VALVE_POS[1] + Vector3(0.0, 0.0, 1.5))
 	Line.interact(game, true)
 	Line.interact(game, true)
 	_step(0.1)

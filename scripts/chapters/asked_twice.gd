@@ -13,3 +13,15 @@ static func sure(game, what: String) -> bool:
 	game._sound("page", 1.0, -17.0)
 	game._message("THIS CANNOT BE UNDONE  •  PRESS AGAIN TO CONFIRM", SECONDS)
 	return false
+
+
+## A listener may cut a long speech short, on purpose: this press only makes it
+## quiet, the choice still asks for its own. The journal keeps what was said.
+## Returns "" once nobody is speaking.
+static func cut_in(game, place: String, use: bool) -> String:
+	if not game.narrative.is_speaking():
+		return ""
+	if use:
+		game.narrative.clear_dialogue()
+		game._sound("page", 1.0, -17.0)
+	return "[ E ] %s  •  CUT THEM SHORT" % place
