@@ -51,9 +51,9 @@ func _run() -> void:
 
 func _chain_warns_twice() -> bool:
 	await _mount("")
-	_play("gatehouse_meeting", 22.6)
-	assert(_near("chain_one", 11.0) and _near("chain_two", 19.0))
-	assert(_near("lull_counted", 11.6), "The chain strains before the first bell")
+	_play("gatehouse_meeting", 22.1)
+	assert(_near("chain_one", 14.0) and _near("chain_two", 19.0))
+	assert(_near("lull_counted", 14.6), "The chain strains before the first bell")
 	assert(lines.has("c1.ser.05") and lines.has("c1.ser.06"))
 	_play("gatehouse_fracture", 2.5)
 	assert(float(beats.chain_late) > float(beats.crack_toll), "The third bell arrives before its chain")

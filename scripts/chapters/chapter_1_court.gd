@@ -1930,7 +1930,7 @@ static func _register_sequences(game, st: Dictionary, ctx: Dictionary, d: SD) ->
 		_a("lantern_face", 3.0, "look_at", "torin", {"at": "$player", "duration": 1.0}),
 	])
 	d.register_sequence({"id": SEQ + "lull_loop", "once": false, "beats": [
-		_toll("lull_toll", 0.0, "lull", {"period": 8.0, "loop_id": "court_lull", "shake": false}),
+		_toll("lull_toll", 0.0, "lull", {"period": 5.0, "loop_id": "court_lull", "shake": false}),
 	]})
 	_seq(d, "torin_hail", [
 		_a("look", 0.0, "look_at", "torin", {"at": "$player", "duration": 1.2}),
@@ -1953,14 +1953,14 @@ static func _register_sequences(game, st: Dictionary, ctx: Dictionary, d: SD) ->
 		_say("c1.ser.03", 5.8, "seraphina", "Don't. I know what you'd say.", 2.4, "seraphina"),
 		_say("c1.ser.04", 8.2, "seraphina", "Listen to the Lull. The chain, then the bell. Count with me.", 2.8, "seraphina"),
 		# The bar chain takes the strain before every honest toll. The third gives no such warning.
-		_b("chain_one", 11.0, "foley", "gatehouse_bar", {"sound": "chain_strain"}),
-		_b("chain_one_dust", 11.1, "dust", "", {"pos": Vector3(0, 3.7, 30.3), "dir": Vector3.DOWN, "kind": "stone"}),
-		_toll("lull_counted", 11.6, "lull", {"period": 8.0, "loop_id": "court_lull", "shake": false}),
-		_say("c1.ser.05", 11.7, "seraphina", "One...", 1.4, "seraphina"),
+		_b("chain_one", 14.0, "foley", "gatehouse_bar", {"sound": "chain_strain"}),
+		_b("chain_one_dust", 14.1, "dust", "", {"pos": Vector3(0, 3.7, 30.3), "dir": Vector3.DOWN, "kind": "stone"}),
+		_toll("lull_counted", 14.6, "lull", {"period": 5.0, "loop_id": "court_lull", "shake": false}),
+		_say("c1.ser.05", 14.7, "seraphina", "One...", 1.4, "seraphina"),
 		_b("chain_two", 19.0, "foley", "gatehouse_bar", {"sound": "chain_strain"}),
 		_b("chain_two_dust", 19.1, "dust", "", {"pos": Vector3(0, 3.7, 30.3), "dir": Vector3.DOWN, "kind": "stone"}),
 		_say("c1.ser.06", 19.6, "seraphina", "Two...", 1.4, "seraphina"),
-		_b("third_comes_early", 22.7, "chain", "", {"sequence": SEQ + "gatehouse_fracture"}),
+		_b("third_comes_early", 22.2, "chain", "", {"sequence": SEQ + "gatehouse_fracture"}),
 		_journal(5.6, "story_ch1_meeting", "THE ARCHIVIST BEHIND THE GRATE",
 			"Seraphina Vant, Keeper of the Register, barred in the gatehouse cell. \"Entry: the exile returns. Three days after the writ.\""),
 	], {"when": hail_over})

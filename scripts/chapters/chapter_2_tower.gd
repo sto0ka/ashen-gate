@@ -221,7 +221,7 @@ static func _clockwork_gallery(game, root: Node3D, st: Dictionary) -> void:
 	L.box(root, "gear_secret_bar_jamb_e", Vector3(-28.7, 2, 3.55), Vector3(0.8, 4, 0.55), game.mats.dark)
 	game._pickup(Vector3(-31, 0.85, 4.9), "relic_siphon", "relic_siphon_signet")
 	game._pickup(Vector3(-32.35, 0.55, 4.9), "flask", "tower_secret_flask_1")
-	game._enemy(Vector3(-22.5, 0, 1), true, "tower_west_exec", false, "executioner")
+	game._enemy(Vector3(-24.6, 0, 9.4), true, "tower_west_exec", false, "executioner")
 	game._enemy(Vector3(-26.0, 0.0, 6.2), false, "tower_west_aco", false, "acolyte")
 	game._enemy(Vector3(-20.5, 0, 8), false, "tower_west_shr_a", false, "shrieker")
 	# Keep the original kill ID so a cleared vault stays clear on older saves.
@@ -962,7 +962,7 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 
 	var beats := [
 		_beat("step_to_rail", 0, "walk_to", "malcor_live", {"route": [Vector3(-6.5, 6, -13.5), "malcor_rail"], "speed": 1.75}),
-		_beat("find_malcor", 1.8, "await_look", "malcor_live", {"cone_deg": 40.0, "timeout": 3.0, "timeout_cue": "bell"}),
+		_beat("find_malcor", 1.8, "await_look", "malcor_live", {"cone_deg": 40.0, "timeout": 1.2, "timeout_cue": "bell"}),
 		_beat("clerestory_thunder", 1.81, "foley", "malcor_live", {"sound": "thunder_far"}),
 		_beat("face_caelen", 1.81, "look_at", "malcor_live", {"at": "$player"}),
 		_voice("c2.mal.01", 2.0, "malcor", "Lock-smith.", 2.0, "malcor_live"),
@@ -1011,8 +1011,9 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 			"speed": 2.5, "state_key": "malcor_mark",
 		}),
 		_beat("kneel_at_vigil", t + 13.0, "gesture", "malcor_live", {"name": "kneel", "duration": 10000.0, "hold": true}),
-		_action("balcony_done", t + 13.05, "finish_balcony"),
-		_beat("start_nave_wake", t + 14.55, "chain", "", {"sequence": PREFIX + "nave_wake"}),
+		# The nave stirs as he turns his back: nobody waits for him to walk home.
+		_action("balcony_done", t + 5.6, "finish_balcony"),
+		_beat("start_nave_wake", t + 5.65, "chain", "", {"sequence": PREFIX + "nave_wake"}),
 	])
 	for beat: Dictionary in beats:
 		# A settled revisit registers the same IDs with the departed actor omitted.
@@ -1135,8 +1136,8 @@ static func _register_choir_and_belfry(game, root: Node3D, st: Dictionary, direc
 		}),
 		_beat("through_seal", 36.4, "seal_ripple", "belfry_seal"),
 		_beat("dissolve", 37.5, "vanish", "malcor_live", {"state_key": "malcor_departed", "sound": ""}),
-		_voice("c2.mal.36", 38.0, "malcor", "Let them test you.", 2.4, "belfry_voice"),
-		_action("spawn_testers", 39.0, "finish_choir_departure"),
+		_voice("c2.mal.36", 29.6, "malcor", "Let them test you.", 2.4, "malcor_live"),
+		_action("spawn_testers", 30.8, "finish_choir_departure"),
 	].map(func(beat: Dictionary) -> Dictionary:
 		beat.optional = beat.target == "malcor_live"
 		return beat
@@ -1326,6 +1327,7 @@ static func _watch_story(game, root: Node3D, st: Dictionary, director: Node) -> 
 			var rig := live.get_child(0) as Node3D
 			Meshes.animate_npc_rig(rig, game.elapsed, false, float(rig.get_meta("walk_speed", 0.0)), str(rig.get_meta("gesture", "")))
 			if st.malcor_balcony_done and not world.malcor_departed and not director.is_sequence_running(PREFIX + "choir_departure") \
+					and not director.is_sequence_running(PREFIX + "malcor_balcony") \
 					and not director.is_sequence_running(PREFIX + "ward_3_broken") \
 					and not game.narrative.is_group_live(PREFIX + "ward_3_broken"):
 				var loft_clear := pos.y > 5.75 and pos.distance_to(MALCOR_VIGIL) < 7.0 and _vigil_clear(game, pos)

@@ -78,6 +78,7 @@ func _run() -> void:
 	await titles()
 	await rim()
 	await third_ward()
+	await shield()
 	await furnace()
 	print("PACE %s: %d checks, %d failed" % ["PASS" if failures == 0 else "FAILED", checks, failures])
 	quit(1 if failures else 0)
@@ -114,6 +115,28 @@ func third_ward() -> void:
 	var next := at("Closer. My eyes")
 	print("  II: his last word %.1f s, the next scene %.1f s" % [last, next])
 	check(last > 0.0 and next > last, "II: Malcor finishes before he begins again")
+	var testers := func() -> bool: return g.enemies.any(func(e: Node3D) -> bool: return str(e.get_meta("id")) == "tower_choir_exec")
+	check(await pass_time(40.0, testers), "II: his testers come")
+	check(at("Let them test you") > 0.0 and clock - at("We’ll finish what we started") < 9.0, "II: the fight starts as he turns to go (%.1f s)" % clock)
+	check(is_instance_valid(g.story_director.get_actor("malcor_live")), "II: he is still on the stair when they rise")
+
+
+func shield() -> void:
+	await mount("ch2_tower", {"malcor_balcony_done": true, "nave_woken": true, "vestibule_shut": true})
+	g.player.global_position = Vector3(0, .1, 14)
+	g._enemy(Vector3(0, 0, 11.8), true, "shield_probe", false, "executioner")
+	var e: CharacterBody3D = g.enemies[-1]
+	await physics_frame
+	g.head.look_at(e.global_position + Vector3.UP * 1.2)
+	g.parry_window = 0.0
+	var left: Array[int] = [int(e.get_meta("hp"))]
+	for step in 3:
+		g.axe_combo_step = step
+		g._axe_contact()
+		left.append(int(e.get_meta("hp")))
+	check(left[0] - left[1] == 23 and left[1] - left[2] == 23, "a light blow glances off a shield (%s)" % str(left))
+	check(left[2] - left[3] == 66 and left[3] > 0, "the heavy blow does not (%s)" % str(left))
+	check(not e.get_meta("has_shield"), "three blows break the shield")
 
 
 func furnace() -> void:

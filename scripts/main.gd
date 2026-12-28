@@ -4117,6 +4117,9 @@ func _axe_contact() -> void:
 			base_damage *= 1.35
 		if enemy.get_meta("has_shield", false):
 			_sound_at("clang", enemy.global_position + Vector3.UP, .9 if heavy else 1.0, -9.0)
+			# Light blows glance off iron. The third one breaks it.
+			if not heavy and not frozen and not had_counter:
+				base_damage *= .5
 		var shield_broken := CombatSystems.damage_executioner_shield(self, enemy, shield_chip)
 		var contact := enemy.global_position + Vector3.UP * (1.7 if enemy.get_meta("boss", false) else 1.15) - forward * 0.35
 		var across := camera.global_basis.x * (-1.0 if axe_combo_step == 0 else 1.0)
