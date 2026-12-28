@@ -1,5 +1,7 @@
 extends RefCounted
 
+const SmallThings = preload("res://scripts/small_things.gd")
+const Cloth = preload("res://scripts/cloth.gd")
 const Controls = preload("res://scripts/controls.gd")
 
 ## Chapter I — THE SUNKEN COURT ("The Night the Bell Cracked").
@@ -890,13 +892,13 @@ static func _quay_of_bundles(game, root: Node3D) -> void:
 	game.inscriptions.back().interact_hint = "[ E ] UNFOLD THE NOTE IN THE DOLL’S HEM"
 	L.box(doll, "brass_button", Vector3(0,.035,.04), Vector3(.04,.012,.04), m.ember, false)
 	L.box(doll, "loose_button", Vector3(.045,.032,-.03), Vector3(.04,.012,.04), m.brass, false)
-	L.box(doll, "doll_body", Vector3(0, 0, 0), Vector3(0.14, 0.06, 0.22), m.blood, false)
+	Cloth.soft(doll, "doll_body", Vector3(0, 0, 0), Vector3(0.15, 0.07, 0.24), Color("7c2a25"), {"square": .55, "lumps": .07})
 	_sphere(doll, "doll_head", Vector3(0, 0.0, -0.16), 0.06, m.clay)
 	# Three pairs of shoes at the water's edge, smallest nearest the water.
 	for i in 3:
 		var s := 1.0 - 0.22 * float(i)
 		for side: float in [-1.0, 1.0]:
-			L.box(root, "quay_shoe", Vector3(-12.55 - 0.12 * i + side * 0.07 * s, 0.04 * s, 2.6 + 0.6 * i), Vector3(0.09 * s, 0.08 * s, 0.24 * s), m.dark, false)
+			SmallThings.shoe(root, "quay_shoe", Vector3(-12.55 - 0.12 * i, 0.0, 2.6 + 0.6 * i + side * 0.075 * s), Vector3(0.105 * s, 0.09 * s, 0.27 * s), Color("4a3020")).rotation.y = PI * 0.5 + side * 0.07
 	for i in 3:
 		_chalk(root, "ROW %d" % (7 + i), Vector3(-11.3, 0.02, -4.2 + 3.2 * i), Vector3(-PI * 0.5, PI * 0.5, 0), 56)
 	var tally := ""
@@ -1486,7 +1488,7 @@ static func _causeway(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> vo
 		L.box(root, "sill_groove", Vector3(grng.randf_range(-4.4, 4.4), 0.005, -18.55 + grng.randf_range(0.0, 0.3)), Vector3(0.025, 0.01, grng.randf_range(0.2, 0.5)), m.dark, false)
 	for k in 3:
 		for s2: float in [-1.0, 1.0]:
-			L.box(root, "small_shoe", Vector3(-2.2 + 2.1 * k + s2 * 0.06, 0.03, -17.9 + 0.2 * k), Vector3(0.07, 0.06, 0.17), m.dark, false)
+			SmallThings.shoe(root, "small_shoe", Vector3(-2.2 + 2.1 * k + s2 * 0.06, 0.0, -17.9 + 0.2 * k), Vector3(0.085, 0.075, 0.19), Color("54301f")).rotation.y = s2 * 0.09
 	if ctx.directed and not bool(st.gate_open):
 		portcullis.position.y = float(st.portcullis_height)
 		portcullis.collision_layer = 0 if float(st.portcullis_height) >= 4.9 else L.LAYER_WORLD

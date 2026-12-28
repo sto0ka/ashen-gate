@@ -54,6 +54,8 @@ extends RefCounted
 ## {text, target}, splice(game, point) -> bool for the ranged splicing tool.
 ## State is JSON-safe and read with defaults; runtime refs live in root meta.
 
+const SmallThings = preload("res://scripts/small_things.gd")
+const Cloth = preload("res://scripts/cloth.gd")
 const More := preload("res://scripts/chapters/more_to_say.gd")
 const Footfalls = preload("res://scripts/chapters/footfalls.gd")
 const L = preload("res://scripts/level_builder.gd")
@@ -1158,6 +1160,20 @@ static func _animate(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
 # Geometry helpers
 # =============================================================================
 
+## Blown glass that still shows its shape.
+static func _blown() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("8fc3cf")
+	mat.roughness = 0.12
+	mat.metallic = 0.25
+	mat.rim_enabled = true
+	mat.rim = 1.0
+	mat.emission_enabled = true
+	mat.emission = Color("2c6f7c")
+	mat.emission_energy_multiplier = 0.45
+	return mat
+
+
 static func _mat(color: Color, glow := 0.0, alpha := 1.0, metal := 0.0, rough := 0.7) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(color, alpha)
@@ -1220,6 +1236,7 @@ static func _make_mats(game) -> Dictionary:
 		"coat_grey": _mat(Color("4b4e57")),
 		"coat_green": _mat(Color("586b3c")),
 		"coat_brown": _mat(Color("6e4a33")),
+		"blown": _blown(),
 		"glass_hand": _mat(Color("c9f6ff"), 1.4, 0.55, 0.3, 0.05),
 		"neon_pink": _mat(NEON_PINK, 4.0),
 		"neon_cyan": _mat(NEON_CYAN, 3.6),
@@ -1456,20 +1473,32 @@ static func _build_interior(root: Node3D, m: Dictionary, rt: Dictionary) -> void
 	for i in 6:
 		var hz := -23.2 + float(i) * 0.55
 		L.box(root, "hand_hook", Vector3(-41.65, 2.0, hz), Vector3(0.1, 0.06, 0.06), m.brass, false)
-		_sphere(root, "display_hand", Vector3(-41.55, 1.85, hz), 0.12, m.glass_hand)
+		SmallThings.hand(root, "display_hand", Vector3(-41.50, 1.80, hz), 0.34, m.blown).rotation.y = -PI * 0.5 + 0.12 * (i - 2)
 	_omni(root, rt, Vector3(-40.0, 4.0, -17.0), CLINIC_LIGHT, 2.2, 9.0, true)
 	# Fitting room: the bench, the chair, racks of limbs.
 	L.box(root, "fitting_bench", Vector3(-47.0, 0.5, -22.8), Vector3(2.4, 1.0, 1.0), m.iron)
 	L.box(root, "fitting_cloth", Vector3(-47.0, 1.02, -22.8), Vector3(2.2, 0.04, 0.8), m.linen, false)
 	for i in 4:
 		_sphere(root, "tool_glass", Vector3(-47.9 + float(i) * 0.6, 1.1, -22.7), 0.06, m.glass_hand)
-	L.box(root, "fitting_chair", Vector3(-45.0, 0.45, -20.6), Vector3(0.9, 0.9, 1.1), m.velvet)
-	L.box(root, "chair_back", Vector3(-45.0, 1.25, -21.1), Vector3(0.9, 1.0, 0.12), m.velvet, false)
+	var chair := L.box(root, "fitting_chair", Vector3(-45.0, 0.45, -20.6), Vector3(0.9, 0.9, 1.1), m.velvet)
+	for child in chair.get_children():
+		if child is MeshInstance3D:
+			child.visible = false
+	var plush := Color("4a1f4f")
+	Cloth.soft(chair, "chair_seat", Vector3(0.0, 0.14, 0.05), Vector3(0.78, 0.24, 0.92), plush, {"square": .8, "lumps": .02})
+	Cloth.soft(chair, "chair_back", Vector3(0.0, 0.78, -0.50), Vector3(0.76, 1.10, 0.22), plush, {"square": .8, "lumps": .02}).rotation.x = -0.16
+	Cloth.soft(chair, "chair_rest", Vector3(0.0, 1.40, -0.60), Vector3(0.46, 0.24, 0.20), plush, {"square": .7, "lumps": .02}).rotation.x = -0.16
+	L.cylinder(chair, "chair_post", Vector3(0.0, -0.22, 0.0), 0.10, 0.50, m.iron, false, 10)
+	L.cylinder(chair, "chair_foot", Vector3(0.0, -0.42, 0.0), 0.40, 0.07, m.iron, false, 14)
+	for side: float in [-1.0, 1.0]:
+		L.box(chair, "chair_arm", Vector3(side * 0.44, 0.38, 0.05), Vector3(0.10, 0.06, 0.66), m.brass, false)
+		L.box(chair, "chair_arm_post", Vector3(side * 0.44, 0.20, 0.26), Vector3(0.05, 0.34, 0.05), m.iron, false)
+	L.box(chair, "chair_step", Vector3(0.0, -0.24, 0.62), Vector3(0.56, 0.04, 0.24), m.brass, false).rotation.x = 0.3
 	for i in 3:
 		var rz := -23.2 + float(i) * 1.6
 		L.box(root, "limb_rack", Vector3(-42.55, 1.6, rz), Vector3(0.25, 3.0, 1.2), m.iron, false)
 		for j in 3:
-			_sphere(root, "rack_limb", Vector3(-42.75, 0.9 + float(j) * 0.8, rz), 0.14, m.glass_hand)
+			SmallThings.hand(root, "rack_limb", Vector3(-42.82, 0.95 + float(j) * 0.8, rz), 0.62, m.blown).rotation = Vector3(0.0, -PI * 0.5, 0.18 * (j - 1))
 	L.cylinder(root, "surgery_lamp", Vector3(-47.0, 3.6, -21.6), 0.45, 0.2, m.lamp)
 	L.cylinder(root, "surgery_lamp_rod", Vector3(-47.0, 4.2, -21.6), 0.04, 1.06, m.iron, false, 6)
 	_omni(root, rt, Vector3(-46.0, 4.0, -20.5), CLINIC_LIGHT, 2.6, 9.0, true)
@@ -1642,7 +1671,7 @@ static func _build_square(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.cylinder(root, "fountain_shaft", Vector3(-29.0, 1.5, -18.0), 0.25, 2.0, m.stone, true)
 	for i in 5:
 		var a := float(i) * TAU / 5.0
-		_sphere(root, "fountain_hand", Vector3(-29.0 + cos(a) * 0.35, 2.6, -18.0 + sin(a) * 0.35), 0.13, m.glass_hand)
+		SmallThings.hand(root, "fountain_hand", Vector3(-29.0 + cos(a) * 0.35, 2.66, -18.0 + sin(a) * 0.35), 0.44, m.blown).rotation = Vector3(-0.35, PI * 0.5 - a, 0.0)
 	for spot: Vector3 in [Vector3(-33.0, 0, -6.0), Vector3(-23.0, 0, -22.0), Vector3(-23.0, 0, 6.0)]:
 		L.cylinder(root, "gas_lamp_post", spot + Vector3(0, 1.8, 0), 0.08, 3.6, m.iron, true)
 		_sphere(root, "gas_lamp", spot + Vector3(0, 3.7, 0), 0.2, m.lamp)

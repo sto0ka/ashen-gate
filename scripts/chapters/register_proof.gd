@@ -24,6 +24,7 @@ extends RefCounted
 ## so a save mid-cycle is safe. Runtime refs live in root metadata under META_KEY
 ## and are never saved.
 
+const SmallThings = preload("res://scripts/small_things.gd")
 const Cloth = preload("res://scripts/cloth.gd")
 const L = preload("res://scripts/level_builder.gd")
 
@@ -237,8 +238,7 @@ static func _build_occupied(game, root: Node3D, m: Dictionary, refs: Dictionary,
 	refs["shutter_x"] = shutter.position.x
 	Cloth.hang(root, "berth_scarf", pos + Vector3(1.12, 1.35, 1.24), Vector2(0.26, 1.06), SCARF, {"torn": .04, "wind": .012, "band": Color("4a2a16"), "bands": 3}).rotation.y = -PI * 0.5
 	for z: float in [-0.55, -0.3]:
-		L.box(root, "berth_boot", pos + Vector3(1.4, 0.06, z), Vector3(0.34, 0.12, 0.14), m.dark, false)
-		L.box(root, "berth_boot_leg", pos + Vector3(1.28, 0.22, z), Vector3(0.14, 0.3, 0.14), m.dark, false)
+		SmallThings.shoe(root, "berth_boot", pos + Vector3(1.37, 0.0, z), Vector3(0.15, 0.13, 0.36), Color("3b2a20"), 0.26).rotation.y = -PI * 0.5 + z * 0.2
 	L.cylinder(root, "berth_mug", pos + Vector3(1.36, 0.1, 0.4), 0.08, 0.18, m.brass, false, 10)
 
 

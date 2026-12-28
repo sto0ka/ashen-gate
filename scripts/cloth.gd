@@ -106,7 +106,7 @@ static func hang(parent: Node3D, title: String, centre: Vector3, size: Vector2, 
 	return _place(parent, title, centre, mesh, mat)
 
 
-## A filled or folded piece. opts: layers, square (0 round .. 1 boxy), lumps, seed, band, bands.
+## A filled or folded piece. opts: layers, square (0 round .. 1 boxy), lumps, seed, band, bands, mat.
 static func soft(parent: Node3D, title: String, centre: Vector3, size: Vector3, tint: Variant, opts := {}) -> MeshInstance3D:
 	var layers := int(opts.get("layers", 1))
 	var rng := RandomNumberGenerator.new()
@@ -123,7 +123,7 @@ static func soft(parent: Node3D, title: String, centre: Vector3, size: Vector3, 
 	tool.generate_normals()
 	var mat := _dye(tint, opts)
 	mat.set_shader_parameter("size", Vector2(size.x, size.z))
-	return _place(parent, title, centre, tool.commit(), mat)
+	return _place(parent, title, centre, tool.commit(), opts.get("mat", mat))
 
 
 static func _lump(tool: SurfaceTool, centre: Vector3, size: Vector3, square: float, lumps: float, phase: float) -> void:
@@ -144,7 +144,7 @@ static func _lump(tool: SurfaceTool, centre: Vector3, size: Vector3, square: flo
 	for r in rows:
 		for t in turns:
 			var n := (t + 1) % turns
-			for v: Vector3 in [grid[r][t], grid[r + 1][t], grid[r + 1][n], grid[r][t], grid[r + 1][n], grid[r][n]]:
+			for v: Vector3 in [grid[r][t], grid[r + 1][n], grid[r + 1][t], grid[r][t], grid[r][n], grid[r + 1][n]]:
 				tool.add_vertex(v)
 
 

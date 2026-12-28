@@ -7,6 +7,8 @@ extends RefCounted
 ## booths, refugee barricades, gothic colonnades, sunken civic monuments, dockyard
 ## cranes, and tactical waist-high combat/stealth cover.
 
+const Cloth = preload("res://scripts/cloth.gd")
+const SACKING := Color("7d6748")
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 const SD = preload("res://scripts/story_director.gd")
@@ -68,7 +70,12 @@ static func _approach_and_viaduct(game, root: Node3D, m: Dictionary) -> void:
 	roof.rotation.z = -0.18
 	L.box(booth, "booth_ledger", Vector3(0.25, 1.14, 0.35), Vector3(0.36, 0.08, 0.46), m.blood, false)
 	L.box(booth, "booth_cashbox", Vector3(0.22, 1.24, -0.45), Vector3(0.34, 0.28, 0.44), m.iron, false)
-	L.box(booth, "booth_sandbag_n", Vector3(0.15, 0.34, -1.62), Vector3(1.05, 0.68, 0.62), m.clay)
+	var bags := L.box(booth, "booth_sandbag_n", Vector3(0.15, 0.34, -1.62), Vector3(1.05, 0.68, 0.62), m.clay)
+	for child in bags.get_children():
+		if child is MeshInstance3D:
+			child.visible = false
+	for i in 3:
+		Cloth.soft(bags, "sandbag", Vector3(0.03 * (i - 1), -0.225 + 0.225 * i, 0.0), Vector3(1.09, 0.26, 0.66), SACKING, {"square": .62, "lumps": .05, "seed": i})
 	var office := _chalk(booth, "TOLL OFFICE", Vector3(0.72, 2.68, 0.0), Vector3(0, PI * 0.5, 0), 26, Color(0.92, 0.82, 0.62, 0.85))
 	Signs.board(office, PI * .5, m, {"chain": .27, "hand": "hand"})
 	game._light(Vector3(-3.75, 2.35, 43.0), AMBER, 1.4, 6.2)
@@ -460,7 +467,7 @@ static func _sandbag_barricade(root: Node3D, node_name: String, pos: Vector3, wi
 	L.box(b, "barricade_core", Vector3(0, 0.5, 0), Vector3(width, 1.0, 0.62), m.timber)
 	for i in 3:
 		var ox := -width * 0.34 + float(i) * (width * 0.34)
-		L.box(b, "sandbag", Vector3(ox, 1.08, 0.04 if i % 2 == 0 else -0.04), Vector3(width * 0.3, 0.2, 0.44), m.clay, false)
+		Cloth.soft(b, "sandbag", Vector3(ox, 1.09, 0.04 if i % 2 == 0 else -0.04), Vector3(width * 0.34, 0.23, 0.48), SACKING, {"square": .6, "lumps": .05, "seed": i + 3})
 	for side: float in [-1.0, 1.0]:
 		L.box(b, "iron_brace", Vector3(side * (width * 0.44), 0.5, 0.0), Vector3(0.12, 1.04, 0.72), m.iron, false)
 

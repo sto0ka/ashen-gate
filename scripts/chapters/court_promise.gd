@@ -13,6 +13,7 @@ extends RefCounted
 ## interact() before the generic inscription and NPC interactions in main.gd.
 ## Durable keys are all read with defaults, so older saves need no migration.
 
+const SmallThings = preload("res://scripts/small_things.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Rhyme = preload("res://scripts/torin_rhyme.gd")
 
@@ -236,9 +237,7 @@ static func _boot_props(parent: Node3D, m: Dictionary) -> Array:
 	var boot := _prop(parent, "promise_boot", _xf(Vector3(-6.3, 0.05, -16.18), Vector3(0.22, 0, 0)),
 		_xf(Vector3(-6.3, 0.05, -16.24), Vector3(0.3, 0, 0)), Vector3.ZERO)
 	boot["worn"] = true
-	L.box(boot.node, "boot_sole", Vector3(0, 0.02, 0), Vector3(0.12, 0.05, 0.32), m.dark, false)
-	L.box(boot.node, "boot_foot", Vector3(0, 0.09, -0.02), Vector3(0.11, 0.1, 0.27), m.timber, false)
-	L.box(boot.node, "boot_shaft", Vector3(0, 0.23, 0.09), Vector3(0.12, 0.24, 0.13), m.timber, false)
+	SmallThings.shoe(boot.node, "boot_foot", Vector3.ZERO, Vector3(0.13, 0.12, 0.33), Color("4d3423"), 0.24)
 	var lace := L.box(boot.node, "boot_strap", Vector3(0, 0.14, 0.02), Vector3(0.135, 0.035, 0.2), m.brass, false)
 	lace.visible = false
 	return [ratchet, boot]

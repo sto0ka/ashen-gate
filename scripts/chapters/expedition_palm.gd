@@ -427,8 +427,10 @@ static func _build_long_route(game, root: Node3D, m: Dictionary, rt: Dictionary)
 	# River-stone fire ring, dry stacked kindling, dented copper kettle, folded tarp.
 	for i in 8:
 		var a := TAU * float(i) / 8.0
-		L.box(lee, "hearth_stone", Vector3(cos(a) * 0.62, 0.10, sin(a) * 0.62), Vector3(0.28, 0.20, 0.24), m.cairn, false).rotation.y = a
-	L.box(lee, "kindling", Vector3(0.0, 0.10, 0.0), Vector3(0.45, 0.14, 0.36), m.timber, false)
+		Cloth.soft(lee, "hearth_stone", Vector3(cos(a) * 0.62, 0.09, sin(a) * 0.62), Vector3(0.30, 0.22 + 0.04 * sin(a * 3.0), 0.36), m.cairn, {"square": .4, "lumps": .09, "seed": i, "mat": m.cairn}).rotation.y = -a
+	for i in 6:
+		var stick := L.cylinder(lee, "kindling", Vector3(0.0, 0.07 + 0.035 * i, 0.0), 0.028, 0.72 - 0.05 * i, m.timber, false, 6)
+		stick.rotation = Vector3(PI * 0.5, 1.15 * i, 0.0)
 	L.cylinder(lee, "copper_kettle", Vector3(-0.85, 0.16, -0.85), 0.18, 0.26, m.copper, false, 10)
 	Cloth.soft(lee, "folded_tarp", Vector3(-1.45, 0.12, 0.65), Vector3(0.97, 0.26, 0.74), m.cloth, {"layers": 4, "lumps": .04})
 	# Carved hearthstone tally tablet.
