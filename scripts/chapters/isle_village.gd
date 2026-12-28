@@ -372,7 +372,7 @@ static func _take_blade(game, st: Dictionary, rt: Dictionary) -> void:
 	_banner(game, "THE REED HOUSE BLADE-HALF", REED)
 	var body := "The blade-half lifts out of the floor once the ferry crew's trick is done — a twist, and the old catch lets go. It is the upper half of a broken sword, cut clean across the middle, and cold as the wind off the water. Somewhere on this isle is the other half."
 	game._story_event("village_blade", "THE REED HOUSE BLADE-HALF", body, "THE REED HOUSE BLADE-HALF  •  TAKEN")
-	_say(game, "THE FERRYMAN", "Two blades, one island. You carry half the answer now.", 4.0, GOLD)
+	_say(game, "ONE OF THE CREW", "Two blades, one island. You carry half the answer now.", 4.0, GOLD)
 
 
 static func _cage_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
@@ -397,10 +397,10 @@ static func _free_crew(game, st: Dictionary, rt: Dictionary) -> void:
 	if st.fourth in ["help", "alone"]:
 		body = "They lifted the gate an inch. She drew the bolt with the crook of her boat hook. The ferryman showed me how to twist the catch under the Reed House blade."
 		game._story_event("village_crew", "THE FERRY CREW", body, "THE FERRY CREW  •  FREED")
-		_say(game, "THE FERRYMAN", "She got us out. Bent the hook doing it. Give the blade a twist and it'll come free too.", 5, GOLD)
+		_say(game, "ONE OF THE CREW", "She got us out. Bent the hook doing it. Give the blade a twist and it'll come free too.", 5, GOLD)
 		return
 	game._story_event("village_crew", "THE FERRY CREW", body, "THE FERRY CREW  •  FREED")
-	_say(game, "THE FERRYMAN", "The Reed House door — lift the bar and the half-blade is yours. The watch won't thank you.", 4.5, GOLD)
+	_say(game, "ONE OF THE CREW", "The Reed House door — lift the bar and the half-blade is yours. The watch won't thank you.", 4.5, GOLD)
 
 
 static func _rope_prompt(game, st: Dictionary, rt: Dictionary, use: bool) -> String:
@@ -432,7 +432,14 @@ static func _read_elder(game, st: Dictionary, rt: Dictionary) -> void:
 		return
 	st.village_elder = true
 	game._sound_at("pickup", ELDER + Vector3.UP, 0.8)
-	_say(game, "THE VILLAGE ELDER", "Move through the golden reeds when the wind gusts — the watch cannot see you then. And before you fight, cut the bell rope, or the whole isle comes running.", 5.5, GOLD)
+	var advice := "Move through the golden reeds when the wind gusts — the watch cannot see you then. "
+	if bool(st.village_crew):
+		advice = "The crew's out, then. I was going to tell you how the reeds hide a man when the wind bends them. You managed."
+	elif bool(st.village_rope):
+		advice += "I heard the bell rope drop. That was the other thing I was going to say."
+	else:
+		advice += "And before you fight, cut the bell rope, or the whole isle comes running."
+	_say(game, "THE VILLAGE ELDER", advice, 5.5, GOLD)
 	game._story_event("village_elder", "THE VILLAGE ELDER", "An old reed-cutter by the gate shares the island's two rules: the reeds hide you while the gust bends them, and the signal bell on its scaffold will call every watchman if the rope is left whole.", "THE VILLAGE ELDER  •  ADVICE")
 
 

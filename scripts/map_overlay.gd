@@ -161,15 +161,19 @@ func _secret_count(state: Dictionary) -> int:
 	if world is Dictionary and world.get("bonded_solved", false) == true:
 		count += 1
 	# These optional discoveries persist in chapter state, including older saves.
-	for key in ["shipyard_shortcut", "echo_cache_opened", "hosp_book", "hosp_sapling",
+	for key in ["shipyard_shortcut", "echo_cache_opened",
 			"mill_shortcut", "index_secret_open", "exchange_shortcut", "pump_stash",
-			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "ward_secret", "arsenal_secret", "keep_secret", "barrow_secret", "briar_ember", "briar_message", "isle_fox", "isle_strings", "village_secret", "forge_secret", "campfire", "watch_specs", "watch_gem", "hand_found", "lung_secret", "loom_secret", "house_keepsake", "garden_secret"]:
+			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "ward_secret", "arsenal_secret", "keep_secret", "barrow_secret", "briar_ember", "briar_message", "isle_fox", "isle_strings", "village_secret", "forge_secret", "campfire", "watch_specs", "watch_gem", "hand_found", "lung_secret", "loom_secret", "house_keepsake", "garden_secret", "mark_found"]:
 		if state.get(key, false) == true:
 			count += 1
 	var broken: Variant = state.get("broken")
 	if broken is Array:
 		for id: Variant in broken:
-			if str(id).contains("_secret_"):
+			# Two of these guard a find that is on the list above: one place, one mark.
+			if id == "index_secret_wedge" and state.get("index_secret_open", false) == true \
+					or id == "cathedral_secret_bar" and state.get("works_secret", false) == true:
+				continue
+			if str(id).contains("_secret_") or id == "hosp_linen_closet":
 				count += 1
 	return count
 

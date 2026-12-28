@@ -245,7 +245,6 @@ static func interact(game, use := false) -> String:
 			return "TOLL BOX   •   CUT THE PINK STREET GRID"
 		if use:
 			st.cache = true
-			game.hp = game.max_hp
 			(
 				game
 				. _story_event(
@@ -255,6 +254,7 @@ static func interact(game, use := false) -> String:
 					"SECRET   •   HEALTH RESTORED"
 				)
 			)
+			preload("res://scripts/supplies.gd").restore(game, true, false)
 			game.level_root.get_meta("parish").box.hide()
 		return "[ E ] OPEN THE UNPOWERED TOLL BOX"
 	for key in ["clinic", "rail", "crown", "keyhole"]:

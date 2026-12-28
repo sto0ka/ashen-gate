@@ -1905,7 +1905,7 @@ static func _claim_stash(game, st: Dictionary, rt: Dictionary) -> void:
 	game.hp = mini(int(game.max_hp), int(game.hp) + 40)
 	game.flasks = int(game.flasks) + 1
 	game.mana = int(game.max_mana)
-	game.green_mana = mini(100, int(game.green_mana) + 45)
+	game.green_mana = mini(int(game.max_mana), int(game.green_mana) + 45)
 	if game.has_method("_refresh_hud_numbers"):
 		game._refresh_hud_numbers()
 	_sound(game, "key_turn", STASH_POS, 1.1)

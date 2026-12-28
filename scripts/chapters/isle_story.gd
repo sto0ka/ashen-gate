@@ -401,6 +401,10 @@ static func interact(game,use := false) -> String:
 	var st: Dictionary = game._state()
 	var p: Vector3 = game.player.position
 	var flat := Vector3(p.x,0,p.z)
+	if flat.distance_to(KEEPER)<2.4 and st.get("passage_book",false):
+		if use:
+			preload("res://scripts/ending.gd").open(game,Callable())
+		return "[ E ] READ THE PASSAGE BOOK AGAIN"
 	if flat.distance_to(KEEPER)<2.4:
 		if use and not st.get("isle_ferry",false):
 			st.isle_ferry = true
@@ -490,6 +494,8 @@ static func _choose(game,st: Dictionary,rt: Dictionary,choice: String):
 				body += " I gave the white bloom to the Witness. She put it behind her ear and dared any of us to mention it."
 	body += _hesk_line(game,choice)
 	game._story_event("isle_end","TWO BLADES",body,"THE ISLE OF TWO BLADES  •  "+("MENDED" if choice=="mend" else "SHARED"))
+	_say(game,"THE LAST WITNESS","One hand. You'll never have to ask anyone for anything." if choice=="mend" \
+		else "Nobody on this island was meant to fight alone. You least of all.",WITNESS_COL,4.8)
 	game._sound_at("parry" if choice=="mend" else "bell",SITE+Vector3.UP,.7 if choice=="mend" else .85)
 	_pose(game,st,rt,0.)
 

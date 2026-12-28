@@ -1770,7 +1770,7 @@ static func _register_story(game, root: Node3D, st: Dictionary, ctx: Dictionary,
 		"id": "court_to_tower", "destination": "ch2_tower", "arrival_id": "tower_from_court",
 		"label": "THE BELL KEEP", "kind": "arch", "direction_local": Vector3.FORWARD,
 		"safe_return_id": "court_causeway_safe",
-		"is_open": route_open,
+		"is_open": route_open, "hears_out": true,
 	})
 
 

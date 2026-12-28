@@ -202,6 +202,8 @@ static func interact(game, use := false) -> String:
 
 	# 3. Pressure-Keeper's Reliquary (optional secret, West Chamber).
 	if not bool(st.get("works_secret", false)) and p.distance_to(SECRET_POS + Vector3.UP) < 2.4 and p.y < 2.2:
+		if not st.broken.has(SECRET_BAR_ID):
+			return "THE RELIQUARY IS SHUT IN  •  BREAK THE ROTTEN BOARDS"
 		if int(game.flasks) >= 5:
 			return "YOUR FLASKS ARE FULL  •  THE CACHE WILL KEEP"
 		if use:

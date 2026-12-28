@@ -87,7 +87,7 @@ static func build(game, st: Dictionary) -> void:
 	game.story_director.register_transition(door, door.get_meta("aperture"), {
 		"id":"enter_orchard", "label":"ORCHARD OF VOICES", "destination":"ch5_orchard",
 		"arrival_id":"orchard_from_quay", "safe_return_id":"quay_from_orchard",
-		"direction_local":Vector3.FORWARD, "is_open":func() -> bool: return "orchard_knock" in game.story_flags
+		"direction_local":Vector3.FORWARD, "hears_out":true, "is_open":func() -> bool: return "orchard_knock" in game.story_flags
 	})
 	L.slab(root, "threshold", Rect2(-5, 31, 10, 8), 0, m.basalt)
 	L.archway(root, "far_side", Vector3(0, 0, 37), 7, 8, 1.3, m.basalt, m.brass)
@@ -503,7 +503,7 @@ static func interact(game, use := false) -> String:
 			game._objective()
 		return "[ E ] KNOCK ON THE ORCHARD DOOR"
 	if "orchard_knock" in game.story_flags and p.distance_to(Lockyard.ORCHARD_DOOR) < 2.3:
-		if game.narrative.is_group_live("orchard_answer"):
+		if game.story_director.must_wait("enter_orchard"):
 			return "SOMEONE IS ANSWERING"
 		if use:
 			game.story_director.request_transition("enter_orchard")

@@ -123,7 +123,20 @@ func _run():
 	await walk(0,58)
 	# The crew on the hoist gets to finish first; heard_out_north.gd checks that.
 	game.narrative.clear_chapter()
-	await _walk_through(Vector3.BACK)
+	# Walking aboard opens the passage book. The ferry sails when it has been read.
+	for i in 60:
+		if paused:
+			break
+		await physics_frame
+		game.player.velocity = Vector3.BACK*4.8 + Vector3.DOWN*.5
+		game.player.move_and_slide()
+		game.story_director.step_physics(1./60.)
+		preload("res://scripts/chapters/chapter_18_isle.gd").step(game,game._state(),1./60.)
+		game.narrative.clear_chapter()
+	check(paused and not game.story_director.is_transitioning(),"nobody walks past the passage book")
+	for layer in game.get_children():
+		if layer.has_method("finished"):
+			layer._finish()
 	if not await _travel("ch17_briars"):
 		quit(1)
 		return

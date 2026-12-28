@@ -162,6 +162,8 @@ static func interact(game,use := false) -> String:
 		if use:
 			st.briar_ember = true
 			game._story_event("briar_ember","THE LAST COAL","A blade planted point down in a bed of ash. Somebody sat by it long enough to wear two hollows in the stone. I warmed my hands in their place.","A LITTLE WARMTH REMAINS")
+			game.hp = mini(game.max_hp, game.hp + 20)
+			game._refresh_hud_numbers()
 			game._sound("iron_release")
 		return "[ E ] WARM YOUR HANDS"
 	if p.distance_to(MESSAGE)<1.7 and not st.briar_message:
@@ -187,6 +189,8 @@ static func interact(game,use := false) -> String:
 
 
 static func guide(game,st: Dictionary) -> Dictionary:
+	if game.level_states.get("ch18_isle",{}).get("passage_book",false):
+		return {"text":"THE STORY IS TOLD  ·  WALK WHERE YOU LIKE","target":null}
 	if st.briars_done:
 		return {"text":"TAKE THE NORTH FERRY","target":Ferry.PIER}
 	if st.duel_done:

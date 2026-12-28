@@ -107,6 +107,7 @@ static func step(game,st,delta:float):
 	if calm and st.gust>=.65 and absf(game.player.position.x)<14 and game.player.position.z> -32:
 		game._sound_at("wind_gust",game.player.position+Vector3.UP*4,.91)
 	_breeze(game,st,delta)
+	Ferry.step(game)
 	for part in PARTS.values():
 		part.step(game,st,delta)
 	_sync(game,st)
@@ -136,6 +137,8 @@ static func interact(game,use:=false) -> String:
 
 static func guide(game,st:Dictionary) -> Dictionary:
 	var p: Vector3 = game.player.position
+	if st.get("passage_book",false):
+		return {"text":"THE STORY IS TOLD  ·  WALK WHERE YOU LIKE","target":null}
 	if st.isle_done:
 		return {"text":"TAKE THE FERRY HOME" if Ferry.Ending.due(game) else "SAIL BACK TO THE BRIARS","target":Ferry.SHORE}
 	if st.witness_done:
@@ -209,7 +212,9 @@ static func _secrets(game,root,rt,st):
 static func _breeze(game,st,delta:float):
 	var rt: Dictionary = game.level_root.get_meta("isle")
 	rt.time += delta
-	var target: Vector3 = guide(game,st).target
+	# When nothing is asked of him any more, the grass leans to the water.
+	var asked: Variant = guide(game,st).target
+	var target: Vector3 = asked if asked != null else Ferry.SHORE
 	rt.reeds.set_shader_parameter("goal",Vector2(target.x,target.z))
 	rt.reeds.set_shader_parameter("clock",rt.time)
 	rt.reeds.set_shader_parameter("gale",smoothstep(.55,.68,st.gust)*(1.-smoothstep(.94,1.,st.gust)))

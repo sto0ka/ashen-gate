@@ -70,7 +70,8 @@ static func book(game) -> Array[Dictionary]:
 			add.call("", "ORRIN, TALLIS, MARLOW", "Breathing. Nobody has heard them since, and that was me.")
 	match fact.call("line"):
 		"all_nell", "all_archive":
-			add.call("marrit", "THE LONG RELAY", "Twelve up. The last cage came back empty, and that was the good news.")
+			add.call("marrit", "THE LONG RELAY", "Twelve up. The last cage came back empty, and that was the good news." + (
+				" The archive went up the main as ash." if fact.call("line") == "all_archive" else ""))
 		"left_sorters":
 			add.call("marrit", "THE SORTERS", "Still below, all five. Osk had asked us to take them next.", true)
 		"left_runners":
@@ -79,6 +80,13 @@ static func book(game) -> Array[Dictionary]:
 			add.call("lisk", "THE CLERKS", "Still below, all four. They were agreed. Lisk wasn't.", true)
 	if "glass_shift" in game.story_flags:
 		add.call("", "NINETEEN OF ME", "Gate hands. They wore my face on the night shift and walked apprentices home. Four of the apprentices are on this boat.")
+	match fact.call("crown"):
+		"remember":
+			add.call("", "A MAN AT THE TURNSTILE", "His face is his own again. So is his daughter's.")
+		"forgive":
+			add.call("", "A MAN AT THE TURNSTILE", "Nobody asks him for a face now. Nobody has asked him for a name, either.")
+		"hold":
+			add.call("", "A MAN AT THE TURNSTILE", "He pays me now. He asked how much. I haven't told him.")
 	match fact.call("hand"):
 		"spared":
 			add.call("closed_hand", "A MAN WITH ONE HAND SHUT", "He'd stopped, and then he'd gone. The keeper writes: seen walking.")
@@ -110,6 +118,11 @@ static func book(game) -> Array[Dictionary]:
 		"walk":
 			add.call("eda", "EDA", "South. Just south." + (
 				" With that cuff buttoned." if drawn else " With her sleeves rolled up." if spared else ""))
+	match fact.call("briars"):
+		"wear":
+			add.call("", "A KNIGHT IN A RUSTED CROWN", "Relieved. The road's mine to keep.", true)
+		"plant":
+			add.call("", "A KNIGHT IN A RUSTED CROWN", "Relieved. It's flowering where he knelt, and nobody holds the road.", true)
 	match fact.call("fourth"):
 		"help":
 			add.call("fishwife", "THE SAILOR", "I hauled up a sail. She got her crew out. There's a nick in the hook where the bolt sat.")

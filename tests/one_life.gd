@@ -122,6 +122,9 @@ func _run() -> void:
 			check(pages.size() >= 10, "%d people in the book" % pages.size())
 			for page: Dictionary in pages:
 				check(not str(page.line).strip_edges().is_empty(), "nobody has an empty line: " + str(page.title))
+			check(not g.story_director.request_transition(way, true), "nobody sails past the book")
+			g._state().passage_book = true
+			check(not Ending.due(g), "and it is read once")
 		check(g.story_director.request_transition(way, true), "%s: %s is open" % [id, way])
 		var waited := 0
 		while (g.story_director.is_transitioning() or g.chapter_id != next) and waited < 600:

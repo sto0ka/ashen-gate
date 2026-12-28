@@ -315,7 +315,7 @@ static func step(game, st: Dictionary, delta: float) -> void:
 			if shared(st):
 				_say(game, "TAMSIN", "Reed side's mine. Corm, take the other wheel. Caelen, say when.", 4.4, Story.REED_COL)
 		# Leaving without touching the hoist still gets the mail.
-		if _flat(p, Story.FERRY) < 1.8:
+		if _flat(p, Story.FERRY) < 3.0:
 			Story.letter(game, st, false)
 	rt.jolt = move_toward(float(rt.jolt), 0.0, delta * .5)
 	rt.swing = move_toward(float(rt.swing), 0.0, delta * .5)

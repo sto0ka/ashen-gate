@@ -84,7 +84,7 @@ func _run():
 	st.isle_done = true
 	_check(Ferry.interact(game, false, true).contains("HOME") and _guide(st).text.contains("HOME"), "home: " + Ferry.interact(game, false, true))
 	st.passage_book = true
-	_check(Ferry.interact(game, false, true).contains("BRIARS") and _guide(st).text.contains("BRIARS"), "after that, the Briars")
+	_check(Ferry.interact(game, false, true).contains("BRIARS") and _guide(st).text.contains("STORY IS TOLD"), "after that the ferry still runs and nothing is asked of him")
 
 	game.audio_3d.stop_all()
 	game.queue_free()

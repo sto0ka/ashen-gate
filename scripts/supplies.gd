@@ -8,6 +8,23 @@ const TINTS := {"mana": Color("45d8ee"), "green": Color("3fd47c")}
 static var _looks := {}
 
 
+## What a found place gives back, once. Whoever is whole already takes a flask away instead,
+## so that nobody loses the find by coming in good health.
+static func restore(game, health: bool, blue: bool, green := false) -> void:
+	var needed: bool = health and game.hp < game.max_hp or blue and game.mana < game.max_mana \
+		or green and game.green_mana < game.max_mana
+	if health:
+		game.hp = maxi(game.hp, game.max_hp)
+	if blue:
+		game.mana = maxi(game.mana, game.max_mana)
+	if green:
+		game.green_mana = maxi(game.green_mana, game.max_mana)
+	if not needed and game.flasks < 5:
+		game.flasks += 1
+		game._message("NOTHING TO MEND  •  +1 FLASK", 4.0)
+	game._refresh_hud_numbers()
+
+
 static func build(parent: Node3D, kind: String, mats: Dictionary, flask_glass: Material = null) -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "supply_" + kind

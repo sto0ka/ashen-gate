@@ -461,12 +461,6 @@ static func _release_shortcut(game, st: Dictionary) -> void:
 static func _claim_secret(game, st: Dictionary) -> void:
 	st["garden_secret"] = true
 	set_era(game, st)
-	if game.get("hp") != null and game.get("max_hp") != null:
-		game.hp = game.max_hp
-	if game.get("mana") != null and game.get("max_mana") != null:
-		game.mana = game.max_mana
-	if game.has_method("_refresh_hud_numbers"):
-		game._refresh_hud_numbers()
 	_sound(game, "pickup", SECRET_POS, 1.0)
 	_sound(game, "bell", SECRET_POS, 1.42)
 	_banner(game, "GARDENER'S KEEPSAKE  ·  VITALITY RESTORED", SUNSET_GOLD)
@@ -479,6 +473,7 @@ static func _claim_secret(game, st: Dictionary) -> void:
 		)
 	else:
 		_msg(game, "SECRET: GARDENER'S KEEPSAKE  ·  HEALTH & MANA RESTORED", 3.8)
+	preload("res://scripts/supplies.gd").restore(game, true, true)
 
 
 static func _read_almanac(game, st: Dictionary, yesterday: bool) -> void:

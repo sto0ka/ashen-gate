@@ -623,6 +623,7 @@ static func _complete(game, st: Dictionary, banner: String, kill_kind: String = 
 		"Some of them land on their feet and keep walking toward the city. The Hollow isn't consuming them. It's receiving them. The Gate never held it back — it kept it out. And now the city has invited it in. Far down on the seaward side, under the water, a bell has started to ring.",
 		"CHAPTER X COMPLETE   •   THE BREACH"
 	)
+	game.narrative.say("SERAPHINA", "Sable Gate, held. Foundry, held. Rampart, held. ...Caelen, there's a bell ringing. It isn't one of mine.", 6.0, Color("ffcb93"))
 	_sync_lever_feedback(game.level_root, st)
 	_sync_capstone_visuals(game.level_root, st)
 	game.level_root.get_meta("bell_plate").text = "DIVING BELL"

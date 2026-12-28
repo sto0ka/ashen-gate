@@ -50,7 +50,7 @@ func _run() -> void:
 	g.story_flags.clear()
 	check(Ending.book(g).size() == 2, "an empty road has an empty book")
 	# Every single value on its own adds one page with a face that exists.
-	var told := ["graft", "line", "hand", "tide", "house", "verdict", "signal", "isle", "heart"]
+	var told := ["graft", "line", "crown", "hand", "tide", "house", "verdict", "signal", "briars", "isle", "heart"]
 	for fact: String in told:
 		for value: String in Remembrance.FACTS[fact][2]:
 			g.level_states.clear()
@@ -145,6 +145,19 @@ func _run() -> void:
 		if not end.is_queued_for_deletion():
 			end.advance(.1)
 	check(landed[0] and not paused, "and a second one steps ashore")
+	# Afterwards nothing sends him anywhere, and the keeper keeps the book.
+	const Nav = preload("res://scripts/navigation.gd")
+	const Story = preload("res://scripts/chapters/isle_story.gd")
+	check(Nav.current(g).text.begins_with("THE STORY IS TOLD"), "the isle says it is over")
+	g.player.position = Story.KEEPER + Vector3(1, .1, 0)
+	check(Isle.interact(g, false).contains("PASSAGE BOOK AGAIN"), "the book can be read again")
+	for i in 60:
+		if not g.story_director.is_transitioning():
+			break
+		g.story_director._process(.1)
+		await process_frame
+	g._load_chapter("ch17_briars", true, false)
+	check(Nav.current(g).text.begins_with("THE STORY IS TOLD"), "so do the briars")
 	print("ENDING ", "FAIL" if failures else "PASS", ": ", failures, " failures")
 	g.audio_3d.stop_all()
 	g.queue_free()

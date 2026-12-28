@@ -476,7 +476,7 @@ static func _fire_gale_bellows(game, st: Dictionary, rt: Dictionary) -> void:
 			(elem as Object).call("apply_burn", 4.0)
 	_banner(game, "GALE-BELLOWS FIRED  •  CRUCIBLE OPEN", EMBER_C)
 	_story(game, "forge_gale_fired", "THE GALE-BELLOWS",
-		"When the mountain squall struck, both open louvers funnelled the gale down the copper flues straight into the hearth. The great gale-wheel roared, coals flared white-gold, and the heated crucible jaws sprang wide — shearing the iron shield straight off the waiting smith-warden.",
+		"When the mountain squall struck, both open louvers funnelled the gale down the copper flues straight into the hearth. The great gale-wheel roared, coals flared white-gold, and the heated crucible jaws sprang wide — shearing the iron shield straight off the guard who was waiting there.",
 		"THE HEARTH ROARS WHITE-HOT  •  THE CRUCIBLE OPENS")
 
 

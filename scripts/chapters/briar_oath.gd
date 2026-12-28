@@ -602,6 +602,11 @@ static func _choose(game,st: Dictionary,rt: Dictionary,choice: String):
 		body += " I raised my hand to the empty road before I left."
 	body += _hesk_line(game,st,choice)
 	game._story_event("briars_end","THE CROWN OF BRIARS",body,"THE CROWN OF BRIARS  •  "+("WORN" if choice=="wear" else "PLANTED"))
+	if preload("res://scripts/depth/remembrance.gd").mute(game):
+		game.narrative.say("ILSE","He's put it on. He's looking back down the road already." if choice=="wear" \
+			else "He's pressed it in with both thumbs, the way you'd set a seed.",4.4,Color("e6d5ff"))
+	else:
+		game.narrative.say("CAELEN","It fits. I'd hoped it wouldn't." if choice=="wear" else "There. That's nobody's turn, now.",3.6,Color("c8dcff"))
 	game._sound_at("bell",SITE+Vector3.UP,.55 if choice=="wear" else .8)
 	# The next sea, in story only.
 	game._story_event("briars_salt","THE WEST WIND","At dusk the wind came round and smelled of salt, from a sea I have never seen. Inside the old band of the crown, worn almost smooth, someone had cut a coastline: an island shaped like a broken blade, two house-marks scored across it, point to point. The road-mender says the wind there never lies down, and neither do the houses. She says his sword was forged on that island. She says it like a warning, or a direction.")

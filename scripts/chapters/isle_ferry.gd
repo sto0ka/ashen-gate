@@ -36,7 +36,15 @@ static func build(game, field: bool):
 		"id":id,"destination":"ch17_briars" if field else "ch18_isle",
 		"label":"THE CROWN OF BRIARS" if field else "THE ISLE OF TWO BLADES",
 		"arrival_id":"from_isle" if field else "from_briars","safe_return_id":here,
-		"direction_local":-inward,"hears_out":true,"is_open":func(): return field or game._state().get("briars_done",false)})
+		"direction_local":-inward,"hears_out":true,"is_open":func(): return not Ending.due(game) if field else game._state().get("briars_done",false)})
+
+
+## Walking aboard is taking the ferry, too: the first crossing home is the passage book.
+static func step(game):
+	var p: Vector3 = game.player.position-SHORE
+	if p.z>-.4 and absf(p.x)<1.6 and absf(p.y)<2. and game.hp>0 and Ending.due(game) \
+			and not game.narrative.is_speaking() and not game.story_director.is_transitioning():
+		interact(game,true,true)
 
 
 static func interact(game,use: bool,field: bool) -> String:

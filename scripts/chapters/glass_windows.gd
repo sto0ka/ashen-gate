@@ -141,6 +141,6 @@ static func interact(game, st, p: Vector3, use: bool) -> String:
 					"SECRET   •   THE LOST SHIFT"
 				)
 			)
-			game.hp = game.max_hp
+			preload("res://scripts/supplies.gd").restore(game, true, false)
 		return "[ E ] CLOCK OUT ROOM 19"
 	return ""

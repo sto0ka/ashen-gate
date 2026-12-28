@@ -434,6 +434,8 @@ func _enter_volume(pos: Vector3) -> void:
 func _cross(before: Vector3, after: Vector3, chapter: String, arrival: Vector3) -> bool:
 	game.player.global_position = before
 	_advance(0.8)
+	# A way out waits for whoever is speaking; last_words.gd checks that.
+	game.narrative.clear_chapter()
 	var collision: KinematicCollision3D = game.player.move_and_collide(after - before)
 	assert(collision == null, "Route aperture blocked by %s at %s" % [collision.get_collider(), collision.get_position()] if collision != null else "")
 	_advance(0.05)

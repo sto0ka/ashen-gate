@@ -421,7 +421,7 @@ static func _open_briar_gate(game, st: Dictionary, rt: Dictionary) -> void:
 			(elem as Object).call("apply_burn", 4.0)
 	_banner(game, "THE BRIAR GATE WITHERS", EMBER)
 	_story(game, "barrow_gate_wither", "THE PYRE GALE",
-		"Caught by the ridge wind-vane, the burial gale roared down both stone flues and swept twin ribbons of pitch-fire straight into the Briar Gate. The iron thorns blackened, cracked, and fell away — and inside the sanctum, the flare sheared the briar-shield straight off the waiting knight's arm.",
+		"Caught by the ridge wind-vane, the burial gale roared down both stone flues and swept twin ribbons of pitch-fire straight into the Briar Gate. The iron thorns blackened, cracked, and fell away — and inside the sanctum, the flare sheared the briar-shield straight off the arm of the guard inside.",
 		"THE BRIAR GATE BURNS OPEN  •  THE KNIGHT'S SHIELD SHATTERS")
 
 

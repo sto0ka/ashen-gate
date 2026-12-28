@@ -235,7 +235,7 @@ static func interact(game,use := false) -> String:
 			st.watch_gem = true
 			game._sound("pickup")
 			game._story_event("watch_gem","THE NIGHT PORTER","A moss arrow, a coil of rope and a jewel that goes black in the shade. The porter knew a way through every lit street without ever crossing the light.","SECRET  •  THE NIGHT PORTER")
-			game.mana = game.max_mana
+			preload("res://scripts/supplies.gd").restore(game, false, true)
 			step(game,st,0.)
 		return "[ E ] CUP THE JEWEL IN YOUR HAND"
 	if p.y>3.65 and p.x>8.45 and not st.watch_specs:
@@ -251,7 +251,7 @@ static func interact(game,use := false) -> String:
 					st.watch_specs = true
 					game._sound("iron_release")
 					game._story_event("watch_specs","AFTER DARK","Two smoked lenses with brass temples. The optician worked the night shift. His bill says he never once took them off.","SECRET  •  AFTER DARK")
-					game.green_mana = game.max_mana
+					preload("res://scripts/supplies.gd").restore(game, false, false, true)
 				else:
 					game._sound("key_turn")
 				step(game,st,0.)

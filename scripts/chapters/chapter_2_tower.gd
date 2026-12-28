@@ -1201,6 +1201,8 @@ static func _register_choir_and_belfry(game, root: Node3D, st: Dictionary, direc
 		_voice("c2.mal.21", 17.0, "malcor", "It held for three thousand and eleven. Then it waited forty nights. For tonight.", 5.2, "malcor_dying"),
 		_voice("c2.mal.22", 22.2, "malcor", "Ask the Archivist whose hand wrote the Roll.", 3.6, "malcor_dying"),
 		_voice("c2.mal.23", 25.8, "malcor", "Caelen. My name is... my name was...", 4.0, "malcor_dying"),
+		# Before the floor goes: nobody who falls at once may miss it.
+		_page("tower_confession", 30.0, "WHAT MALCOR FOUND", CONFESSION),
 		_beat("joist_crack", 31.3, "foley", "belfry_floorboards", {"sound": "timber_groan"}),
 		_beat("floorboard_dust", 31.3, "dust", "belfry_floorboards", {"kind": "stone", "dir": Vector3.UP}),
 		_beat("find_bell", 31.35, "await_look", "great_bell", {"cone_deg": 45.0, "timeout": 1.6, "timeout_cue": "chain_strain"}),
@@ -1221,7 +1223,6 @@ static func _register_choir_and_belfry(game, root: Node3D, st: Dictionary, direc
 	_seq(director, "shaft_aftermath", [
 		{"id": "warden_falls", "at": 0, "op": "vanish", "target": "malcor_dying", "args": {"sound": ""}, "optional": true},
 		_beat("kiln_answer", 1.65, "foley", "shaft_emitter", {"sound": "impact_deep", "max_dist": 45.0}),
-		_page("tower_confession", 1.0, "WHAT MALCOR FOUND", CONFESSION),
 		_voice("c2.cho.04", 2.1, "hollow_choir", "...key-maker... come down...", 3.0, "shaft_emitter"),
 	])
 
@@ -1301,7 +1302,8 @@ static func _watch_story(game, root: Node3D, st: Dictionary, director: Node) -> 
 		if st.nave_woken and not director.is_sequence_completed(PREFIX + "tube_intro"):
 			sequence_state.intro_wait += timer.wait_time
 			var dead: Array = st.get("dead", [])
-			if sequence_state.intro_wait >= 6.0 or (dead.has("tower_nave_1") and dead.has("tower_nave_2")):
+			# She waits until it is quiet, but not for ever.
+			if sequence_state.intro_wait >= 25.0 or (dead.has("tower_nave_1") and dead.has("tower_nave_2")):
 				director.start_sequence(PREFIX + "tube_intro")
 
 		for id: String in st.wards:

@@ -254,8 +254,8 @@ static func step(game, st: Dictionary, delta: float, _phase: String) -> void:
 			rt.elapsed += minf(.1, delta)
 			if rt.elapsed >= HOLD:
 				_commit(game, st, rt, i, rt.number)
+	# Whoever answered finishes their sentence, even if he is already at the next door.
 	if i != rt.get("last", -1):
-		game.narrative.cancel_group("winter_door")
 		rt.last = i
 	var card: Slip = rt.card
 	card.visible = i == 6 and rt.read or i >= 0 and i < 6 and bool(int(st.winter_knocks) & (1 << i))

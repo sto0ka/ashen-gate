@@ -168,12 +168,10 @@ static func _note(game,st: Dictionary,rt: Dictionary,i: int):
 	_lamps(st,rt)
 	if st.soundings == 3:
 		st.divers_cache = true
-		game.hp = game.max_hp
-		game.mana = game.max_mana
-		game._refresh_hud_numbers()
 		game._story_event("divers_cache","AIR TO SPARE",
 			"A valve opened in the floor. The first breath tasted of mint. Somewhere beneath the crossing a diver spent part of their own ration to fill my lungs. I put my ear to the pipe. A child was laughing.",
 			"DIVER'S CALL  •  HEALTH AND BLUE MANA RESTORED")
+		preload("res://scripts/supplies.gd").restore(game, true, true)
 
 
 static func interact(game,use := false) -> String:
