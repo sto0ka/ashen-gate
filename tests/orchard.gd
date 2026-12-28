@@ -177,7 +177,7 @@ func _run():
 	game._objective()
 	assert("ROOT STAIR" in game.labels.goal.text)
 	game.player.position = Heart.ROOT_STAIR + Vector3.UP * .08
-	_use("LISTEN UP")
+	game._update_puzzles(.02)
 	_hear_out()
 	game._update_puzzles(.02)
 	assert(st.heart_lead and Save.read_save(true).level_states.ch5_orchard.heart_lead)

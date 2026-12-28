@@ -32,9 +32,9 @@ const SHELTERS: Array[Vector3] = [
 	Vector3(6, 0, -53),
 	Vector3(-7, 0, -52),
 ]
-const CYCLE := 86.0
+const CYCLE := 80.0
 const WARNING := 62.0
-const STORM := 76.0
+const STORM := 72.0
 
 
 static func default_state() -> Dictionary:

@@ -171,6 +171,10 @@ static func step(game, st: Dictionary, delta: float, phase: String = "calm") -> 
 	var p := _player_pos(game)
 	if not bool(st.station_seen) and _inside(p):
 		_arrive(game, st)
+	# The voice carries down the stair, so it can be heard on the way up.
+	if is_live(st) and int(st.station_call) == 0 and not bool(st.station_done) and p.distance_to(STAIR_FOOT) < 4.0:
+		st.station_heard = true
+		_start_call(game, st, rt)
 	_step_call(game, st, rt, dt)
 	_animate(st, rt, dt)
 
@@ -393,7 +397,7 @@ static func _start_call(game, st: Dictionary, rt: Dictionary) -> void:
 
 static func _step_call(game, st: Dictionary, rt: Dictionary, dt: float) -> void:
 	var stage := int(st.station_call)
-	if stage <= 0 or stage >= _call_len() or not is_live(st):
+	if stage <= 0 or stage >= _call_len() or not is_live(st) or bool(st.station_done):
 		return
 	st.station_call_t = float(st.station_call_t) + dt
 	# The next line waits for the last one, however late the call began.
@@ -515,8 +519,6 @@ static func _key_prompt(game, st: Dictionary, rt: Dictionary, choice: String, us
 		return "%s KEY  •  DEAD  •  THE TRANSMITTER NEEDS A COIL AND A REED" % band
 	if not call_ready(st):
 		return "%s KEY  •  LISTEN TO THE RECEIVER FIRST" % band
-	if _speaking(game):
-		return "%s KEY  •  THE RELAY IS SPEAKING" % band
 	if use and Twice.sure(game, choice):
 		_complete(game, st, rt, choice)
 	if choice == "open":

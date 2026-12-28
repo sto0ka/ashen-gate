@@ -79,6 +79,7 @@ func _run() -> void:
 	await rim()
 	await third_ward()
 	await shield()
+	await no_idle_waits()
 	await furnace()
 	print("PACE %s: %d checks, %d failed" % ["PASS" if failures == 0 else "FAILED", checks, failures])
 	quit(1 if failures else 0)
@@ -137,6 +138,24 @@ func shield() -> void:
 	check(left[0] - left[1] == 23 and left[1] - left[2] == 23, "a light blow glances off a shield (%s)" % str(left))
 	check(left[2] - left[3] == 66 and left[3] > 0, "the heavy blow does not (%s)" % str(left))
 	check(not e.get_meta("has_shield"), "three blows break the shield")
+
+
+func no_idle_waits() -> void:
+	for spec: Dictionary in preload("res://scripts/chapters/orchard_echo.gd").HUNTER_SPECS:
+		for point: Vector3 in spec.route:
+			check(point.distance_to(Vector3(0, 0, 10)) > 7.0, "V: %s keeps clear of the way in" % spec.id)
+	const Station := preload("res://scripts/chapters/reach_station.gd")
+	await mount("ch8_reach", {"coil_done": true, "reed_done": true, "station_coil": true, "station_reed": true, "station_seen": true})
+	g.player.global_position = Station.STAIR_FOOT + Vector3(0, .1, 2)
+	await pass_time(1.0)
+	check(int(g._state().station_call) >= 1, "VIII: the call can be heard on the way up")
+	const Yard := preload("res://scripts/chapters/hollow_lockyard.gd")
+	await mount("ch4_hollow", {"customs_done": true, "shipyard_done": true, "lk_bench": true, "lk_drum": true, "lk_tumblers": 3, "lk_king": true, "dead": ["lockyard_keeper"]})
+	g.player.global_position = Yard.KEY_BED + Vector3(0, .1, .9)
+	for e in g.enemies.duplicate():
+		g._damage_enemy(e, 9999, false)
+	var words: String = Yard.interact(g)
+	check(words.contains("EAST LAMP-ROOM") and words.contains("MARK"), "IV: the lock says where to choose (%s)" % words)
 
 
 func furnace() -> void:

@@ -2783,7 +2783,7 @@ static func _drive(game, root: Node3D, st: Dictionary, mem: Dictionary) -> void:
 		if game.player.global_position.distance_to((holder as Node3D).global_position) < 8.0:
 			mem.idle = float(mem.idle) + dt
 			# Her last words come to him on the way out. Nobody has to ask for them.
-			if float(mem.idle) >= 1.5 and not game.narrative.is_speaking() and not sd.is_sequence_completed(SEQ_AFTERWORD) \
+			if float(mem.idle) >= .1 and not game.narrative.is_speaking() and not sd.is_sequence_completed(SEQ_AFTERWORD) \
 					and not sd.is_sequence_running(SEQ_AFTERWORD):
 				sd.call("start_sequence", SEQ_AFTERWORD)
 

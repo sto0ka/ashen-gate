@@ -742,6 +742,9 @@ static func step(game, st: Dictionary, delta: float, phase: String) -> void:
 	var moved: bool = room.last_pos != Vector3.INF and flat.distance_to(room.last_pos) > .03
 	room.last_pos = flat
 	if _sv(st, "heart_done"):
+		# Seraphina hears him coming. He does not have to ask twice.
+		if not _sv(st, "heart_lead") and flat.distance_to(ROOT_STAIR) < 10.0 and not _telling(game, OUTCOME):
+			_lead(game, st)
 		return
 	if not _sv(st, "heart_woken"):
 		if p.z < STAGE_Z and absf(p.x) < 16:
@@ -976,10 +979,6 @@ static func interact(game, use := false) -> String:
 	var choice := str(_sv(st, "heart_choice", ""))
 	var echo := str(_sv(st, "heart_echo", ""))
 	if not choice.is_empty():
-		if _near(game, ROOT_STAIR) and not _sv(st, "heart_lead") and not _telling(game, OUTCOME):
-			if use:
-				_lead(game, st)
-			return "[ E ] LISTEN UP THE ROOT STAIR"
 		var extra := _optional(game, st, room, use)
 		if extra.is_empty() and choice == "caelen" and room.ilse.visible and not _telling(game, OUTCOME) and _near(game, room.ilse.position):
 			if use:

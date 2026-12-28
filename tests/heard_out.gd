@@ -168,9 +168,12 @@ func heart(choice: String) -> void:
 	press(mark, "UNDONE")
 	check(st.heart_choice == choice, tag + "chosen")
 	check(has_page("THE VOICE OF THE ORCHARD"), tag + "the outcome is in the journal")
-	check("LISTEN" in Heart.active_guide(g, st).text and not "LISTEN UP" in at(Heart.ROOT_STAIR), tag + "the stair waits")
+	check("LISTEN" in Heart.active_guide(g, st).text and not st.get("heart_lead", false), tag + "the stair waits")
 	listen(32.0)
-	press(Heart.ROOT_STAIR, "LISTEN UP")
+	g.player.global_position = Heart.ROOT_STAIR + Vector3(0, .06, 6)
+	Heart.step(g, st, .05, "rest")
+	check(st.heart_lead, tag + "Seraphina hears him coming")
+	g.player.global_position = Heart.ROOT_STAIR + Vector3(0, .06, 0)
 	check(not Orchard.can_climb(g, st) and not "CLIMB" in prompt(), tag + "and lets Seraphina finish")
 	listen(8.0)
 	check(Orchard.can_climb(g, st) and "CLIMB TO THE REGISTER" in prompt(), tag + "then up")
@@ -224,10 +227,10 @@ func night_shift() -> void:
 		Station._step_call(g, st, rt, .1)
 		g.narrative.tick(.1)
 		deepest = maxi(deepest, g.narrative.queue.size())
-		if Station.call_ready(st) and g.narrative.is_speaking():
+		if not Station.call_ready(st):
 			early = early or "CANNOT BE UNDONE" in Station._key_prompt(g, st, rt, "open", false)
 	check(deepest <= 4, "the call never piles up: %d waiting" % deepest)
 	check(Station.call_ready(st), "the call is heard to its end")
-	check(not early, "no key works while the Relay is speaking")
+	check(not early, "no key works before the Relay has said it all")
 	for choice in ["open", "private"]:
 		check("CANNOT BE UNDONE" in Station._key_prompt(g, st, rt, choice, false), choice + " key opens after it")

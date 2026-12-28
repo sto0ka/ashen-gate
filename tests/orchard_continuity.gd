@@ -158,7 +158,7 @@ func _run():
 		_check(st.heart_done and st.heart_choice == choice, "Chapter V heart choice %s (got '%s')" % [choice, str(st.heart_choice)])
 		_hear_out()
 		game.player.position = Heart.ROOT_STAIR + Vector3.UP * .08
-		_use("LISTEN UP")
+		game._update_puzzles(.02)
 		_check(st.get("heart_lead", false), "root stair lead for " + choice)
 		_check(Save.write_save(game, false), "disk save for " + choice)
 		var disk: Dictionary = Save.read_save(false)

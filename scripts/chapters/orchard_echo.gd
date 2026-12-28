@@ -70,12 +70,13 @@ const HUNTER_SPECS := [
 	},
 	{
 		"id": "orchard_hub_hunter_se",
-		"pos": Vector3(5.0, 0.05, 6.2),
+		# Clear of the way in, z 10: nobody is bitten before the first look round.
+		"pos": Vector3(6.0, 0.05, 2.5),
 		"route": [
-			Vector3(5.0, 0.0, 6.2),
-			Vector3(8.8, 0.0, 11.2),
-			Vector3(-1.0, 0.0, 10.8),
-			Vector3(-6.8, 0.0, 6.2),
+			Vector3(6.0, 0.0, 2.5),
+			Vector3(11.4, 0.0, 2.6),
+			Vector3(11.4, 0.0, -1.6),
+			Vector3(1.4, 0.0, 1.6),
 		],
 	},
 ]

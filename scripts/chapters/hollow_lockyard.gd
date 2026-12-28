@@ -328,9 +328,11 @@ static func interact(game, use := false) -> String:
 			return "THE KEEPER STILL GUARDS THE GREAT LOCK"
 		if game.narrative.is_group_live(KING_TALK):
 			return "THE GREAT LOCK IS SPEAKING"
+		if _sv(st, "lk_king"):
+			return "IT WILL NOT HOLD ON ITS OWN  •  THE EAST LAMP-ROOM, OR THE MARK ON ITS FACE"
 		if use:
 			_king_speaks(game, st)
-		return "[ E ] LAY YOUR HAND ON THE GREAT LOCK" if not _sv(st, "lk_king") else "[ E ] LISTEN AGAIN"
+		return "[ E ] LAY YOUR HAND ON THE GREAT LOCK"
 	if _sv(st, "lk_king") and not game.narrative.is_group_live(KING_TALK):
 		if _near(game, BARGE_LINE):
 			if use and Twice.sure(game, "barge"):
