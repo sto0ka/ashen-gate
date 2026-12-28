@@ -55,6 +55,8 @@ static func default_state() -> Dictionary:
 		"crush_kills": 0,
 		"ash_kills": 0,
 		"hand_choice": "",
+		"notice_taken": false,
+		"notice_given": false,
 		"hand_here": false,
 		"hand_x": 0.0, "hand_y": 0.0, "hand_z": 0.0,
 		"wicket_choice": "",
@@ -1053,7 +1055,7 @@ static func interact(game, use: bool = false) -> String:
 			_sync_lever_feedback(game.level_root, st)
 			_sync_capstone_visuals(game.level_root, st)
 		return "[ E ] DROP THE CAPSTONE"
-	return ""
+	return Hand.interact(game, st, use)
 
 
 static func status(game) -> String:

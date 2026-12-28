@@ -89,7 +89,8 @@ static func book(game) -> Array[Dictionary]:
 			add.call("", "A MAN AT THE TURNSTILE", "He pays me now. He asked how much. I haven't told him.")
 	match fact.call("hand"):
 		"spared":
-			add.call("closed_hand", "A MAN WITH ONE HAND SHUT", "He'd stopped, and then he'd gone. The keeper writes: seen walking.")
+			var paper := ", a child's drawing in his right hand" if game.level_states.ch10_breach.get("notice_given", false) else ""
+			add.call("closed_hand", "A MAN WITH ONE HAND SHUT", "He'd stopped, and then he'd gone. The keeper writes: seen walking%s." % paper)
 		"fell":
 			add.call("closed_hand", "A MAN WITH ONE HAND SHUT", "I never found out what was in it.", true)
 	match fact.call("tide"):
