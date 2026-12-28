@@ -153,7 +153,10 @@ static func _camp(rt: Dictionary,st: Dictionary):
 	C._lamp(root,Vector3(8.16,.86,25.74),Color("ffbf76"),4).light_energy = .85
 	var pot := L.cone(root,"cookpot",COOK+Vector3(1,.16,-.32),.21,.28,.32,m.iron,16)
 	S._ring(pot,Vector3.UP*.17,.28,m.brass,.016)
-	L.cylinder(pot,"broth",Vector3.UP*.163,.263,.01,m.copper,false,16)
+	var broth := StandardMaterial3D.new()
+	broth.albedo_color = Color("33231a")
+	broth.roughness = .25
+	L.cylinder(pot,"broth",Vector3.UP*.163,.263,.01,broth,false,16)
 	L.cylinder(pot,"ladle",Vector3(.13,.33,0),.018,.45,m.timber).rotation.z = -.45
 	var cook := Node3D.new()
 	cook.name = "column_cook"
@@ -162,7 +165,7 @@ static func _camp(rt: Dictionary,st: Dictionary):
 	Cast.paint(cook,"patient_a",1.73)
 	rt.cook = cook
 	var cloth := StandardMaterial3D.new()
-	cloth.albedo_color = Color("ad9071")
+	cloth.albedo_color = Color("6f604f")
 	for x in [-.17,-.06]:
 		L.box(cook,"splint",Vector3(x,.265,.068),Vector3(.033,.41,.035),m.timber,false)
 	for y in [.15,.37]:

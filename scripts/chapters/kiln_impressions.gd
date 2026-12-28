@@ -86,21 +86,40 @@ static func build(game, root: Node3D) -> void:
 		_buckle(game, root)
 
 
-## The last stroke has spread into the one beside it. Both readings share the same plate.
+## A slip from the Roll. The ink of the last letter has run, and both readings are in it.
 static func _roll_plate(game, root: Node3D) -> Label3D:
 	var plate := Label3D.new()
 	game.camera.add_child(plate)
 	root.tree_exiting.connect(plate.queue_free)
 	plate.text = "   Ida Hart"
-	plate.modulate = Color(PALE, .65)
+	plate.modulate = Color("2c1c14")
 	plate.font_size = 64
 	plate.pixel_size = .004
-	Signs.board(plate, 0, game.mats, {"hand": "hand", "mat": game.mats.iron, "glow": true})
+	var paper: Material = game._material(Color("b9a47c"))
+	Signs.board(plate, 0, {"iron": paper}, {"hand": "hand", "mat": paper})
 	var smear := plate.duplicate() as Label3D
 	smear.get_node("sign_board").free()
 	smear.text = "   Ida Hare"
 	smear.position = Vector3(.006, -.005, .002)
 	plate.add_child(smear)
+	# A wet thumb went over it.
+	var ink := GradientTexture2D.new()
+	ink.gradient = Gradient.new()
+	ink.gradient.colors = PackedColorArray([Color("2c1c14", .8), Color("2c1c14", .5), Color("2c1c14", 0)])
+	ink.gradient.offsets = PackedFloat32Array([0, .5, 1])
+	ink.fill = GradientTexture2D.FILL_RADIAL
+	ink.fill_from = Vector2(.5, .5)
+	ink.fill_to = Vector2(1, .5)
+	var blot := Sprite3D.new()
+	blot.name = "blot"
+	blot.texture = ink
+	blot.pixel_size = .0034
+	blot.scale = Vector3(.75, 1, 1)
+	blot.shaded = true
+	blot.render_priority = 2
+	plate.add_child(blot)
+	var line: Vector2 = plate.font.get_string_size(plate.text, HORIZONTAL_ALIGNMENT_LEFT, -1, plate.font_size) * plate.pixel_size
+	blot.position = Vector3(line.x * .5 - .045, -.01, .004)
 	plate.hide()
 	plate.position = Vector3(-.15, -.042, -.32)
 	plate.rotation = Vector3(-.23, .31, .07)

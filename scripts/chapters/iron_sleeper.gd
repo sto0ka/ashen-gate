@@ -88,13 +88,15 @@ static func build(game,root: Node3D,st: Dictionary):
 	L.box(root,"locker",LOCKER+Vector3.UP*1.25,Vector3(3,2.5,.63),m.timber)
 	var family := Memory.fact(game,"tithe_name")
 	rt.hooks = {}
+	var paper: Material = game._material(Color("b9a47c"))
 	for side: int in [-1,1]:
 		var ida := side == (1 if family == "Hare" else -1)
 		var owner := ("IDA " + family.to_upper()).strip_edges() if ida else "NED COLE"
 		var id := "iron_ida" if ida else "iron_ned"
 		var at := LOCKER + Vector3(side*.69,1.14,.47)
-		var tag := S.sign_at(root,at+Vector3(0,.63,-.116),owner,0,.004)
-		Signs.board(tag,0,m,{"mat":m.iron,"hand":"hand","glow":true})
+		var tag := S.sign_at(root,at+Vector3(0,.63,-.116),owner,0,.0034)
+		tag.modulate = Color("2c1c14")
+		Signs.board(tag,0,{"iron":paper},{"mat":paper,"hand":"hand"})
 		L.cylinder(root,"peg",at+Vector3(0,.39,-.06),.037,.27,m.brass).rotation.x = PI/2
 		var flask := preload("res://scripts/supplies.gd").build(root,"flask",m)
 		flask.position = at
