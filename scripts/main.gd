@@ -1134,6 +1134,8 @@ func _build_hud() -> void:
 	)
 	pause_menu.settings_changed.connect(func(new_settings: Dictionary) -> void:
 		settings = new_settings
+		if is_instance_valid(render_pace):
+			render_pace.auto = settings.graphics_auto
 		SaveSystem.save_settings(settings)
 		Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
 		_apply_device_settings()
@@ -1151,7 +1153,19 @@ func _setup_pace() -> void:
 		return
 	render_pace = preload("res://scripts/render_pace.gd").new()
 	render_pace.name = "render_pace"
+	render_pace.auto = settings.graphics_auto
+	render_pace.too_slow.connect(_lighten_picture)
 	add_child(render_pace)
+
+## The picture picked at the first start is too much for this machine.
+func _lighten_picture() -> void:
+	var lighter := SaveSystem.lighter_preset(settings.graphics_preset)
+	if not settings.graphics_auto or lighter == settings.graphics_preset:
+		return
+	SaveSystem.set_graphics_preset(settings, lighter)
+	SaveSystem.save_settings(settings)
+	Visuals.apply_graphics_settings(world_env, get_viewport(), settings)
+	_message("GRAPHICS SET TO %s FOR A SMOOTHER PICTURE  •  CHANGE IT IN THE MENU" % lighter.to_upper(), 5.0)
 
 func _setup_audio() -> void:
 	audio_3d = Audio3D.new()

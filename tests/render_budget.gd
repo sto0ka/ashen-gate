@@ -45,6 +45,8 @@ func _settings() -> void:
 		var preset: String = ["Low", "Medium", "High"][i]
 		menu._preset.item_selected.emit(i)
 		check(menu._preset.text == preset and menu._settings.reduced_motion, "preset keeps accessibility choices")
+		check(not menu._settings.graphics_auto, "a preset picked in the menu is the player's")
+		menu._settings.graphics_auto = true
 		for key: String in Save.GRAPHICS_PRESETS[preset]:
 			check(menu._graphics[key].button_pressed == Save.GRAPHICS_PRESETS[preset][key], preset + " " + key)
 		Visuals.apply_graphics_settings(env, root, menu._settings)
@@ -90,6 +92,24 @@ func _pace() -> void:
 	check(Pace.lines == Pace.FEWER and Pace.scale_for(1080) == .5, "five slow seconds: one step fewer")
 	Pace.lines = Pace.LINES
 	Pace.apply(root, false)
+	# A full picture the game picked itself is reported once per slow spell.
+	var told := [0]
+	pace.too_slow.connect(func() -> void: told[0] += 1)
+	pace.auto = true
+	pace.rest()
+	for i in 80:
+		pace.watch(.1, 20., true)
+	check(told[0] == 0, "not while it settles")
+	for i in 60:
+		pace.watch(.1, 20., true)
+	check(told[0] == 1 and root.scaling_3d_scale == 1.0 and Pace.lines == Pace.LINES, "too slow is said once")
+	for i in 200:
+		pace.watch(.1, 60., true)
+	check(told[0] == 1, "and never when it runs well")
+	check(Save.lighter_preset("High") == "Medium" and Save.lighter_preset("Medium") == "Low" and Save.lighter_preset("Low") == "Low" and Save.lighter_preset("Custom") == "Custom", "one step at a time")
+	check(Save.normalize_settings({"graphics_preset": "High", "graphics_auto": true}).graphics_auto, "the game's own pick is remembered")
+	check(not Save.normalize_settings({"graphics_preset": "High"}).graphics_auto, "older settings count as the player's")
+	check(not Save.normalize_settings({"graphics_preset": "High", "graphics_auto": true, "ssr": false}).graphics_auto, "so do single switches")
 	pace.free()
 
 

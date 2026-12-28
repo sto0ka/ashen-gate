@@ -486,6 +486,7 @@ func _build_menu() -> void:
 	_preset.set_item_disabled(_preset.item_count - 1, true)
 	_preset.item_selected.connect(func(index: int) -> void:
 		Saves.set_graphics_preset(_settings, _preset.get_item_text(index))
+		_settings.graphics_auto = false
 		_sync_controls()
 		settings_changed.emit(_settings.duplicate())
 	)
@@ -818,5 +819,6 @@ func _on_graphics_toggled(enabled: bool, key: String) -> void:
 	_settings[key] = enabled
 	if Saves.GRAPHICS_PRESETS.High.has(key):
 		_settings.graphics_preset = "Custom"
+		_settings.graphics_auto = false
 		_preset.select(_preset.item_count - 1)
 	settings_changed.emit(_settings.duplicate())

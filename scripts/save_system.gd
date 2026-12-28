@@ -33,6 +33,8 @@ const DEFAULT_SETTINGS := {
 	"difficulty": "Cinder-Breaker",
 	"guidance": "Compass",
 	"graphics_preset": "High",
+	# True while the game chose the picture and the player has not.
+	"graphics_auto": false,
 	"reduced_motion": false,
 	"reduced_effects": false,
 	"fov": 82.0,
@@ -60,6 +62,10 @@ const STAT_DEFAULTS := {
 static func set_graphics_preset(settings: Dictionary, preset: String) -> void:
 	settings.graphics_preset = preset
 	settings.merge(GRAPHICS_PRESETS[preset], true)
+
+## The next lighter picture, or the same one if there is none.
+static func lighter_preset(preset: String) -> String:
+	return {"High": "Medium", "Medium": "Low"}.get(preset, preset)
 
 static func normalize_settings(settings: Dictionary) -> Dictionary:
 	var result := DEFAULT_SETTINGS.duplicate()
@@ -95,6 +101,7 @@ static func normalize_settings(settings: Dictionary) -> Dictionary:
 		if settings.get(key) is bool and settings[key] != result[key]:
 			result[key] = settings[key]
 			result.graphics_preset = "Custom"
+	result.graphics_auto = settings.get("graphics_auto") is bool and settings.graphics_auto and result.graphics_preset != "Custom"
 	for key: String in ["reduced_motion", "reduced_effects", "fullscreen"]:
 		var enabled: Variant = settings.get(key)
 		if enabled is bool:
@@ -136,6 +143,7 @@ static func load_settings() -> Dictionary:
 	if not FileAccess.file_exists(SETTINGS_PATH) and DisplayServer.get_name() != "headless":
 		var discrete := RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_DISCRETE_GPU
 		set_graphics_preset(saved, "High" if discrete else "Low")
+		saved["graphics_auto"] = true
 		save_settings(saved)
 	return normalize_settings(saved)
 
