@@ -303,7 +303,12 @@ func _broken_off(at_line: String, seconds: float) -> Array[String]:
 func _pour() -> void:
 	game.has_ashen_key = false
 	game.story_flags.erase("kiln_confession")
-	var st := await _mount("ch3_kiln", {"trough_flooded": true, "dam_broken": true, "dead": ["kiln_ash_1", "kiln_crucible_exec"]})
+	# Whoever pours has long been to the rail and heard what she says there.
+	var heard := {}
+	for id: String in ["arrival", "rim_meeting", "the_vessels", "rim_brief"]:
+		heard["ch3_kiln/" + id] = true
+	var st := await _mount("ch3_kiln", {"trough_flooded": true, "dam_broken": true, "dead": ["kiln_ash_1", "kiln_crucible_exec"],
+		"rim_met": true, "vessels_seen": true, "story_world": {"completed_sequences": heard}})
 	game.player.global_position = Vector3(2.5, 0.1, -3)
 	check(Kiln.turn_great_gate(game) != "" and Kiln.pull_hoist_lever(game).is_empty(), "III the pour begins")
 	var said := await _broken_off("c3.ser.22", 1.0)

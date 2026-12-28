@@ -221,6 +221,7 @@ func _test_sound_investigation_cues_and_no_hud_spam() -> void:
 	_prep_player(Vector3(0.0, 0.1, 0.0), 0.0)
 	_spawn("stalker", Vector3(8.5, 0.05, -8.5))
 	await _tick(4)
+	game.narrative.chapter_timer = 0.0
 	game.narrative.say("ARCHIVIST SERAPHINA", "Listen to the Lull.", 4.0)
 	game._emit_noise(Vector3(11.0, 0.2, -11.0), 26.0, 3.2)
 	await _tick(10)

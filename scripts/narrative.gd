@@ -764,7 +764,8 @@ func _best_queued_index() -> int:
 
 
 func _start_next() -> bool:
-	if _started_this_tick:
+	# Nobody speaks while the chapter's own title is up: one thing to read at a time.
+	if _started_this_tick or chapter_timer > 0.0:
 		return false
 	var best := _best_queued_index()
 	if not _suspended.is_empty():

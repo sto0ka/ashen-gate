@@ -1184,7 +1184,8 @@ static func _resolve_press_strike(game, idx: Dictionary) -> void:
 		var e := e_v as CharacterBody3D
 		if bool(e.get_meta("boss", false)):
 			continue
-		if _in_press_lane(e.global_position):
+		# While Caelen is elsewhere the machine runs empty: nobody dies unseen.
+		if _in_press_lane(e.global_position) and _player_in_district(game):
 			game._damage_enemy(e, 340)
 			_banner(game, "FURNACE PRESS CRUSH!", FURNACE_RED)
 

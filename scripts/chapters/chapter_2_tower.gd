@@ -1325,7 +1325,8 @@ static func _watch_story(game, root: Node3D, st: Dictionary, director: Node) -> 
 			var rig := live.get_child(0) as Node3D
 			Meshes.animate_npc_rig(rig, game.elapsed, false, float(rig.get_meta("walk_speed", 0.0)), str(rig.get_meta("gesture", "")))
 			if st.malcor_balcony_done and not world.malcor_departed and not director.is_sequence_running(PREFIX + "choir_departure") \
-					and not director.is_sequence_running(PREFIX + "ward_3_broken"):
+					and not director.is_sequence_running(PREFIX + "ward_3_broken") \
+					and not game.narrative.is_group_live(PREFIX + "ward_3_broken"):
 				var loft_clear := pos.y > 5.75 and pos.distance_to(MALCOR_VIGIL) < 7.0 and _vigil_clear(game, pos)
 				if (loft_clear and not st.wards.is_empty()) or st.wards.size() >= WARD_ANCHORS.size():
 					director.start_sequence(PREFIX + "choir_departure")

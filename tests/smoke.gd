@@ -247,7 +247,7 @@ func _tower() -> bool:
 	assert(st.wards.has("ward_3") and game.wards.is_empty() and seal.collision_layer == 0)
 	await _frames(6)
 	# He answers for the third ward before he starts to leave.
-	_advance(6.0)
+	_advance(22.0)
 	await _frames(12)
 	_advance(42.0)
 	assert(st.story_world.malcor_departed)

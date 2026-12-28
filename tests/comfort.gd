@@ -230,6 +230,7 @@ func _text_size_tests() -> void:
 	var subtitle := _longest_subtitle()
 	check(subtitle.length() >= 210, "found the longest subtitle (%d letters)" % subtitle.length())
 	game.narrative.clear_chapter()
+	game.narrative.chapter_timer = 0.0
 	game.narrative.say("TEST", subtitle, 4.0)
 	await process_frame
 	var panel: Rect2 = game.narrative.sub_panel.get_global_rect()
@@ -288,6 +289,8 @@ func _text_size_tests() -> void:
 	var rt: Dictionary = game.level_root.get_meta(Steps.META) if game.level_root.has_meta(Steps.META) else {}
 	check(not rt.is_empty(), "the chapter tutorial label exists")
 	if not rt.is_empty():
+		# With a subtitle up there is room for the prompt or for this line, not both.
+		game.labels.prompt.text = ""
 		Steps.step(game, game.level_root, game._state(), 1.0 / 60.0)
 		var hint: Label = rt.label
 		check(hint.visible and _font_size(hint) == 33, "the tutorial line grows at 150%")

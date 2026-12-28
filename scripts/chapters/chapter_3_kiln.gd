@@ -1968,7 +1968,7 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 		_b("ash_settle", 0.3, "dust", "", {"pos": ARRIVAL_POS + Vector3(0, 0.2, 0.6), "kind": "ash"}),
 		_commit("page", 0.35, "", {"journal": {"id": "kiln_arrival", "title": "THE KILN OF ASH",
 			"body": "I followed the bell down the shaft. Below the Keep is the Kiln, where the Crown pours its iron. The furnaces are lit. The bell isn't falling any more, and it's still ringing."}}),
-		_b("rim_fallback", 12.0, "chain", "", {"sequence": SEQ_RIM}),
+		_b("rim_fallback", 5.0, "chain", "", {"sequence": SEQ_RIM}),
 	]})
 	sd.call("register_sequence", {"id": SEQ_RIM, "once": true, "deadline": 30.0, "beats": [
 		_b("turn", 0.0, "look_at", ser, {"at": "$player", "duration": 1.0}),
@@ -2005,8 +2005,8 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 		_v(0.0, "c3.ser.11", ser), _v(5.1, "c3.ser.12", ser),
 		_b("point_e", 5.1, "gesture", ser, {"name": "point", "duration": 1.2}),
 		_v(10.2, "c3.ser.13", ser),
-		_commit("objective", 10.2, "kiln/rim_objective"),
-		_commit("checkpoint", 10.3, "kiln/checkpoint", {"payload": {"id": "kiln_landing", "label": "Foundry Rim"}}),
+		_commit("objective", 5.1, "kiln/rim_objective"),
+		_commit("checkpoint", 5.2, "kiln/checkpoint", {"payload": {"id": "kiln_landing", "label": "Foundry Rim"}}),
 	]})
 
 	# --- West: tube, Ilse, Tithe Roll, surge ----------------------------------
