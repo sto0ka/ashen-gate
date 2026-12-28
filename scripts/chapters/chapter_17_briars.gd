@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Signs = preload("res://scripts/signs.gd")
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
@@ -96,7 +97,7 @@ static func build(game,st: Dictionary):
 	rt.fire = C._lamp(root,CAIRN+Vector3.UP*2,Color("ffba52"),7)
 	rt.halo = S._ring(root,CAIRN+Vector3.UP*1.99,.47,rt.lit,.047)
 	rt.halo.rotation.x = PI/2
-	S.sign_at(root,CAIRN+Vector3.UP*3,"PILGRIM’S REST",0,.006)
+	Signs.board(S.sign_at(root,CAIRN+Vector3(0,2.85,-.75),"PILGRIM’S REST",0,.005),0,m,{"post":2.85,"glow":true})
 	_verges(game,root)
 	_battlements(game,root)
 	Road.build(game,true)

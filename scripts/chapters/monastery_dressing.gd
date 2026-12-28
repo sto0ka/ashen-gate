@@ -126,6 +126,19 @@ static func _nave(root: Node3D, kit: Dictionary) -> void:
 			L.vestment(root, Vector3(x, 4.7, side * 3.22), Vector2(.86, 2.3), Color("27395c") if side < 0 else Color("6b2a24"))
 			(root.get_child(cloth) as Node3D).rotation.y = PI if side > 0 else 0.0
 			f.rod("iron", Vector3(x - .5, 5.88, side * 3.22), Vector3(x + .5, 5.88, side * 3.22), .022, 5)
+		# Choir stalls. The seats, high backs and reading desks are part of the church mesh.
+		var oak := Color(.57, .44, .34)
+		f.box("warm", Vector3(-10, 1.96, side * 3.44), Vector3(8.3, .1, .4), Basis.IDENTITY, oak)
+		f.box("warm", Vector3(-10, 1.24, side * 3.36), Vector3(8.2, 1.38, .13), Basis.IDENTITY, Color(.76, .63, .5))
+		f.box("warm", Vector3(-10, .93, side * 2.33), Vector3(7.92, .07, .46), Basis.IDENTITY, oak)
+		for y: float in [.12, .8]:
+			f.box("warm", Vector3(-10, y, side * 2.13), Vector3(7.84, .09, .08), Basis.IDENTITY, oak)
+		for i in 10:
+			var x := -13.86 + i * .86
+			f.box("warm", Vector3(x, .47, side * 2.11), Vector3(.08, .89, .1), Basis.IDENTITY, oak)
+			f.box("warm", Vector3(x, 1.24, side * 3.3), Vector3(.09, 1.38, .12), Basis.IDENTITY, oak)
+			f.box("warm", Vector3(x, .75, side * 3.11), Vector3(.08, .4, .58), Basis.IDENTITY, oak)
+			f.rod("warm", Vector3(x, .96, side * 3.4), Vector3(x, .96, side * 2.79), .06, 8, oak)
 	# Tombs of the people the town was proud of, shallow against the south aisle.
 	for x: float in [-19.8, -14.6, -9.4]:
 		var at := Vector3(x, 0, 8.95)

@@ -28,6 +28,7 @@ extends RefCounted
 ## runtime node references live in root metadata (META_KEY). No travel, no
 ## checkpoints, no music are touched here — those are the parent's.
 
+const Signs = preload("res://scripts/signs.gd")
 const L = preload("res://scripts/level_builder.gd")
 
 const CHAPTER := "ch17_briars"
@@ -400,7 +401,7 @@ static func _sync(st: Dictionary, rt: Dictionary) -> void:
 		portcullis.collision_mask = 0
 	var winch: Node3D = rt.get("winch")
 	if is_instance_valid(winch):
-		winch.rotation = Vector3(winch.rotation.x, winch.rotation.y, 1.4 if bool(st.get("keep_postern", false)) else 0.0)
+		winch.rotation.x = 1.4 if bool(st.get("keep_postern", false)) else 0.0
 	var wlabel: Label3D = rt.get("winch_label")
 	if is_instance_valid(wlabel):
 		wlabel.text = "POSTERN  •  OPEN" if bool(st.get("keep_postern", false)) else "POSTERN WINCH"
@@ -563,7 +564,8 @@ static func _build_crown(holder: Node3D, rt: Dictionary) -> void:
 	holder.add_child(thorn)
 	rt.thorn = thorn
 	rt.thorn_light = _omni(holder, IRON_THORN + Vector3(0, 1.8, 0), THORN, 2.4, 7.0)
-	rt.thorn_label = _label(holder, IRON_THORN + Vector3(0, 2.6, 0), 0.0, "THE IRON THORN", THORN, 34)
+	rt.thorn_label = _label(holder, IRON_THORN + Vector3(0, 2.65, -0.6), 0.0, "THE IRON THORN", THORN, 26)
+	Signs.board(rt.thorn_label, 0.0, m, {"post": 2.65, "glow": true, "room": "THE IRON THORN  •  GONE"})
 
 
 static func _build_postern(holder: Node3D, rt: Dictionary) -> void:
@@ -582,14 +584,16 @@ static func _build_postern(holder: Node3D, rt: Dictionary) -> void:
 	# The winch on the crown that raises it.
 	var winch := Node3D.new()
 	winch.name = "keep_postern_winch"
-	winch.position = POSTERN_WINCH
+	winch.position = POSTERN_WINCH + Vector3.UP * 0.5
 	holder.add_child(winch)
 	rt.winch = winch
-	L.cylinder(winch, "keep_winch_drum", Vector3(0, 0.22, 0), 0.34, 0.5, m.brass, false, 12)
-	L.cylinder(winch, "keep_winch_crank", Vector3(0.5, 0.3, 0), 0.05, 0.7, m.iron, false, 8)
+	L.cylinder(winch, "keep_winch_drum", Vector3.ZERO, 0.34, 0.8, m.brass, false, 12).rotation.z = PI * 0.5
+	L.cylinder(winch, "keep_winch_axle", Vector3(0.44, 0, 0), 0.06, 0.16, m.iron, false, 8).rotation.z = PI * 0.5
+	L.cylinder(winch, "keep_winch_crank", Vector3(0.48, 0.2, 0), 0.05, 0.5, m.iron, false, 8)
 	for sx: float in [-0.4, 0.4]:
-		L.box(winch, "keep_winch_post", Vector3(sx, 0.5, 0), Vector3(0.12, 1.0, 0.12), m.iron, false)
-	rt.winch_label = _label(holder, POSTERN_WINCH + Vector3(0, 1.1, 0), 0.0, "POSTERN WINCH", BRASS, 26)
+		L.box(holder, "keep_winch_post", POSTERN_WINCH + Vector3(sx, 0.5, 0), Vector3(0.12, 1.0, 0.12), m.iron, false)
+	rt.winch_label = _label(holder, POSTERN_WINCH + Vector3(0, 1.08, 0), 0.0, "POSTERN WINCH", BRASS, 22)
+	Signs.board(rt.winch_label, 0.0, m, {"glow": true, "room": "POSTERN  •  OPEN"})
 
 
 static func _build_secret(holder: Node3D, rt: Dictionary) -> void:

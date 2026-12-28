@@ -38,6 +38,7 @@ extends RefCounted
 ## State is JSON-safe, every key and entity ID prefixed barrow_. Runtime node
 ## references live in level_root metadata under META_KEY.
 
+const Signs = preload("res://scripts/signs.gd")
 const L = preload("res://scripts/level_builder.gd")
 
 const CHAPTER := "ch17_briars"
@@ -959,8 +960,9 @@ static func _build_graveyard(holder: Node3D, rt: Dictionary) -> void:
 		var light := _omni(holder, pos + Vector3(0.0, 2.2, 0.0), EMBER, 0.0, 11.0)
 		var embers := _add_ember_particles(holder, pos + Vector3(0.0, 1.35, 0.0), EMBER)
 		var conduit := L.add_floor_conduit(holder, spec.flue, m.ember_dim, m.ember, 0.28)
-		var lbl := _label(holder, pos + Vector3(0.0, 2.55, 0.0), 0.0 if side == "n" else PI,
+		var lbl := _label(holder, pos + Vector3(0.0, 2.55, -0.8 if side == "n" else 0.8), 0.0 if side == "n" else PI,
 			"NORTH PITCH-CAIRN" if side == "n" else "SOUTH PITCH-CAIRN", EMBER, 28)
+		Signs.board(lbl, lbl.rotation.y, m, {"post": 2.55, "glow": true})
 		rt.pyre_nodes[side] = {
 			"flame": flame, "light": light, "embers": embers,
 			"conduit": conduit, "label": lbl,
@@ -974,7 +976,8 @@ static func _build_cloister(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	# Smooth guarded stone stair from north burial ground (y 0) to Raised Cloister (y 3.6).
 	L.staircase(holder, "barrow_cloister_stair", CLOISTER_STAIR_A, CLOISTER_STAIR_B, 2.8, m.stone, m.moss)
-	_label(holder, Vector3(20.5, 1.65, -14.6), 0.0, "TO NORTH RIDGE", BRONZE, 26)
+	var ridge_sign := _label(holder, Vector3(20.5, 1.65, -14.6), 0.0, "TO NORTH RIDGE", BRONZE, 26)
+	Signs.board(ridge_sign, ridge_sign.rotation.y, m, {"post": 1.65, "glow": true})
 
 	# Raised North Ridge & Ruined Cloister deck (x 31..59.5, z -21.5..-12.0, top y 3.6).
 	L.slab(holder, "cloister_deck", Rect2(31.0, -21.5, 28.5, 9.5), CLOISTER_Y, m.stone, 0.5)
@@ -998,6 +1001,7 @@ static func _build_cloister(holder: Node3D, rt: Dictionary) -> void:
 	# Bronze Wind-Vane on the North Ridge Overlook (Route A).
 	L.cylinder(holder, "vane_dais", VANE_POS + Vector3(0.0, 0.2, 0.0), 1.35, 0.4, m.moss, false, 10)
 	L.cylinder(holder, "vane_mast", VANE_POS + Vector3(0.0, 1.8, 0.0), 0.16, 3.6, m.iron, true, 10)
+	L.cylinder(holder, "vane_axle", VANE_POS + Vector3(0.0, 1.15, 0.2), 0.08, 0.4, m.iron).rotation.x = PI * 0.5
 	L.cylinder(holder, "vane_wheel", VANE_POS + Vector3(0.0, 1.15, 0.35), 0.42, 0.09, m.bronze, false, 14).rotation.x = PI * 0.5
 	var vhead := Node3D.new()
 	vhead.name = "WindVaneHead"
@@ -1009,7 +1013,8 @@ static func _build_cloister(holder: Node3D, rt: Dictionary) -> void:
 	L.box(vhead, "vane_sail", Vector3(-0.75, 0.32, 0.0), Vector3(0.85, 0.72, 0.08), m.bronze, false)
 	var tip := L.cone(vhead, "vane_tip", Vector3(1.15, 0.0, 0.0), 0.24, 0.02, 0.48, m.ember, 6)
 	tip.rotation.z = -PI * 0.5
-	rt.vane_label = _label(holder, VANE_POS + Vector3(0.0, 4.35, 0.0), 0.0, "BRONZE WIND-VANE", BRONZE, 28)
+	rt.vane_label = _label(holder, VANE_POS + Vector3(0.0, 2.15, 0.21), 0.0, "BRONZE WIND-VANE", BRONZE, 26)
+	Signs.board(rt.vane_label, 0.0, m, {"glow": true, "room": "WIND-VANE  •  EAST"})
 	rt.vane_light = _omni(holder, VANE_POS + Vector3(0.0, 2.6, 0.0), BRONZE, 1.4, 8.0)
 
 	# Collapsed cloister arch screen obscuring the hidden east cache (passable on south side z -14.8..-12.4).
@@ -1026,14 +1031,16 @@ static func _build_cloister(holder: Node3D, rt: Dictionary) -> void:
 	L.box(sec, "reliquary_chest", Vector3(0.0, 0.95, 0.0), Vector3(0.82, 0.5, 0.56), m.silver, false)
 	L.box(sec, "reliquary_band", Vector3(0.0, 0.96, 0.0), Vector3(0.86, 0.14, 0.6), m.bronze, false)
 	rt.secret_light = _omni(holder, SECRET_POS + Vector3(0.0, 1.6, 0.0), SILVER, 2.2, 6.0)
-	_label(holder, SECRET_POS + Vector3(0.0, 2.0, 0.0), -PI * 0.5, "SILVER RELIQUARY", SILVER, 24)
+	var reliquary_sign := _label(holder, SECRET_POS + Vector3(0.7, 2.0, 0.0), -PI * 0.5, "SILVER RELIQUARY", SILVER, 24)
+	Signs.board(reliquary_sign, reliquary_sign.rotation.y, m, {"post": 2.0, "glow": true})
 
 
 static func _build_crypt(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	# Guarded SW Crypt Entry Stair descending east from y 0 to y -3.2 through Hole A (x 19..28, z 14.8..18.2).
 	L.staircase(holder, "barrow_crypt_entry_stair", CRYPT_STAIR_A, CRYPT_STAIR_B, 2.6, m.stone, m.moss)
-	_label(holder, Vector3(18.5, 1.65, 14.3), PI, "TO THE ROOT-VAULT", TORCH_C, 26)
+	var vault_sign := _label(holder, Vector3(18.5, 1.65, 14.3), PI, "TO THE ROOT-VAULT", TORCH_C, 26)
+	Signs.board(vault_sign, vault_sign.rotation.y, m, {"post": 1.65, "glow": true})
 	_brazier_sconce(holder, rt, Vector3(16.6, 0.0, 14.3), TORCH_C, 8.5)
 
 	# Hole A stairwell walls (below ground y -3.5..0 AND above-ground safety parapets y 0..1.1).
@@ -1096,7 +1103,8 @@ static func _build_crypt(holder: Node3D, rt: Dictionary) -> void:
 	# Bronze Winch drum & lever at WINCH_POS (along north wall, player interacts from WINCH_USE in the nave).
 	L.box(holder, "winch_stand", WINCH_POS + Vector3(0.0, 0.45, 0.0), Vector3(1.1, 0.9, 0.7), m.iron, true)
 	L.cylinder(holder, "winch_drum", WINCH_POS + Vector3(0.0, 1.05, 0.0), 0.28, 0.9, m.bronze, false, 10).rotation.z = PI * 0.5
-	rt.winch_label = _label(holder, WINCH_POS + Vector3(0.0, 1.95, 0.4), 0.0, "COUNTERWEIGHT WINCH", BRONZE, 26)
+	rt.winch_label = _label(holder, WINCH_POS + Vector3(0.0, 1.85, -0.36), 0.0, "COUNTERWEIGHT WINCH", BRONZE, 22)
+	Signs.board(rt.winch_label, 0.0, m, {"post": 1.85, "glow": true, "room": "COUNTERWEIGHT  •  DROPPED"})
 
 	# Crypt Portcullis blocking x 49.5 until Counterweight Winch is pulled.
 	var cgate := StaticBody3D.new()
@@ -1210,7 +1218,8 @@ static func _build_mausoleum(holder: Node3D, rt: Dictionary) -> void:
 		barb.rotation = Vector3(sin(ang) * 0.65, 0.0, -cos(ang) * 0.65)
 	rt.thorn_light = _omni(holder, THORN_POS + Vector3(0.0, 2.1, 0.0), SILVER, 3.0, 10.5)
 	L.focus_light(holder, THORN_POS + Vector3(-2.5, 7.2, 0.0), THORN_POS + Vector3(0.0, 1.0, 0.0), SILVER, 4.2, 26.0, 0.22)
-	_label(holder, THORN_POS + Vector3(0.0, 2.65, 0.0), -PI * 0.5, "THE SILVER THORN", SILVER, 30)
+	var relic_sign := _label(holder, THORN_POS + Vector3(1.2, 2.65, 0.0), -PI * 0.5, "THE SILVER THORN", SILVER, 30)
+	Signs.board(relic_sign, relic_sign.rotation.y, m, {"post": 2.65, "glow": true})
 	_omni(holder, Vector3(45.5, 5.5, 0.0), SILVER, 1.4, 16.0)
 
 
@@ -1220,7 +1229,8 @@ static func _build_props(game, holder: Node3D, rt: Dictionary) -> void:
 	L.box(holder, "sexton_pedestal", LOG_POS + Vector3(0.0, 0.5, 0.0), Vector3(0.85, 1.0, 0.7), m.stone, true)
 	L.box(holder, "sexton_tablet", LOG_POS + Vector3(0.0, 1.06, 0.0), Vector3(0.54, 0.09, 0.42), m.bronze, false)
 	_omni(holder, LOG_POS + Vector3(0.0, 1.55, 0.0), TORCH_C, 1.3, 5.5)
-	_label(holder, LOG_POS + Vector3(0.0, 1.75, 0.0), 0.0, "SEXTON'S LEDGER", BRONZE, 24)
+	var ledger_sign := _label(holder, LOG_POS + Vector3(0.0, 1.75, -0.35), 0.0, "SEXTON'S LEDGER", BRONZE, 24)
+	Signs.board(ledger_sign, ledger_sign.rotation.y, m, {"post": 1.75, "glow": true})
 
 	# Generous pickups & systemic explosive cask (all barrow_ prefixed).
 	if is_instance_valid(game.level_root) and not game.level_root.has_meta("chapter_id"):

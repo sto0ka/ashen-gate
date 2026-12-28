@@ -12,6 +12,7 @@ extends RefCounted
 ## State it reads (others own): keep_done (Iron Thorn), barrow_done (Silver
 ## Thorn), duel_done (Rust-Crowned Knight). State it owns: see default_state().
 const More := preload("res://scripts/chapters/more_to_say.gd")
+const Signs = preload("res://scripts/signs.gd")
 const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
@@ -183,8 +184,9 @@ static func _build_waystone(game,root: Node3D,m: Dictionary,p: Vector3,word: Str
 	carved.modulate = Color("d8c7a8")
 	var hand := S.sign_at(stone,Vector3(0,.93,.205),"who for?" if word=="HOLD" else "everything?",0,.0026)
 	hand.modulate = Color("9c8c78")
-	var dir := S.sign_at(stone,Vector3(0,2.45,0),way,0,.004)
+	var dir := S.sign_at(stone,Vector3(0,1.69,.26),way,0,.004)
 	dir.modulate = ROAD_GOLD
+	Signs.board(dir,0,m,{"mat":m.briar,"glow":true})
 	for i in 4:
 		_briar_coil(stone,Vector3(0,.4+.38*i,0),.46-.02*i,m,7,int(p.x*13)+i*31)
 	# The socket on top takes on its thorn when the matching oath is carried home.
@@ -230,8 +232,9 @@ static func _build_gate(game,root: Node3D,m: Dictionary,rt: Dictionary):
 				if (row+col)%3==0:
 					L.box(leaf,"leaf",lp+Vector3(.2,.2,.23),Vector3(.18,.03,.1),m.leaf,false).rotation.z=.5
 		rt.leaves.append(leaf)
-	var title := S.sign_at(gate,Vector3(0,5.6,.4),"THE BRIAR GATE",0,.005)
+	var title := S.sign_at(gate,Vector3(0,5.05,.41),"THE BRIAR GATE",0,.005)
 	title.modulate = ROAD_GOLD
+	Signs.board(title,0,m,{"mat":m.briar,"glow":true})
 
 
 # One hedge leaf: a full-size solid box whose face is laid as panels so the west
@@ -308,13 +311,14 @@ static func _build_site(game,root: Node3D,m: Dictionary,rt: Dictionary):
 		L.box(site,"ring_stone",Vector3(cos(a)*3.1,.14,sin(a)*3.1),Vector3(.5,.28,.38),m.stone,false).rotation.y=-a
 	L.cylinder(site,"altar_stone",Vector3(0,.22,0),.7,.44,m.stone,false,7)
 	for i in 3:
-		_briar_coil(site,Vector3(0,.1+.04*i,0),1.1+.35*i,m,9,700+i)
+		_briar_coil(site,Vector3(0,.1+.04*i,0),.94+.18*i,m,9,700+i)
 	# Two worn marks to stand on, west and east of the stone.
 	for side in [-1,1]:
 		var p := Vector3(side*1.8,.02,0)
 		L.cylinder(site,"standing_mark",p,.45,.04,m.dark,false,10)
-	S.sign_at(site,Vector3(-1.8,.6,.8),"WEAR",0,.004).modulate = Color("c98a5c")
-	S.sign_at(site,Vector3(1.8,.6,.8),"PLANT",0,.004).modulate = Color("a9c99a")
+		var word := S.sign_at(site,p+Vector3.UP*.026,"WEAR" if side<0 else "PLANT",0,.0035)
+		word.rotation.x = -PI*.5
+		word.modulate = Color("c98a5c") if side<0 else Color("a9c99a")
 	var crown := Node3D.new()
 	crown.name = "crown_of_briars"
 	site.add_child(crown)
