@@ -28,6 +28,8 @@ const VIOLET := Color("bd69f3")
 
 # Slice 2 — stock non-boss enemy coordination (helpers in scripts/depth/squad.gd).
 const SQUAD_GROUP_RADIUS := 14.0     # "nearby group" span for shared attack slots
+const CRY_THROUGH_WALLS := 9.0
+const LETS_GO := 6.0                # seconds without a sight or a sound of him
 const SQUAD_ALERT_RADIUS := 16.0     # same-faction LOS alert relay reach
 const SQUAD_MEMORY_SECONDS := 4.5    # bounded sensed-memory lifetime
 const SQUAD_WOUNDED_RATIO := 0.34    # retreat/regroup below this HP fraction
@@ -161,6 +163,8 @@ static func _update_enemy(game, enemy: CharacterBody3D, player: CharacterBody3D,
 	# also pull a relayed enemy into active pursuit of the last known position.
 	if Squad.eligible(enemy) and _squad_update(game, enemy, player, delta, active):
 		active = true
+	if active and enemy.get_meta("placed", false) and _gives_up(enemy, delta):
+		active = false
 
 	var windup_progress := 0.0
 	var parry_glint := 0.0
@@ -221,13 +225,14 @@ static func _beat(enemy: CharacterBody3D, elapsed: float) -> Vector3:
 	return Vector3(0.0, 0.0, 1.5 + fposmod(leg * .618 + own, 1.0)).rotated(Vector3.UP, own * TAU + leg * turn)
 
 
-## Whoever sees a neighbour go down knows that somebody is there.
-static func fell(game, enemy: CharacterBody3D) -> void:
+## Whoever hears a neighbour cry out, or sees him go down, knows somebody is there.
+static func cry(game, enemy: CharacterBody3D) -> void:
 	for other: CharacterBody3D in game.enemies:
 		if other == enemy or not is_instance_valid(other) or not other.get_meta("unaware", false):
 			continue
-		if other.global_position.distance_to(enemy.global_position) > SQUAD_ALERT_RADIUS \
-				or _ray_blocked(other, other.global_position + Vector3.UP * 1.15, enemy.global_position + Vector3.UP * .9):
+		var gap := other.global_position.distance_to(enemy.global_position)
+		if gap > SQUAD_ALERT_RADIUS or gap > CRY_THROUGH_WALLS \
+				and _ray_blocked(other, other.global_position + Vector3.UP * 1.15, enemy.global_position + Vector3.UP * .9):
 			continue
 		other.set_meta("sensed_target", game.player.global_position)
 		other.set_meta("sensed_time", SQUAD_MEMORY_SECONDS)
@@ -249,7 +254,7 @@ static func _notices(game, enemy: CharacterBody3D, player: CharacterBody3D, dist
 	var seen := float(enemy.get_meta("seen_for", 0.0))
 	seen = seen + delta * (.6 if game._careful_now else 1.0) if clear else maxf(0.0, seen - delta * .5)
 	var known := struck or float(enemy.get_meta("sensed_time", 0.0)) > 0.0
-	known = known or seen >= lerpf(.12, 1.2, clampf((distance - 4.0) / 20.0, 0.0, 1.0))
+	known = known or seen >= lerpf(.2, 1.5, clampf((distance - 4.0) / 20.0, 0.0, 1.0))
 	if not known:
 		for noise: Dictionary in game.noise_events:
 			var from: Vector3 = noise.pos
@@ -264,16 +269,32 @@ static func _notices(game, enemy: CharacterBody3D, player: CharacterBody3D, dist
 	return known
 
 
+## Nobody has seen or heard him for a while: they let it go.
+static func _gives_up(enemy: CharacterBody3D, delta: float) -> bool:
+	var lost := 0.0 if float(enemy.get_meta("sensed_time", 0.0)) > 0.0 else float(enemy.get_meta("lost_for", 0.0)) + delta
+	enemy.set_meta("lost_for", lost)
+	enemy.set_meta("away_for", 0.0)
+	return lost > LETS_GO
+
+
 ## He is out of reach: they walk back to where they were and take up their work.
+## Who cannot get back in time makes do with the place he stands in.
 static func _back_to_work(enemy: CharacterBody3D, home: Vector3, delta: float) -> Vector3:
 	enemy.set_meta("unaware", true)
+	enemy.set_meta("lost_for", 0.0)
 	var gap := _flat(home - enemy.global_position)
-	if gap.length() < .8 or absf(home.y - enemy.global_position.y) > 3.0:
+	if gap.length() < .8:
+		enemy.set_meta("away_for", 0.0)
+		return Vector3.ZERO
+	var away := float(enemy.get_meta("away_for", 0.0)) + delta
+	enemy.set_meta("away_for", away)
+	if away > 4.0 + gap.length() or absf(home.y - enemy.global_position.y) > 3.0:
+		enemy.set_meta("home_pos", enemy.global_position)
 		return Vector3.ZERO
 	var lead := Pathfinder.lead(enemy, home, delta)
 	var way := lead if lead != Vector3.ZERO else gap.normalized()
 	_face(enemy, way, delta)
-	return _keep_footing(enemy, way * 1.7)
+	return way * 1.7 if Pathfinder.footing(enemy, way) else Vector3.ZERO
 
 
 static func _update_emergence(game, enemy: CharacterBody3D, time_left: float, delta: float) -> void:

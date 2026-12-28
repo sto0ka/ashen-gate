@@ -3,7 +3,7 @@ extends RefCounted
 ## What the people of a room are busy with until they notice Caelen: a sound of
 ## their work, and now and then a word about it. It never helps or hurts anyone.
 ## Nobody says who they are. They go on with what their hands remember.
-const HEARD := 24.0
+const HEARD := 30.0
 const WORDS := 2          # how often one of them speaks before only the work is heard
 const HUSH := 7.0         # seconds between two voices, whoever they belong to
 const TASKS := {
@@ -24,7 +24,7 @@ const TASKS := {
 	"iron_freight_aco_0": ["A VOICE BY THE BOILER", ["Keep her hot. She'll hold.", "Who had the good shovel?"], "valve_breath", 6.0],
 	"flesh_lung_aco_0": ["A VOICE IN THE LUNGS", ["Breathe in. And hold.", "And out. That's it."], "valve_breath", 5.0],
 	"arsenal_enforcer": ["A VOICE IN THE ARSENAL", ["Forty on the rack. Thirty-nine in the book.", "Then the book's wrong."], "page", 5.0],
-	"keep_rampart_acolyte_0": ["A VOICE ON THE RAMPART", ["Nothing on the road.", "Nothing since the snow."], "", 12.0],
+	"keep_rampart_acolyte_0": ["A VOICE ON THE RAMPART", ["Nothing on the road.", "Nothing since dusk."], "", 12.0],
 	"barrow_cantor_0": ["A VOICE AMONG THE STONES", ["Third stone. Then the wind.", "Did you hear that one answer?"], "knock_stone", 4.0],
 	"village_guard_d": ["A VOICE BY THE BELL", ["Rope's sound. Bell's sound.", "Wind's getting up. Watch the reeds."], "knock_wood", 5.0],
 	"forge_acolyte_0": ["A VOICE AT THE FORGE", ["Too cold. Back in with it.", "She used to do this in three blows."], "quench_hiss", 7.0],
@@ -38,7 +38,7 @@ static func step(game, enemy: CharacterBody3D, delta: float) -> void:
 	var gap: Vector3 = enemy.global_position - game.player.global_position
 	if Vector2(gap.x, gap.z).length() > HEARD or absf(gap.y) > 9.0:
 		return
-	var wait := float(enemy.get_meta("work_in", 1.0)) - delta
+	var wait := float(enemy.get_meta("work_in", .2)) - delta
 	if wait > 0.0:
 		enemy.set_meta("work_in", wait)
 		return

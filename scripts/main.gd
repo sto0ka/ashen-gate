@@ -4174,6 +4174,7 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 	enemy.set_meta("hit_flash", 1.0)
 	enemy.set_meta("roused", true)
 	enemy.set_meta("unaware", false)
+	EnemyAI.cry(self, enemy)
 	# Let bosses finish a telegraphed attack between ordinary hit reactions.
 	# Parry, reflected spells and environmental interrupts keep their own rules.
 	if health > 0 and knockback and float(enemy.get_meta("interrupt_recovery", 0.0)) <= 0.0:
@@ -4234,7 +4235,6 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 		enemy.collision_mask = 0
 		enemies.erase(enemy)
 		bosses.erase(enemy)
-		EnemyAI.fell(self, enemy)
 		var away_dir := enemy.global_position - player.global_position
 		away_dir.y = 0
 		away_dir = away_dir.normalized() if away_dir.length() > 0.01 else -player.global_transform.basis.z

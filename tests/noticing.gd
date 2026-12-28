@@ -92,6 +92,8 @@ func _run() -> void:
 	await way_back()
 	await beats()
 	await neighbours()
+	await lets_go()
+	await circles()
 	await spawned()
 	await asleep()
 	await tasks()
@@ -181,6 +183,40 @@ func neighbours() -> void:
 	check(exec.get_meta("unaware", false), "busy beside him")
 	g._damage_enemy(shr, 9999, false)
 	check(float(exec.get_meta("sensed_time", 0.0)) > 0.0, "and sees him go down")
+	await mount("ch2_tower")
+	shr = one("tower_west_shr_a")
+	exec = one("tower_west_exec")
+	g._damage_enemy(shr, 1, false)
+	check(float(exec.get_meta("sensed_time", 0.0)) > 0.0, "one cry wakes the room")
+	check(float(one("tower_east_exec").get_meta("sensed_time", 0.0)) <= 0.0, "not the room across the nave")
+
+
+func lets_go() -> void:
+	await mount("ch2_tower")
+	var e := one("tower_west_exec")
+	g._damage_enemy(e, 1, false)
+	e.set_meta("sensed_time", 0.0)
+	# Close by, but behind stone he cannot walk round: the crypt side of the wall.
+	e.set_physics_process(false)
+	var given := 0.0
+	while given < 9.0 and not e.get_meta("unaware", false):
+		spot(e, 5, 14, false)
+		await think(e, .25)
+		given += .25
+	check(given > 5.0 and given < 9.0, "he lets it go after %.1f s" % given)
+
+
+func circles() -> void:
+	for pair: Array in [["ch6_register", "index_furnace_1"], ["ch3_kiln", "kiln_aq_aco_1"], ["ch2_tower", "tower_west_aco"]]:
+		await mount(pair[0])
+		var e := one(pair[1])
+		spot(e, 3, 6, true)
+		await think(e, 1.6)
+		g.player.global_position = e.global_position + Vector3(0, 0, 90)
+		await think(e, 16.0)
+		var at := e.global_position
+		await think(e, 2.0)
+		check(e.global_position.distance_to(at) < .3, pair[1] + " has settled")
 
 
 func spawned() -> void:
