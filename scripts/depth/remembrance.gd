@@ -15,6 +15,7 @@ const PREFIX := "echo/"
 
 ## fact: [chapter, state key, allowed values]
 const FACTS := {
+	"tithe_name": ["ch3_kiln", "tithe_name", ["Hart", "Hare"]],
 	"customs": ["ch4_hollow", "customs_way", ["filed", "broke"]],
 	"lock": ["ch4_hollow", "lk_choice", ["barge", "mark"]],
 	"graft": ["ch5_orchard", "graft_choice", ["free", "keep"]],
@@ -47,6 +48,7 @@ const FACTS := {
 ## and the last words at the post-glass are private and stay off it.
 const LEDGER := [
 	["hesk", {"hesk_recorded": "Pip Hesk is on the record, by name."}],
+	["tithe_name", {"Hart": "I wrote down Ida Hart.", "Hare": "I wrote down Ida Hare."}],
 	["customs", {"filed": "Brand's dockets are filed. He calls it a kindness.", "broke": "Brand's cage is broken. He heard every slat go."}],
 	["lock", {"barge": "The lantern barge is dark. The Great Lock holds.", "mark": "My mark is filed off the Great Lock."}],
 	["graft", {"free": "The grafts are cut. The voices went home.", "keep": "The grafts are sealed. They live, and don't speak."}],

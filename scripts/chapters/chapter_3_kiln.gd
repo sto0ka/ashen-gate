@@ -1281,7 +1281,7 @@ static func _ilse_vessel(game, root: Node3D, sd: Object) -> void:
 
 
 static func _tithe_lectern(game, root: Node3D, st: Dictionary, sd: Object) -> void:
-	var pos := Vector3(-26.6, 3.02, -11.6)
+	var pos := Impressions.LECTERN
 	L.box(root, "tithe_lectern_post", pos + Vector3(0, 0.55, 0), Vector3(0.3, 1.1, 0.3), game.mats.timber)
 	var desk := L.box(root, "tithe_lectern_desk", pos + Vector3(0, 1.15, 0), Vector3(0.9, 0.08, 0.6), game.mats.timber, false)
 	desk.rotation.x = -0.35

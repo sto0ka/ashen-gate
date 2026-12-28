@@ -7,6 +7,10 @@ extends RefCounted
 ## ever speaks the child's name: that choice belongs to the vigil (hesk_vigil.gd).
 const L = preload("res://scripts/level_builder.gd")
 
+const Signs = preload("res://scripts/signs.gd")
+const Memory = preload("res://scripts/depth/remembrance.gd")
+const LECTERN := Vector3(-26.6, 3.02, -11.6)
+
 const FIRST := "kiln_thumb_first"
 const LATE := "kiln_thumb_late"
 const SHOWN := "kiln_thumb_shown"
@@ -76,11 +80,45 @@ static func build(game, root: Node3D) -> void:
 	strap.rotation.y = .3
 	L.box(strap, "buckle", Vector3(.27, .015, 0), Vector3(.08, .04, .12), m.brass, false)
 	L.focus_light(stand, Vector3(0, EYE + .4, .2), Vector3(0, .3, 3.2), Color("ff7a38"), 3.6, 48.0, .4)
-	root.set_meta("kiln_impressions", {"stand": stand, "front": front, "strap": strap})
+	root.set_meta("kiln_impressions", {"plate": _roll_plate(game, root), "stand": stand, "front": front, "strap": strap})
 	front.position.x = _offset(_notch(game))
 	strap.visible = not found(game)
 	if game.story_flags.has(STRAPPED):
 		_buckle(game, root)
+
+
+## The last stroke has spread into the one beside it. Both readings share the same plate.
+static func _roll_plate(game, root: Node3D) -> Label3D:
+	var plate := Label3D.new()
+	game.camera.add_child(plate)
+	root.tree_exiting.connect(plate.queue_free)
+	plate.hide()
+	plate.text = "Ida Hart"
+	plate.modulate = PALE
+	plate.font_size = 64
+	plate.pixel_size = .004
+	Signs.board(plate, 0, game.mats, {"hand": "hand", "mat": game.mats.iron, "glow": true})
+	var smear := plate.duplicate() as Label3D
+	smear.get_node("sign_board").free()
+	smear.text = "Ida Hare"
+	smear.modulate.a = .8
+	smear.position = Vector3(.006, -.005, .002)
+	plate.add_child(smear)
+	plate.position = Vector3(-.134, -.064, -.32)
+	plate.rotation = Vector3(-.23, .31, .07)
+	plate.scale = Vector3.ONE * .19
+	var glove := game.weapon_rig.get_node("glove").duplicate() as Node3D
+	plate.add_child(glove)
+	glove.transform = Transform3D(Basis.from_scale(Vector3(-2, 2, 2)), Vector3(-.47, -.06, 0))
+	var sleeve := game.weapon_rig.get_node("sleeve").duplicate() as Node3D
+	glove.add_child(sleeve)
+	sleeve.transform = Transform3D(Basis(Vector3.RIGHT, 2.65), Vector3(.063, -.035, .053))
+	return plate
+
+
+static func _at_roll(game, p: Vector3) -> bool:
+	return p.z > LECTERN.z and p.distance_to(LECTERN) < 2.1 and L.chapter_state(game).read_tithe_roll \
+		and Memory.fact(game, "tithe_name").is_empty()
 
 
 ## Four fingers, a palm and a thumb. Only the thumb differs between the two plates.
@@ -158,6 +196,7 @@ static func step(game, delta: float) -> void:
 	if not game.level_root.has_meta("kiln_impressions"):
 		return
 	var rig: Dictionary = game.level_root.get_meta("kiln_impressions")
+	rig.plate.visible = _at_roll(game, game.player.global_position)
 	var front: Node3D = rig.front
 	front.position.x = move_toward(front.position.x, _offset(_notch(game)), delta * .6)
 	var slag: Variant = game.get("rising_slag_node")
@@ -177,6 +216,13 @@ static func interact(game, use := false) -> String:
 	if not game.level_root.has_meta("kiln_impressions"):
 		return ""
 	var p: Vector3 = game.player.global_position
+	if _at_roll(game, p):
+		var left := p.x < LECTERN.x
+		var family := "Hart" if left else "Hare"
+		if use:
+			L.chapter_state(game).tithe_name = family
+			game._sound("page", 1.0, -17.0)
+		return "[ E ] WRITE IDA %s  •  STEP %s" % [family.to_upper(), "RIGHT FOR HARE" if left else "LEFT FOR HART"]
 	if not found(game):
 		return _plates(game, p, use)
 	if not game.story_flags.has(STRAPPED) and p.distance_to(RACK_FRONT) < 1.6:
