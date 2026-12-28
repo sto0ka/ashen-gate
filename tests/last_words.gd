@@ -49,7 +49,7 @@ func _said(seconds := 12.0) -> String:
 		var now := str(game.narrative.sub_text_lbl.text) if game.narrative.is_speaking() else ""
 		if now and (all.is_empty() or all[-1] != now):
 			all.append(now)
-	return " | ".join(all)
+	return " | ".join(all).replace("’", "'")
 
 
 func _run() -> void:

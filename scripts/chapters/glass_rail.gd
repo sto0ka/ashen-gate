@@ -143,6 +143,25 @@ const GASLAMP_COL := Color("ffbe6b")
 const FROST_BLUE := Color("88e9f5")
 
 
+## The ward-scanner: stacked beams across the underpass, and one that sweeps.
+const SCANNER_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 beam : source_color;
+varying vec3 at;
+void vertex() { at = VERTEX; }
+void fragment() {
+	float row = abs(fract(at.y * 3.7) - 0.5) * 2.0;
+	float width = fwidth(at.y * 3.7) * 2.0;
+	float line = 1.0 - smoothstep(0.10, 0.16 + width, row);
+	float halo = pow(1.0 - row, 3.0) * 0.30;
+	float sweep = 1.0 - smoothstep(0.0, 0.34, abs(at.y - sin(TIME * 1.4) * 1.25));
+	float haze = 0.05 + 0.03 * sin(at.x * 2.3 + TIME * 0.9);
+	ALBEDO = mix(beam.rgb, vec3(1.0), line * 0.45) * 1.25;
+	ALPHA = clamp(line * 0.72 + halo + sweep * 0.34 + haze, 0.0, 0.92);
+}
+"""
+
 # =============================================================================
 # Public Contract
 # =============================================================================
@@ -502,11 +521,10 @@ static func _make_mats(game) -> Dictionary:
 	var neon_dead := _emissive_mat(NEON_DEAD, 0.25)
 	var gaslamp := _emissive_mat(GASLAMP_COL, 2.2)
 
-	var scanner_beam := StandardMaterial3D.new()
-	scanner_beam.albedo_color = Color(NEON_MAGENTA.r, NEON_MAGENTA.g, NEON_MAGENTA.b, 0.34)
-	scanner_beam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	scanner_beam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	scanner_beam.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var scanner_beam := ShaderMaterial.new()
+	scanner_beam.shader = Shader.new()
+	scanner_beam.shader.code = SCANNER_SHADER
+	scanner_beam.set_shader_parameter("beam", NEON_MAGENTA)
 
 	var rain_ring := StandardMaterial3D.new()
 	rain_ring.albedo_color = Color(0.55, 0.90, 1.0, 0.36)

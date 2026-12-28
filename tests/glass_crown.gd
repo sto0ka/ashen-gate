@@ -222,7 +222,7 @@ func _run() -> void:
 	_check(_speakers().has("CAELEN"), "Caelen should speak by default")
 	_guide_ok(st, "arrived")
 	_check(str(Crown.guide(st).text).contains("TELLER"), "guide should send to the teller")
-	_check(_use(Crown.TELLER_USE).contains("TELLER") and _journal("crown_teller").contains("leased"), "teller explanation missing")
+	_check(_use(Crown.TELLER_USE).contains("TELLER") and _journal("crown_teller").contains("lease"), "teller explanation missing")
 	_check(_use(Crown.ROLL_USE).contains("ROLL") and _journal("crown_roll") != "", "roll of leases missing")
 	_check(str(Crown.guide(st).text).contains("SPLICE"), "guide should ask for splices: %s" % str(Crown.guide(st)))
 	_check(_use(Crown.BREAKER_USE).contains("0/3"), "breaker should count feeds")

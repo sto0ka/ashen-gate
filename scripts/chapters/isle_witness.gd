@@ -237,6 +237,44 @@ static func _memorial_blade(parent: Node3D, p: Vector3, m: Dictionary) -> void:
 	L.cylinder(mem, "grip", Vector3(-0.36, 0.72, 0.0), 0.04, 0.34, m.timber, false).rotation.z = PI * 0.5
 
 
+## Tall war flags: a painted wheel over three bars, a torn hem, and wind in the cloth.
+const BANNER_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley, specular_disabled;
+uniform vec4 cloth : source_color;
+uniform vec4 mark : source_color;
+varying vec2 at;
+void vertex() {
+	at = UV;
+	float free = UV.y * UV.y;
+	float gust = TIME * 2.6 + MODEL_MATRIX[3].x * 1.7 + MODEL_MATRIX[3].z;
+	VERTEX.z += (sin(gust - UV.y * 6.0) * 0.16 + sin(gust * 1.7 + UV.x * 5.0) * 0.05) * free;
+	VERTEX.x += sin(gust * 0.6) * 0.10 * free;
+	NORMAL = normalize(NORMAL + vec3(0.0, cos(gust - UV.y * 6.0) * 0.45 * UV.y, 0.0));
+}
+float grain(vec2 p) { return fract(sin(dot(floor(p), vec2(12.99, 78.23))) * 43758.55); }
+void fragment() {
+	float hem = 0.93 + 0.05 * sin(at.x * 19.0) * sin(at.x * 7.0 + 1.0) - 0.05 * step(0.62, fract(at.x * 3.3));
+	if (at.y > hem) discard;
+	vec2 p = (at - vec2(0.5, 0.24)) * vec2(1.12, 2.8);
+	float r = length(p);
+	float turn = abs(fract(atan(p.y, p.x) / 6.28318 * 6.0) - 0.5);
+	float ink = step(0.27, r) * step(r, 0.34) + step(r, 0.27) * step(0.36, turn) + step(r, 0.08);
+	for (int i = 0; i < 3; i++) {
+		float y = 0.50 + float(i) * 0.085;
+		ink += step(abs(at.y - y), 0.022) * step(abs(at.x - 0.5), 0.27);
+	}
+	ink = clamp(ink, 0.0, 1.0) * (0.72 + 0.28 * grain(at * vec2(60.0, 150.0)));
+	vec3 c = mix(cloth.rgb, mark.rgb, ink);
+	c *= 0.86 + 0.14 * grain(at * vec2(110.0, 270.0));
+	c *= mix(1.0, 0.62, smoothstep(0.55, 1.0, at.y));
+	ALBEDO = c;
+	ROUGHNESS = 0.95;
+	BACKLIGHT = c * 0.35;
+}
+"""
+
+
 static func _build_banners(game, root: Node3D, m: Dictionary) -> void:
 	# Tattered challenger banners around the ring, snapping in the wind.
 	var rng := RandomNumberGenerator.new()
@@ -247,15 +285,38 @@ static func _build_banners(game, root: Node3D, m: Dictionary) -> void:
 		Vector3(-8.0, 0.0, -73.0), Vector3(8.0, 0.0, -73.0),
 		Vector3(-21.0, 0.0, -48.0), Vector3(21.0, 0.0, -48.0),
 	]
+	var weave := PlaneMesh.new()
+	weave.orientation = PlaneMesh.FACE_Z
+	weave.size = Vector2(1.12, 2.8)
+	weave.subdivide_width = 6
+	weave.subdivide_depth = 14
+	var shader := Shader.new()
+	shader.code = BANNER_SHADER
+	var dyes: Array[ShaderMaterial] = []
+	for dye: Array in [[Color("7d1d1a"), Color("e6d6b4")], [Color("d8ccae"), Color("7d1d1a")]]:
+		var mat := ShaderMaterial.new()
+		mat.shader = shader
+		mat.set_shader_parameter("cloth", dye[0])
+		mat.set_shader_parameter("mark", dye[1])
+		dyes.append(mat)
 	for p in spots:
 		var b := Node3D.new()
 		b.name = "witness_banner"
 		root.add_child(b)
 		b.position = p
 		L.cylinder(b, "pole", Vector3(0.0, 2.2, 0.0), 0.07, 4.4, m.iron, true, 6)
-		var cloth := L.box(b, "cloth", Vector3(0.75, 2.2, 0.0), Vector3(1.5, 1.9, 0.05), m.lacquer if rng.randf() < 0.5 else m.reed, false)
-		cloth.rotation.y = rng.randf_range(-0.3, 0.3)
-		cloth.rotation.z = rng.randf_range(-0.15, 0.15)
+		var cloth := MeshInstance3D.new()
+		cloth.name = "cloth"
+		cloth.mesh = weave
+		cloth.material_override = dyes[0 if rng.randf() < 0.5 else 1]
+		var arm := Node3D.new()
+		b.add_child(arm)
+		arm.position.y = 4.25
+		arm.rotation.y = rng.randf_range(-0.3, 0.3)
+		arm.rotation.z = rng.randf_range(-0.06, 0.06)
+		L.cylinder(arm, "yard", Vector3(0.6, 0.0, 0.0), 0.035, 1.36, m.timber, false, 6).rotation.z = PI * 0.5
+		arm.add_child(cloth)
+		cloth.position = Vector3(0.64, -1.42, 0.0)
 
 
 static func _build_flowers(game, root: Node3D, m: Dictionary) -> void:
@@ -271,17 +332,49 @@ static func _build_flowers(game, root: Node3D, m: Dictionary) -> void:
 		var lean := Basis(Vector3.FORWARD, rng.randf_range(-0.5, 0.5)) * Basis(Vector3.RIGHT, rng.randf_range(-0.3, 0.3))
 		var h := rng.randf_range(0.22, 0.5)
 		stems.append(Transform3D(lean.scaled_local(Vector3(0.02, h, 0.02)), p + Vector3.UP * h * 0.5))
-		petals.append(Transform3D(lean.scaled_local(Vector3(0.14, 0.09, 0.14)), p + Vector3.UP * (h + 0.06)))
+		petals.append(Transform3D(lean.rotated(Vector3.UP, rng.randf() * TAU).scaled_local(Vector3.ONE * rng.randf_range(0.13, 0.19)), p + lean.y * h * 0.5 + Vector3.UP * h * 0.5))
 	_batch(root, stems, m.grass, "witness_flower_stems")
-	_batch(root, petals, m.scarlet, "witness_flower_petals")
+	var red := StandardMaterial3D.new()
+	red.vertex_color_use_as_albedo = true
+	red.vertex_color_is_srgb = true
+	red.cull_mode = BaseMaterial3D.CULL_DISABLED
+	red.roughness = 0.8
+	_batch(root, petals, red, "witness_flower_petals", _blossom())
 
 
-static func _batch(root: Node3D, poses: Array[Transform3D], mat: Material, title: String) -> void:
+## Five cupped petals round a dark eye.
+static func _blossom() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var deep := Color("5c0d0a")
+	var lit := Color("d8301c")
+	for i in 5:
+		var a := TAU * i / 5.0
+		var out := Vector3(cos(a), 0.0, sin(a))
+		var side := Vector3(-sin(a), 0.0, cos(a))
+		var foot := Vector3.ZERO
+		var left := out * 0.55 + side * 0.42 + Vector3.UP * 0.30
+		var right := out * 0.55 - side * 0.42 + Vector3.UP * 0.30
+		var tip := out * 0.98 + Vector3.UP * 0.46
+		for v: Array in [[foot, deep], [left, lit], [right, lit], [left, lit], [tip, lit.lightened(.18)], [right, lit]]:
+			st.set_color(v[1])
+			st.add_vertex(v[0])
+	for i in 6:
+		var a := TAU * i / 6.0
+		var b := TAU * (i + 1) / 6.0
+		for v: Vector3 in [Vector3(0, .26, 0), Vector3(cos(b) * .17, .12, sin(b) * .17), Vector3(cos(a) * .17, .12, sin(a) * .17)]:
+			st.set_color(Color("1c0f08"))
+			st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+
+static func _batch(root: Node3D, poses: Array[Transform3D], mat: Material, title: String, shape: Mesh = null) -> void:
 	if poses.is_empty():
 		return
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
-	batch.mesh = BoxMesh.new()
+	batch.mesh = shape if shape else BoxMesh.new()
 	batch.instance_count = poses.size()
 	for i in poses.size():
 		batch.set_instance_transform(i, poses[i])

@@ -259,7 +259,7 @@ func tasks() -> void:
 		check(e != null, told[1] + ": is there")
 		spot(e, 5, 14, false)
 		await think(e, 1.5)
-		check(g.narrative.sub_text_lbl.text == AtWork.NEWS[told[1]][1][told[2]], told[1] + ": says it aloud")
+		check(g.narrative.sub_text_lbl.text == preload("res://scripts/controls.gd").neat(AtWork.NEWS[told[1]][1][told[2]]), told[1] + ": says it aloud")
 	check(AtWork.word(g, "tower_west_exec", 0) == AtWork.TASKS["tower_west_exec"][1][0], "no news, only work")
 	for id: String in AtWork.NEWS:
 		var news: Array = AtWork.NEWS[id]

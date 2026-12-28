@@ -1498,6 +1498,32 @@ static func _sec_stone_lantern(sec: Dictionary, base: Vector3, scale_f: float) -
 	_sec_prism(sec, base + Vector3(0.0, 2.86 * scale_f, 0.0), 0.96 * scale_f, 0.16 * scale_f, 0.62 * scale_f, 6, Vector3.ZERO, COL_STONE, MAT_STONE, EM_NONE)
 
 
+## A tree pushed clear of the paths can lose the hill under it. It gets a crag of its own.
+static func _root_on_rock(sec: Dictionary, base: Vector3, scale_f: float) -> void:
+	if _ground_under(sec, base) > base.y - 1.6:
+		return
+	var rock := RandomNumberGenerator.new()
+	rock.seed = hash(Vector2i(roundi(base.x * 10.0), roundi(base.z * 10.0)))
+	var wide := rock.randf_range(2.9, 3.8) * scale_f
+	_sec_coastal_cliff_mound(sec, Vector3(base.x, SEA_Y - 1.5, base.z), wide, wide * rock.randf_range(0.85, 1.15), base.y - 1.1, 7, rock, true)
+
+
+static func _ground_under(sec: Dictionary, at: Vector3) -> float:
+	var verts: PackedVector3Array = sec.verts
+	var idxs: PackedInt32Array = sec.idxs
+	var spot := Vector2(at.x, at.z)
+	var best := -INF
+	for i in range(0, idxs.size(), 3):
+		var a := verts[idxs[i]]
+		if absf(a.x - at.x) > 16.0 or absf(a.z - at.z) > 16.0 or a.y > at.y + 4.0:
+			continue
+		var b := verts[idxs[i + 1]]
+		var c := verts[idxs[i + 2]]
+		if Geometry2D.point_is_inside_triangle(spot, Vector2(a.x, a.z), Vector2(b.x, b.z), Vector2(c.x, c.z)):
+			best = maxf(best, minf(a.y, minf(b.y, c.y)))
+	return best
+
+
 static func _add_sweeping_tree(
 	sec: Dictionary,
 	boughs: Array[Dictionary],
@@ -1513,6 +1539,7 @@ static func _add_sweeping_tree(
 	if _in_playable_rect(safe_base.x, safe_base.z, 2.6 * scale_f):
 		return
 
+	_root_on_rock(sec, safe_base, scale_f)
 	var trunk_h := rng.randf_range(4.2, 6.4) * scale_f
 	var lean_z := -rng.randf_range(0.85, 1.85) * scale_f # Wind-sculpted lean toward -Z!
 	var lean_x := rng.randf_range(-0.75, 0.75) * scale_f
@@ -1569,7 +1596,7 @@ static func _sec_tapered_limb(
 	var up := diff / length
 	var ref := Vector3.FORWARD if absf(up.dot(Vector3.UP)) > 0.94 else Vector3.UP
 	var right := ref.cross(up).normalized()
-	var fwd := up.cross(right).normalized()
+	var fwd := right.cross(up).normalized()
 	var basis := Basis(right, up, fwd)
 	_sec_prism(sec, (p0 + p1) * 0.5, r0, r1, length, 5, basis.get_euler(), col, MAT_BARK, EM_NONE)
 

@@ -1905,7 +1905,7 @@ static func _sec_strut(
 	var up := diff / length
 	var ref := Vector3.FORWARD if absf(up.dot(Vector3.UP)) > 0.94 else Vector3.UP
 	var right := ref.cross(up).normalized()
-	var fwd := up.cross(right).normalized()
+	var fwd := right.cross(up).normalized()
 	var basis := Basis(right, up, fwd)
 	_sec_box(sec, mid, Vector3(thickness, length, thickness), basis.get_euler(), col, mat_id, em_id)
 
