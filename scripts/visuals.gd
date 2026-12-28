@@ -562,6 +562,7 @@ static func apply_graphics_settings(env: Environment, viewport: Viewport, settin
 		env.ssil_enabled = forward_plus and bool(settings.ssil)
 	if settings.has("upscale"):
 		var upscale := bool(settings["upscale"])
+		preload("res://scripts/render_budget.gd").configure_effects(bool(settings.get("ssil", true)))
 		preload("res://scripts/render_budget.gd").configure_shadows(viewport, upscale, bool(settings.get("ssil", true)))
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if forward_plus and upscale else Viewport.SCALING_3D_MODE_BILINEAR
 		preload("res://scripts/render_pace.gd").apply(viewport, upscale)

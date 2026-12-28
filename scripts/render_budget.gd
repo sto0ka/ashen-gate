@@ -59,6 +59,16 @@ static func configure_shadows(viewport: Viewport, upscale: bool, fine := true) -
 	RenderingServer.directional_shadow_atlas_set_size(4096 if fine and not upscale else 2048, false)
 
 
+## Corner shading, mist and glow at half the care: about a tenth of a frame on a
+## laptop, and frozen pictures side by side look the same. High keeps the engine's own.
+static func configure_effects(fine: bool) -> void:
+	RenderingServer.environment_set_ssao_quality(
+		RenderingServer.ENV_SSAO_QUALITY_MEDIUM if fine else RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, true, .5, 2, 50.0, 300.0)
+	var cells := 64 if fine else 48
+	RenderingServer.environment_set_volumetric_fog_volume_size(cells, cells)
+	RenderingServer.environment_glow_set_use_bicubic_upscale(fine)
+
+
 static func finish_chapter(level: Node3D, chapter: String) -> void:
 	# Instances hold their own references once the build finishes.
 	_boxes.clear()
