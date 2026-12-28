@@ -873,7 +873,7 @@ static func _build_plaza(parent: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	_label(parent, BOARD + Vector3(0, 1.15, -0.06), PI, "QUARTER NOTICE", LAMP_COL, 30)
 	# The salt crate hiding the niche.
 	var crate := L.box(parent, "salt_crate", CRATE, Vector3(1.3, 1.2, 1.3), m.timber, true)
-	L.box(crate, "salt_mark", Vector3(0, 0.2, 0.7), Vector3(1.0, 0.2, 0.1), m.salt, false)
+	preload("res://scripts/cloth.gd").soft(crate, "salt_mark", Vector3(0, 0.09, 0.72), Vector3(1.05, 0.2, 0.42), m.salt.albedo_color, {"square": 0.35, "lumps": 0.2})
 	rt.crate = crate
 	# A few coral garden pots.
 	for i in 3:

@@ -1255,7 +1255,7 @@ static func _build_trunk(game, h: Node3D, rt: Dictionary) -> void:
 	for a in 3:
 		var spoke := L.box(wheel, "wheel_spoke", Vector3.ZERO, Vector3(1.05, 0.07, 0.07), m.iron, false)
 		spoke.rotation.z = a * PI / 3.0
-	L.box(wheel, "wheel_grip", Vector3(0.55, 0, 0.08), Vector3(0.08, 0.08, 0.18), m.red, false)
+	L.cylinder(wheel, "wheel_grip", Vector3(0.55, 0, 0.1), 0.038, 0.2, m.red, false, 10).rotation.x = PI * 0.5
 	rt.wheel = wheel
 	var spindle := L.cylinder(h, "spindle", TRUNK + Vector3(0, 1.35, 1.12), 0.07, 0.3, m.iron, false, 8)
 	spindle.rotation.x = PI * 0.5

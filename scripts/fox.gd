@@ -116,6 +116,7 @@ func _skin(parent: Node3D, title: String, fur: Material, rings: Array, belly: fl
 	const SIDES := 14
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var turned := false
 	for r in rings.size():
 		var before: Vector3 = rings[maxi(r - 1, 0)][0]
 		var after: Vector3 = rings[mini(r + 1, rings.size() - 1)][0]
@@ -123,6 +124,7 @@ func _skin(parent: Node3D, title: String, fur: Material, rings: Array, belly: fl
 		var up := along.cross(Vector3.RIGHT).normalized()
 		if up.y < -.01 or (absf(up.y) <= .01 and up.z < 0.0):
 			up = -up
+		turned = Vector3.RIGHT.cross(up).dot(along) > 0.0
 		var far := float(r) / (rings.size() - 1)
 		for i in SIDES:
 			var a := TAU * i / SIDES
@@ -138,7 +140,10 @@ func _skin(parent: Node3D, title: String, fur: Material, rings: Array, belly: fl
 	for r in rings.size() - 1:
 		for i in SIDES:
 			var n := (i + 1) % SIDES
-			for v: int in [r * SIDES + i, (r + 1) * SIDES + n, (r + 1) * SIDES + i, r * SIDES + i, r * SIDES + n, (r + 1) * SIDES + n]:
+			var a := r * SIDES
+			var b := a + SIDES
+			# Clockwise seen from outside, whichever way the skin runs.
+			for v: int in ([a + i, b + i, b + n, a + i, b + n, a + n] if turned else [a + i, b + n, b + i, a + i, a + n, b + n]):
 				tool.add_index(v)
 	tool.generate_normals()
 	_put(parent, title, tool.commit(), fur)

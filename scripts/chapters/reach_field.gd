@@ -96,12 +96,34 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 	for i in 8:
 		L.cylinder(r.coil, "winding", Vector3.UP * (.9 + i * .082), .46, .069, m.brass if i % 2 else r.amber)
 	r.coil.visible = not st.coil_done
-	r.badge = L.box(root, "brooch", BADGE + Vector3.UP * .49, Vector3(.38, .14, .28), r.amber, false)
+	r.badge = _brooch(root, r.amber, m.brass)
 	r.badge.visible = not st.get("badge", false)
 	L.box(root, "satchel", BADGE + Vector3.UP * .2, Vector3(.72, .4, .53), m.timber)
 	game._enemy(Vector3(-23, .08, 6), false, "reach_rust", false, "stalker")
 	game._enemy(Vector3(-46, .08, -9), false, "reach_nail", false, "stalker")
 	game._enemy(Vector3(7, .08, -24), false, "reach_pitch", false, "stalker")
+
+
+## Hild's badge: a brass shield with a drop of amber set in it, lying on the flap.
+static func _brooch(root: Node3D, amber: Material, brass: Material) -> Node3D:
+	var badge := Node3D.new()
+	badge.name = "brooch"
+	root.add_child(badge)
+	badge.position = BADGE + Vector3.UP * .43
+	badge.rotation = Vector3(-.12, .5, .08)
+	L.cylinder(badge, "plate", Vector3.ZERO, .15, .03, brass, false, 8)
+	var rim := MeshInstance3D.new()
+	rim.mesh = TorusMesh.new()
+	rim.mesh.inner_radius = .125
+	rim.mesh.outer_radius = .16
+	rim.material_override = brass
+	badge.add_child(rim)
+	rim.position.y = .02
+	for i in 8:
+		L.cylinder(badge, "rivet", Vector3(cos(TAU * i / 8), 0, sin(TAU * i / 8)) * .143 + Vector3.UP * .035, .012, .02, brass, false, 6)
+	var stone: MeshInstance3D = preload("res://scripts/small_things.gd").ball(badge, "stone", Vector3(0, .02, 0), .075, amber)
+	stone.scale.y = .7
+	return badge
 
 
 static func probe(game, st: Dictionary, r: Dictionary):

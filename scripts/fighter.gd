@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 		for look in looks:
 			look.look.set_shader_parameter("hit_flash", hit * .5)
 			look.look.set_shader_parameter("hit_recoil", hit)
-	var touched: Variant = get_parent().get_meta("elemental", null)
+	var touched: Variant = get_parent().get_meta("elemental") if get_parent().has_meta("elemental") else null
 	if is_instance_valid(touched):
 		looks[_worn].look.set_shader_parameter("frost_amount", 1.0 if touched.is_solid_frozen() else (.55 if touched.is_frozen() else 0.0))
 		looks[_worn].look.set_shader_parameter("burn_amount", 1.0 if touched.is_burning() else 0.0)
@@ -66,6 +66,6 @@ func _process(delta: float) -> void:
 
 ## Puts painting `which` on a boss, if it is a painted one.
 static func change(boss: Node, which: int) -> void:
-	var rig: Variant = boss.get_meta("rig", null)
+	var rig: Variant = boss.get_meta("rig") if boss.has_meta("rig") else null
 	if is_instance_valid(rig) and rig.has_method("wear"):
 		rig.wear(which)

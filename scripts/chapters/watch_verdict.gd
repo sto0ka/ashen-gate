@@ -1035,7 +1035,19 @@ static func _build_bench(root: Node3D, rt: Dictionary) -> void:
 	L.box(root, "verdict_clerk_desk", Vector3(3.6, 0.45, -42.6), Vector3(2.0, 0.9, 0.8), m.dark_wood)
 	L.box(root, "verdict_clerk_paper", Vector3(3.4, 0.92, -42.6), Vector3(0.6, 0.03, 0.4), m.paper, false)
 	L.box(root, "verdict_defender_desk", Vector3(-3.0, 0.45, -36.0) + Vector3(-2.6, 0, 0), Vector3(1.6, 0.9, 0.7), m.dark_wood)
-	L.box(root, "verdict_defender_chair", Vector3(-5.6, 0.5, -35.1), Vector3(0.6, 1.0, 0.1), m.felt, false)
+	# A plain chair, pushed in as nobody used it.
+	var chair := Node3D.new()
+	chair.name = "verdict_defender_chair"
+	root.add_child(chair)
+	chair.position = Vector3(-5.6, 0.0, -35.3)
+	for side in [-1, 1]:
+		L.box(chair, "chair_back_post", Vector3(side * 0.25, 0.55, 0.24), Vector3(0.05, 1.1, 0.05), m.dark_wood, false)
+		L.box(chair, "chair_front_leg", Vector3(side * 0.25, 0.23, -0.22), Vector3(0.05, 0.46, 0.05), m.dark_wood, false)
+		L.box(chair, "chair_stretcher", Vector3(side * 0.25, 0.18, 0.0), Vector3(0.03, 0.04, 0.44), m.dark_wood, false)
+	for y in [0.62, 0.82, 1.02]:
+		L.box(chair, "chair_slat", Vector3(0.0, y, 0.24), Vector3(0.46, 0.09, 0.025), m.dark_wood, false)
+	L.box(chair, "chair_seat", Vector3(0.0, 0.47, 0.0), Vector3(0.56, 0.04, 0.52), m.dark_wood, false)
+	preload("res://scripts/cloth.gd").soft(chair, "chair_cushion", Vector3(0.0, 0.525, -0.01), Vector3(0.48, 0.08, 0.44), Color("4a2028"), {"square": 0.8, "lumps": 0.04})
 	_label(root, Vector3(-5.6, 1.15, -35.62), PI, "DEFENDER", Color("8a7a66"), 20)
 	# The witness stand: a railed box where the list will be laid.
 	L.box(root, "verdict_stand", STAND_BOX.get_center(), STAND_BOX.size, m.dark_wood)

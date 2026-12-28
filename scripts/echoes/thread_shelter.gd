@@ -7,6 +7,7 @@ extends RefCounted
 const L = preload("res://scripts/level_builder.gd")
 const Remembrance = preload("res://scripts/depth/remembrance.gd")
 const Signs = preload("res://scripts/signs.gd")
+const Cloth = preload("res://scripts/cloth.gd")
 
 const CLAIM_ID := "menders_shelter"
 const GIFT_ID := "menders_gift"
@@ -18,6 +19,7 @@ const DOOR := Vector3(9.0, 0.0, 20.0)
 const TOGGLES := [Vector3(7.6, 0.0, 19.0), Vector3(7.6, 0.0, 21.0)]
 const GIFT := Vector3(10.3, 0.0, 20.0)
 const HANG_X := 0.42
+const LINEN := Color("a8936a")
 const REACH := 2.2
 
 const TITLE := "THE MENDERS' SHELTER"
@@ -39,7 +41,7 @@ static func build(game, root: Node3D, _st: Dictionary) -> void:
 		rt.toggles = [ORCHARD_KNOTS, MERROW_KNOTS]
 		rt.door.collision_layer = 0
 		rt.door.hide()
-	rt.gift = L.box(holder, "menders_gift", Vector3(10.9, 0.46, 20.0), Vector3(0.34, 0.24, 0.34), cloth, false)
+	rt.gift = Cloth.soft(holder, "menders_gift", Vector3(10.9, 0.46, 20.0), Vector3(0.36, 0.25, 0.34), Color("b39c70"), {"square": 0.6, "lumps": 0.12, "band": cord.albedo_color, "bands": 1})
 	rt.gift.visible = not Remembrance.claimed(game, GIFT_ID)
 	for i in 2:
 		_set_ring(rt, i)
@@ -137,7 +139,7 @@ static func _interior(holder: Node3D, m: Dictionary, cloth: Material, cord: Mate
 		"infirmary":
 			for z in [19.4, 20.6]:
 				L.box(holder, "sickbed", Vector3(10.6, 0.17, z), Vector3(1.9, 0.12, 0.66), m.timber, false)
-				L.box(holder, "pillow", Vector3(11.1, 0.27, z), Vector3(0.5, 0.1, 0.5), cloth, false)
+				Cloth.soft(holder, "pillow", Vector3(11.1, 0.29, z), Vector3(0.52, 0.17, 0.46), LINEN, {"square": 0.6, "lumps": 0.08})
 				L.cylinder(holder, "bandage", Vector3(11.1, 0.34, z), 0.09, 0.12, cloth, false, 8)
 				L.box(holder, "red_mark", Vector3(10.6, 0.28, z), Vector3(0.12, 0.18, 0.12), cord, false)
 		"lockhouse":
@@ -145,10 +147,10 @@ static func _interior(holder: Node3D, m: Dictionary, cloth: Material, cord: Mate
 			for z in [19.2, 20.0, 20.8]:
 				L.box(holder, "tool", Vector3(10.85, 1.0, z), Vector3(0.1, 0.22, 0.1), m.iron, false)
 			for z in [18.9, 21.1]:
-				L.box(holder, "child_coat", Vector3(9.3, 0.85, z), Vector3(0.12, 0.7, 0.5), cloth, false)
+				Cloth.hang(holder, "child_coat", Vector3(9.3, 0.85, z), Vector2(0.5, 0.7), LINEN, {"torn": 0.25}).rotation.y = PI * 0.5
 		_:
-			var roll := L.cylinder(holder, "bedroll", Vector3(10.6, 0.22, 20.0), 0.19, 1.0, cloth, false, 10)
-			roll.rotation.x = PI * 0.5
+			var roll := Cloth.soft(holder, "bedroll", Vector3(10.6, 0.22, 20.0), Vector3(1.0, 0.38, 0.38), LINEN, {"square": 0.45, "lumps": 0.06, "band": cord.albedo_color, "bands": 2})
+			roll.rotation.y = PI * 0.5
 
 
 static func _open(game, rt: Dictionary) -> void:

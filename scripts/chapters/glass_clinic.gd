@@ -1527,7 +1527,7 @@ static func _build_interior(root: Node3D, m: Dictionary, rt: Dictionary) -> void
 	_omni(root, rt, CRADLE + Vector3(0, 1.8, 0), NEON_CYAN, 1.2, 4.0)
 	for i in 4:
 		L.box(root, "seal_tray", Vector3(-53.55, 0.9 + float(i % 2) * 0.7, -18.0 + float(i >> 1) * 1.6 + 4.0), Vector3(0.6, 0.08, 1.2), m.velvet, false)
-	L.box(root, "linen_bale", Vector3(-52.0, 0.35, -19.0), Vector3(1.4, 0.7, 1.4), m.linen, false)
+	preload("res://scripts/cloth.gd").soft(root, "linen_bale", Vector3(-52.0, 0.35, -19.0), Vector3(1.4, 0.7, 1.4), Color("9a9484"), {"layers": 6, "square": 0.75})
 	_omni(root, rt, Vector3(-52.0, 3.8, -17.0), Color("9fd8ff"), 1.4, 7.0)
 	var pick := _sphere(root, "pick_glow", VAULT_OUT + Vector3.UP, 0.06, m.neon_gold)
 	pick.visible = false

@@ -373,9 +373,20 @@ static func _build_long_route(game, root: Node3D, m: Dictionary, rt: Dictionary)
 		marker.position = p
 		root.add_child(marker)
 		# Compact solid basalt cairn (0.8m footprint, wide clearance all around).
-		L.box(marker, "cairn_base", Vector3(0.0, 0.22, 0.0), Vector3(0.82, 0.44, 0.82), m.cairn, true)
-		L.box(marker, "cairn_mid", Vector3(0.03, 0.56, -0.02), Vector3(0.56, 0.26, 0.56), m.stone, false)
-		L.box(marker, "cairn_cap", Vector3(-0.02, 0.78, 0.02), Vector3(0.34, 0.18, 0.34), m.chalk, false)
+		# Field stones, the widest at the bottom, a chalked one on top.
+		var base := L.box(marker, "cairn_base", Vector3(0.0, 0.22, 0.0), Vector3(0.82, 0.44, 0.82), m.cairn, true)
+		for shape in base.find_children("*", "MeshInstance3D", true, false):
+			shape.visible = false
+		var heap := RandomNumberGenerator.new()
+		heap.seed = 71 + idx
+		for i in 9:
+			var ring := i / 5
+			var turn := TAU * (i % 5) / (5.0 if ring == 0 else 4.0) + ring * .5 + heap.randf() * .3
+			Cloth.soft(marker, "cairn_stone", Vector3(cos(turn) * (.29 - .12 * ring), .13 + .24 * ring, sin(turn) * (.29 - .12 * ring)),
+				Vector3(heap.randf_range(.36, .46), heap.randf_range(.24, .30), heap.randf_range(.32, .42)), Color.WHITE,
+				{"mat": m.cairn if i % 2 else m.stone, "square": .62, "lumps": .16, "seed": idx * 10 + i}).rotation.y = heap.randf() * TAU
+		Cloth.soft(marker, "cairn_mid", Vector3(0.03, 0.60, -0.02), Vector3(0.50, 0.22, 0.44), Color.WHITE, {"mat": m.stone, "square": .62, "lumps": .12, "seed": idx})
+		Cloth.soft(marker, "cairn_cap", Vector3(-0.02, 0.78, 0.02), Vector3(0.36, 0.19, 0.30), Color.WHITE, {"mat": m.chalk, "square": .62, "lumps": .14, "seed": idx + 5})
 		if bool(info.post):
 			var post := L.box(marker, "mile_post", Vector3(0.0, 1.15, 0.0), Vector3(0.18, 2.3, 0.18), m.timber, false)
 			post.rotation.z = -0.14
