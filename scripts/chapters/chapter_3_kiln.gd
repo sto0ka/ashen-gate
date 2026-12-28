@@ -111,8 +111,8 @@ const SERAPHINA_STANDS: Array[String] = ["S1_rim", "S2_hall", "S3_gallery", "S4_
 # Hall vessel racks: [target id, x, z centre, columns, rotation, labelled names].
 const HALL_RACKS := [
 	["rack_w0", -6.6, 9.3, 10, PI * 0.5, ["HESK, MARA", "HESK, TOMAS", "HESK, ANNA", "HESK — INFANT, UNNAMED"]],
-	["rack_w1", -6.6, -1.0, 9, PI * 0.5, ["DORREL, NET-MENDER", "OSK OF THE QUAY", "BRENNA SALT", "VANT, I. — POUR INCOMPLETE"]],
-	["rack_w2", -6.6, -5.8, 8, PI * 0.5, ["AVUN, OSSUARY KEEPER", "MAEVE CORDWAIN", "ELSBET PELL"]],
+	["rack_w1", -6.6, -1.0, 9, PI * 0.5, ["DORREL, NET-MENDER", "OSK OF THE QUAY", "BRENNA SALT", "VANT, I. — WITHDRAWN. O."]],
+	["rack_w2", -6.6, -5.8, 8, PI * 0.5, ["EDRIC LOOM", "MAEVE CORDWAIN", "ELSBET PELL"]],
 	["rack_w3", -6.6, -15.3, 10, PI * 0.5, ["THE LANTERN-WIFE", "COLL TALLOW", "NINE-YEAR PERRIN"]],
 	["rack_e0", 6.6, 9.3, 10, -PI * 0.5, ["CALLUM WARE", "ISOLDE BRINE", "OLD MOTHER FENN"]],
 	["rack_e1", 6.6, -1.0, 9, -PI * 0.5, ["ROWAN HASK", "TAMSIN WARE", "LUCE OF THE STEPS"]],
@@ -199,7 +199,7 @@ static func default_state() -> Dictionary:
 		"key_forged": false, "gauntlet_triggered": false, "dropped_cauldrons": [],
 		"colossus_dead": false, "colossus_hp": COLOSSUS_HP, "great_gate_open": false,
 		"rim_met": false, "vessels_seen": false, "ilse_heard": false, "read_tithe_roll": false,
-		"smelt_awake": false, "key_tempered_at": 0.0, "meltdown_waits": false, "gate_turns": 0, "act_complete": false,
+		"smelt_awake": false, "key_tempered_at": 0.0, "key_heat": 0.0, "meltdown_waits": false, "gate_turns": 0, "unsealing": false, "act_complete": false,
 		"story_world": {"seraphina_mark": "S1_rim", "completed_sequences": {}},
 	}
 	state.merge(Works.default_state())
@@ -258,6 +258,9 @@ static func _normalize_state(st: Dictionary) -> void:
 		st.great_gate_open = true
 	if bool(st.dam_broken):
 		st.smelt_awake = true
+	# Once the Ladle is awake nobody stands and talks.
+	if bool(st.gauntlet_triggered) and st.story_world.get("midway") is Dictionary:
+		(st.story_world.midway as Dictionary).erase(SEQ_TEMPER)
 	st.story_world["seraphina_mark"] = _resolve_seraphina_mark(st)
 
 
@@ -949,9 +952,8 @@ static func _crucible_hall(game, root: Node3D, st: Dictionary) -> void:
 	_target(sd, "trough", _marker(root, "trough_center", Vector3(0, 0.8, -5)))
 	if st.key_forged and not game.has_ashen_key:
 		# A reload during the cooling wait keeps the key too hot to take.
-		var tempered_at := float(st.get("key_tempered_at", 0.0))
-		var remaining := KEY_COOL_TIME - (float(game.elapsed) - tempered_at)
-		if tempered_at > 0.0 and remaining > 0.05 and remaining <= KEY_COOL_TIME:
+		var remaining := float(st.get("key_heat", 0.0))
+		if remaining > 0.05:
 			root.set_meta("tempering", true)
 			_make_hot_key(game, root, remaining)
 		else:
@@ -2073,7 +2075,7 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 	temper_beats.append_array(Impressions.confession_beats(game, hesk))
 	Impressions.register_story(sd)
 	sd.call("register_sequence", {"id": SEQ_TEMPER, "once": true, "deadline": 50.0,
-		"when": can_temper, "reconcile": temper_reconcile,
+		"when": can_temper, "reconcile": temper_reconcile, "resume": ["come_close"],
 		"beats": temper_beats})
 
 	# --- Meltdown & the Ladle --------------------------------------------------
@@ -2100,7 +2102,7 @@ static func _register_story(game, root: Node3D, st: Dictionary, sd: Object) -> v
 		_b("letters", 0.3, "glyph_drift", "$boss", {"count": 14, "duration": 3.0}),
 		_v(0.6, "c3.ser.37", ser, {"priority": 2}),
 	]})
-	sd.call("register_sequence", {"id": SEQ_FALLS, "once": true, "deadline": 25.0, "beats": [
+	sd.call("register_sequence", {"id": SEQ_FALLS, "once": true, "deadline": 25.0, "resume": [], "beats": [
 		_b("colossus_impact", 0.0, "foley", "", {"sound": "impact_deep", "mark": "ladle_fall", "max_dist": 60.0}),
 		_b("dust", 0.0, "dust", "", {"mark": "ladle_fall", "kind": "ash"}),
 		_b("shake", 0.0, "shake", "", {"amount": 0.1, "mark": "ladle_fall"}),
@@ -2344,6 +2346,7 @@ static func _cool_key(game, root: Node3D, st: Dictionary) -> void:
 	if root.has_meta("key_cooled"):
 		return
 	root.set_meta("key_cooled", true)
+	st.key_heat = 0.0
 	var hot: Variant = _meta(root, "hot_key")
 	if is_instance_valid(hot) and hot is Node3D:
 		(hot as Node3D).queue_free()
@@ -2543,16 +2546,18 @@ static func _total_silence(_game, root: Node3D) -> void:
 	if tree == null:
 		AudioServer.set_bus_volume_db(bus, prev)
 		return
+	var hall := root.get_instance_id()
 	tree.create_timer(1.5, true).timeout.connect(func() -> void:
 		AudioServer.set_bus_volume_db(bus, prev)
-		if is_instance_valid(root):
-			root.remove_meta("silence_active")
+		if is_instance_id_valid(hall):
+			instance_from_id(hall).remove_meta("silence_active")
 	)
 
 
 static func _act_complete(game, root: Node3D, st: Dictionary, live: bool) -> void:
 	st.gate_turns = 3
 	st.great_gate_open = true
+	st.unsealing = false
 	if bool(st.act_complete):
 		return
 	st.act_complete = true
@@ -2626,6 +2631,7 @@ static func turn_great_gate(game) -> String:
 					(door as StaticBody3D).collision_layer = 0
 			_show_vista(root, true)
 			if sd != null:
+				st.unsealing = true
 				sd.call("start_sequence", SEQ_UNSEAL)
 			else:
 				game._sound_at("bell", Vector3(0, 4, -38), 0.55)
@@ -2723,8 +2729,10 @@ static func _drive(game, root: Node3D, st: Dictionary, mem: Dictionary) -> void:
 		_legacy_hot_key(game, root, st)
 	if root.has_meta("hot_key"):
 		var hot: Variant = _meta(root, "hot_key")
-		if is_instance_valid(hot) and now >= float(hot.get_meta("cool_at")):
-			_cool_key(game, root, st)
+		if is_instance_valid(hot):
+			st.key_heat = maxf(float(hot.get_meta("cool_at")) - now, 0.0)
+			if st.key_heat <= 0.0:
+				_cool_key(game, root, st)
 	if bool(st.get("meltdown_waits", false)) and not _confessing(game):
 		st.meltdown_waits = false
 		game._trigger_kiln_meltdown()
@@ -2751,6 +2759,10 @@ static func _drive(game, root: Node3D, st: Dictionary, mem: Dictionary) -> void:
 		st.gate_turns = 3
 		_show_vista(root, true)
 		_apply_gate_turn_visuals(root, 3)
+	if bool(st.get("unsealing", false)) and (sd == null or not bool(sd.call("is_sequence_running", SEQ_UNSEAL))):
+		# Saved while the gate was opening: the voices from beyond it are still to come.
+		if sd == null or not bool(sd.call("start_sequence", SEQ_UNSEAL)):
+			_act_complete(game, root, st, true)
 	if sd == null and not bool(st.act_complete):
 		_legacy_bell(game, root, st, mem, dt)
 	_deep_bell(game, root, st, mem, dt)

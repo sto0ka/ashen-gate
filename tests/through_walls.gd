@@ -117,7 +117,7 @@ func _chapter_three_key() -> void:
 	# A reload ten seconds into the 22-second cooling wait keeps the key too hot.
 	g.elapsed = 100.0
 	var st: Dictionary = ChapterRegistry.default_state("ch3_kiln")
-	st.merge({"trough_flooded": true, "dam_broken": true, "key_forged": true, "key_tempered_at": 90.0}, true)
+	st.merge({"trough_flooded": true, "dam_broken": true, "key_forged": true, "key_heat": 12.0}, true)
 	g.level_states["ch3_kiln"] = st
 	g.hp = g.max_hp
 	g.has_ashen_key = false

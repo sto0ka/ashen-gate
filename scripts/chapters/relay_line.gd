@@ -49,6 +49,7 @@ extends RefCounted
 ## District: x 30..74, z -46..2, floor y 0. Entry west x 30, z -26..-18.
 ## Exit south x 48..56 at z 2 (Outfall Gate, raised once line_done).
 
+const Twice = preload("res://scripts/chapters/asked_twice.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
@@ -335,7 +336,7 @@ static func interact(game, use := false) -> String:
 			if _speaking(game):
 				return "THE OUTFALL GATE  •  THE TUBES ARE STILL TALKING"
 			var left: String = rem[0]
-			if use:
+			if use and Twice.sure(game, left):
 				_complete(game, st, rt, left)
 			return "[ E ] SEAL THE RELAY  •  LEAVE %s BELOW  (CANNOT BE UNDONE)" % POCKETS[left].name
 		return "THE OUTFALL GATE  •  THE LINE IS NOT SETTLED"
@@ -1334,6 +1335,7 @@ static func _complete(game, st: Dictionary, rt: Dictionary, left: String) -> voi
 		body += " At the muster somebody read the names off a sorter's docket, and a small voice in the tubes answered for Pip."
 	elif hesk == Hesk.PRIVATE:
 		body += " Before the tubes went still, someone down the line knocked once, twice, once."
+	body += " On the way out I heard a key tapping behind the night line's glass. That wire runs to the Reach. It was cut seven years ago."
 	game._story_event("line_" + choice, "THE LONG RELAY", body, "")
 	if left.is_empty():
 		_say(game, "MARRIT — NIGHT SORTER", "That's everyone. Every last parcel. Open the gate, Lock-smith.", 4.4, WELL_COL)

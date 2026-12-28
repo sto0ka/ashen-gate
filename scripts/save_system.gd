@@ -283,8 +283,9 @@ static func _migrate_chapter_state(chapter_id: String, state: Dictionary, world:
 				world["seraphina_mark"] = "gatehouse_winch"
 		"ch2_tower":
 			if _is_true(state.get("boss_dead")):
-				state["bell_fallen"] = true
-				world["belfry_shaft_open"] = true
+				var dying: bool = world.get("midway") is Dictionary and world.midway.has("ch2_tower/belfry_shaft")
+				state["bell_fallen"] = not dying
+				world["belfry_shaft_open"] = not dying
 			elif _is_true(world.get("belfry_shaft_open")):
 				world["belfry_shaft_open"] = false
 			if not raw_world.has("malcor_departed"):
@@ -298,7 +299,7 @@ static func _migrate_chapter_state(chapter_id: String, state: Dictionary, world:
 		"ch3_kiln":
 			if _is_true(state.get("great_gate_open")):
 				state["gate_turns"] = 3
-				state["act_complete"] = true
+				state["act_complete"] = not _is_true(state.get("unsealing"))
 			if _is_true(state.get("gauntlet_triggered")) and str(raw_world.get("seraphina_mark", "")).is_empty():
 				world["seraphina_mark"] = "kiln_safe_gantry"
 

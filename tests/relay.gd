@@ -211,7 +211,10 @@ func _use(word: String):
 	if not word in game.labels.prompt.text:
 		push_error("Missing %s at %s" % [word, game.player.position])
 		errors += 1
+	var twice: bool = "UNDONE" in game.labels.prompt.text
 	game._use()
+	if twice:
+		game._use()
 
 
 func _advance(secs: float):

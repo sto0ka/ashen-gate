@@ -314,6 +314,7 @@ func _run() -> void:
 	_check(st_said.contains("WENNA"), "Wenna must never be silenced after cut")
 	_place(Station.OPEN_USE)
 	Reach.interact(game, true)
+	Reach.interact(game, true)
 	_check(bool(st.station_done) and str(st.station_choice) == "open", "Open band choice must work normally after cut")
 	_place(EchoCall.ECHO_USE)
 	_check(Reach.interact(game, false) == "", "Echo bench prompts should stay quiet after station_done")
@@ -388,6 +389,7 @@ func _run() -> void:
 		st_said2 += str(pair[0]) + ": " + str(pair[1]) + "\n"
 	_check(st_said2.contains("WENNA"), "Wenna must never be silenced after answered")
 	_place(Station.PRIVATE_USE)
+	Reach.interact(game, true)
 	Reach.interact(game, true)
 	_check(bool(st.station_done) and str(st.station_choice) == "private", "Sealed band choice must remain untouched after answered")
 

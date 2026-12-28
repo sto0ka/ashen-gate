@@ -129,6 +129,8 @@ func _run():
 	await _walk(Vector3(11.4, 0, -29.5))
 	_check(Lock.interact(game).contains("BARGE"), "barge prompt")
 	Lock.interact(game, true)
+	_check(not st.lockyard_done, "asked twice")
+	Lock.interact(game, true)
 	_check(st.lockyard_done and st.barge_dark and st.lk_choice == "barge", "barge outcome flags")
 	_check(room.lanterns.all(func(l): return l.light.light_energy == 0.0), "witness lanterns dark")
 	_check(not room.orchard_door.visible, "orchard door open")
@@ -152,6 +154,8 @@ func _run():
 	game.player.position = Vector3(3.5, .05, -61.0)
 	await physics_frame
 	_check(Lock.interact(game).contains("MARK"), "mark prompt")
+	Lock.interact(game, true)
+	_check(not st.lockyard_done, "asked twice")
 	Lock.interact(game, true)
 	_check(st.lockyard_done and not st.get("barge_dark", false) and st.lk_choice == "mark", "mark outcome flags")
 	_check(room.plaque.text == "MAKER UNKNOWN" and room.lanterns[0].light.light_energy > 0.0, "mark consequences")

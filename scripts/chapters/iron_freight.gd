@@ -595,6 +595,16 @@ static func _turn_valve(game, st: Dictionary, rt: Dictionary, i: int) -> void:
 	if _valves_match(valves):
 		st["freight_primed"] = true
 		_restore_steam(game, st, rt, "cocks")
+		return
+	# The gauge answers every cock, so the code can be heard out as well as read.
+	var right := 0
+	for k in 3:
+		right += int(int(valves[k]) == VALVE_CODE[k])
+	_sound(game, "iron_release", VALVE_POS[i], .8 + .2 * right)
+	_msg(game, ["THE GAUGE LIES DEAD", "THE GAUGE STIRS  •  ONE COCK HOLDS", "THE GAUGE CLIMBS  •  TWO COCKS HOLD"][right], 2.2)
+	var needle: Node3D = rt.get("gauge_needle")
+	if is_instance_valid(needle):
+		needle.create_tween().tween_property(needle, "rotation:y", .3 - .5 * right, .5)
 
 
 static func _read_log(game, st: Dictionary) -> void:

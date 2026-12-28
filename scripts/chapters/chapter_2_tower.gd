@@ -32,7 +32,7 @@ const VIOLET_LIGHT := Color("bba1ff")
 static func default_state() -> Dictionary:
 	return {
 		"wards": [], "chime_step": 0, "gear_frozen": false, "lift_powered": false, "lift_unjammed": false,
-		"lift_completed": false, "boss_dead": false, "boss_hp": 520,
+		"lift_completed": false, "lift_height": 0.0, "boss_dead": false, "boss_hp": 520,
 		"vestibule_shut": false, "malcor_balcony_done": false, "nave_woken": false,
 		"choir_confronted": false, "lift_ambush_done": false, "bell_fallen": false,
 		"malcor_confessed": false, "porters_lowered": false,
@@ -54,14 +54,18 @@ static func build(game, st: Dictionary) -> void:
 	world.merge(defaults.story_world)
 	# Legacy saves and saves taken after the killing blow owe the shaft opening.
 	if st.boss_dead:
-		st.bell_fallen = true
-		world.belfry_shaft_open = true
+		var dying: bool = world.get("midway") is Dictionary and world.midway.has(PREFIX + "belfry_shaft")
+		st.bell_fallen = not dying
+		world.belfry_shaft_open = not dying
 	elif world.belfry_shaft_open:
 		world.belfry_shaft_open = false
 	if st.choir_confronted or game.story_flags.has("npc_malcor_choir") or legacy_departure:
 		world.malcor_departed = true
 		st.choir_confronted = true
-	if world.malcor_departed or world.nave_chandelier_fallen or st.malcor_balcony_done:
+	# Saved between the falling lamp and his last word: he still has to bind the wards.
+	var binding: bool = world.nave_chandelier_fallen and not world.get("malcor_spoken", false) and not st.nave_woken \
+		and st.wards.is_empty() and not st.boss_dead
+	if world.malcor_departed or st.malcor_balcony_done or world.nave_chandelier_fallen and not binding:
 		st.malcor_balcony_done = true
 		world.nave_chandelier_fallen = true
 		st.nave_woken = true
@@ -315,6 +319,11 @@ static func _counterweight_lift(game, root: Node3D, st: Dictionary) -> void:
 		body.position = finish
 		lift.progress = 1.0
 		lift.completed = true
+	elif st.lift_height > 0.0:
+		lift.progress = float(st.lift_height)
+		body.position = start.lerp(finish, lift.progress)
+		lift.active = true
+		lift.jammed = lift.progress >= lift.jam_point
 	game.moving_lift = lift
 	game.lift_call_lever = L.lever(root, "lift_call_lever", Vector3(-3.35, 0, -2.86), game.mats.dark, game.mats.brass,
 		"LIFT CALL LEVER — POWER WEST GALLERY CONDUIT [4], THEN PULL [E]")
@@ -881,8 +890,8 @@ static func _voice(id: String, at: float, speaker: String, line: String, duratio
 		args.label = "SERAPHINA"
 	return _beat(id, at, "voice", target, args)
 
-static func _seq(director: Node, id: String, beats: Array, when: Callable = Callable(), reconcile: Callable = Callable()) -> void:
-	director.register_sequence({"id": PREFIX + id, "once": true, "beats": beats, "when": when, "reconcile": reconcile})
+static func _seq(director: Node, id: String, beats: Array, when: Callable = Callable(), reconcile: Callable = Callable(), resume: Variant = null) -> void:
+	director.register_sequence({"id": PREFIX + id, "once": true, "beats": beats, "when": when, "reconcile": reconcile, "resume": resume})
 
 static func _volume(root: Node3D, director: Node, id: String, center: Vector3, size: Vector3, sequence: String = "") -> void:
 	var area := L.add_transition_zone(root, Transform3D(Basis(), center), size, id)
@@ -965,6 +974,9 @@ static func _register_arrival_and_balcony(game, root: Node3D, st: Dictionary, di
 		["c2.mal.06", "One for the skull that paid it.", 2.8],
 	]
 	var t := 16.1
+	if world.nave_chandelier_fallen and not st.malcor_balcony_done:
+		beats = beats.filter(func(b: Dictionary) -> bool: return b.id in ["step_to_rail", "find_malcor", "face_caelen"])
+		t = 3.0
 	var i := 0
 	for id: String in WARD_ANCHORS:
 		beats.append(_beat(id + "_whip", t, "ward_chain", "malcor_live", {
@@ -1194,7 +1206,7 @@ static func _register_choir_and_belfry(game, root: Node3D, st: Dictionary, direc
 		st.malcor_confessed = true
 		st.bell_fallen = true
 		world.belfry_shaft_open = true
-	)
+	, ["dying_breath", "crawl"])
 	_seq(director, "shaft_aftermath", [
 		{"id": "warden_falls", "at": 0, "op": "vanish", "target": "malcor_dying", "args": {"sound": ""}, "optional": true},
 		_beat("kiln_answer", 1.65, "foley", "shaft_emitter", {"sound": "impact_deep", "max_dist": 45.0}),

@@ -227,7 +227,7 @@ static func interact(game, use := false) -> String:
 				. _story_event(
 					"register_home",
 					"PRESENT",
-					"The pen has stopped. For the first time I can hear the people on the other side of the desk.",
+					"The pen has stopped. For the first time I can hear the people on the other side of the desk. Under the gravel by the mailbox a tube is ringing, and somebody down there has picked up.",
 					"CHAPTER VI COMPLETE"
 				)
 			)

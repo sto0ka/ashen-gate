@@ -292,6 +292,7 @@ static func finish(game, st: Dictionary):
 	)
 	if st.get("badge", false):
 		note += " I put Hild’s badge on the peg. The coat beneath it was warm."
+	note += " A boy off the Parish lift asked which one I was. He had already met me twice this week."
 	game._story_event("reach_home", "THE WATCH LOG", note, "CHAPTER VIII COMPLETE   •   THE GREY REACH")
 	game._on_checkpoint_reached("reach_home", "Grey Reach")
 

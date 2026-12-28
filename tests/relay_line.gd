@@ -123,6 +123,9 @@ func _use(st: Dictionary, at: Vector3) -> String:
 	_hear_out()
 	var prompt := Relay.interact(game, false)
 	Relay.interact(game, true)
+	if "CANNOT BE UNDONE" in prompt:
+		_check(not bool(st.line_done), "one press settled what cannot be undone")
+		Relay.interact(game, true)
 	return prompt
 
 

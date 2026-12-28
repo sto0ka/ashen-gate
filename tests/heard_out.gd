@@ -68,6 +68,8 @@ func press(p: Vector3, word: String) -> void:
 	var text := at(p)
 	check(word in text, "%s: got '%s'" % [word, text])
 	g._use()
+	if "UNDONE" in text:
+		g._use()
 
 
 func has_page(title: String) -> bool:

@@ -77,6 +77,8 @@ static func book(game) -> Array[Dictionary]:
 			add.call("jory", "TAM, JORY, BESS", "Still below. Jory can count lifts. So can I.", true)
 		"left_clerks":
 			add.call("lisk", "THE CLERKS", "Still below, all four. They were agreed. Lisk wasn't.", true)
+	if "glass_shift" in game.story_flags:
+		add.call("", "NINETEEN OF ME", "Gate hands. They wore my face on the night shift and walked apprentices home. Four of the apprentices are on this boat.")
 	match fact.call("hand"):
 		"spared":
 			add.call("closed_hand", "A MAN WITH ONE HAND SHUT", "He'd stopped, and then he'd gone. The keeper writes: seen walking.")

@@ -7,6 +7,7 @@ extends RefCounted
 ## King says what he wants: a key that stays in the door. Caelen refuses. To
 ## hold the Great Lock open without him, he must choose and cannot undo it:
 ## douse the lantern barge, or file his own master's mark off the lock.
+const Twice = preload("res://scripts/chapters/asked_twice.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Signs = preload("res://scripts/signs.gd")
 const Notch = preload("res://scripts/chapters/hollow_notch.gd")
@@ -332,11 +333,11 @@ static func interact(game, use := false) -> String:
 		return "[ E ] LAY YOUR HAND ON THE GREAT LOCK" if not _sv(st, "lk_king") else "[ E ] LISTEN AGAIN"
 	if _sv(st, "lk_king") and not game.narrative.is_group_live(KING_TALK):
 		if _near(game, BARGE_LINE):
-			if use:
+			if use and Twice.sure(game, "barge"):
 				_choose(game, st, room, "barge")
 			return "[ E ] DOUSE THE LANTERN BARGE  •  FEED ITS LIGHT TO THE LOCK  (CANNOT BE UNDONE)"
 		if _near(game, MARK_PLATE):
-			if use:
+			if use and Twice.sure(game, "mark"):
 				_choose(game, st, room, "mark")
 			return "[ E ] FILE YOUR MASTER'S MARK OFF THE LOCK  (CANNOT BE UNDONE)"
 	return ""

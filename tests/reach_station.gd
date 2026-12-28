@@ -110,6 +110,9 @@ func _use(at: Vector3) -> String:
 	_place(at)
 	var prompt := Station.interact(game, false)
 	Station.interact(game, true)
+	if "UNDONE" in prompt:
+		_check(not bool(game._state().station_done), "one press keyed what cannot be undone")
+		Station.interact(game, true)
 	return prompt
 
 

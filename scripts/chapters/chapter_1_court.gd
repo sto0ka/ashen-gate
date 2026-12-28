@@ -251,10 +251,14 @@ static func _normalize_state(st: Dictionary) -> void:
 	for list_key: String in ["dead", "taken", "broken"]:
 		if not st.get(list_key) is Array:
 			st[list_key] = []
+	# Saved while Torin lets go of the crank: he and Seraphina still finish.
+	var parting: bool = world.get("midway") is Dictionary and world.midway.has(SEQ + "torin_hollows")
 	if bool(st.gate_open):
 		st.siege_stage = 3
 		st.portcullis_height = 5.2
-		st.torin_hollowed = true
+		st.torin_hollowed = not parting
+		if parting:
+			st.torin_stage = mini(int(st.torin_stage), 3)
 		st.lever_inserted = true
 		st.has_lever = true
 	if bool(st.torin_hollowed):
@@ -1960,7 +1964,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_commit("bell_kept", 5.9, "court_checkpoint", ["court_third_bell", "The Third Bell"]),
 		_commit("guard_show", 6.0, "court_guard_run"),
 		_a("guard_run", 6.0, "walk_to", "bellwatch_guard", {"mark": "guard_bar", "speed": 5.2}),
-		_say("c1.ser.08", 7.1, "seraphina", "The Tithe toll. Inverted.", 1.7, "seraphina"),
+		_say("c1.ser.08", 7.1, "seraphina", "The Tithe toll. Malcor, what have you done?", 1.8, "seraphina"),
 		_b("guard_bangs_1", 7.9, "foley", "", {"sound": "hit", "pos": Vector3(0.8, 1.4, 29.9), "pitch": 0.7}),
 		_commit("ware_offer", 7.9, "court_ware_offer"),
 		_commit("chasers", 8.0, "court_spawn", COLDOPEN_IDS),
@@ -2172,7 +2176,7 @@ static func _register_sequences(st: Dictionary, ctx: Dictionary, d: SD) -> void:
 		_a("ser_gone", 19.2, "vanish", "seraphina_gallery", {"fx": false, "sound": ""}),
 		_journal(4.0, "story_ch1_torin", "BROTHER TORIN, BELL-WATCH",
 			"\"There. There, Master. Road's open.\" Then, kindly, to a stranger: \"Sorry— who did you say you were?\" Seraphina said she would write him down."),
-	], {"reconcile": hollow_reconcile, "deadline": 6.0})
+	], {"reconcile": hollow_reconcile, "deadline": 6.0, "resume": ["sit", "stage_4", "hollowed"]})
 	# ---- Z6 Bell Causeway & the Keep doors ------------------------------------
 	_seq(d, "viaduct_toll", [
 		_b("wind", 0.5, "foley", "", {"sound": "wind_gust", "2d": true, "vol_db": -8.0}),

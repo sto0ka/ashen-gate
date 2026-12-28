@@ -2558,6 +2558,7 @@ func _update_puzzles(delta: float) -> void:
 			tower_gear.rotation.x += delta * 2.2
 		if not moving_lift.is_empty():
 			var lift_event := PhysicsSandbox.step_moving_lift(moving_lift, delta, 0.15)
+			st.lift_height = moving_lift.progress
 			if lift_event == "jammed":
 				story_director.start_sequence("ch2_tower/lift_ambush")
 			elif lift_event == "arrived":
@@ -4694,6 +4695,8 @@ func _restore_game(data: Dictionary, notice: String) -> void:
 	journal_panel.visible = false
 	journal_ledger = false
 	_message("", 0.0)
+	# What the running scenes settle when they are cut off belongs to the game being left.
+	story_director.cancel_chapter("unload")
 	_init_level_states()
 	chapter_entry = SaveSystem.valid_entry(data)
 	flash = 0.0

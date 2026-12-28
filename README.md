@@ -61,7 +61,8 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 - **Your own keys, or a gamepad.** Every action can be moved to another key or mouse button under **Controls** in the menu, and the prompts follow. Pick up a pad and they switch to its buttons.
 - **Set it up for your own eyes and hands.** The new **Comfort** page has field of view, larger text, press-once running, inverted look and camera shake.
 - **It finds its own pace.** If the picture the game picked at the first start is too much for your machine, it goes one step lighter and tells you. Your own choice is never changed. The orchard's leaves, and the moon's shadows on Medium, now cost less to draw and look the same.
-- **Saves keep more.** Pushed blocks, dropped flasks and what you were in the middle of are still there when you load.
+- **Saves keep more.** Pushed blocks, dropped flasks and what you were in the middle of are still there when you load. If you save while somebody is speaking in the first three chapters, they go on from the same line.
+- **What cannot be undone is asked twice.** The choices that close a door behind you now want a second press, in every chapter.
 - **Signs belong to the streets now.** Words are carved, chalked, painted or printed on something you can walk up to, and none of them turn to follow you. The dead of the first three chapters are painted like everyone else.
 - **You can hear where you are.** Steps change on boards, iron, grass and water. A blow, a shield and a stone wall no longer sound alike, everyone who speaks has a voice, and the menus and the journal answer.
 - **Six rooms fight back.** In XI the water you let in is part of the fight, in XIII so is the boiler, and in XIV the hall breathes and takes everybody on the floor with it. The clock in XII, the gas lamps in XV and the glass in XVI now join in too. Watch the floor for the light that comes first.

@@ -42,6 +42,7 @@ extends RefCounted
 ## All state is JSON-safe and read with defaults. The parent owns the floor,
 ## storm exposure, the return trip and the epilogue.
 
+const Twice = preload("res://scripts/chapters/asked_twice.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Hesk = preload("res://scripts/hesk_vigil.gd")
 const Signs = preload("res://scripts/signs.gd")
@@ -516,7 +517,7 @@ static func _key_prompt(game, st: Dictionary, rt: Dictionary, choice: String, us
 		return "%s KEY  •  LISTEN TO THE RECEIVER FIRST" % band
 	if _speaking(game):
 		return "%s KEY  •  THE RELAY IS SPEAKING" % band
-	if use:
+	if use and Twice.sure(game, choice):
 		_complete(game, st, rt, choice)
 	if choice == "open":
 		return "[ E ] KEY THE ROAD ON THE OPEN BAND  •  EVERYONE HEARS, WARDENS TOO  •  CANNOT BE UNDONE"

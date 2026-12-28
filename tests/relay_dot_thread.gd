@@ -44,6 +44,8 @@ func _use(at: Vector3) -> String:
 	game.narrative.clear_dialogue()
 	var prompt: String = Chapter.interact(game, false)
 	Chapter.interact(game, true)
+	if "CANNOT BE UNDONE" in prompt:
+		Chapter.interact(game, true)
 	return prompt
 
 

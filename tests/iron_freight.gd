@@ -263,7 +263,9 @@ func _run() -> void:
 	# Cock I -> SHUT (2).
 	_place(Freight.VALVE_POS[0] + Vector3(0.0, 0.05, 1.5))
 	Freight.interact(game, true)
+	_check(game.labels.message.text.contains("ONE COCK HOLDS"), "The gauge answers a wrong setting: " + game.labels.message.text)
 	Freight.interact(game, true)
+	_check(game.labels.message.text.contains("TWO COCKS HOLD"), "And climbs for a right one: " + game.labels.message.text)
 	# Cock III -> SHUT (2). Cock II stays OPEN (0).
 	_place(Freight.VALVE_POS[2] + Vector3(0.0, 0.05, 1.5))
 	Freight.interact(game, true)

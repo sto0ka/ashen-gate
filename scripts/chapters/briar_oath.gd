@@ -482,7 +482,7 @@ static func step(game,st: Dictionary,delta: float):
 		if to_gate<9.:
 			game._story_event("briars_gate","THE HEDGE GATE","I set the iron thorn in the west post and the silver in the east. The hedge did not open so much as remember it was a gate. The briars drew back along the ground like a tide going out. Behind them the field had been mown flat in a ring, the way a squire readies a yard before a bout.","THE BRIAR GATE OPENS")
 	if duel and flat.distance_to(SITE)<10.:
-		game._story_event("briars_fallen","WHAT THE GRASS KEPT","Where he went down the grass is already knee-high and full of rust-coloured seed. The crown lies on the old stone at the field's end, as if someone set it there for me. Two of its thorns are mine now: iron and silver. The other seven are his. The road-mender's tapping has stopped.","THE CROWN LIES ON THE STONE")
+		game._story_event("briars_fallen","WHAT THE GRASS KEPT","Where he went down the grass is already knee-high and full of rust-coloured seed. The crown lies on the old stone at the field's end, as if someone set it there for me. Two of its thorns are mine now: iron and silver. The other seven are his. Inside the band, worn almost flat, is what he swore: this road, for his queen, until she needs it no more. The road-mender's tapping has stopped.","THE CROWN LIES ON THE STONE")
 	_pose(game,st,rt,delta)
 
 

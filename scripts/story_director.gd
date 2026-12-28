@@ -212,6 +212,7 @@ func finish_chapter_build() -> void:
 	TorinRhyme.attach(_g(), self, _chapter, _level)
 	if is_instance_valid(_level) and _g() != null and "inscriptions" in _g():
 		MendersLine.new().install(_g(), _chapter, _level)
+	_resume_scenes()
 
 
 func cancel_chapter(reason: String = "unload") -> void:
@@ -223,6 +224,7 @@ func cancel_chapter(reason: String = "unload") -> void:
 			(reconcile as Callable).call()
 			if bool(spec.get("once", true)):
 				_completed[str(spec.id)] = true
+		_lose_place(str(spec.id))
 		if narrative != null and narrative.has_method("cancel_group"):
 			narrative.call("cancel_group", str(spec.id))
 		sequence_cancelled.emit(str(spec.id), reason)
@@ -376,6 +378,7 @@ func register_sequence(spec: Dictionary) -> void:
 		"when": when if when is Callable else Callable(),
 		"reconcile": spec.get("reconcile", null) if spec.get("reconcile", null) is Callable else Callable(),
 		"deadline": maxf(float(spec.get("deadline", DEFAULT_DEADLINE)), 0.1),
+		"resume": spec.get("resume", null),
 		"beats": beats,
 		"invalid": false,
 	}
@@ -598,8 +601,53 @@ func start_sequence(seq_id: String) -> bool:
 	}
 	_jobs.append(job)
 	_jobs_by_serial[_serial] = job
+	_keep_place(spec, 0.0)
 	sequence_started.emit(seq_id)
 	return true
+
+
+## A spoken scene that must not be lost gives a `resume` list when it is registered.
+## The save then knows the last line that was begun, and a load goes on from there;
+## the beats named in the list are done again first.
+func _keep_place(spec: Dictionary, at: float) -> void:
+	if spec.get("resume", null) is Array:
+		var world := _story_world()
+		if not world.get("midway") is Dictionary:
+			world["midway"] = {}
+		world.midway[str(spec.id)] = at
+
+
+func _lose_place(seq_id: String) -> void:
+	var midway: Variant = _story_world().get("midway")
+	if midway is Dictionary:
+		(midway as Dictionary).erase(seq_id)
+
+
+func _resume_scenes() -> void:
+	var midway: Variant = _story_world().get("midway")
+	if not midway is Dictionary:
+		return
+	for seq_id: String in (midway as Dictionary).keys():
+		var spec: Variant = _specs.get(seq_id, null)
+		if spec == null or bool(spec.invalid) or not spec.resume is Array or _completed.has(seq_id) or is_sequence_running(seq_id):
+			(midway as Dictionary).erase(seq_id)
+			continue
+		var at := float(midway[seq_id])
+		var beats: Array = spec.beats
+		var next := 0
+		while next < beats.size() and float(beats[next].at) < at - 0.001:
+			next += 1
+		_serial += 1
+		var job := {
+			"spec": spec, "serial": _serial, "local_t": at, "post_t": 0.0,
+			"next_beat": next, "hold": {}, "owned": 0, "gen": _generation, "accepted_at": _clock,
+		}
+		_jobs.append(job)
+		_jobs_by_serial[_serial] = job
+		sequence_started.emit(seq_id)
+		for i in next:
+			if str(beats[i].id) in (spec.resume as Array):
+				_dispatch(job, beats[i])
 
 
 func cancel_sequence(seq_id: String, reason: String = "cancelled") -> void:
@@ -726,6 +774,8 @@ func _advance_jobs(delta: float) -> void:
 			continue
 		job.next_beat = int(d[2]) + 1
 		var beat: Dictionary = job.spec.beats[int(d[2])]
+		if str(beat.op) == "voice":
+			_keep_place(job.spec, float(beat.at))
 		_dispatch(job, beat)
 		if gen != _generation:
 			return
@@ -754,6 +804,7 @@ func _finish_job(job: Dictionary) -> void:
 func _remove_job(job: Dictionary) -> void:
 	_jobs.erase(job)
 	_jobs_by_serial.erase(int(job.serial))
+	_lose_place(str(job.spec.id))
 	for m: Dictionary in _motions:
 		if int(m.get("owner", -1)) == int(job.serial):
 			m.owner = -1

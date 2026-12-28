@@ -80,7 +80,7 @@ static func build(game, st: Dictionary) -> void:
 			game._story_event(
 				"breach_held",
 				"THE BREACH IS HELD",
-				"Some of them land on their feet and keep walking toward the city. The Hollow isn't consuming them. It's receiving them. The Gate never held it back — it kept it out. And now the city has invited it in.",
+				"Some of them land on their feet and keep walking toward the city. The Hollow isn't consuming them. It's receiving them. The Gate never held it back — it kept it out. And now the city has invited it in. Far down on the seaward side, under the water, a bell has started to ring.",
 				""
 			)
 	else:
@@ -620,7 +620,7 @@ static func _complete(game, st: Dictionary, banner: String, kill_kind: String = 
 	game._story_event(
 		"breach_held",
 		"THE BREACH IS HELD",
-		"Some of them land on their feet and keep walking toward the city. The Hollow isn't consuming them. It's receiving them. The Gate never held it back — it kept it out. And now the city has invited it in.",
+		"Some of them land on their feet and keep walking toward the city. The Hollow isn't consuming them. It's receiving them. The Gate never held it back — it kept it out. And now the city has invited it in. Far down on the seaward side, under the water, a bell has started to ring.",
 		"CHAPTER X COMPLETE   •   THE BREACH"
 	)
 	_sync_lever_feedback(game.level_root, st)
