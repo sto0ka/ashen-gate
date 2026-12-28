@@ -147,6 +147,7 @@ static func build(game, st: Dictionary) -> void:
 		plate.pixel_size = .003
 		Signs.board(plate, PI, m, {"mat": m.iron})
 		if side < 0:
+			preload("res://scripts/chapters/told_things.gd").watch_tray(root, stand + Vector3.UP * .95)
 			q.wick = L.cylinder(root, "wax", stand + Vector3.UP * 1.2, .14, .45, m.stone)
 		else:
 			q.pilot = L.cylinder(root, "pilot", stand + Vector3.UP * 1.28, .21, .6, m.ember)

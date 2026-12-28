@@ -1262,6 +1262,7 @@ static func _build_nave(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	var grate := L.box(nv, "skull_grate", SKULL_STOP + Vector3(0, 0.03, 0), Vector3(2.0, 0.06, 2.0), m.iron, false)
 	for i in 5:
 		L.box(grate, "grate_bar", Vector3(-0.8 + i * 0.4, 0.04, 0), Vector3(0.06, 0.04, 1.9), m.brass, false)
+	preload("res://scripts/chapters/told_things.gd").tide_gauges(grate, m)
 	var skull_knob := Node3D.new()
 	skull_knob.name = "skull_knob"
 	skull_knob.position = Vector3(0, 0.06, 0)

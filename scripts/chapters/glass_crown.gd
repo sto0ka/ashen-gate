@@ -1224,6 +1224,7 @@ static func _build_nave(root: Node3D, m: Dictionary, rt: Dictionary) -> void:
 	L.box(nv, "roll_board", Vector3(-9.55, y0 + 3.2, -42.9), Vector3(0.12, 4.6, 2.05), m.wet, false)
 	var roll := _label(nv, Vector3(-9.45, y0 + 3.2, -42.9), PI * 0.5, "ROLL OF LEASES\nRECALLED\n—\nCROFT, W. ......... 2s\nPORTER (FACE) ..... 2s\nGRANDMOTHER (NAME). 4s\nTRANSIT SEAL ...... 11s", NEON_GOLD, 30)
 	roll.pixel_size = 0.0052
+	preload("res://scripts/chapters/told_things.gd").faces(nv, Vector3(-9.0, y0 + 2.5, -47.8), m)
 	# Name banners hanging in the nave.
 	var names := ["A. VOSS — LEASED", "MARL — RECALLED", "NO. 4471 — HELD", "T. ORRIN — LEASED", "SISTER (NAME) — RENT DUE", "NO. 0012 — RECALLED"]
 	for i in names.size():

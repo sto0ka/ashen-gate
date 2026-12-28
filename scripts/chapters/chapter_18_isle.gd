@@ -4,6 +4,7 @@ const L = preload("res://scripts/level_builder.gd")
 const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const C = preload("res://scripts/chapters/house_court.gd")
 const Ferry = preload("res://scripts/chapters/isle_ferry.gd")
+const Told = preload("res://scripts/chapters/told_things.gd")
 const PARTS := {
 	"village":preload("res://scripts/chapters/isle_village.gd"),
 	"witness":preload("res://scripts/chapters/isle_witness.gd"),
@@ -190,6 +191,7 @@ static func _secrets(game,root,rt,st):
 	L.cone(rt.tail,"brush",Vector3.UP*.33,.055,.155,.66,amber,7)
 	L.cone(rt.tail,"snow",Vector3.UP*.8,.155,.0,.29,pale,7)
 	rt.follow = st.isle_fox
+	rt.gift = Told.fox_gift(root,FOX+Vector3(0,.7,-1),m,st.isle_fox)
 	rt.notes = 0
 	# Shelter, with the lute on the seaward face of the partition.
 	L.box(root,"pavilion_roof",STRINGS+Vector3(1,3.55,0),Vector3(6,.45,7),m.dark)
@@ -204,6 +206,7 @@ static func _secrets(game,root,rt,st):
 	L.box(lute,"resonator",Vector3(0,.39,0),Vector3(.74,.74,.24),m.timber,false)
 	L.box(lute,"skin",Vector3(0,.39,.125),Vector3(.66,.66,.02),pale,false)
 	L.box(lute,"neck",Vector3(0,1.4,0),Vector3(.135,1.7,.15),m.dark,false)
+	Told.lute_mountain(lute)
 	for i in 3:
 		L.box(lute,"peg",Vector3(0,1.88+i*.14,0),Vector3(.39,.07,.07),m.brass,false)
 		L.box(lute,"string",Vector3((i-1)*.044,1.17,.152),Vector3(.012,2,.01),m.copper,false)
@@ -239,6 +242,7 @@ static func _discover(game,use:bool) -> String:
 		if use:
 			rt.follow = true
 			st.isle_fox = true
+			rt.gift.visible = true
 			game._sound("vo_chime_echo")
 			game._story_event("isle_fox","THE LITTLE GUIDE","I left a copper for the keeper of the shrine. When I turned back there were four muddy prints and a small, very clean fish.","AN OFFERING ACCEPTED")
 		return "[ E ] LEAVE A COPPER"

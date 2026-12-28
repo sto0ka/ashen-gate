@@ -114,6 +114,7 @@ static func build(game, st: Dictionary):
 	Station.build(game, root, st, r)
 	preload("res://scripts/chapters/found_places.gd").relay(game, root)
 	Station.work_lights(game, root, r)
+	preload("res://scripts/chapters/told_things.gd").line_plan(root, Vector3(-2.75, 1.85, 70.5), game.mats)
 	Tram.build(game, root, st, r)
 	for part in PARTS.values():
 		part.build(game, root, st)

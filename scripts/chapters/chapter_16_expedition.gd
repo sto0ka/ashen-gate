@@ -96,8 +96,8 @@ static func build(game,st: Dictionary):
 	L.box(root,"neck",SECRET+Vector3(.85,.26,0),Vector3(1.22,.12,.18),m.dark,false)
 	for j in 5:
 		L.box(root,"wire",SECRET+Vector3(.7,.33,.024*j-.05),Vector3(1.41,.01,.007),m.brass,false)
-	L.cone(root,"coals",SECRET+Vector3(0,.1,1),.3,.1,.24,m.sun,7)
-	C._lamp(root,SECRET+Vector3(0,.6,1),Color("f78942"),3)
+	preload("res://scripts/chapters/told_things.gd").last_camp(root,SECRET,m)
+	C._lamp(root,SECRET+Vector3(0,.9,.8),Color("a9c0d6"),3)
 	for side in [-1,1]:
 		game._pickup(Vector3(side*4,.6,24),"mana" if side==1 else "flask","column_supply_"+str(side))
 		game._enemy(Vector3(side*13,.1,6),false,"basin_hunter_"+str(side),false,"stalker")

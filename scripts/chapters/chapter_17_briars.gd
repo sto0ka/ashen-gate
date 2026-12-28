@@ -77,9 +77,8 @@ static func build(game,st: Dictionary):
 	L.box(root,"screen",Vector3(-8.35,1.46,23.55),Vector3(.6,2.92,6.1),m.stone)
 	L.box(root,"false_end",Vector3(9,1.8,35),Vector3(.7,3.6,7),m.stone)
 	L.box(root,"return_wall",Vector3(11.375,1.8,31.85),Vector3(4.05,3.6,.7),m.stone)
-	for i in 3:
-		for j in 4:
-			L.box(root,"ember_script",MESSAGE+Vector3(.17*j-.26,.025,.29*i),Vector3(.06,.034,.22),rt.lit,false).rotation.y = sin(i+j)
+	preload("res://scripts/chapters/told_things.gd").helpful_stranger(root,MESSAGE,Vector3(11.2,1.35,32.21))
+	preload("res://scripts/chapters/told_things.gd").ember_seat(root,EMBER+Vector3(0,0,1.45),m)
 	L.cylinder(root,"ashes",EMBER+Vector3.UP*.17,.73,.34,m.dark)
 	for i in 11:
 		var p := EMBER+Vector3(.43,.34,0).rotated(Vector3.UP,i*TAU/11)
