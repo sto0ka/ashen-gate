@@ -34,6 +34,7 @@ func _run():
 
 
 func _route():
+	await _interfaces()
 	_court()
 	await _tower()
 	await _abbey()
@@ -278,3 +279,122 @@ func _listen():
 
 func _at(pos: Vector3, clue := ""):
 	_use(pos + Vector3.UP * .06, clue)
+
+
+func _menu_tap(button: int):
+	_button(button, true)
+	await process_frame
+	_button(button, false)
+	await process_frame
+
+
+func _interfaces():
+	var menu = g.pause_menu
+	# Headless startup normally omits the first-launch screen.
+	menu.open_first(g.settings)
+	await process_frame
+	await _menu_tap(JOY_BUTTON_A)
+	assert(not paused and not menu.visible)
+	_tap(JOY_BUTTON_START)
+	await process_frame
+	assert(paused and menu.visible and "LEFT STICK" in menu._reference_lines[0].text)
+	for i in 12:
+		if menu._controls_button.has_focus():
+			break
+		await _menu_tap(DOWN)
+	assert(menu._controls_button.has_focus(), str(root.gui_get_focus_owner()))
+	await _menu_tap(JOY_BUTTON_A)
+	assert(menu.is_controls_page())
+	await _menu_tap(JOY_BUTTON_B)
+	await _menu_tap(DOWN)
+	await _menu_tap(JOY_BUTTON_A)
+	assert(menu.is_comfort_page())
+	await _menu_tap(JOY_BUTTON_B)
+	await _menu_tap(JOY_BUTTON_START)
+	assert(not paused)
+	for i in 20:
+		await physics_frame
+		g._physics_process(1./60)
+	_tap(DOWN)
+	assert(g.map_overlay.visible)
+	_tap(JOY_BUTTON_A)
+	assert(g._state().has("survey_pin"))
+	_axis(JOY_AXIS_LEFT_Y, -.5)
+	g._physics_process(.15)
+	_axis(JOY_AXIS_LEFT_Y, 0)
+	assert(g.map_overlay._cursor.y < g.player.position.z - 1)
+	_tap(JOY_BUTTON_Y)
+	assert(not g._state().has("survey_pin"))
+	_tap(JOY_BUTTON_B)
+	assert(not g.map_overlay.visible and g.dash_time <= 0)
+	_tap(X, true)
+	assert(g.journal_panel.visible and "BACK+LB" in g.labels.journal_keys.text)
+	_tap(DOWN)
+	assert(g.journal_index == g.journal_entries.size())
+	_tap(LEFT)
+	assert(g.journal_index == g.journal_entries.size() - 1)
+	_tap(RIGHT)
+	assert(g.journal_index == g.journal_entries.size())
+	_tap(LB, true)
+	assert(g.journal_ledger)
+	_tap(JOY_BUTTON_B)
+	assert(not g.journal_panel.visible)
+	# Normal 60 Hz physics on the approach. Drift, quiet walking, sprint and jump.
+	var start: Vector3 = g.player.position
+	_axis(JOY_AXIS_LEFT_Y, -.12)
+	for i in 8:
+		g._physics_process(1./60)
+	assert(g.player.position.distance_to(start) < .02)
+	_axis(JOY_AXIS_LEFT_Y, -.5)
+	for i in 18:
+		g._physics_process(1./60)
+	assert(g._careful_now and absf(g.player.velocity.z + 3.4) < .1)
+	_button(JOY_BUTTON_LEFT_STICK, true)
+	_axis(JOY_AXIS_LEFT_Y, -1)
+	for i in 18:
+		g._physics_process(1./60)
+	assert(not g._careful_now and g.player.velocity.z < -9)
+	_button(JOY_BUTTON_LEFT_STICK, false)
+	_axis(JOY_AXIS_LEFT_Y, 0)
+	_button(JOY_BUTTON_A, true)
+	g._physics_process(1./60)
+	assert(g.player.velocity.y > 5)
+	_button(JOY_BUTTON_A, false)
+	var rise: float = g.player.velocity.y
+	_tap(JOY_BUTTON_RIGHT_STICK)
+	assert(g.parry_active_timer > 0 and g.player.velocity.y == rise)
+	_tap(JOY_BUTTON_B)
+	assert(g.dash_time > 0)
+	_tap(JOY_BUTTON_Y, true)
+	g.player.position = Vector3(0,-22,0)
+	g._physics_process(.05)
+	assert(g.hp == 0 and "PRESS A" in g.labels.message.text)
+	_tap(JOY_BUTTON_A)
+	await physics_frame
+	assert(g.hp > 0)
+	_tap(JOY_BUTTON_B, true)
+	await physics_frame
+	assert(g.hp > 0 and not g.map_overlay.visible)
+	menu.open_start(g.settings, "Court")
+	await process_frame
+	await _menu_tap(JOY_BUTTON_DPAD_UP)
+	await _menu_tap(JOY_BUTTON_A)
+	assert(menu._confirm_new.visible)
+	await _menu_tap(JOY_BUTTON_B)
+	assert(not menu._confirm_new.visible)
+	await _menu_tap(DOWN)
+	await _menu_tap(JOY_BUTTON_A)
+	await physics_frame
+	assert(not paused)
+	_tap(JOY_BUTTON_START)
+	for i in 3:
+		if menu._restart.has_focus():
+			break
+		await _menu_tap(DOWN)
+	assert(menu._restart.has_focus())
+	await _menu_tap(JOY_BUTTON_A)
+	assert(menu._cancel_restart.has_focus())
+	await _menu_tap(DOWN)
+	await _menu_tap(JOY_BUTTON_A)
+	await physics_frame
+	assert(not paused and g.player.position.distance_to(start) < .5)

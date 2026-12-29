@@ -29,6 +29,29 @@ const PLAYER := Color("78eef1")
 var game: Object
 var _chapters: Dictionary
 var _checked_registry := false
+var _cursor := Vector2.ZERO
+
+
+func center_cursor() -> void:
+	_cursor = Vector2(game.player.position.x, game.player.position.z)
+
+
+func move_cursor(stick: Vector2, delta: float) -> void:
+	if stick == Vector2.ZERO:
+		return
+	var bounds := _map_bounds(_chapter_metadata(_chapter_id()))
+	_cursor = (_cursor + stick * delta * 32.0).clamp(bounds.position, bounds.end)
+	queue_redraw()
+
+
+func mark_cursor(clear: bool) -> void:
+	var state := _chapter_state(_chapter_id())
+	if clear:
+		state.erase("survey_pin")
+	else:
+		Survey.place_pin(state, Vector2i(_cursor.round()), game.player.global_position.y)
+	queue_redraw()
+
 
 func handle_click(button: int, local: Vector2) -> void:
 	var id := _chapter_id()
@@ -101,6 +124,8 @@ func _draw() -> void:
 	var secrets := "SECRETS DISCOVERED  %d" % _secret_count(state)
 	_print(secrets, Vector2(size.x - 230, 29), 208, 15, OBJECTIVE)
 	var caption: Variant = "Survey   •   Teal here   /   Bronze above   /   Slate below      •      Click explored ground to pin   /   Right-click to clear"
+	if Controls.last_device == "pad":
+		caption = "Survey   •   Teal here   /   Bronze above   /   Slate below      •      LEFT STICK move   /   A pin explored ground   /   Y clear"
 	if caption is String:
 		_print(caption, Vector2(26, 54), size.x - 52, 16, Color("c2beb3"))
 
@@ -109,6 +134,11 @@ func _draw() -> void:
 	_draw_landmarks(bounds, area, chapter_id, state)
 	_draw_pin(bounds, area, state)
 	_draw_markers(bounds, area, chapter_id, state)
+	if Controls.last_device == "pad":
+		var cursor := _point(Vector3(_cursor.x, 0, _cursor.y), bounds, area)
+		draw_arc(cursor, 9, 0, TAU, 32, Color.BLACK, 4)
+		draw_arc(cursor, 9, 0, TAU, 32, PIN, 2)
+		draw_circle(cursor, 2, PIN)
 	_print("%s CLOSE   •   CYAN ARROW YOU   •   GOLD RING OBJECTIVE   •   GOLD ARCH / SHAFT EXIT (DIM = LOCKED)   •   VIOLET WARD" % Controls.key_label(game.settings, "map"),
 		Vector2(26, size.y - 34), size.x - 52, 13, Color("c2beb3"))
 	_print("TEAL FONT   •   CYAN SERAPHINA   •   AMBER TORIN   •   BRONZE MALCOR   •   ROSE EVERYONE ELSE   •   RED GREAT ENEMY",

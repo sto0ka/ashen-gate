@@ -1821,6 +1821,10 @@ func _handle_pad_input(event: InputEvent) -> void:
 	var action := str(result["action"])
 	if action.is_empty():
 		return
+	if map_overlay.visible and action in ["jump", "repulse"]:
+		map_overlay.mark_cursor(action == "repulse")
+		_update_compass()
+		return
 	if hp <= 0 and action == "jump":
 		action = "reload"
 	if event is InputEventJoypadButton and journal_panel.visible:
@@ -1896,6 +1900,8 @@ func _press_action(action: StringName) -> void:
 			journal_panel.visible = false
 			map_overlay.visible = not map_overlay.visible
 			_sound_ui("page", .8 if map_overlay.visible else .7)
+			if map_overlay.visible:
+				map_overlay.center_cursor()
 			if map_overlay.visible and chapter_id == "ch15_watch":
 				WatchCity.Eye.release(self)
 			map_overlay.queue_redraw()
@@ -2023,6 +2029,8 @@ func _apply_pad_look(delta: float) -> void:
 
 
 func _refresh_key_text() -> void:
+	if map_overlay != null and map_overlay.visible:
+		map_overlay.queue_redraw()
 	if labels.has("help"):
 		labels.help.text = Controls.hud_help(settings)
 	if labels.has("journal_keys"):
@@ -2112,6 +2120,8 @@ func _physics_process(delta: float) -> void:
 		_step_unpick(0.0)
 		if chapter_id == "ch15_watch":
 			WatchCity.Eye.release(self)
+	if map_overlay.visible and Controls.last_device == "pad":
+		map_overlay.move_cursor(Controls.left_stick(), delta)
 	if hp > 0 and hud_visible:
 		_apply_pad_look(delta)
 	if hitstop_time > 0.0:

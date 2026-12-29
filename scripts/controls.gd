@@ -543,7 +543,7 @@ static func move_input(settings: Dictionary) -> Vector2:
 		move.y -= 1.0
 	if is_held(settings, "back"):
 		move.y += 1.0
-	var stick := _left_stick()
+	var stick := left_stick()
 	# Below the light-touch limit the careful pace is already slow: walk it in full.
 	if move == Vector2.ZERO and _light(stick):
 		return stick.normalized()
@@ -551,25 +551,25 @@ static func move_input(settings: Dictionary) -> Vector2:
 
 
 static func treads_lightly(settings: Dictionary) -> bool:
-	return is_held(settings, "careful") or _light(_left_stick())
+	return is_held(settings, "careful") or _light(left_stick())
 
 
 static func light_touch() -> bool:
-	return _light(_left_stick())
+	return _light(left_stick())
 
 
 static func _light(stick: Vector2) -> bool:
 	return stick != Vector2.ZERO and stick.length() < LIGHT_TOUCH
 
 
-static func _left_stick() -> Vector2:
+static func left_stick() -> Vector2:
 	return _deadzone(Vector2(float(_pad_axes.get(JOY_AXIS_LEFT_X, 0.0)), float(_pad_axes.get(JOY_AXIS_LEFT_Y, 0.0))))
 
 
 static func look_input(at_eye := false) -> Vector2:
 	var stick := _deadzone(Vector2(float(_pad_axes.get(JOY_AXIS_RIGHT_X, 0.0)), float(_pad_axes.get(JOY_AXIS_RIGHT_Y, 0.0))))
 	# At an eyepiece the player stands still and the right thumb holds X.
-	return _left_stick() if at_eye and stick == Vector2.ZERO else stick
+	return left_stick() if at_eye and stick == Vector2.ZERO else stick
 
 
 static func hud_help(settings: Dictionary) -> String:
