@@ -3904,8 +3904,9 @@ func _trigger_kiln_meltdown() -> void:
 	ChapterKiln.spawn_meltdown_encounter(self)
 
 func _update_breakables() -> void:
+	# Grasp sets the pull velocity while the last contact is still the floor.
 	for pot in breakables.duplicate():
-		if is_instance_valid(pot) and not pot.freeze and pot.linear_velocity.length() > 7.5 and not pot.get_colliding_bodies().is_empty():
+		if is_instance_valid(pot) and pot != held_body and not pot.freeze and pot.linear_velocity.length() > 7.5 and not pot.get_colliding_bodies().is_empty():
 			_smash_pot(pot)
 
 func _attack() -> void:
