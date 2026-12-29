@@ -156,6 +156,47 @@ func _pickup(id: String):
 	_check(false, id)
 
 
+func _key(code: int, down: bool):
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = down
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+## Letting one hand go does not let go of what the other still holds.
+func _two_hands():
+	_key(KEY_E, true)
+	_button(X, true)
+	_button(X, false)
+	_check(g.unpick_held, "X let go of a held E")
+	_button(X, true)
+	_key(KEY_E, false)
+	_check(g.unpick_held, "E let go of a held X")
+	_button(X, false)
+	_check(not g.unpick_held, "nobody holds it")
+	g.player.velocity.y = 6
+	_key(KEY_SPACE, true)
+	_button(JOY_BUTTON_A, true)
+	g.player.velocity.y = 6
+	_button(JOY_BUTTON_A, false)
+	_check(g.player.velocity.y == 6, "A cut a held Space short")
+	_key(KEY_SPACE, false)
+	_check(g.player.velocity.y < 6, "a let go jump")
+	g.player.velocity = Vector3.ZERO
+
+
+## A pulled cable sends no releases.
+func _unplugged():
+	_axis(JOY_AXIS_LEFT_Y, -1)
+	_button(X, true)
+	Pad._pad_down[Pad.RT] = true
+	Input.joy_connection_changed.emit(0, false)
+	_check(Pad.move_input(g.settings) == Vector2.ZERO and not g.unpick_held, "still walking or holding")
+	_check(not Pad.pad_held("attack") and Pad.last_device == "key", "still striking")
+
+
 func _court():
 	st = g._state()
 	_pickup("court_arbalest")
@@ -409,9 +450,19 @@ func _interfaces():
 	_tap(JOY_BUTTON_A)
 	await physics_frame
 	_check(g.hp > 0)
+	_tap(JOY_BUTTON_Y, true)
+	var kept: Vector3 = g.player.position
+	g.player.position += Vector3(2,0,0)
+	g.hp = 40
+	_tap(DOWN)
+	_check(g.map_overlay.visible)
+	_tap(JOY_BUTTON_B)
 	_tap(JOY_BUTTON_B, true)
 	await physics_frame
-	_check(g.hp > 0 and not g.map_overlay.visible)
+	_check(g.hp > 40 and g.player.position.distance_to(kept) < .5, "quickload")
+	_check(g.map_overlay._cursor.distance_to(Vector2(kept.x, kept.z)) < .5, "map cursor after a load")
+	_two_hands()
+	_unplugged()
 	menu.open_start(g.settings, "Court")
 	await process_frame
 	await _menu_tap(JOY_BUTTON_DPAD_UP)

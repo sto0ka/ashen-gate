@@ -51,7 +51,9 @@ func _run():
 		game._use()
 		_tick()
 		check(st.kite_set and rt.tail.visible and not rt.scraps.visible,"knotted on fork")
-		game._restore_game(Save.serialize_game(game),"")
+		var kept := Save.serialize_game(game)
+		st.merge(Kite.default_state(),true)
+		game._restore_game(kept,"")
 		await physics_frame
 		st = game._state()
 		rt = game.level_root.get_meta("briar_kite")

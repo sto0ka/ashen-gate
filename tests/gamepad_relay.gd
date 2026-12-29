@@ -14,10 +14,29 @@ func _route():
 	await _glass()
 
 
+## Two boards in the bonded stores are rewritten while the game runs.
+func _boards():
+	const Stores = preload("res://scripts/chapters/hollow_stores.gd")
+	var room: Dictionary = Stores._room(g)
+	var pan: Label3D = room.pan_label
+	Pad.last_device = "pad"
+	g._refresh_key_text()
+	var cut: float = pan.get_meta("controls_size")
+	_check("[LB]" in pan.text or "[ LB ]" in pan.text, pan.text)
+	Stores._apply_stage(g, room, 1, "weight", "calm", false)
+	await process_frame
+	_check(is_equal_approx(pan.pixel_size, cut), "a rewritten board keeps the smaller letters")
+	_check("X" in room.winch_label.text and not "[ E ]" in room.winch_label.text, room.winch_label.text)
+	Stores._apply_stage(g, room, 0, "", "calm", false)
+	await process_frame
+	_check("LB" in pan.text, pan.text)
+
+
 func _quay():
 	const Yard = preload("res://scripts/chapters/hollow_shipyard.gd")
 	const Lock = preload("res://scripts/chapters/hollow_lockyard.gd")
 	await _chapter("ch4_hollow")
+	await _boards()
 	_at(Vector3.ZERO, "CARRY NAME")
 	_check(st.carrying)
 	_tap(X)

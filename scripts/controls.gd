@@ -136,6 +136,7 @@ static func _add_joy_button(action: String, button: int) -> void:
 	InputMap.action_add_event(action, event)
 
 
+## Also when a pad is unplugged: nothing it held down is ever let go otherwise.
 static func forget_input() -> void:
 	last_device = "key"
 	_pad_down.clear()

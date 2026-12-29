@@ -285,6 +285,7 @@ func _ready() -> void:
 	rng.seed = 91475
 	Controls.forget_input()
 	Controls.ensure_pad_actions()
+	Input.joy_connection_changed.connect(_pad_plugged)
 	title_font = load("res://fonts/Cinzel.ttf")
 	settings = SaveSystem.load_settings()
 	_apply_device_settings()
@@ -1692,7 +1693,7 @@ func _input(event: InputEvent) -> void:
 	Controls.note_event(event)
 	if Controls.last_device != previous_device:
 		_refresh_key_text()
-	if _let_go(event, "use"):
+	if _let_go(event, "use") and not Controls.pad_held("use"):
 		_release_use()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		if pause_menu != null and pause_menu.visible and (pause_menu.is_capturing() or pause_menu.is_controls_page() or pause_menu.is_comfort_page()):
@@ -1735,7 +1736,7 @@ func _input(event: InputEvent) -> void:
 			else:
 				Register.fire(self)
 			return
-	if _let_go(event, "jump") and player.velocity.y > 0:
+	if _let_go(event, "jump") and not Controls.pad_held("jump") and player.velocity.y > 0:
 		player.velocity.y *= 0.55
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not map_overlay.visible and not journal_panel.visible and hp > 0:
 		# The window's stretch scales `relative`. Aim must turn the same at 720p and 4K.
@@ -1807,15 +1808,24 @@ func _release_use() -> void:
 		WatchCity.Eye.release(self)
 
 
+func _pad_plugged(_device: int, connected: bool) -> void:
+	if connected:
+		return
+	Controls.forget_input()
+	if not Controls.is_held(settings, "use"):
+		_release_use()
+	_refresh_key_text()
+
+
 func _handle_pad_input(event: InputEvent) -> void:
 	var result: Dictionary = Controls.pad_event(event)
 	if not bool(result["changed"]):
 		return
 	if not bool(result["pressed"]):
 		if event is InputEventJoypadButton:
-			if event.button_index == JOY_BUTTON_X:
+			if event.button_index == JOY_BUTTON_X and not Controls.is_held(settings, "use"):
 				_release_use()
-			elif event.button_index == JOY_BUTTON_A and player.velocity.y > 0:
+			elif event.button_index == JOY_BUTTON_A and not Controls.is_held(settings, "jump") and player.velocity.y > 0:
 				player.velocity.y *= .55
 		return
 	var action := str(result["action"])
@@ -2047,6 +2057,9 @@ func _format_world_signs() -> void:
 		if label == null:
 			continue
 		if not label.has_meta("controls_shown") or label.get_meta("controls_shown") != label.text:
+			# The game wrote something new here: back to the size it was cut at.
+			if label.has_meta("controls_size") and is_equal_approx(label.pixel_size, label.get_meta("controls_fit")):
+				label.pixel_size = label.get_meta("controls_size")
 			if not label.text.contains("["):
 				continue
 			label.set_meta("controls_raw", label.text)
@@ -2061,6 +2074,7 @@ func _format_world_signs() -> void:
 			const Signs = preload("res://scripts/signs.gd")
 			var width := Signs._wide(label.font, raw, label.font_size)
 			label.pixel_size *= minf(1.0, width / Signs._wide(label.font, formatted, label.font_size))
+		label.set_meta("controls_fit", label.pixel_size)
 
 
 # Ease into cruising speed but keep a short, predictable stopping distance.
@@ -4842,6 +4856,7 @@ func _restore_game(data: Dictionary, notice: String) -> void:
 	_build_weapon()
 	_refresh_hud_numbers()
 	_reset_arrival_motion()
+	map_overlay.center_cursor()
 	won = bool(level_states["ch3_kiln"].get("act_complete", false))
 	ending_panel.visible = false
 	_objective()

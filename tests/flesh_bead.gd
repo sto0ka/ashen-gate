@@ -39,6 +39,8 @@ func _run():
 		_look(-Bead.SPAN,32)
 		check(st.eye_pass==2 and rt.eyes[0].rotation.y<0,"left eye out")
 		game._save_game()
+		st.eye_pass = 0
+		st.eye_bead = .3
 		game._load_game()
 		await physics_frame
 		st = game._state()
@@ -48,6 +50,8 @@ func _run():
 		_look(0)
 		check(st.eye_pass==3 and "SLIDE" in F.interact(game),"back to centre")
 		game._save_game()
+		st.eye_pass = 0
+		st.eye_bead = .3
 		game._load_game()
 		await physics_frame
 		st = game._state()
@@ -68,6 +72,8 @@ func _run():
 		check(not st.hand_set and not st.lung_done and not st.loom_done and not st.core_done,"no progress on the main way")
 		check(game.map_overlay._secret_count(st)==before+1,"one discovery")
 		game._save_game()
+		st.eye_pass = 0
+		st.eye_bead = .3
 		game._load_game()
 		await physics_frame
 		game._load_chapter("ch13_iron",true,false)

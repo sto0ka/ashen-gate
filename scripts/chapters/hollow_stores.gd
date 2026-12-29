@@ -1054,6 +1054,8 @@ static func _apply_stage(game, room: Dictionary, stage: int, method: String, pha
 		else ("BELL WINCH  ·  [ E ] LOCK DRY PASSAGE" if stage == 1 else "BELL WINCH  ·  CHAIN SLACK")
 	)
 	room.winch_label.modulate = TEAL if solved else AMBER
+	# The two boards name a key: say it for whatever is in the player's hands.
+	game._format_world_signs.call_deferred()
 
 	# 5. Chain beacons & Raft immediate pose on build/reload (non-animated).
 	var chain_mat: StandardMaterial3D = mats.yellow_chain
