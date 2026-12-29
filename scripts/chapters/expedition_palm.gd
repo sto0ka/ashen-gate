@@ -18,6 +18,7 @@ extends RefCounted
 ## One-time plain speech by Eda is deduplicated via game.story_flags so reloads
 ## never repeat her answer. Runtime nodes live only in level_root metadata.
 
+const Controls = preload("res://scripts/controls.gd")
 const Cloth = preload("res://scripts/cloth.gd")
 const More := preload("res://scripts/chapters/more_to_say.gd")
 const L = preload("res://scripts/level_builder.gd")
@@ -697,8 +698,9 @@ static func interact(game, use := false) -> String:
 			return "SHELTER FIXED  •  THE LINE STOPPED AT HER CUFF"
 		if route == "long":
 			return "THE SIGHT IS SHUT  •  THE WEST LEE HOLDS"
+		var release := "  •  RELEASE %s TO BREAK" % Controls.key_label(game.settings, "use")
 		if bool(rt.holding):
-			return "LINE PAST THE WRIST  •  RELEASE E TO BREAK" if line >= 0.55 else "ALIGNING  •  WRIST LINE RISING  •  RELEASE E TO BREAK"
+			return ("LINE PAST THE WRIST" if line >= 0.55 else "ALIGNING  •  WRIST LINE RISING") + release
 		if use:
 			rt.holding = true
 			rt.tick_step = int(floorf(line * 4.0))
@@ -707,7 +709,7 @@ static func interact(game, use := false) -> String:
 				rt.intro_said = true
 				_eda_say(game, "My hand, Caelen. Hold the sight if you want the shelter. Let go whenever you've had enough.", 4.6)
 			_sync(game, st, rt)
-			return "ALIGNING  •  WRIST LINE RISING  •  RELEASE E TO BREAK"
+			return "ALIGNING  •  WRIST LINE RISING" + release
 		return "[ HOLD E ] RESUME ALIGNMENT WITH EDA'S PALM" if line > 0.01 else "[ HOLD E ] ALIGN SIGHT WITH EDA'S PALM"
 
 	# 3. Eda at GUIDE (only after st.rescued, and only if player engaged and hasn't moved to camp).

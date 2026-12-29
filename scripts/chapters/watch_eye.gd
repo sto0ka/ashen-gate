@@ -26,6 +26,7 @@ extends RefCounted
 ## Any interrupt (releasing E, being hit, dying, pause/map/journal, transition,
 ## reload or moving away) restores Caelen's own camera and viewmodel at once.
 
+const Controls = preload("res://scripts/controls.gd")
 const Cloth = preload("res://scripts/cloth.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Cast = preload("res://scripts/cast.gd")
@@ -413,6 +414,8 @@ static func _apply_eye_pose(rt: Dictionary, site: Dictionary) -> void:
 
 
 static func _sync_lens(game, rt: Dictionary) -> void:
+	if is_instance_valid(rt.footer_lbl):
+		rt.footer_lbl.text = "LEFT STICK TURN   •   RELEASE X TO STEP BACK" if Controls.last_device == "pad" else Controls.format_text("MOUSE TURN   •   RELEASE [ E ] TO STEP BACK", game.settings)
 	var lmat: ShaderMaterial = rt.get("lens_mat")
 	if not is_instance_valid(lmat):
 		return
@@ -928,7 +931,6 @@ static func _build_overlay(holder: Node3D, rt: Dictionary) -> void:
 
 	var ftr := Label.new()
 	ftr.name = "eye_footer"
-	ftr.text = "MOUSE TURN   •   RELEASE [ E ] TO STEP BACK"
 	ftr.anchor_left = 0.5
 	ftr.anchor_right = 0.5
 	ftr.anchor_top = 1.0

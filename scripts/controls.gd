@@ -566,8 +566,10 @@ static func _left_stick() -> Vector2:
 	return _deadzone(Vector2(float(_pad_axes.get(JOY_AXIS_LEFT_X, 0.0)), float(_pad_axes.get(JOY_AXIS_LEFT_Y, 0.0))))
 
 
-static func look_input() -> Vector2:
-	return _deadzone(Vector2(float(_pad_axes.get(JOY_AXIS_RIGHT_X, 0.0)), float(_pad_axes.get(JOY_AXIS_RIGHT_Y, 0.0))))
+static func look_input(at_eye := false) -> Vector2:
+	var stick := _deadzone(Vector2(float(_pad_axes.get(JOY_AXIS_RIGHT_X, 0.0)), float(_pad_axes.get(JOY_AXIS_RIGHT_Y, 0.0))))
+	# At an eyepiece the player stands still and the right thumb holds X.
+	return _left_stick() if at_eye and stick == Vector2.ZERO else stick
 
 
 static func hud_help(settings: Dictionary) -> String:

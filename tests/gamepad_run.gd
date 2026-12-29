@@ -138,7 +138,7 @@ func _court():
 	_button(X, true)
 	_advance(.65)
 	_button(X, false)
-	assert(st.drain_grate_open)
+	assert(st.drain_grate_open and "LEFT STICK" in g.labels.help.text)
 	assert(g.mode == 1)
 	g.player.position = Vector3(3.8, .1, -3)
 	_aim(Vector3(3.8, 7.2, -9.5))
@@ -148,7 +148,7 @@ func _court():
 	g.player.position = block.position + Vector3.BACK * 3
 	_aim(block.global_position)
 	_tap(LB)
-	assert(g.held_body == block)
+	assert(g.held_body == block and "D-PAD LEFT/RIGHT" in g.labels.message.text)
 	_tap(RIGHT)
 	assert(g.grasp.distance > 2.8)
 	_tap(LEFT)

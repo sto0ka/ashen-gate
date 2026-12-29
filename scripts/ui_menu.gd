@@ -158,7 +158,12 @@ func _exit_tree() -> void:
 		close_menu()
 
 func _input(event: InputEvent) -> void:
-	Controls.note_event(event)
+	# In play, main must see the device change first to refresh the signs.
+	if visible:
+		var previous := Controls.last_device
+		Controls.note_event(event)
+		if previous != Controls.last_device and _resume != null:
+			_sync_reference()
 	# The world hears nothing while it stands still: a trigger let go in here is let go.
 	if get_tree().paused:
 		Controls.pad_event(event)
@@ -796,10 +801,13 @@ func _sync_controls() -> void:
 	for action_id: String in _controls_rows:
 		var button: Button = _controls_rows[action_id]
 		button.text = "PRESS A KEY..." if action_id == _capture_action else Controls.binding_label(Controls.binding(_settings, action_id))
+	_sync_reference()
+
+func _sync_reference() -> void:
 	var ref_lines := Controls.reference_lines(_settings)
 	for i in mini(_reference_lines.size(), ref_lines.size()):
 		_reference_lines[i].text = ref_lines[i]
-	_new_warning.text = Controls.format_text(NEW_WARNING, _settings)
+	_new_warning.text = NEW_WARNING.replace("F5", Controls.key_label(_settings, "quicksave"))
 
 func _on_sensitivity_changed(value: float) -> void:
 	_settings.mouse_sens = value

@@ -1125,6 +1125,8 @@ func _build_hud() -> void:
 			unpick_held = false
 			_step_unpick(0.0)
 			WatchCity.Eye.release(self)
+		else:
+			_refresh_key_text()
 	)
 	pause_menu.resume_requested.connect(func() -> void: Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
 	pause_menu.load_checkpoint_requested.connect(func() -> void:
@@ -1369,7 +1371,8 @@ func _toggle_grasp() -> void:
 		held_body.gravity_scale = 0.0
 		held_body.linear_velocity = Vector3.ZERO
 		_sound("repulse", 1.6)
-		_message("GRASP  •  WHEEL TO REACH  •  [LMB] TO HURL  •  [G] TO DROP", 1.8)
+		var reach := "D-PAD LEFT/RIGHT" if Controls.last_device == "pad" else "WHEEL"
+		_message("GRASP  •  %s TO REACH  •  [LMB] TO HURL  •  [G] TO DROP" % reach, 1.8)
 		return
 	_message("AIM AT AN URN, CASK, BLOCK, OR SHIELDED EXECUTIONER", 1.2)
 
@@ -1598,6 +1601,9 @@ func _fit_journal_title(text_value: String) -> void:
 
 func _journal_keys_text() -> String:
 	var mode := "JOURNAL" if journal_ledger else "DECISIONS"
+	if Controls.last_device == "pad":
+		var chapters := "" if journal_ledger else "UP/DOWN CHAPTER   •   "
+		return "B CLOSE   •   D-PAD LEFT/RIGHT PAGE   •   " + chapters + "BACK+LB " + mode
 	return ("%s CLOSE    •    %s / %s TURN PAGE    •    " + ("" if journal_ledger else "UP / DOWN CHAPTER    •    ") + "%s %s") % [
 		Controls.key_label(settings, "journal"), Controls.key_label(settings, "page_prev"),
 		Controls.key_label(settings, "page_next"), Controls.key_label(settings, "journal_ledger"), mode]
@@ -1801,19 +1807,16 @@ func _release_use() -> void:
 		WatchCity.Eye.release(self)
 
 
-func _release_pad() -> void:
-	if not Controls.is_held(settings, "use"):
-		_release_use()
-	if not Controls.is_held(settings, "jump") and player.velocity.y > 0:
-		player.velocity.y *= 0.55
-
-
 func _handle_pad_input(event: InputEvent) -> void:
 	var result: Dictionary = Controls.pad_event(event)
 	if not bool(result["changed"]):
 		return
 	if not bool(result["pressed"]):
-		_release_pad()
+		if event is InputEventJoypadButton:
+			if event.button_index == JOY_BUTTON_X:
+				_release_use()
+			elif event.button_index == JOY_BUTTON_A and player.velocity.y > 0:
+				player.velocity.y *= .55
 		return
 	var action := str(result["action"])
 	if action.is_empty():
@@ -2012,7 +2015,7 @@ func _select_weapon(index: int) -> void:
 
 
 func _apply_pad_look(delta: float) -> void:
-	var stick := Controls.look_input()
+	var stick := Controls.look_input(chapter_id == "ch15_watch" and WatchCity.Eye.active(self))
 	if stick == Vector2.ZERO:
 		return
 	var sens := float(settings.get("pad_sens", 1.0))
@@ -2035,16 +2038,21 @@ func _format_world_signs() -> void:
 		var label := node as Label3D
 		if label == null:
 			continue
-		var current := label.text
-		if label.has_meta("controls_shown") and str(label.get_meta("controls_shown")) == current:
-			var formatted := Controls.format_text(str(label.get_meta("controls_raw")), settings)
-			label.set_meta("controls_shown", formatted)
-			label.text = formatted
-		elif current.contains("["):
-			var formatted := Controls.format_text(current, settings)
-			label.set_meta("controls_raw", current)
-			label.set_meta("controls_shown", formatted)
-			label.text = formatted
+		if not label.has_meta("controls_shown") or label.get_meta("controls_shown") != label.text:
+			if not label.text.contains("["):
+				continue
+			label.set_meta("controls_raw", label.text)
+			label.set_meta("controls_size", label.pixel_size)
+		var raw := str(label.get_meta("controls_raw"))
+		var formatted := Controls.format_text(raw, settings)
+		label.set_meta("controls_shown", formatted)
+		label.text = formatted
+		# Keep the original board and cut, even after several device switches.
+		label.pixel_size = label.get_meta("controls_size")
+		if formatted != raw and label.font != null:
+			const Signs = preload("res://scripts/signs.gd")
+			var width := Signs._wide(label.font, raw, label.font_size)
+			label.pixel_size *= minf(1.0, width / Signs._wide(label.font, formatted, label.font_size))
 
 
 # Ease into cruising speed but keep a short, predictable stopping distance.
@@ -2828,7 +2836,6 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 
 	story_director.begin_chapter(chapter_id, level_root, st)
 	ChapterRegistry.build(self, chapter_id)
-	_format_world_signs()
 	# Builders have legacy fog and fill overrides. The House changes its own
 	# light with the hour, including on arrival from a saved game.
 	if chapter_id != "ch12_house":
@@ -2840,6 +2847,7 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	preload("res://scripts/stonework.gd").dress(level_root, chapter_id, mats)
 	preload("res://scripts/surfaces.gd").dress_boxes(level_root)
 	preload("res://scripts/signs.gd").dress(level_root, chapter_id)
+	_format_world_signs()
 	preload("res://scripts/torch_mounts.gd").fit(level_root, mats)
 	preload("res://scripts/torch_mounts.gd").fit_tubes(level_root, mats)
 	preload("res://scripts/torch_mounts.gd").fit_plates(level_root, mats)
