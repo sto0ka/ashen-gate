@@ -167,10 +167,12 @@ static func step(game, st: Dictionary, r: Dictionary, delta: float, sky: String)
 			r.button.hide()
 			Sound.emit_noise(game.noise_events, r.end, 24, 2.7)
 			game._sound_at("iron_release", r.end, 1.48)
+			Lamp.button(game, st, r)
 			if r.index >= 0:
 				st.quiet[r.index] = 10.
 				game._message("FOLD QUIET   •   TEN SECONDS", 1.65)
 	var p: Vector3 = game.player.position
+	Lamp.step(game, st, r, delta)
 	var targets: Array = game.enemies.duplicate()
 	var near := (
 		p.distance_to(Pump.ANOMALY_POS) if Pump.runtime(game).get("anomaly_state", "") != "cooldown" else 100.
@@ -262,4 +264,4 @@ static func interact(game, st: Dictionary, use: bool) -> String:
 				)
 			)
 		return "[ E ] OPEN THE POSTWOMAN’S BAG"
-	return ""
+	return Lamp.interact(game, st, r, use)

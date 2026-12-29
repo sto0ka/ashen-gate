@@ -290,6 +290,8 @@ static func finish(game, st: Dictionary):
 		if open
 		else "Only the lamps we asked for came back. At the fire a stranger offered me his wedding ring for the frequency. I made him tea. I never told him."
 	)
+	if st.get("dynamo", false):
+		note += " The wreck lamp was still burning."
 	if st.get("badge", false):
 		note += " I put Hild’s badge on the peg. The coat beneath it was warm."
 	note += " A boy off the Parish lift asked which one I was. He had already met me twice this week."
