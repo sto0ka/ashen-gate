@@ -119,6 +119,12 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 			st[key] = false
 	if not st.has("freight_route"):
 		st["freight_route"] = ""
+	# Pages written with the first released build still name its old code.
+	if game.get("journal_entries") is Array:
+		for page in game.journal_entries:
+			for word: Array in [["SHUT · OPEN · SHUT", "HALF · SHUT · OPEN"], ["Shut · Open · Shut", "Half · Shut · Open"]]:
+				if page is Dictionary and word[0] in str(page.get("body", "")):
+					page.body = str(page.body).replace(word[0], word[1])
 
 	if not root.has_meta("chapter_id") and not str(game.get("chapter_id")).is_empty():
 		root.set_meta("chapter_id", str(game.get("chapter_id")))
@@ -657,7 +663,7 @@ static func _claim_secret(game, st: Dictionary, rt: Dictionary) -> void:
 		game._story_event(
 			"iron_freight_secret",
 			"STOKER'S CACHE",
-			"Behind the rotten panel: a brass mainspring, a flask of mulled cordial, and a folded note. 'Shut · Open · Shut. The wheels rest only when the line runs.'",
+			"Behind the rotten panel: a brass mainspring, a flask of mulled cordial, and a folded note. 'Half · Shut · Open. The wheels rest only when the line runs.'",
 			"SECRET: STOKER'S CACHE LOOTED"
 		)
 

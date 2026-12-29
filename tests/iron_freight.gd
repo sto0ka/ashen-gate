@@ -289,6 +289,11 @@ func _run() -> void:
 	Freight.interact(game, true)
 	_check(bool(st_s.get("freight_secret", false)), "Opening the cache must set freight_secret")
 	_check(game.flasks == flasks_before + 1, "Cache should grant +1 flask")
+	_check("Half · Shut · Open" in str(game.journal_entries.back().body), "The stoker's note names the right code")
+	# A page from the first released build is put right when the wagon is built.
+	game.journal_entries.append({"id": "iron_freight_log", "title": "", "body": "set the three cocks to SHUT · OPEN · SHUT to thaw", "chapter": "ch13_iron"})
+	_mount({"freight_log_read": true})
+	_check(str(game.journal_entries.back().body) == "set the three cocks to HALF · SHUT · OPEN to thaw", "An old page names the new code: " + str(game.journal_entries.back().body))
 
 	# =========================================================================
 	# PASS 5: JSON save/reload persistence

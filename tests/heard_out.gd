@@ -223,14 +223,20 @@ func night_shift() -> void:
 	Station._start_call(g, st, rt)
 	var deepest := 0
 	var early := false
+	var cut := false
 	for i in 1200:
 		Station._step_call(g, st, rt, .1)
 		g.narrative.tick(.1)
 		deepest = maxi(deepest, g.narrative.queue.size())
 		if not Station.call_ready(st):
 			early = early or "CANNOT BE UNDONE" in Station._key_prompt(g, st, rt, "open", false)
+		elif g.narrative.is_speaking() and not cut:
+			cut = true
+			var word: String = Station._key_prompt(g, st, rt, "open", true)
+			check("CUT THEM SHORT" in word and not bool(st.station_done), "the last line can be cut short, but chooses nothing: " + word)
+			check(not g.narrative.is_speaking() and not g.level_root.has_meta("asked_twice"), "that press is not the first of the two")
 	check(deepest <= 4, "the call never piles up: %d waiting" % deepest)
 	check(Station.call_ready(st), "the call is heard to its end")
-	check(not early, "no key works before the Relay has said it all")
+	check(cut and not early, "no key works before the Relay has said it all")
 	for choice in ["open", "private"]:
 		check("CANNOT BE UNDONE" in Station._key_prompt(g, st, rt, choice, false), choice + " key opens after it")

@@ -519,6 +519,9 @@ static func _key_prompt(game, st: Dictionary, rt: Dictionary, choice: String, us
 		return "%s KEY  •  DEAD  •  THE TRANSMITTER NEEDS A COIL AND A REED" % band
 	if not call_ready(st):
 		return "%s KEY  •  LISTEN TO THE RECEIVER FIRST" % band
+	var talking := Twice.cut_in(game, band + " KEY", use)
+	if talking != "":
+		return talking
 	if use and Twice.sure(game, choice):
 		_complete(game, st, rt, choice)
 	if choice == "open":
