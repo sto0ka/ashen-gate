@@ -12,6 +12,7 @@ const PARTS := {
 	"loom":preload("res://scripts/chapters/flesh_loom.gd"),
 	"vista":preload("res://scripts/chapters/flesh_vista.gd"),
 	"core":Core,
+	"bead":preload("res://scripts/chapters/flesh_bead.gd"),
 }
 const CHECKS := {"lung_done":"The bellows","loom_done":"The nerve loom","core_done":"The first engine"}
 
@@ -113,6 +114,9 @@ static func interact(game,use := false) -> String:
 		if use:
 			_sync(game,st)
 		return hint
+	var bead: String = PARTS.bead.interact(game,use)
+	if not bead.is_empty():
+		return bead
 	var hall_hint := Hall.interact(game,st,use)
 	if not hall_hint.is_empty():
 		return hall_hint
