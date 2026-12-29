@@ -193,7 +193,7 @@ func _secret_count(state: Dictionary) -> int:
 	# These optional discoveries persist in chapter state, including older saves.
 	for key in ["shipyard_shortcut", "echo_cache_opened",
 			"mill_shortcut", "index_secret_open", "exchange_shortcut", "pump_stash",
-			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "ward_secret", "arsenal_secret", "keep_secret", "barrow_secret", "briar_ember", "briar_message", "isle_fox", "isle_strings", "village_secret", "forge_secret", "campfire", "watch_specs", "watch_gem", "hand_found", "lung_secret", "loom_secret", "house_keepsake", "garden_secret", "mark_found"]:
+			"cache", "shift_paid", "clinic_secret", "rail_stash", "divers_cache", "works_secret", "quarter_secret", "iron_radio", "ward_secret", "arsenal_secret", "keep_secret", "barrow_secret", "briar_ember", "briar_message", "kite_flown", "isle_fox", "isle_strings", "village_secret", "forge_secret", "campfire", "watch_specs", "watch_gem", "hand_found", "lung_secret", "loom_secret", "house_keepsake", "garden_secret", "mark_found"]:
 		if state.get(key, false) == true:
 			count += 1
 	var broken: Variant = state.get("broken")

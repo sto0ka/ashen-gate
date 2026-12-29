@@ -9,6 +9,7 @@ const Road = preload("res://scripts/chapters/briar_road.gd")
 const Dressing = preload("res://scripts/chapters/briar_dressing.gd")
 const PARTS := {
 	"keep":preload("res://scripts/chapters/briar_keep.gd"),
+	"kite":preload("res://scripts/chapters/briar_kite.gd"),
 	"barrow":preload("res://scripts/chapters/briar_barrow.gd"),
 	"duel":preload("res://scripts/chapters/briar_duel.gd"),
 	"oath":preload("res://scripts/chapters/briar_oath.gd"),
@@ -178,7 +179,7 @@ static func interact(game,use := false) -> String:
 			PARTS.lesson.interact(game,true)
 			_sync(game,st)
 		return lesson
-	for key in ["oath","duel","keep","barrow"]:
+	for key in ["oath","duel","keep","kite","barrow"]:
 		var hint: String = PARTS[key].interact(game,false)
 		if hint!="":
 			if use:
