@@ -627,7 +627,7 @@ func _debris_piece(pos: Vector3, size: Vector3, material: Material, impulse: Vec
 	tween.tween_interval(3.0)
 	tween.tween_callback(piece.queue_free)
 
-func _smash_pot(pot: RigidBody3D) -> void:
+func _smash_pot(pot: RigidBody3D, player_caused := true) -> void:
 	if not is_instance_valid(pot) or not breakables.has(pot):
 		return
 	if held_body == pot:
@@ -642,9 +642,10 @@ func _smash_pot(pot: RigidBody3D) -> void:
 	var pos := pot.global_position
 	pot.collision_layer = 0
 	pot.queue_free()
-	_emit_noise(pos, 22.0, 2.2)
+	if player_caused:
+		_emit_noise(pos, 22.0, 2.2)
 	if is_cask:
-		_detonate_cask(pos)
+		_detonate_cask(pos, player_caused)
 		return
 	_sound_at("hit", pos)
 	_knock(pos, "wood" if is_barricade else "stone", .85)
@@ -659,9 +660,11 @@ func _smash_pot(pot: RigidBody3D) -> void:
 	else:
 		_message("BARRICADE SHATTERS" if is_barricade else "CLAY SHATTERS", 0.8)
 
-func _detonate_cask(pos: Vector3) -> void:
+func _detonate_cask(pos: Vector3, player_caused := true) -> void:
 	_sound_at("maul", pos, 0.82)
-	_emit_noise(pos, 30.0, 3.5)
+	# A bystander's blast doesn't give away the player's position or earn a banner.
+	if player_caused:
+		_emit_noise(pos, 30.0, 3.5)
 	camera_shake = maxf(camera_shake, 0.36)
 	_shockwave(pos + Vector3(0, 0.15, 0), Color("ff5c1a"), 5.8)
 	_spell_impact(pos + Vector3(0, 0.4, 0), Color("ff7828"))
@@ -675,13 +678,14 @@ func _detonate_cask(pos: Vector3) -> void:
 			var elem: ElementalComponent = e.get_meta("elemental")
 			var res := elem.apply_burn(5.0)
 			CombatSystems.damage_executioner_shield(self, e, CombatSystems.SHIELD_HP)
-			_apply_warden_hit(e, int(115.0 * damage_mult), 150.0, "ALCHEMICAL BLAST!")
+			_apply_warden_hit(e, int(115.0 * damage_mult), 150.0, "ALCHEMICAL BLAST!", true, player_caused)
 			if res.thermal_shock and is_instance_valid(e) and enemies.has(e):
 				_trigger_thermal_shock(e)
 	for other in breakables.duplicate():
 		if is_instance_valid(other) and other.global_position.distance_to(pos) < 5.2:
 			_smash_pot(other)
-	narrative.show_style_banner("ALCHEMICAL DETONATION!", Color("ff8c42"))
+	if player_caused:
+		narrative.show_style_banner("ALCHEMICAL DETONATION!", Color("ff8c42"))
 
 func _scatter_particles(kind: String, count: int, area: Rect2) -> void:
 	var center := Vector3(area.position.x + area.size.x * 0.5, 4.0, area.position.y + area.size.y * 0.5)
@@ -4155,7 +4159,7 @@ func _axe_contact() -> void:
 		_message("STEEL STRIKES %s" % {"wood": "TIMBER", "metal": "IRON"}.get(made_of, "STONE"), 0.5)
 		camera_shake = maxf(camera_shake, 0.03)
 
-func _apply_warden_hit(enemy: CharacterBody3D, base_dmg: int, aegis_chip: float, source_label: String, knockback: bool = true) -> void:
+func _apply_warden_hit(enemy: CharacterBody3D, base_dmg: int, aegis_chip: float, source_label: String, knockback: bool = true, announce := true) -> void:
 	var final_dmg := base_dmg
 	if enemy.get_meta("kind") == "warden" and wards.is_empty():
 		if float(enemy.get_meta("aegis_hp", 0.0)) > 0.0:
@@ -4163,9 +4167,9 @@ func _apply_warden_hit(enemy: CharacterBody3D, base_dmg: int, aegis_chip: float,
 			final_dmg = maxi(1, roundi(base_dmg * CombatSystems.AEGIS_BLEED_THROUGH))
 		elif float(enemy.get_meta("aegis_exposed_timer", 0.0)) > 0.0:
 			final_dmg = roundi(base_dmg * CombatSystems.AEGIS_EXPOSED_MULTIPLIER)
-	_damage_enemy(enemy, final_dmg, knockback)
+	_damage_enemy(enemy, final_dmg, knockback, announce)
 
-func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) -> void:
+func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true, announce := true) -> void:
 	if not is_instance_valid(enemy) or not enemies.has(enemy):
 		return
 	var kind: String = enemy.get_meta("kind")
@@ -4280,7 +4284,7 @@ func _damage_enemy(enemy: CharacterBody3D, damage: int, knockback: bool = true) 
 			enemy.queue_free()
 			if enemy_id == "court_stalker":
 				_story_event("avun_quiet", "KEEPER AVUN", "He stopped with his head on one side, listening. I stood still until he had finished. I don't think anybody had let it be quiet for him in a long time.", "KEEPER AVUN  •  IT IS QUIET NOW")
-			else:
+			elif announce:
 				_message("FOE VANQUISHED", 1.0)
 
 

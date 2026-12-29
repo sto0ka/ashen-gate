@@ -54,6 +54,8 @@ const KEEP_DOOR_OPEN := 55.0
 
 const COLDOPEN_IDS := ["court_coldopen_shr_1", "court_coldopen_shr_2"]
 const CLOISTER_IDS := ["court_cloister_shr_1", "court_cloister_shr_2", "court_cloister_shr_3"]
+const CAMP_CASK := Vector3(5.1, 0, 24.4)
+const CASK_IMPACT := Vector3(-5.45, .45, 21.35)
 const RISEN_IDS := ["court_cistern_risen_1", "court_cistern_risen_2"]
 const AMBUSH_IDS := ["court_ambush_shr1", "court_ambush_shr2", "court_ambush_exec"]
 const WAVE_IDS := {
@@ -265,6 +267,9 @@ static func _normalize_state(st: Dictionary) -> void:
 		st.has_lever = true
 	if bool(st.torin_hollowed):
 		st.torin_stage = 4
+		if world.get("midway") is Dictionary:
+			world.midway.erase(SEQ + "torin_camp")
+			world.midway.erase(SEQ + "cloister_breach")
 	if bool(st.fractured) and not bool(st.coldopen_done) and not bool(st.gatehouse_open) and str(st.get("ware_outcome", "unseen")) == "unseen":
 		# Saved while the bar was still down: ring the third bell again, so the
 		# guard outside still gets his answer. What was said before it stays said.
@@ -714,8 +719,12 @@ static func _cloister(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> vo
 	L.box(root, "camp_whetstone", Vector3(5.6, 0.04, 24.9), Vector3(0.26, 0.07, 0.1), m.stone, false)
 	game._torch(Vector3(6.8, 2.25, 25.8))
 	game._pickup(Vector3(5.8, 0.55, 27.0), "flask", "court_camp_flask")
-	L.add_explosive_cask(game, Vector3(-4.5, 0, 17.75), "court_cask_cloister")
-	_urn(game, Vector3(-8.8, 0, 21.0), "court_cloister_urn_w", "mana")
+	# Leave the south lamp's cask outside the blast, in front of the last window.
+	L.add_explosive_cask(game, Vector3(-1.15, 0, 26.8), "court_cask_cloister")
+	if not st.torin_hollowed and not st.broken.has("court_cask_camp"):
+		L.add_explosive_cask(game, CAMP_CASK, "court_cask_camp")
+		ctx.camp_cask = game.breakables.back()
+	_urn(game, Vector3(-10.85, 0, 20.8), "court_cloister_urn_w", "mana")
 	_urn(game, Vector3(7.65, 0, 20.8), "court_cloister_urn_e", "flask")
 
 
@@ -1832,6 +1841,15 @@ static func _register_commits(game, st: Dictionary, ctx: Dictionary, d: SD) -> v
 	d.register_commit("court_coldopen_done", func() -> void: _on_coldopen_done(game, st, ctx, d))
 	d.register_commit("court_torin_mark", func(mark: Variant) -> void: st.torin_mark = str(mark))
 	d.register_commit("court_breach_window", func(z: Variant) -> void: _on_breach_window(game, ctx, int(z)))
+	d.register_commit("court_cask", func() -> void: _shove_cask(game, st, ctx))
+	d.register_commit("court_cask_end", func() -> void:
+		if ctx.has("rolling"):
+			ctx.erase("rolling")
+			ctx.torin_entry.rig.set_meta("gesture", "sit")
+			if is_instance_valid(ctx.camp_cask):
+				ctx.camp_cask.position = CASK_IMPACT
+				game._smash_pot(ctx.camp_cask, false)
+	)
 	d.register_commit("court_cistern_lantern", func(mode: Variant) -> void: _cistern_lantern(ctx, str(mode)))
 	d.register_commit("court_risen", func() -> void: _on_risen(game, st))
 	d.register_commit("court_cistern_left", func() -> void: _on_cistern_left(st, ctx))
@@ -1907,7 +1925,7 @@ static func _register_sequences(game, st: Dictionary, ctx: Dictionary, d: SD) ->
 	var not_fractured := func() -> bool: return not bool(st.fractured)
 	# Torin finishes introducing himself before Seraphina speaks. _tick_story starts her if the player got there first.
 	var hail_over := func() -> bool: return not bool(st.fractured) and not d.is_sequence_running(SEQ + "torin_hail")
-	var after_coldopen := func() -> bool: return bool(st.coldopen_done)
+	var after_coldopen := func() -> bool: return bool(st.coldopen_done) and not st.torin_hollowed
 	var gate_is_open := func() -> bool: return bool(st.gate_open)
 	var torin_awake := func() -> bool: return not bool(st.torin_hollowed)
 	var cistern_ready := func() -> bool: return bool(st.coldopen_done) and d.get_actor("seraphina_cistern") != null and not bool(_world(st).get("seraphina_cistern_left", false))
@@ -2064,7 +2082,7 @@ static func _register_sequences(game, st: Dictionary, ctx: Dictionary, d: SD) ->
 		_say("c1.tor.13", 12.4, "torin", "I'll be at the gearbox when you've the crank. I'll be there. I'll remember.", 4.4, "torin"),
 		# Nothing is asked of the player here. The promise gets eight quiet seconds before the glass goes.
 		_b("breach_follows", 24.8, "chain", "", {"sequence": SEQ + "cloister_breach"}),
-	], {"when": after_coldopen})
+	], {"when": after_coldopen, "resume": ["stage_2", "objective"]})
 	_seq(d, "cloister_breach", [
 		{"id": "look_window", "at": 0.0, "op": "await_look", "target": "cloister_breach_window_19", "optional": true, "args": {"cone_deg": 60.0, "timeout": 2.0, "timeout_cue": "glass_burst"}},
 		_b("glass_19", 0.05, "foley", "cloister_breach_window_19", {"sound": "glass_burst"}),
@@ -2074,11 +2092,13 @@ static func _register_sequences(game, st: Dictionary, ctx: Dictionary, d: SD) ->
 		_b("glass_23", 0.85, "foley", "cloister_breach_window_23", {"sound": "glass_burst", "pitch": 1.08}),
 		_commit("window_23", 0.86, "court_breach_window", 23),
 		_commit("drop_2", 0.9, "court_spawn", ["court_cloister_shr_2"]),
+		_commit("shove", 0.95, "court_cask"),
 		_bark("rafts_coming", 1.2, "—the rafts are coming—", Vector3(-10.6, 3.6, 23.0)),
 		_b("glass_27", 1.65, "foley", "cloister_breach_window_27", {"sound": "glass_burst", "pitch": 0.94}),
 		_commit("window_27", 1.66, "court_breach_window", 27),
 		_commit("drop_3", 1.7, "court_spawn", ["court_cloister_shr_3"]),
-	], {"when": after_coldopen})
+		_commit("impact", 2.05, "court_cask_end"),
+	], {"when": after_coldopen, "resume": ["window_19", "drop_1"]})
 	_seq(d, "torin_rhyme", [
 		_a("look", 0.0, "look_at", "torin", {"at": "$player", "duration": 0.8, "rate": 3.0}),
 		_say("c1.tor.15", 0.2, "torin", "Moon that saw it... crown that... how does it go? My sister used to skip to it.", 5.0, "torin"),
@@ -2300,6 +2320,37 @@ static func _reconcile_fracture(st: Dictionary, _ctx: Dictionary) -> void:
 	st.gatehouse_open = true
 	st.coldopen_done = true
 	st.torin_stage = maxi(int(st.torin_stage), 1)
+
+
+# A single frightened shove. The look beat can time out behind the player's back.
+static func _shove_cask(game, st: Dictionary, ctx: Dictionary) -> void:
+	if not is_instance_valid(ctx.get("camp_cask")):
+		return
+	var cask: RigidBody3D = ctx.camp_cask
+	if cask == game.held_body or not game.breakables.has(cask):
+		return
+	var torin: Node3D = ctx.torin_entry.node
+	if st.torin_hollowed or torin.position.distance_to(cask.position) > 2.0 or cask.position.distance_to(CAMP_CASK) > .8:
+		return
+	if game.player.position.distance_to(torin.position) > 7.5 or game.player.position.z < 20.5:
+		return
+	if not game.camera.is_position_in_frustum(ctx.window_23.global_position):
+		return
+	ctx.torin_entry.rig.set_meta("gesture", "clutch_head")
+	game._knock(cask.position, "wood", .7)
+	# Roll clear of anyone standing at the pallet. Keep the motion on the chapter clock.
+	cask.freeze = true
+	cask.collision_layer = 0
+	cask.collision_mask = 0
+	ctx.rolling = true
+	var start := cask.position
+	var along := start.direction_to(CASK_IMPACT)
+	var roll := cask.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	roll.tween_method(func(t: float) -> void:
+		cask.position = start.lerp(CASK_IMPACT, t)
+		cask.rotation = Vector3(minf(t * 8, 1.0) * PI / 2, atan2(along.z, -along.x), 0)
+		cask.rotate_object_local(Vector3.UP, start.distance_to(cask.position) / .44)
+	, 0.0, 1.0, 1.1)
 
 
 static func _on_breach_window(game, ctx: Dictionary, z: int) -> void:
