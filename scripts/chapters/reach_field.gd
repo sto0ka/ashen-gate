@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Lamp = preload("res://scripts/chapters/reach_lamp.gd")
 const Pump = preload("res://scripts/chapters/reach_pump.gd")
 const L = preload("res://scripts/level_builder.gd")
 const Sound = preload("res://scripts/physics_sandbox.gd")
@@ -96,6 +97,7 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary):
 	for i in 8:
 		L.cylinder(r.coil, "winding", Vector3.UP * (.9 + i * .082), .46, .069, m.brass if i % 2 else r.amber)
 	r.coil.visible = not st.coil_done
+	Lamp.build(game, root, st, r, COIL)
 	r.badge = _brooch(root, r.amber, m.brass)
 	r.badge.visible = not st.get("badge", false)
 	L.box(root, "satchel", BADGE + Vector3.UP * .2, Vector3(.72, .4, .53), m.timber)
@@ -229,6 +231,7 @@ static func interact(game, st: Dictionary, use: bool) -> String:
 		if use:
 			st.coil_done = true
 			r.coil.hide()
+			Lamp.sync(game, st, r)
 			game._sound_at("pickup", COIL, 1.0)
 			(
 				game
