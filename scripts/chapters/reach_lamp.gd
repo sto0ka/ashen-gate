@@ -5,7 +5,7 @@ const Station = preload("res://scripts/chapters/reach_station.gd")
 const Sound = preload("res://scripts/physics_sandbox.gd")
 const Bits = preload("res://scripts/small_things.gd")
 const CRANK := Vector3(-30.9, 0, -3.35)
-const SHOES := [Vector3(-39, 1.18, -10.8), Vector3(-39, 1.18, 2.8)]
+const SHOES := [Vector3(-39, 1.18, -12.75), Vector3(-39, 1.18, 5)]
 const STROKE := 3.8  # Longer than the lifetime of the sound.
 
 
@@ -35,8 +35,8 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary, coil: Vecto
 	for i in 3:
 		L.box(r.wheel, "spoke", Vector3.ZERO, Vector3(.07, .8, .06), m.copper, false).rotation.x = i * PI / 3
 	L.cylinder(r.wheel, "grip", Vector3(.16, .32, 0), .061, .36, m.brass).rotation.z = PI / 2
-	r.rocker = L.box(root, "rocker", axle + Vector3(-.23, .54, 0), Vector3(.18, .12, 1.24), m.brass, false)
-	r.arrow = L.cone(r.rocker, "pointer", Vector3.BACK * .62, .14, 0, .3, r.amber)
+	r.rocker = L.box(root, "rocker", axle + Vector3(-.23, .54, 0), Vector3(.18, .12, .83), m.brass, false)
+	r.arrow = L.cone(r.rocker, "pointer", Vector3.BACK * .54, .14, 0, .28, r.blue)
 	r.arrow.rotation.x = PI / 2
 	r.rooted = Station._heart(game) == "ilse"
 	r.beat = .75
@@ -49,6 +49,7 @@ static func build(game, root: Node3D, st: Dictionary, r: Dictionary, coil: Vecto
 		var arm := L.box(root, "pin", p + Vector3(0, .18, -.68), Vector3(.38, .16, .16), m.brass, false)
 		L.box(arm, "lever", Vector3.BACK * .34, Vector3(.14, .13, .68), m.iron, false)
 		L.box(arm, "hammer", Vector3.BACK * .68, Vector3(.51, .36, .34), m.brass, false)
+		L.box(arm, "stripe", Vector3(0, 0, .68), Vector3(.53, .14, .32), r.blue, false)
 		r.hammers.append(arm)
 		var pad := Node3D.new()
 		root.add_child(pad)
@@ -77,6 +78,7 @@ static func sync(game, st: Dictionary, r: Dictionary):
 	r.arrow.visible = _running(st)
 	for i in 2:
 		r.pads[i].visible = i != r.strike
+		r.hammers[i].get_node("stripe").visible = r.arrow.visible and i == r.strike
 		r.hammers[i].rotation.x = -.8 if i == r.strike else -.24
 
 
@@ -126,7 +128,7 @@ static func step(game, st: Dictionary, r: Dictionary, delta: float):
 		r.beat = STROKE
 		var shoe: Vector3 = SHOES[r.strike]
 		game._sound_at("iron_release", shoe, .82)
-		Sound.emit_noise(game.noise_events, shoe, 20, 2.7)
+		Sound.emit_noise(game.noise_events, shoe, 22, 2.7)
 	var lift := minf(1, minf(r.beat / .24, (STROKE - r.beat) / .85))
 	r.hammers[r.strike].rotation.x = -.8 * lift
 	r.rocker.rotation.x = .27 * (1 - lift)
