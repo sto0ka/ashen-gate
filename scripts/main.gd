@@ -2757,6 +2757,10 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	axe_combo_timer = 0.0
 	offhand_cooldown = 0.0
 	labels.reticle_hint.text = ""
+	# What the last chapter had to say does not wait behind this one's card.
+	labels.message.text = ""
+	message_raw = ""
+	message_time = 0.0
 	labels.crosshair.modulate = Color.WHITE
 	bosses.clear()
 	boss = null

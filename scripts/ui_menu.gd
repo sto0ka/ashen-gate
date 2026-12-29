@@ -159,6 +159,9 @@ func _exit_tree() -> void:
 
 func _input(event: InputEvent) -> void:
 	Controls.note_event(event)
+	# The world hears nothing while it stands still: a trigger let go in here is let go.
+	if get_tree().paused:
+		Controls.pad_event(event)
 	if _resume == null:
 		return
 	if _capture_action != "":

@@ -7,8 +7,8 @@ var _firm := Vector3.ZERO
 var _carried := false
 
 
-# --- Footing: a lift is back at its start after a load, so a save made on a
-# --- moving one remembers where the player got on.
+# --- Footing: a lift that is back at its start after a load "carries", and a save
+# --- made on it remembers where the player got on. Chapter II keeps its own height.
 
 func watch_footing(player: CharacterBody3D) -> void:
 	if not player.is_on_floor():
@@ -99,6 +99,8 @@ func put_back(game) -> void:
 
 
 func _key(block: Node) -> String:
+	if block.has_meta("ore_cart"):
+		return "ore_cart"
 	if block.name.begins_with("weighted_block_"):
 		return str(block.name).trim_prefix("weighted_block_")
 	return str(block.get_meta("id", ""))

@@ -84,7 +84,7 @@ func _rides() -> void:
 	st = await _reload()
 	check(game.player.position.distance_to(ground) < 0.3 and _floor_below() < 0.3, "XIV a load stands you where you got on")
 
-	# II: the same on the counterweight lift, and none of it once it has arrived.
+	# II: the counterweight lift keeps its own height, so the rider is saved on it.
 	st = await _mount("ch2_tower", {"lift_powered": true, "lift_unjammed": true})
 	game.enemies.clear()
 	game.player.position = Vector3(0, 0.1, -1.6)
@@ -95,7 +95,7 @@ func _rides() -> void:
 	await _live(150)
 	check(game.player.position.y > 1.0, "II the lift carries: %.2f" % game.player.position.y)
 	var kept: Array = Save.serialize_game(game).pos
-	check(float(kept[1]) < 0.3, "II mid-ride saves the foot of the lift: %s" % [kept])
+	check(absf(float(kept[1]) - game.moving_lift.body.global_position.y) < 0.6, "II mid-ride saves you on the lift: %s" % [kept])
 	await _live(400)
 	check(st.lift_completed, "II the lift arrives")
 	kept = Save.serialize_game(game).pos

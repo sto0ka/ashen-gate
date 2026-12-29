@@ -38,6 +38,8 @@ func _run() -> void:
 	await _portcullis()
 	await _balcony()
 	await _lift()
+	await _ride()
+	await _left_behind()
 	await _gate()
 	await _pour()
 	await _parting()
@@ -246,6 +248,34 @@ func _lift() -> void:
 	st = await _reload()
 	await _tell(5.0)
 	check(st.lift_completed, "II saved on the way up it still arrives")
+
+
+## Saved half way up, after walking on: the lift and its rider are found together.
+func _ride() -> void:
+	var st := await _mount("ch2_tower", {"malcor_balcony_done": true, "nave_woken": true, "gear_frozen": true, "lift_powered": true, "lift_unjammed": true})
+	game.enemies.clear()
+	game.player.position = Vector3(0, 0.12, -1.2)
+	game._reset_arrival_motion()
+	await _live(20)
+	game.player.position = Vector3(0, 0.12, -6.57)
+	game.moving_lift.active = true
+	await _live(90)
+	check(game.player.position.y > 1.0 and not game.moving_lift.completed, "II riding: %.2f" % game.player.position.y)
+	st = await _reload()
+	check(absf(game.player.position.y - game.moving_lift.body.global_position.y) < 0.6, "II the rider is on the lift after a load: %.2f and %.2f" % [game.player.position.y, game.moving_lift.body.global_position.y])
+	await _live(330)
+	check(st.lift_completed and game.player.position.y > 5.5, "II and arrives with it: %.2f" % game.player.position.y)
+
+
+## The ore cart stays where it was pushed, and a message stays in its own chapter.
+func _left_behind() -> void:
+	var st := await _mount("ch3_kiln")
+	game.ore_cart.position.z = 3.5
+	st = await _reload()
+	check(not st.dam_broken and absf(game.ore_cart.position.z - 3.5) < 0.2, "III the ore cart is where it was pushed: %.2f" % game.ore_cart.position.z)
+	game._message("AN OLD WORD", 3.0)
+	game._load_chapter("ch2_tower", true, true)
+	check(not "OLD WORD" in game.labels.message.text, "a message does not follow into the next chapter")
 
 
 func _gate() -> void:

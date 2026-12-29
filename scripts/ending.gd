@@ -180,7 +180,7 @@ func _ready() -> void:
 	_place(_line, Vector4(.47, .45, .92, .75))
 	_hint = _text(16, MUTED, false)
 	_place(_hint, Vector4(.47, .90, .94, .95))
-	_hint.text = "E  TURN THE PAGE      ESC  LAST PAGE"
+	_hint.text = "ANY BUTTON  TURN THE PAGE" if Controls.last_device == "pad" else "ANY KEY  TURN THE PAGE      ESC  LAST PAGE"
 	_build_last()
 	_cover = _rect(Color.BLACK)
 	turn()
@@ -309,6 +309,7 @@ func advance(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) \
 		or (event is InputEventMouseButton and event.pressed) or (event is InputEventJoypadButton and event.pressed)
+	Controls.pad_event(event)
 	if event is InputEventKey and event.keycode == KEY_F11:
 		return
 	get_viewport().set_input_as_handled()

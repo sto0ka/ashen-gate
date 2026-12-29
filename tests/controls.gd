@@ -463,6 +463,15 @@ func _menu_tests() -> void:
 	check(menu._controls_rows["frost"].text == "RMB" and menu._controls_rows["jump"].text == "SPACE", "rows show mouse and named keys")
 	check(Controls.format_text(menu._reference_lines[0].text, game.settings) == menu._reference_lines[0].text, "reference panel is plain by default")
 
+	# What was held when the menu opened and let go inside it is not held afterwards.
+	Controls.pad_event(_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0))
+	Controls.pad_event(_pad(JOY_BUTTON_LEFT_STICK, true))
+	check(Controls.pad_held("attack") and Controls.pad_held("sprint"), "both held as the menu opens")
+	_push(_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0))
+	_push(_pad(JOY_BUTTON_LEFT_STICK, false))
+	await process_frame
+	check(not Controls.pad_held("attack") and not Controls.pad_held("sprint"), "let go in the menu is let go")
+
 	# Activate Controls with the pad: D-pad moves focus, A activates.
 	menu._resume.grab_focus()
 	await process_frame
