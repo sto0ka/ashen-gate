@@ -54,6 +54,11 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## What's new
 
+- **Less standing about.** Calls and bells start sooner, storms pass quicker, and people come to you instead of waiting to be asked. The first half hour moves faster too.
+- **Shields answer to the heavy blow.** Light axe swings do half their harm against a shield, and the third one breaks it.
+- **The foundry on the wall fights differently.** In Chapter X the fire now walks through the room lane by lane. It glows before it burns, and it doesn't care whose side you're on.
+- **The last two champions are painted**, and hold their swords like they mean it. People, animals, cloth, trees and furniture have been redone all over the game.
+- **Five small faults are gone.** Among them: a gamepad trigger that stayed held after the menu, and a lift that left without you when you loaded.
 - **Falling costs less.** Long speeches stay heard and hard-won work stays done: the big fights now keep a checkpoint at the door and at every step, and you never get up without at least one flask. A new game never drops you back into an old one.
 - **The axe feeds the other weapons.** Every hit gives back a little green mana as well as blue.
 - **The quiet roads aren't empty.** Listen on the long walks in Bonaval, XI, XII and XVIII. Some corners of VII, IX and XVII have been lived in, too.
@@ -79,7 +84,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 - **Furniture is built, not boxed.** Crates have battens, desks have panels and tops, and what the fires brought down lies where it fell.
 - **The campaign has an ending.** Once the island is settled, take the ferry home. The keeper writes down everybody who gets there, and wants to know who the lamps are for.
 - **Knock on things.** **K** knocks on whatever is in front of you. Most of it is a door, a crate or a wall. In a few places somebody answers, and in one chapter you'll be asked not to. Bells, horns, dials and organ pipes sound when you touch, knock on or hit them, and a bell brings whoever stands watch.
-- **People get to finish.** Doors onward and final choices wait until nobody is speaking. The way back never waits.
+- **Cut them short, if you must.** Doors onward wait until nobody is speaking. Before some of the big choices one press ends the speech, and the choice itself still asks for its own. The way back never waits.
 - **The King is still listening.** From Chapter VI on, he may have something to say when you fall. What he says depends on what you did to the Great Lock in Chapter IV.
 - **Small things come back.** Play a game, take on a kind little job, or let somebody open a door for you. Some of it won’t matter until several chapters later.
 - **Every chapter looks different.** New stone, light, sky and weapons, and eighty townspeople redrawn as painted characters. A [Low preset](#graphics) keeps it playable on integrated graphics.

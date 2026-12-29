@@ -51,12 +51,14 @@ You can knock on things, too. Most of the time it's a door, a crate or a wall. N
 
 NEW IN THIS VERSION
 
-• The story has an ending
-• Knock on anything with K
-• New stone, light and sky in every chapter, and painted townspeople
-• Fights with sparks and splinters. Frozen enemies break like ice
-• People get to finish what they're saying before a door takes you away
-• Low, Medium and High graphics. On a laptop without a separate graphics card, use Low
+• Your own keys, or a gamepad, and a Comfort page with text size, field of view and camera shake
+• Nobody sees through walls any more. Watch people before they notice you, or lose them and slip away
+• Fights where the room joins in: fire that walks, water that rises, a hall that breathes
+• Falling costs less. Big fights keep a checkpoint, and you always get up with a flask
+• A quicker first half hour, and far less waiting around later
+• The last page of the journal tells you where you are and what's next
+• The final champions are painted, and signs are carved, chalked or printed on real things
+• It runs lighter. If the picture is too much for your PC, the game goes one step down and tells you
 
 Saves from older versions should still load. If yours doesn't, tell me which chapter it was in.
 
@@ -75,7 +77,7 @@ https://github.com/javierb507/Bonaval
 
 WHAT YOU NEED
 
-A 64-bit Windows or Linux PC, a graphics card with Vulkan, a mouse and a keyboard. Gamepads barely work yet and keys can't be changed. The first start can take up to a minute while your graphics card prepares. If the game runs slowly, press Esc and set Graphics to Low.
+A 64-bit Windows or Linux PC, a graphics card with Vulkan, a mouse and a keyboard. Gamepads work too, but the whole game hasn't been played through on one yet. The first start can take up to a minute while your graphics card prepares. If the game runs slowly, press Esc and set Graphics to Low.
 
 CONTENT NOTE
 

@@ -9,15 +9,16 @@ START
   Later starts take a few seconds.
 
 YOU NEED
-  A 64-bit PC and a graphics card with Vulkan support. Mouse and keyboard.
+  A 64-bit PC and a graphics card with Vulkan support. Mouse and keyboard, or a gamepad.
   Running slowly? Press Esc and set Graphics to Low.
   Black screen or no window? Start it with:  --rendering-method gl_compatibility
 
 CONTROLS
   WASD move, Shift run, C dash, Space jump, Ctrl tread softly
   Left mouse attack, right mouse frost, middle mouse or X parry, Q repulse
-  1-4 weapons, E use, F heal, G grab and throw
+  1-4 weapons, E use, F heal, G grab and throw, K knock
   Tab map, J journal, F5 save, F9 load, F11 fullscreen, Esc menu and settings
+  Every key can be changed under Esc, Controls. A gamepad works too.
 
 TELL US
   Where did you stop playing, and why?
