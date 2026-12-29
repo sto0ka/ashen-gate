@@ -19,8 +19,6 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	st.merge(default_state())
 	st.eye_pass = clampi(int(st.eye_pass),0,6)
 	var m: Dictionary = Core.runtime(game).mats
-	var iris := Core._mat(Color("3b979b"),.45)
-	var white := Core._mat(Color("c0a394"),.04,1.,0.,.31)
 	var rt := {"eyes":[], "time":0., "held":0.}
 	root.set_meta("flesh_bead",rt)
 	var bench := Node3D.new()
@@ -41,12 +39,17 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 		S._ring(bench,cup+Vector3.UP*1.2,.48,m.brass,.033)
 		var eye := Node3D.new()
 		bench.add_child(eye)
-		eye.position = cup+Vector3.UP*1.5
-		Core._sphere(eye,"white",Vector3.ZERO,.396,white)
-		Core._sphere(eye,"iris",Vector3.BACK*.35,.19,iris).scale.z = .32
-		S._ring(eye,Vector3.BACK*.353,.183,m.artery,.014).rotation.x = PI/2
-		Core._sphere(eye,"pupil",Vector3.BACK*.405,.098,m.grime).scale.z = .23
-		Core._sphere(eye,"glint",Vector3(.032,.045,.425),.018,m.lamp)
+		eye.position = cup+Vector3.UP*1.44
+		var wet := ShaderMaterial.new()
+		wet.shader = preload("res://shaders/spare_eye.gdshader")
+		wet.set_shader_parameter("iris",Color("3f7470") if side<0 else Color("6b5a30"))
+		wet.set_shader_parameter("seed",4.+side*1.7)
+		var ball := Core._sphere(eye,"ball",Vector3.ZERO,.33,wet)
+		(ball.mesh as SphereMesh).radial_segments = 48
+		(ball.mesh as SphereMesh).rings = 24
+		# The nerve it was lifted out by, trailing into the wine.
+		var nerve := L.cylinder(eye,"nerve",Vector3(0,-.17,-.33),.045,.3,m.artery)
+		nerve.rotation.x = .75
 		rt.eyes.append(eye)
 	L.cylinder(bench,"rod",Vector3(0,2.27,.46),.043,3.52,m.brass).rotation.z = PI/2
 	rt.cloth = Cloth.hang(bench,"shade",Vector3(.64,1.68,.62),Vector2(1.09,1.2),

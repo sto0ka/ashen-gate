@@ -6,8 +6,10 @@ const S = preload("res://scripts/chapters/cathedral_crossing.gd")
 const BENCH := Vector3(-55, 0, 3.6)
 const FORK := Vector3(-56, 0, 15)
 const PEG := Vector3(-38, 0, 15)
-const RED := Color("c23d29")
 const GOLD := Color("ffda85")
+# Old colours, seven winters on a wall.
+const RED := Color("6e241c")
+const STRAW := Color("a08554")
 
 
 static func default_state() -> Dictionary:
@@ -25,7 +27,7 @@ static func build(game, root: Node3D, st: Dictionary) -> void:
 	# Cut from the same striped cloth as the scraps on the peg.
 	for side: int in [-1,1]:
 		var cloth := Cloth.hang(kite,"sail",Vector3(side*.25,0,0),Vector2(.5,1.7),
-			RED if side<0 else GOLD,{"bands":2,"band":GOLD if side<0 else RED})
+			RED if side<0 else STRAW,{"bands":2,"band":STRAW if side<0 else RED})
 		var mesh := cloth.mesh as PlaneMesh
 		var arrays := mesh.get_mesh_arrays()
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -65,7 +67,7 @@ static func _ribbons(parent: Node3D, at: Vector3) -> Node3D:
 	tail.position = at
 	for side: int in [-1,1]:
 		var strip := Cloth.hang(tail,"strip",Vector3(side*.14,-.58,0),Vector2(.15,1.2),
-			RED if side<0 else GOLD,{"bands":2,"wind":.17,"torn":.08})
+			RED if side<0 else STRAW,{"bands":2,"wind":.17,"torn":.08})
 		strip.rotation.z = side*.23
 	return tail
 
