@@ -7,6 +7,41 @@ var game
 var failures := 0
 
 
+## The fire goes lane by lane, warns first, and burns whoever stands in it.
+func _walk_the_fire(st: Dictionary) -> void:
+	var root3: Node3D = game.level_root
+	var seen := []
+	var ashes := int(st.ash_kills)
+	var warned := true
+	game.hp = 100
+	game.hurt_cooldown = 0.0
+	game.player.position = Vector3(3.0, 0.05, -12.0)
+	for i in int(ceil(Breach.FOUNDRY_PURGE_DURATION * 60.0)) + 2:
+		var fire: Dictionary = Breach.foundry_fire(root3)
+		if not fire.is_empty() and (seen.is_empty() or seen.back() != [fire.i, fire.z, fire.burning]):
+			warned = warned and (not fire.burning or seen.back() == [fire.i, fire.z, false])
+			seen.append([fire.i, fire.z, fire.burning])
+		Breach._update_foundry_purge(game, st, 1.0 / 60.0)
+		if i % 30 == 0:
+			await physics_frame
+	_check(seen.size() == 2 * Breach.FOUNDRY_WALK.size() and warned, "Every lane glows before it burns, got %s" % [seen])
+	_check(game.hp == 100, "Between two lanes nobody is burnt")
+	_check(int(st.ash_kills) >= ashes + 2, "Expected the fire to take those who stand in it, got %d" % int(st.ash_kills))
+	_check(Breach.foundry_fire(root3).is_empty(), "The fire goes out")
+	for beam: Node3D in root3.get_meta("foundry_purge_beams"):
+		_check(not beam.visible, "No flame stays behind")
+	root3.set_meta("foundry_purge_timer", Breach.FOUNDRY_PURGE_DURATION)
+	game.player.position = Vector3(3.0, 0.05, -18.0)
+	Breach._update_foundry_purge(game, st, Breach.FOUNDRY_GLOW * .5)
+	_check(game.hp == 100, "The glow only warns")
+	Breach._update_foundry_purge(game, st, Breach.FOUNDRY_GLOW)
+	_check(game.hp == 90, "Standing in the fire costs ten, HP %d" % game.hp)
+	root3.set_meta("foundry_purge_timer", 0.0)
+	Breach._update_foundry_purge(game, st, 0.0)
+	game.hp = 100
+	game.player.position = Breach.FOUNDRY_LEVER
+
+
 func _check(ok: bool, msg: String) -> void:
 	if not ok:
 		failures += 1
@@ -89,8 +124,8 @@ func _run() -> void:
 	_check(not foundry_prompt.is_empty(), "Expected foundry lever prompt")
 	_check(st.foundry_done == true, "Expected foundry_done to be true after pulling foundry lever")
 	_check(float(game.level_root.get_meta("foundry_purge_timer", 0.0)) > 0.0, "Expected active foundry purge timer")
-	_check(game.enemies.size() < enemies_before_purge, "Expected foundry purge to kill enemies in vent lanes")
-	_check(int(st.ash_kills) >= 2, "Expected ash_kills >= 2 from foundry purge, got %d" % int(st.ash_kills))
+	_check(game.enemies.size() == enemies_before_purge, "The winch itself kills nobody")
+	await _walk_the_fire(st)
 	var foundry_lever: Node3D = game.level_root.get_meta("foundry_lever")
 	_check(is_instance_valid(foundry_lever) and str(foundry_lever.get_meta("interact_hint", "")) == "", "Expected foundry lever hint cleared after use")
 	_check(str(foundry_lever.get_node("lever_pedestal").get_meta("interact_hint", "")) == "", "Expected foundry lever pedestal hint cleared")

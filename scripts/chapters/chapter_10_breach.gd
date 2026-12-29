@@ -24,7 +24,14 @@ const GATE_CRUSH_ZONE := Vector3(0.0, 0.0, 18.0)
 # --- Weeping Foundry (inner wall, middle) ---
 const FOUNDRY_LEVER := Vector3(0.0, 0.0, -2.0)
 const FOUNDRY_VENT_ZS := [-10.0, -14.0, -18.0]
-const FOUNDRY_PURGE_DURATION := 2.4
+# The winch lets one lane go at a time. The fire starts at the far wall, walks
+# to the winch, back, and to the winch once more: a lane glows, then burns whoever stands in it.
+const FOUNDRY_WALK := [-18.0, -14.0, -10.0, -14.0, -18.0, -14.0, -10.0]
+const FOUNDRY_GLOW := .8
+const FOUNDRY_BURN := 1.0
+const FOUNDRY_PURGE_DURATION := (FOUNDRY_GLOW + FOUNDRY_BURN) * 7
+const FOUNDRY_LANE := 1.5 # half the width that burns the mob
+const FOUNDRY_SCORCH := .8 # half the width that burns Caelen
 # --- Last Rampart (crown of the wall, north) ---
 const CAPSTONE_LEVER := Vector3(4.9, 0.0, -29.3)
 const CAPSTONE := Vector3(0.0, 16.0, -36.0)
@@ -358,20 +365,41 @@ static func _build_foundry(game, root: Node3D, m: Dictionary, st: Dictionary) ->
 
 	# Forge vents: fire lanes the player can kick enemies into or purge via winch.
 	var purge_beams: Array[Node3D] = []
-	var purge_mat := StandardMaterial3D.new()
-	purge_mat.albedo_color = Color("ff8c3a")
-	purge_mat.emission_enabled = true
-	purge_mat.emission = Color("ff6820")
-	purge_mat.emission_energy_multiplier = 3.2
-	purge_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	purge_mat.albedo_color.a = 0.72
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color("ff6a1e")
+	glow.emission_enabled = true
+	glow.emission = Color("ff5a14")
+	glow.emission_energy_multiplier = 1.8
+	var wall := QuadMesh.new()
+	wall.size = Vector2(21.0, 2.4)
+	var fires: Array[ShaderMaterial] = []
+	for i in 3:
+		var fire := ShaderMaterial.new()
+		fire.shader = preload("res://shaders/fx_fire_wall.gdshader")
+		fire.set_shader_parameter("seed", float(i))
+		fires.append(fire)
+	root.set_meta("foundry_fires", fires)
 	for vz: float in FOUNDRY_VENT_ZS:
 		_add_forge_vent(game, root, m, Vector3(-11.0, 0.0, vz))
 		_add_forge_vent(game, root, m, Vector3(11.0, 0.0, vz))
 		# Inlaid brass lane markers telegraphing the winch purge paths.
 		L.box(root, "vent_lane_%d" % int(absf(vz)), Vector3(0.0, 0.015, vz), Vector3(20.4, 0.03, 0.36), m.brass, false)
-		var beam := L.box(root, "vent_purge_beam_%d" % int(absf(vz)), Vector3(0.0, 0.85, vz), Vector3(21.2, 1.1, 1.3), purge_mat, false)
+		var beam := Node3D.new()
+		beam.name = "vent_purge_beam_%d" % int(absf(vz))
+		beam.position = Vector3(0.0, 0.0, vz)
 		beam.visible = false
+		root.add_child(beam)
+		L.box(beam, "lane_glow", Vector3(0.0, 0.035, 0.0), Vector3(20.4, 0.03, 0.3), glow, false)
+		var flames := Node3D.new()
+		flames.name = "lane_flames"
+		beam.add_child(flames)
+		for i in 3:
+			var sheet := MeshInstance3D.new()
+			sheet.mesh = wall
+			sheet.material_override = fires[i]
+			sheet.position = Vector3(0.0, 1.18, [-.4, 0.0, .4][i])
+			sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			flames.add_child(sheet)
 		purge_beams.append(beam)
 	root.set_meta("foundry_purge_beams", purge_beams)
 	root.set_meta("foundry_purge_timer", 0.0)
@@ -559,7 +587,7 @@ static func _add_forge_vent(game, root: Node3D, m: Dictionary, pos: Vector3) -> 
 static func _spawn_crowd(game, st: Dictionary) -> void:
 	# crowd_3 and crowd_4 press right into the Sable Gate mouth (inside the
 	# 3.5m portcullis crush zone), while crowd_5 and crowd_6 occupy the -10m
-	# Foundry vent lane where the winch purge can incinerate them.
+	# last Foundry lane the walking fire reaches: by then they have moved.
 	var spots := [
 		Vector3(-8.0, 0.0, 22.0), Vector3(8.0, 0.0, 22.0),
 		Vector3(-1.8, 0.0, 18.5), Vector3(1.8, 0.0, 18.5),
@@ -714,47 +742,64 @@ static func _detect_player_hazards(game) -> void:
 			return
 
 
-static func _apply_foundry_purge_kills(game, st: Dictionary) -> int:
-	var purged := 0
+## Which lane the fire is in, and whether it already burns: {} once it is out.
+static func foundry_fire(root: Node3D) -> Dictionary:
+	var timer := float(root.get_meta("foundry_purge_timer", 0.0))
+	if timer <= 0.0:
+		return {}
+	var gone := FOUNDRY_PURGE_DURATION - timer
+	var turn := FOUNDRY_GLOW + FOUNDRY_BURN
+	var i := mini(int(gone / turn), FOUNDRY_WALK.size() - 1)
+	return {"i": i, "z": FOUNDRY_WALK[i], "burning": gone - i * turn >= FOUNDRY_GLOW}
+
+
+static func _burn_lane(game, st: Dictionary, z: float) -> void:
 	for e in game.enemies.duplicate():
 		if not is_instance_valid(e) or e.get_meta("boss", false):
 			continue
 		var p: Vector3 = e.global_position
-		if absf(p.x) > 13.6 or p.y > 2.2:
+		if absf(p.x) > 11.0 or p.y > 2.2 or absf(p.z - z) > FOUNDRY_LANE:
 			continue
-		for vz: float in FOUNDRY_VENT_ZS:
-			if absf(p.z - vz) <= 2.2:
-				game._damage_enemy(e, KILL_DAMAGE)
-				if not game.enemies.has(e):
-					st.ash_kills += 1
-					purged += 1
-					_refund(game, st, "ASHED!", Color("ff8c42"))
-				break
-	return purged
+		game._damage_enemy(e, KILL_DAMAGE)
+		if not game.enemies.has(e):
+			st.ash_kills += 1
+			_refund(game, st, "ASHED!", Color("ff8c42"))
+	if not is_instance_valid(game.player) or game.hp <= 0 or game.hurt_cooldown > 0.0:
+		return
+	var me: Vector3 = game.player.global_position
+	if absf(me.x) < 11.0 and me.y < 1.2 and absf(me.z - z) < FOUNDRY_SCORCH:
+		game._hurt(10, Vector3(me.x, me.y, z), Color(0.95, 0.35, 0.10), null, 1)
+		game._message("THE FIRE WALKS  •  STAND BETWEEN THE LANES", 1.8)
 
 
 static func _update_foundry_purge(game, st: Dictionary, delta: float) -> void:
 	var root: Node3D = game.level_root
-	var timer := float(root.get_meta("foundry_purge_timer", 0.0))
-	var beams: Array = root.get_meta("foundry_purge_beams", [])
-	var light: OmniLight3D = root.get_meta("foundry_purge_light", null)
-	if timer <= 0.0:
-		for beam in beams:
-			if is_instance_valid(beam):
-				beam.visible = false
-		if is_instance_valid(light):
-			light.light_energy = 0.0
-		return
-	timer = maxf(0.0, timer - delta)
+	var before := foundry_fire(root)
+	var timer := maxf(0.0, float(root.get_meta("foundry_purge_timer", 0.0)) - delta)
 	root.set_meta("foundry_purge_timer", timer)
-	var intensity := clampf(timer / FOUNDRY_PURGE_DURATION, 0.0, 1.0)
-	for beam in beams:
-		if is_instance_valid(beam):
-			beam.visible = timer > 0.0
-			beam.scale.y = 0.7 + 0.55 * sin(timer * 18.0) * intensity
+	var fire := foundry_fire(root)
+	var beams: Array = root.get_meta("foundry_purge_beams", [])
+	for k in beams.size():
+		if is_instance_valid(beams[k]):
+			beams[k].visible = not fire.is_empty() and FOUNDRY_VENT_ZS[k] == fire.z
+			beams[k].get_node("lane_flames").visible = beams[k].visible and fire.burning
+	var light: OmniLight3D = root.get_meta("foundry_purge_light", null)
 	if is_instance_valid(light):
-		light.light_energy = 4.2 * intensity
-	_apply_foundry_purge_kills(game, st)
+		light.light_energy = 0.0 if fire.is_empty() else (8.0 if fire.burning else 2.0)
+		if not fire.is_empty():
+			light.position.z = fire.z
+	if fire.is_empty():
+		return
+	var middle := Vector3(0.0, 0.4, fire.z)
+	if before.is_empty() or before.i != fire.i or delta <= 0.0:
+		game._sound_at("valve_breath", middle, 1.2)
+	elif fire.burning and not before.burning:
+		game._sound_at("steam_ram", middle, .8)
+	for sheet: ShaderMaterial in root.get_meta("foundry_fires", []):
+		sheet.set_shader_parameter("u_time", FOUNDRY_PURGE_DURATION - timer)
+		sheet.set_shader_parameter("motion_scale", .3 if game.settings.get("reduced_motion", false) else 1.0)
+	if fire.burning:
+		_burn_lane(game, st, fire.z)
 
 
 static func _update_portcullis(game, st: Dictionary, delta: float) -> void:
@@ -967,6 +1012,8 @@ static func guide(game, st: Dictionary) -> Dictionary:
 		return {"text": "SABLE GATE  •  DROP THE PORTCULLIS", "target": GATE_LEVER}
 	if not st.foundry_done:
 		return {"text": "PURGE THE FOUNDRY  •  PULL THE WINCH", "target": FOUNDRY_LEVER}
+	if not foundry_fire(game.level_root).is_empty() and game.player.position.z > -20.0:
+		return {"text": "DRAW THEM INTO THE FIRE  •  STAND BETWEEN THE LANES", "target": Vector3(0.0, 0.0, -12.0)}
 	var cap: Node3D = game.level_root.get_meta("breach_capstone", null)
 	if is_instance_valid(cap) and not st.capstone_dropped and cap.position.y < CAPSTONE_READY_Y:
 		return {"text": "CIRCLE BEHIND HIM WHILE THE STONE RISES", "target": Vector3(-4.0, 0.0, -45.0)}
@@ -1022,8 +1069,7 @@ static func interact(game, use: bool = false) -> String:
 			game.level_root.set_meta("foundry_purge_timer", FOUNDRY_PURGE_DURATION)
 			game._sound("lever")
 			game._sound("iron_release", 0.9)
-			game.narrative.show_style_banner("FOUNDRY VENTS PURGED!", Color("ff8c42"))
-			_apply_foundry_purge_kills(game, st)
+			game.narrative.show_style_banner("THE FIRE WALKS!", Color("ff8c42"))
 			_update_foundry_purge(game, st, 0.0)
 			_sync_lever_feedback(game.level_root, st)
 			game._on_checkpoint_reached("breach_foundry_done", "Foundry purged")
