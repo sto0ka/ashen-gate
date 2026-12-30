@@ -61,7 +61,9 @@ func _shaders_ready() -> bool:
 	if _frames < 3:  # the first pictures ask for the shaders
 		return false
 	if _task < 0:
-		_task = WorkerThreadPool.add_task(func() -> void: pass, false, "first light")
+		# A job of the engine's own: a lambda still waiting when the game is closed outlives
+		# the scripts and crashes the exit.
+		_task = WorkerThreadPool.add_task(Callable(Engine, "get_frames_drawn"), false, "first light")
 		return false
 	if not WorkerThreadPool.is_task_completed(_task):
 		return false
