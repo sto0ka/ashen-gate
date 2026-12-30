@@ -253,6 +253,8 @@ static func damage_warden_aegis(game, warden: CharacterBody3D, amount: float, so
 	var remaining := maxf(0.0, current - amount)
 	var broken := remaining == 0.0
 	warden.set_meta("aegis_hp", remaining)
+	if game._state().has("boss_aegis"):
+		game._state().boss_aegis = remaining  # a save in the middle keeps what was broken
 	result = {"absorbed": true, "broken": broken, "remaining": remaining}
 	if broken:
 		_stagger(warden, 4.0)

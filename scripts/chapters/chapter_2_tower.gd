@@ -32,7 +32,7 @@ const VIOLET_LIGHT := Color("bba1ff")
 static func default_state() -> Dictionary:
 	return {
 		"wards": [], "chime_step": 0, "gear_frozen": false, "lift_powered": false, "lift_unjammed": false,
-		"lift_completed": false, "lift_height": 0.0, "boss_dead": false, "boss_hp": 520,
+		"lift_completed": false, "lift_height": 0.0, "boss_dead": false, "boss_hp": 520, "boss_aegis": 150.0,
 		"vestibule_shut": false, "malcor_balcony_done": false, "nave_woken": false,
 		"choir_confronted": false, "lift_ambush_done": false, "bell_fallen": false,
 		"malcor_confessed": false, "porters_lowered": false,

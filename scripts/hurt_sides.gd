@@ -25,6 +25,10 @@ func struck(from: Vector3, amount: int) -> void:
 	var angle := side(from)
 	if from == Vector3.ZERO or absf(angle) < AHEAD:
 		return
+	# Spikes and fire under the feet have no side.
+	var away: Vector3 = from - game.player.global_position
+	if Vector2(away.x, away.z).length() < .9:
+		return
 	# The same enemy again renews its mark instead of adding one.
 	for blow in blows:
 		if absf(angle_difference(side(blow.from), angle)) < .35:

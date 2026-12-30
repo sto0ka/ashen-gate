@@ -501,7 +501,7 @@ func _shatter_ward(ward: StaticBody3D) -> void:
 	story_director.start_sequence("ch2_tower/" + ward_id + "_broken")
 	_update_belfry_seal(ward_id)
 	if is_instance_valid(boss) and boss.get_meta("kind") == "warden":
-		Meshes3D.set_warden_aegis(boss.get_meta("rig"), 1.0, wards.size())
+		Meshes3D.set_warden_aegis(boss.get_meta("rig"), float(boss.get_meta("aegis_hp")) / CombatSystems.AEGIS_HP, wards.size())
 	_objective()
 	narrative.show_style_banner("WARD SHATTERED (%d LEFT)" % wards.size(), Color("d68ef5"))
 	if wards.is_empty() and not story_director.has_sequence("ch2_tower/" + ward_id + "_broken"):
@@ -846,7 +846,7 @@ func _enemy(pos: Vector3, armored: bool, enemy_id: String, is_boss: bool = false
 	if kind == "executioner":
 		e.set_meta("shield_hp", CombatSystems.SHIELD_HP)
 	elif kind == "warden":
-		e.set_meta("aegis_hp", CombatSystems.AEGIS_HP)
+		e.set_meta("aegis_hp", float(_state().get("boss_aegis", CombatSystems.AEGIS_HP)))
 		e.set_meta("aegis_max_hp", CombatSystems.AEGIS_HP)
 	e.set_meta("boss", is_boss)
 	e.set_meta("kind", kind)
@@ -876,7 +876,7 @@ func _enemy(pos: Vector3, armored: bool, enemy_id: String, is_boss: bool = false
 	e.add_child(rig)
 	e.set_meta("rig", rig)
 	if kind == "warden":
-		Meshes3D.set_warden_aegis(rig, 1.0, wards.size())
+		Meshes3D.set_warden_aegis(rig, float(e.get_meta("aegis_hp")) / CombatSystems.AEGIS_HP, wards.size())
 	var warning := LevelBuilder.cylinder(e, "attack_warning", Vector3(0, 0.06, 0), 2.1 if is_boss else 1.15 if kind == "acolyte" else 0.95, 0.04, mats.warning, false, 24)
 	warning.visible = false
 	e.set_meta("warning", warning)
@@ -2778,6 +2778,8 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	unpick_held = false
 	_step_unpick(0.0)
 	WatchCity.Eye.release(self)
+	if is_instance_valid(hurt_sides):
+		hurt_sides.clear()
 	if is_instance_valid(audio_3d):
 		_sound("portal")
 	if is_instance_valid(level_root):
@@ -2961,6 +2963,7 @@ func _mount_chapter_arrival(dest_chapter_id: String, arrival_id: String) -> bool
 
 func _write_arrival_checkpoint(checkpoint_id: String) -> bool:
 	_state().checkpoint_id = checkpoint_id
+	falls_here = 0
 	return SaveSystem.write_save(self, true)
 
 func add_story_shake(amount: float) -> void:
@@ -3653,8 +3656,9 @@ func _trigger_thermal_shock(enemy: CharacterBody3D) -> void:
 	_sound_at("maul", enemy.global_position)
 	_shockwave(enemy.global_position + Vector3(0, 0.8, 0), Color("88e9f5"), 3.8)
 	_spell_impact(enemy.global_position + Vector3(0, 1.2, 0), Color("ff9352"))
-	narrative.show_style_banner("THERMAL SHOCK! +80", Color("ff9352"))
-	_damage_enemy(enemy, CombatSystems.blunted(enemy, 80.0 * damage_mult))
+	var burst := CombatSystems.blunted(enemy, 80.0 * damage_mult)
+	narrative.show_style_banner("THERMAL SHOCK! +%d" % burst, Color("ff9352"))
+	_damage_enemy(enemy, burst)
 
 func _cinder_aoe_burst(pos: Vector3) -> void:
 	_sound_at("maul", pos)
@@ -4153,7 +4157,8 @@ func _axe_contact() -> void:
 		green_mana = mini(max_mana, green_mana + 2)
 		_refresh_hud_numbers()
 		var elem: ElementalComponent = enemy.get_meta("elemental")
-		var frozen := elem.is_solid_frozen()
+		# An axe that cannot hurt the Gate-Lord does not break the ice that holds him either.
+		var frozen: bool = elem.is_solid_frozen() and (not enemy.get_meta("env_only", false) or enemy.get_meta("env_hit", false))
 		var shield_chip := 55.0 if heavy else 25.0
 		var base_damage := 46.0 * (CombatSystems.HEAVY_CLEAVE_MULTIPLIER if heavy else 1.0)
 		var hit_color := Color("ffad70") if enemy.get_meta("armored", false) else Color("e2533c")
@@ -4823,6 +4828,7 @@ func _restart_chapter() -> void:
 	var entry := chapter_entry
 	_restore_game(entry.duplicate(true), "CHAPTER ENTRY RESTORED")
 	chapter_entry = entry
+	falls_here = 0
 	# Leave manual saves alone. Death recovery must follow the rollback.
 	if not SaveSystem.write_save(self, true):
 		_message("RESTARTED  •  CHECKPOINT WRITE FAILED", 3.0)

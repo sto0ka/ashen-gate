@@ -44,6 +44,7 @@ func _run() -> void:
 	await _press()
 	await _line()
 	await _duel()
+	await _arrival()
 	await _slag()
 	game.audio_3d.stop_all()
 	print("GETTING UP: %d checks, %d failures" % [checks, failed])
@@ -242,6 +243,15 @@ func _duel() -> void:
 	game.player.position = Briars.CAIRN
 	Briars.interact(game, true)
 	check(game.flasks == 3, "XVII a rest fills the flasks too")
+
+
+func _arrival() -> void:
+	await _mount("ch3_kiln", {})
+	game.falls_here = 3
+	check(game._mount_chapter_arrival("ch4_hollow", "from_kiln") and game.falls_here == 0, "a new chapter starts the count of falls again")
+	game.falls_here = 3
+	game._restart_chapter()
+	check(game.falls_here == 0, "so does starting the chapter over")
 
 
 func _slag() -> void:

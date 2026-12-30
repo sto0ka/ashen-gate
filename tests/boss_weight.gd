@@ -95,6 +95,21 @@ func _run() -> void:
 	await _cleave(foe)
 	check(_freeze(foe) or foe.get_meta("elemental").is_frozen(), "the guard is for bosses only")
 
+	# The Gate-Lord is held by frost and hurt by nothing: an axe must not free him.
+	foe = _foe("executioner")
+	foe.set_meta("env_only", true)
+	_freeze(foe)
+	await _cleave(foe)
+	check(foe.get_meta("elemental").is_solid_frozen(), "an axe that can't hurt him leaves the ice alone")
+
+	# A shield half broken is still half broken after a save.
+	g._state()["boss_aegis"] = Combat.AEGIS_HP
+	foe = _foe("warden")
+	await _cleave(foe, true)
+	var left := float(foe.get_meta("aegis_hp"))
+	check(left < Combat.AEGIS_HP and is_equal_approx(float(g._state().boss_aegis), left), "the save knows what is left of the bell-shield")
+	check(is_equal_approx(float(_foe("warden").get_meta("aegis_hp")), left), "and he comes back with that")
+
 	# What the room does isn't blunted.
 	foe = _foe("colossus")
 	g._damage_enemy(foe, 160)

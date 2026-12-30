@@ -61,6 +61,11 @@ func _run() -> void:
 	check(marks.blows.size() <= 4, "never a whole ring of them")
 	marks.clear()
 	check(marks.blows.is_empty(), "a new life starts clean")
+	_blow(Vector3(.4, 0, .2))
+	check(marks.blows.is_empty(), "spikes under the feet have no side")
+	_blow(Vector3(3, 0, 0))
+	g._load_chapter("ch2_tower", true, false)
+	check(marks.blows.is_empty(), "nor does a mark travel to the next chapter")
 
 	g.audio_3d.stop_all()
 	g.free()
