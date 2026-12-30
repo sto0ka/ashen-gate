@@ -15,6 +15,11 @@ const ARC_MASK := LAYER_WORLD | LAYER_ENEMY | LAYER_PUSHABLE | LAYER_TARGET
 const ARC_CHAIN_RANGE := 6.5
 const WATER_CHAIN_RANGE := 9.5
 const SHIELD_HP := 100.0
+## A boss shrugs off most of an ordinary blow. What answers its own moves (a counter
+## after a parry, a reflected toll, a blast, the room itself) lands in full.
+const BOSS_HIDE := {"warden": .25, "colossus": .6, "executioner": .4}
+const PLAIN_AEGIS_CHIP := .4  # what a plain cleave does to the Warden's bell-shield
+const BOSS_THAW_GUARD := 9.0  # seconds after a shatter in which a boss won't freeze again
 const AEGIS_HP := 150.0
 const AEGIS_BLEED_THROUGH := 0.35
 const AEGIS_EXPOSED_MULTIPLIER := 1.75
@@ -544,6 +549,12 @@ static func _enemy_arc_anchor(enemy: CharacterBody3D) -> Vector3:
 	return enemy.global_position + Vector3.UP
 
 
+static func blunted(enemy: CharacterBody3D, damage: float) -> int:
+	if not enemy.get_meta("boss", false):
+		return int(damage)
+	return maxi(1, roundi(damage * float(BOSS_HIDE.get(enemy.get_meta("kind"), .4))))
+
+
 static func _shock_enemy(game, enemy: CharacterBody3D, water_bounds: Array[AABB]) -> void:
 	var elemental: ElementalScript = enemy.get_meta("elemental") if enemy.has_meta("elemental") else null
 	var kind: String = enemy.get_meta("kind", "")
@@ -560,6 +571,7 @@ static func _shock_enemy(game, enemy: CharacterBody3D, water_bounds: Array[AABB]
 			damage_warden_aegis(game, enemy, 50.0, "VOLTAIC OVERLOAD")
 			health_multiplier *= AEGIS_BLEED_THROUGH
 		damage = maxi(1, roundi(damage * health_multiplier))
+	damage = blunted(enemy, damage)
 	var can_interrupt := float(enemy.get_meta("interrupt_recovery", 0.0)) <= 0.0
 	game._damage_enemy(enemy, damage)
 	if overloaded and can_interrupt and is_instance_valid(enemy) and not enemy.is_queued_for_deletion():

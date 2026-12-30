@@ -3599,7 +3599,7 @@ func _resolve_bolt_hit(bolt: Dictionary, hit: Dictionary) -> void:
 				else:
 					var weakpoint: bool = (col.get_meta("kind") != "warden" or wards.is_empty()) and CombatSystems.is_weakpoint_hit(col, hit_pos)
 					var dmg := int(42.0 * damage_mult * (1.5 if weakpoint else 1.0))
-					_apply_warden_hit(col, dmg, 24.0, "")
+					_apply_warden_hit(col, dmg if weakpoint else CombatSystems.blunted(col, dmg), 24.0, "")
 					if weakpoint:
 						impact_color = Color("ffd875")
 						hitmarker_time = 0.18
@@ -3621,6 +3621,10 @@ func _resolve_bolt_hit(bolt: Dictionary, hit: Dictionary) -> void:
 
 func _apply_frost_to_enemy(enemy: CharacterBody3D) -> void:
 	var elem: ElementalComponent = enemy.get_meta("elemental")
+	if enemy.get_meta("boss", false) and not elem.is_burning() and elapsed < float(enemy.get_meta("thaw_guard", 0.0)):
+		CombatCues.resisted(self, enemy, "frost")
+		_apply_warden_hit(enemy, CombatSystems.blunted(enemy, 16.0 * damage_mult), 8.0, "")
+		return
 	var low_hp: bool = int(enemy.get_meta("hp")) <= int(enemy.get_meta("max_hp")) * 0.5
 	var duration := 2.2 if enemy.get_meta("boss") else 5.0
 	# The primer is a chill. Only solid freezes build resistance. Never
@@ -3632,7 +3636,7 @@ func _apply_frost_to_enemy(enemy: CharacterBody3D) -> void:
 			duration = _control_duration(enemy, "frost", duration)
 			elem.frozen_time = minf(elem.frozen_time, duration)
 	var res := elem.apply_frost(duration, low_hp)
-	_apply_warden_hit(enemy, int(16.0 * damage_mult), 8.0, "")
+	_apply_warden_hit(enemy, CombatSystems.blunted(enemy, 16.0 * damage_mult), 8.0, "")
 	if res.thermal_shock and is_instance_valid(enemy) and enemies.has(enemy):
 		_trigger_thermal_shock(enemy)
 	elif is_instance_valid(enemy) and enemies.has(enemy) and elem.is_solid_frozen():
@@ -3644,7 +3648,7 @@ func _trigger_thermal_shock(enemy: CharacterBody3D) -> void:
 	_shockwave(enemy.global_position + Vector3(0, 0.8, 0), Color("88e9f5"), 3.8)
 	_spell_impact(enemy.global_position + Vector3(0, 1.2, 0), Color("ff9352"))
 	narrative.show_style_banner("THERMAL SHOCK! +80", Color("ff9352"))
-	_damage_enemy(enemy, int(80.0 * damage_mult))
+	_damage_enemy(enemy, CombatSystems.blunted(enemy, 80.0 * damage_mult))
 
 func _cinder_aoe_burst(pos: Vector3) -> void:
 	_sound_at("maul", pos)
@@ -3658,7 +3662,7 @@ func _cinder_aoe_burst(pos: Vector3) -> void:
 			var elem: ElementalComponent = e.get_meta("elemental")
 			var res := elem.apply_burn(5.0)
 			CombatSystems.damage_executioner_shield(self, e, 45.0)
-			_apply_warden_hit(e, int(48.0 * damage_mult), 35.0, "CINDER BLAST")
+			_apply_warden_hit(e, CombatSystems.blunted(e, 48.0 * damage_mult), 35.0, "CINDER BLAST")
 			if res.thermal_shock and is_instance_valid(e) and enemies.has(e):
 				_trigger_thermal_shock(e)
 	for pot in breakables.duplicate():
@@ -3711,7 +3715,7 @@ func _update_fire_patches(delta: float) -> void:
 					continue
 				var elem: ElementalComponent = enemy.get_meta("elemental")
 				var result := elem.apply_burn(3.0)
-				_apply_warden_hit(enemy, int(14.0 * damage_mult), 0.0, "", false)
+				_apply_warden_hit(enemy, CombatSystems.blunted(enemy, 14.0 * damage_mult), 0.0, "", false)
 				if result.thermal_shock and enemies.has(enemy):
 					_trigger_thermal_shock(enemy)
 		if patch.time_left <= 0.0:
@@ -4153,6 +4157,7 @@ func _axe_contact() -> void:
 			hit_color = Color("88e9f5")
 			elem.clear_all()
 			enemy.set_meta("shattered", true)
+			enemy.set_meta("thaw_guard", elapsed + CombatSystems.BOSS_THAW_GUARD)
 			_sound_at("frost", enemy.global_position)
 			narrative.show_style_banner("FROZEN SHATTER!", hit_color)
 		elif had_counter:
@@ -4172,7 +4177,10 @@ func _axe_contact() -> void:
 		var across := camera.global_basis.x * (-1.0 if axe_combo_step == 0 else 1.0)
 		var spray := (forward * 0.55 + (Vector3.DOWN if heavy else across) * 0.55).normalized()
 		_spell_impact(contact, hit_color, spray)
-		_apply_warden_hit(enemy, int(base_damage * damage_mult), shield_chip, "")
+		# A counter is the answer to a boss, so it keeps its full weight.
+		var blow := base_damage * damage_mult
+		var answered := had_counter and not frozen
+		_apply_warden_hit(enemy, int(blow) if answered else CombatSystems.blunted(enemy, blow), shield_chip if had_counter or frozen else shield_chip * CombatSystems.PLAIN_AEGIS_CHIP, "")
 		enemy.remove_meta("shattered")
 		if heavy and (shield_broken or not enemies.has(enemy)):
 			narrative.show_style_banner("EXECUTION CLEAVE!", Color("ffd875"))

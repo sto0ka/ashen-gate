@@ -27,7 +27,7 @@ func run():
 		if i == 29 or i == 58:
 			Combat._shock_enemy(g, boss, [])
 	check(boss.get_meta("stagger") == 0.0, "further overloads cannot extend the stun indefinitely")
-	check(boss.get_meta("hp") == 640 - 3 * 94, "damage still applies")
+	check(boss.get_meta("hp") == 640 - 3 * 56, "damage still applies")
 	boss.set_meta("pending", "melee")
 	boss.set_meta("windup", .5)
 	g._damage_enemy(boss, 1)
