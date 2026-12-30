@@ -221,6 +221,7 @@ var unpick_time := 0.0
 var unpick_tumblers := 0
 var jump_buffer := 0.0
 var render_pace: Node
+var first_light: Node
 var coyote_time := 0.0
 var stride_phase := 0.0
 var gait_motion := Vector2.ZERO
@@ -1167,6 +1168,9 @@ func _setup_pace() -> void:
 	render_pace.auto = settings.graphics_auto
 	render_pace.too_slow.connect(_lighten_picture)
 	add_child(render_pace)
+	first_light = preload("res://scripts/first_light.gd").new(world_env)
+	first_light.name = "first_light"
+	add_child(first_light)
 
 ## The picture picked at the first start is too much for this machine.
 func _lighten_picture() -> void:
@@ -2879,6 +2883,8 @@ func _load_chapter(new_chapter_id: String, reset_spawn: bool = true, show_title_
 	preload("res://scripts/render_budget.gd").finish_chapter(level_root, chapter_id)
 	if is_instance_valid(render_pace):
 		render_pace.rest()
+	if is_instance_valid(first_light):
+		first_light.arrive()
 	if is_instance_valid(map_overlay):
 		map_overlay.queue_redraw()
 
