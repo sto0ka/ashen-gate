@@ -56,7 +56,9 @@ static func configure_shadows(viewport: Viewport, upscale: bool, fine := true) -
 	moon.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if upscale else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	moon.directional_shadow_max_distance = 26.0 if upscale else 46.0
 	moon.directional_shadow_fade_start = 0.75 if upscale else 0.8
-	RenderingServer.directional_shadow_atlas_set_size(4096 if fine and not upscale else 2048, false)
+	# Medium keeps both cascades and their resolution, with half the depth storage.
+	var half_depth := not fine and not upscale
+	RenderingServer.directional_shadow_atlas_set_size(4096 if fine and not upscale else 2048, half_depth)
 
 
 ## Corner shading, mist and glow at half the care: about a tenth of a frame on a
