@@ -744,7 +744,7 @@ static func _build_terraces(holder: Node3D, rt: Dictionary) -> void:
 	var m: Dictionary = rt.mats
 	# Two dense rows of gabled tenements frame the lane (z -3..3 open between;
 	# the south terrace leaves a 1.5 m gap at z 3..4.5 for the fire escape).
-	L.box(holder, "north_terrace", Vector3(-33.0, 2.6, -9.75), Vector3(42.0, 5.2, 12.5), m.brick)
+	L.box(holder, "north_terrace", Vector3(-33.0, 2.6, -9.765), Vector3(42.0, 5.2, 12.5), m.brick)
 	L.box(holder, "south_terrace", Vector3(-33.0, 2.68, 10.25), Vector3(42.0, 5.36, 11.5), m.brick)
 
 	# Occupied windows are shuttered along the Watch's line of sight.

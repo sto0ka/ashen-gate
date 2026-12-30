@@ -342,7 +342,7 @@ static func _build_shell(holder: Node3D, m: Dictionary) -> void:
 	L.box(holder, "wall_east_n", Vector3(ex, 4.25, 10.25), Vector3(0.6, 8.5, 13.5), m.dark, true)
 	L.box(holder, "wall_east_s", Vector3(ex, 4.25, -10.25), Vector3(0.6, 8.5, 13.5), m.dark, true)
 	L.box(holder, "wall_east_header", Vector3(ex, 6.0, 0.0), Vector3(0.6, 5.0, 7.0), m.dark, true)
-	L.box(holder, "wall_east_lintel", Vector3(ex - 0.04, 3.62, 0.0), Vector3(0.72, 0.24, 7.2), m.brass, false)
+	L.box(holder, "wall_east_lintel", Vector3(ex - 0.04, 3.605, 0.0), Vector3(0.72, 0.24, 7.2), m.brass, false)
 	Signs.board(_sign(holder, Vector3(ex - 0.38, 4.6, 0.0), "WEST PRESSURE WORKS", AMBER), -PI * 0.5, m, {"mat": m.rust_dark})
 
 

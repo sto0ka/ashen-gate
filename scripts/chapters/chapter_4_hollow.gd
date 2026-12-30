@@ -172,7 +172,7 @@ static func build(game, st: Dictionary) -> void:
 		L.box(root, "lock_spandrel", Vector3(x * 3.25, 3, -18.5), Vector3(13.5, 8, .8), m.basalt)
 		for i in 4:
 			var foot := Vector3(signf(x) * (4 + i * 3.6), 0, -18)
-			L.cylinder(root, "lock_pier", foot + Vector3.UP * 3, .6, 8, m.stone)
+			L.cylinder(root, "lock_pier", foot + Vector3.UP * 2.99, .6, 8, m.stone)
 			L.cylinder(root, "lock_cap", foot + Vector3.UP * 7, .85, .42, m.brass)
 			L.cone(root, "lock_finial", foot + Vector3.UP * 8, .68, .01, 1.8, m.iron)
 		L.box(root, "guard", Vector3(x, .62, -19), Vector3(.25, 1.24, 6), m.dark)

@@ -326,16 +326,16 @@ static func _build_shell_and_floors(game, root: Node3D, m: Dictionary, refs: Dic
 	for gz: float in [-36.0, -28.0, -20.0]:
 		L.iron_grate_floor(root, Vector3(0.0, SUMP_Y + 0.02, gz), Vector2(18.0, 3.2), m.iron)
 	# Pit retaining walls (y = -2.8..0.0) — offset only the drawn mesh child 1.5 cm inward
-	# so the pit face never z-fights with the floor slab edges while collision stays exact.
+	# and 1.2 cm down so neither the face nor the top z-fights with the floor slabs while collision stays exact.
 	var pw_w := L.box(root, "pit_wall_west", Vector3(-12.15, SUMP_Y * 0.5, -27.0), Vector3(0.3, -SUMP_Y, 34.0), m.dark)
-	(pw_w.get_child(0) as Node3D).position.x += 0.015
+	(pw_w.get_child(0) as Node3D).position += Vector3(0.015, -0.012, 0)
 	var pw_e := L.box(root, "pit_wall_east", Vector3(12.15, SUMP_Y * 0.5, -27.0), Vector3(0.3, -SUMP_Y, 34.0), m.dark)
-	(pw_e.get_child(0) as Node3D).position.x -= 0.015
+	(pw_e.get_child(0) as Node3D).position += Vector3(-0.015, -0.012, 0)
 	# South pit retaining wall (split around the Sump Recovery Stair cutout at x = -11.0..-8.0)
 	var pw_se := L.box(root, "pit_wall_south_e", Vector3(2.0, SUMP_Y * 0.5, -9.85), Vector3(20.0, -SUMP_Y, 0.3), m.dark)
-	(pw_se.get_child(0) as Node3D).position.z -= 0.015
+	(pw_se.get_child(0) as Node3D).position += Vector3(0, -0.012, -0.015)
 	var pw_sw := L.box(root, "pit_wall_south_w", Vector3(-11.5, SUMP_Y * 0.5, -9.85), Vector3(1.0, -SUMP_Y, 0.3), m.dark)
-	(pw_sw.get_child(0) as Node3D).position.z -= 0.015
+	(pw_sw.get_child(0) as Node3D).position += Vector3(0, -0.012, -0.015)
 
 	# Forgiving Sump Recovery Staircase (smooth 21.3 deg slope climbing out of the pit to South Intake y=0)
 	L.staircase(
@@ -631,7 +631,7 @@ static func _build_moving_machinery(game, root: Node3D, m: Dictionary, refs: Dic
 	for sx: float in [-1.85, 1.85]:
 		for sz: float in [-1.6, 1.6]:
 			L.cylinder(carrier, "rod", Vector3(sx, 2.2, sz), 0.075, 4.4, m.brass, false, 8)
-	L.box(carrier, "yoke", Vector3(0.0, 4.35, 0.0), Vector3(4.3, 0.32, 3.5), m.copper, false)
+	L.box(carrier, "yoke", Vector3(0.0, 4.34, 0.0), Vector3(4.3, 0.34, 3.5), m.copper, false)
 	L.box(carrier, "status_housing", Vector3(0.0, 4.05, 1.72), Vector3(1.94, 0.24, 0.14), m.iron, false)
 	var c_lamp := L.cylinder(carrier, "status_lamp", Vector3(0.0, 4.05, 1.80), 0.075, 1.76, m.mana if stabilized else m.ember, false, 10)
 	c_lamp.rotation.z = PI * 0.5

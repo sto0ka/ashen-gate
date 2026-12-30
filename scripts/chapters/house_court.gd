@@ -85,7 +85,7 @@ static func build(game, rt: Dictionary):
 				_lamp(rt.past,p+Vector3(-2*side,4,0),Color("ffc075"),11)
 				_lamp(rt.ash,p+Vector3(-2*side,3,0),Color("82bacf"),9)
 		for z in [23,-15.6]:
-			L.box(root,"screen",Vector3(8.5*side,3,z),Vector3(11,6,.62),m.stone)
+			L.box(root,"screen",Vector3(8.515*side,2.99,z),Vector3(11,5.98,.62),m.stone)
 			for j in 5:
 				var x := side*(4.5+j*1.95)
 				L.box(root,"recess",Vector3(x,3,z),Vector3(1.44,4.7,.66),m.dark,false)

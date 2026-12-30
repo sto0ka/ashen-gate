@@ -315,7 +315,7 @@ static func _build_shell(holder: Node3D, m: Dictionary) -> void:
 	var length := Z_MAX - Z_MIN
 
 	L.slab(holder, "wagon_floor", Rect2(X_MIN, Z_MIN, X_MAX - X_MIN, length), FLOOR_Y, m.steel)
-	L.box(holder, "wagon_roof", Vector3(cx, ROOF_Y, cz), Vector3(X_MAX - X_MIN, 0.5, length), m.dark, true)
+	L.box(holder, "wagon_roof", Vector3(cx, ROOF_Y, cz), Vector3(X_MAX - X_MIN + 0.03, 0.5, length + 0.03), m.dark, true)
 
 	for end in [Z_MIN+.25,Z_MAX-.25]:
 		L.box(holder,"door_header",Vector3(0,4.18,end),Vector3(5,1.64,.5),m.steel)

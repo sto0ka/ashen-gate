@@ -511,7 +511,7 @@ static func _belfry(game, root: Node3D) -> void:
 	L.add_checkpoint_zone(game, Vector3(0, 10.85, -32.0), Vector3(6.4, 2.7, 1.5), "tower_belfry", "Belfry Sanctum")
 
 static func _vestibule(game, root: Node3D) -> void:
-	L.slab(root, "south_keep_vestibule", Rect2(-4, 26.95, 8, 9.55), 0, game.mats.stone)
+	L.slab(root, "south_keep_vestibule", Rect2(-4, 27.0, 8, 9.5), 0, game.mats.stone)
 	L.box(root, "vestibule_vault", Vector3(0, 7.2, 31.6), Vector3(8.5, 0.45, 9.8), game.mats.dark)
 	L.box(root, "vestibule_back_wall", Vector3(0, 3.5, 36.4), Vector3(9, 7.6, 0.5), game.mats.dark)
 	for x: float in [-4, 4]:
@@ -531,7 +531,7 @@ static func _vestibule(game, root: Node3D) -> void:
 		var size := Vector3(2.56, 4.9, 0.35)
 		L.box(leaf, "keep_door_leaf", center, size, game.mats.timber, false)
 		for y: float in [0.7, 2.0, 3.8, 4.72]:
-			L.box(leaf, "door_iron_band", Vector3(center.x, y, 0), Vector3(2.56, 0.18, 0.43), game.mats.iron, false)
+			L.box(leaf, "door_iron_band", Vector3(center.x, y, 0), Vector3(2.59, 0.18, 0.43), game.mats.iron, false)
 		var collar := L.cylinder(leaf, "door_pull_ring", Vector3(-side * 2.07, 1.25, -0.27), 0.16, 0.09, game.mats.brass, false, 12)
 		collar.rotation.x = PI * 0.5
 		var shape := BoxShape3D.new()

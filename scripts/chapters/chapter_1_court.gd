@@ -1159,7 +1159,7 @@ static func _basin(game, root: Node3D, st: Dictionary, ctx: Dictionary) -> void:
 	L.box(root, "basin_east_wall_north_lintel", Vector3(9.8, 4.6, -15.6), Vector3(1, 3.2, 2.2), m.dark)
 	L.box(root, "basin_east_wall_north_sill", Vector3(9.8, -0.6, -15.6), Vector3(1, 1.2, 2.2), m.dark)
 	# West wall north: broken open above 2.42 where the Watch Walk ends (one-way drop).
-	L.box(root, "basin_west_north_low", Vector3(-10, 0.51, -16), Vector3(1, 3.82, 6.4), m.dark)
+	L.box(root, "basin_west_north_low", Vector3(-10, 0.5, -16), Vector3(1, 3.8, 6.4), m.dark)
 	L.box(root, "basin_west_north_n", Vector3(-10, 4.25, -18.45), Vector3(1, 4, 1.7), m.dark)
 	L.box(root, "basin_west_north_s", Vector3(-10, 4.25, -13.65), Vector3(1, 4, 1.9), m.dark)
 	L.box(root, "basin_west_north_top", Vector3(-10, 5.7, -16.05), Vector3(1, 1.1, 3.6), m.dark)
@@ -1517,7 +1517,7 @@ static func _keep_facade(game, root: Node3D, st: Dictionary, ctx: Dictionary) ->
 	for side: float in [-1.0, 1.0]:
 		var haunch := L.box(root, "keep_door_haunch", Vector3(side * 2.2, 7.45, -42.58), Vector3(2.0, 0.9, 1.2), m.stone, false)
 		haunch.rotation.z = -side * 0.42
-		L.box(root, "keep_door_jamb", Vector3(side * 3.25, 3.6, -41.85), Vector3(0.5, 7.2, 0.5), m.stone, false)
+		L.box(root, "keep_door_jamb", Vector3(side * 3.235, 3.6, -41.85), Vector3(0.5, 7.2, 0.5), m.stone, false)
 		L.box(root, "keep_tower", Vector3(side * 12.6, 12.0, -44.0), Vector3(1.8, 24.0, 4.8), m.dark)
 		L.cone(root, "keep_tower_spire", Vector3(side * 12.6, 27.5, -44.0), 1.3, 0.06, 7.0, m.dark, 8)
 		var gable := L.box(root, "keep_gable", Vector3(side * 4.9, 24.4, -44.0), Vector3(10.6, 1.2, 3.8), m.dark, false)

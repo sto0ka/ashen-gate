@@ -149,7 +149,7 @@ static func _market_and_courts(root: Node3D, holder: Node3D, m: Dictionary) -> v
 			out.box("aged_brass", Vector3(sx - side * .64, 1.04, z), Vector3(.08, .08, 5.85))
 			for k in 4:
 				var pz := z - 2.1 + float(k) * 1.4
-				out.box("timber", Vector3(sx - side * .63, .52, pz), Vector3(.05, .78, 1.18), Basis.IDENTITY, Color(.74, .68, .64))
+				out.box("timber", Vector3(sx - side * .642, .52, pz), Vector3(.05, .78, 1.18), Basis.IDENTITY, Color(.74, .68, .64))
 			# Awning iron support struts into the building wall
 			for az: float in [z - 2.6, z, z + 2.6]:
 				out.rod("iron", Vector3(side * 5.65, 2.35, az), Vector3(side * 3.7, 3.25, az), .045, 5)

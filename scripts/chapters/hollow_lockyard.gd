@@ -74,7 +74,7 @@ static func _shell(game, root: Node3D, m: Dictionary) -> void:
 	L.box(root, "wall_north", Vector3(0, WALL_H * .5, -63.7), Vector3(32, WALL_H, .6), m.basalt)
 	for side in [-1, 1]:
 		L.box(root, "wall_south", Vector3(side * 9.5, WALL_H * .5, -22.3), Vector3(13, WALL_H, .6), m.basalt)
-		L.box(root, "entrance_jamb", Vector3(side * 3.25, WALL_H * .5 + .2, -22.3), Vector3(.5, WALL_H + .4, .8), m.brass, false)
+		L.box(root, "entrance_jamb", Vector3(side * 3.235, WALL_H * .5 + .2, -22.3), Vector3(.5, WALL_H + .4, .8), m.brass, false)
 	L.box(root, "entrance_lintel", Vector3(0, WALL_H + .2, -22.3), Vector3(7, .5, .8), m.brass, false)
 	_label(root, Vector3(0, WALL_H - .5, -21.85), 0, "GUILD OF WARDS  •  LOCKYARD", AMBER, 44)
 	# Workshops: west is Caelen's, east is the lamp-room fed by the barge line.

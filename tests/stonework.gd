@@ -35,6 +35,11 @@ func _run() -> void:
 	var none: Array[AABB] = []
 	var plain := Stonework._pieces(wall.get_child(0), none)
 	check(plain.size() > 20, "a long wall gets bays")
+	var top := 0.0
+	for piece in plain:
+		var span := wall.get_child(0).global_transform * piece * AABB(Vector3.ONE * -.5, Vector3.ONE) as AABB
+		top = maxf(top, span.end.y)
+	check(top < 7.995, "trim stops short of the wall's top, so the two never flicker")
 	for piece in plain:
 		var box := wall.get_child(0).global_transform * piece * AABB(Vector3.ONE * -.5, Vector3.ONE) as AABB
 		check(absf(box.get_center().z) + box.size.z * .5 < .5 + .24, "trim stays close to the wall")

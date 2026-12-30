@@ -1029,7 +1029,7 @@ static func _build_room(game, h: Node3D, rt: Dictionary) -> void:
 		L.box(h, "wall_n", Vector3(cx, CEIL * 0.5, Z_MIN + 0.3), Vector3(12, CEIL, 0.6), m.stone)
 		L.box(h, "wall_s", Vector3(cx, CEIL * 0.5, Z_MAX - 0.3), Vector3(12, CEIL, 0.6), m.stone)
 		for z: float in [Z_MIN + 0.3, Z_MAX - 0.3]:
-			L.box(h, "door_jamb", Vector3(side * (DOOR_HALF + 0.2), 2.1, z), Vector3(0.4, 4.2, 0.9), m.brass, false)
+			L.box(h, "door_jamb", Vector3(side * (DOOR_HALF + 0.185), 2.1, z), Vector3(0.4, 4.2, 0.9), m.brass, false)
 	for z: float in [Z_MIN + 0.3, Z_MAX - 0.3]:
 		L.box(h, "door_lintel", Vector3(0, 5.4, z), Vector3(8, 2.4, 0.6), m.stone)
 	# Wainscot, pilasters and lamps.
@@ -1282,8 +1282,8 @@ static func _build_trunk(game, h: Node3D, rt: Dictionary) -> void:
 	# Fitter's well: pit, ladder, lid, steam and its own tube.
 	L.slab(h, "well_bottom", Rect2(WELL.x - 1.2, WELL.z - 1.2, 2.4, 2.4), -2.4, m.pit)
 	for s: float in [-1.0, 1.0]:
-		L.box(h, "well_wall", WELL + Vector3(s * 1.25, -1.2, 0), Vector3(0.1, 2.4, 2.5), m.pit)
-		L.box(h, "well_wall", WELL + Vector3(0, -1.2, s * 1.25), Vector3(2.5, 2.4, 0.1), m.pit)
+		L.box(h, "well_wall", WELL + Vector3(s * 1.25, -1.215, 0), Vector3(0.1, 2.4, 2.5), m.pit)
+		L.box(h, "well_wall", WELL + Vector3(0, -1.215, s * 1.25), Vector3(2.5, 2.4, 0.1), m.pit)
 	for i in 6:
 		L.box(h, "ladder_rung", WELL + Vector3(0, -2.1 + i * 0.38, 1.12), Vector3(0.6, 0.05, 0.05), m.iron, false)
 	for lx: float in [-0.30, 0.30]:

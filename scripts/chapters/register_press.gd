@@ -331,7 +331,7 @@ static func _build_shell(game, root: Node3D, m: Dictionary, refs: Dictionary, st
 	for side: float in [-1.0, 1.0]:
 		var cx := side * (OPENING_HALF + (X_MAX - OPENING_HALF) * 0.5)
 		L.box(root, "press_wall_south", Vector3(cx, h * 0.5, Z_MAX - 0.5), Vector3(X_MAX - OPENING_HALF, h, 1.0), m.basalt)
-		L.box(root, "south_jamb", Vector3(side * (OPENING_HALF + 0.3), 3.2, Z_MAX - 1.05), Vector3(0.6, 6.4, 0.3), m.brass, false)
+		L.box(root, "south_jamb", Vector3(side * (OPENING_HALF + 0.285), 3.2, Z_MAX - 1.05), Vector3(0.6, 6.4, 0.3), m.brass, false)
 	L.box(root, "south_lintel", Vector3(0.0, 10.7, Z_MAX - 0.5), Vector3(OPENING_HALF * 2.0, 8.6, 1.0), m.basalt)
 	_sign(root, Vector3(0.0, 7.3, Z_MAX - 1.05), PI, "THE REGISTER  ·  NAVE OF THE PRESS", BRASS, m)
 

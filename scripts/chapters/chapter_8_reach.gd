@@ -102,7 +102,7 @@ static func build(game, st: Dictionary):
 		}
 	)
 	for side in [-1, 1]:
-		L.box(root, "guide_rail", LIFT + Vector3(.85, 5, side * 1.38), Vector3(.18, 10, .23), game.mats.brass)
+		L.box(root, "guide_rail", LIFT + Vector3(.865, 5, side * 1.38), Vector3(.18, 10, .23), game.mats.brass)
 	L.box(root, "lift_gate", LIFT + Vector3(.94, 1.6, 0), Vector3(.24, 3.2, 2.8), game.mats.iron)
 	L.box(root, "call_plate", LIFT + Vector3(.76, 1.2, 0), Vector3(.17, .5, .28), game.mats.brass)
 	game._light(LIFT + Vector3(-.42, 2, 0), Color("ff59af"), 2.4, 5)

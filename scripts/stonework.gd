@@ -115,6 +115,14 @@ static func _pieces(wall: MeshInstance3D, near: Array[AABB]) -> Array[Transform3
 	var result: Array[Transform3D] = []
 	for face: float in [-1.0, 1.0]:
 		var add := func(at: float, up: float, wide: float, high: float, deep: float) -> void:
+			# Stop just short of the wall's own top and ends: level faces flicker.
+			var from := maxf(at - wide * .5, -length * .5 + .012) if at - wide * .5 > -length * .5 - .01 else at - wide * .5
+			var to := minf(at + wide * .5, length * .5 - .012) if at + wide * .5 < length * .5 + .01 else at + wide * .5
+			var top := minf(up + high * .5, tall - .012)
+			high = top - (up - high * .5)
+			up = top - high * .5
+			at = (from + to) * .5
+			wide = to - from
 			var middle := along * at + Vector3.UP * (up - tall * .5) + out * face * (half + deep * .5 - .02)
 			var box := (along * wide + Vector3.UP * high + out * (deep + .04)).abs()
 			# Leave room in front, and ignore the ground the wall stands on.

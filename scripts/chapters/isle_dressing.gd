@@ -78,9 +78,9 @@ static func _wall(parts: Dictionary, a: Vector2, b: Vector2, foot: float, top: f
 		var p := a.lerp(b, along / length)
 		return Vector3(p.x, up, p.y)
 	if top > foot:
-		_add(parts.plaster, Vector3(mid.x, (foot + top) * .5, mid.y), Vector3(length, top - foot, .64), turn)
-		_add(parts.post, Vector3(mid.x, foot, mid.y), Vector3(length, .24, .78), turn)
-		_add(parts.post, Vector3(mid.x, foot + (top - foot) * .56, mid.y), Vector3(length, .13, .70), turn)
+		_add(parts.plaster, Vector3(mid.x, (foot + top) * .5, mid.y), Vector3(length - .03, top - foot, .64), turn)
+		_add(parts.post, Vector3(mid.x, foot, mid.y), Vector3(length + .03, .24, .78), turn)
+		_add(parts.post, Vector3(mid.x, foot + (top - foot) * .56, mid.y), Vector3(length + .03, .13, .70), turn)
 		var bays := maxi(1, roundi(length / bay))
 		for i in bays + 1:
 			_add(parts.post, at.call(clampf(length * i / bays, .14, length - .14), (foot + top) * .5), Vector3(.22, top - foot, .74), turn)

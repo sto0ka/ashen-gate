@@ -862,7 +862,7 @@ static func _build_shell(root: Node3D, rt: Dictionary) -> void:
 		var sw := X_MAX - DOOR_HALF
 		L.box(root, "verdict_south_wall", Vector3(side * (DOOR_HALF + sw * 0.5), WALL_H * 0.5, Z_MAX - 0.2), Vector3(sw, WALL_H, 0.4), m.wall)
 		# Rusticated jambs and iron curfew-gate hinges (open, folded back).
-		L.box(root, "verdict_jamb", Vector3(side * (DOOR_HALF + 0.3), DOOR_H * 0.5, Z_MAX - 0.55), Vector3(0.6, DOOR_H, 0.7), m.stone, false)
+		L.box(root, "verdict_jamb", Vector3(side * (DOOR_HALF + 0.285), DOOR_H * 0.5, Z_MAX - 0.55), Vector3(0.6, DOOR_H, 0.7), m.stone, false)
 		for jy: float in [0.6, 1.8, 3.0, 4.2]:
 			L.box(root, "verdict_jamb_block", Vector3(side * (DOOR_HALF + 0.32), jy, Z_MAX - 0.92), Vector3(0.66, 0.5, 0.06), m.grime, false)
 		L.box(root, "verdict_door_leaf", Vector3(side * (DOOR_HALF + 1.15), 2.3, Z_MAX - 1.35), Vector3(0.12, 4.4, 1.6), m.dark_wood, false)
@@ -875,7 +875,7 @@ static func _build_shell(root: Node3D, rt: Dictionary) -> void:
 	L.box(root, "verdict_north_wall", Vector3(0, WALL_H * 0.5, Z_MIN + 0.2), Vector3(xl, WALL_H, 0.4), m.wall)
 	L.box(root, "verdict_lintel", Vector3(0, (DOOR_H + WALL_H) * 0.5, Z_MAX - 0.2), Vector3(DOOR_HALF * 2.0, WALL_H - DOOR_H, 0.4), m.wall)
 	L.box(root, "verdict_roof", Vector3(0, WALL_H + 0.2, zc), Vector3(xl, 0.4, zl), m.grime)
-	L.box(root, "verdict_lintel_trim", Vector3(0, DOOR_H + 0.15, Z_MAX - 0.5), Vector3(DOOR_HALF * 2.0 + 1.4, 0.3, 0.3), m.stone, false)
+	L.box(root, "verdict_lintel_trim", Vector3(0, DOOR_H + 0.135, Z_MAX - 0.5), Vector3(DOOR_HALF * 2.0 + 1.4, 0.3, 0.3), m.stone, false)
 	_label(root, Vector3(0, DOOR_H + 0.95, Z_MAX - 0.45), PI, "THE WATCH HOUSE", WATCH_COL, 56)
 	_label(root, Vector3(0, DOOR_H + 0.15, Z_MAX - 0.67), PI, "ORDER IS SIGHT", BRASS, 30)
 	# Curfew notices on the inner face of the south wall.

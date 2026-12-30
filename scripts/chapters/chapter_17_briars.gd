@@ -56,7 +56,7 @@ static func build(game,st: Dictionary):
 			L.box(root,"rampart",Vector3(side*13.7,2,mid),Vector3(.6,4,span.y-span.x),m.basalt)
 			for j in int((span.y-span.x)/2.):
 				L.box(root,"merlon",Vector3(side*13.7,4.52,span.x+1+j*2),Vector3(.67,1.04,1.03),m.stone,false)
-		L.box(root,"north_wall",Vector3(side*8.45,3,-17.65),Vector3(9.9,6,.7),m.stone)
+		L.box(root,"north_wall",Vector3(side*8.465,3,-17.65),Vector3(9.9,6,.7),m.stone)
 		for z in [-16,-4.65,4.65,16,32]:
 			var h := 7. if z==-16 else 4.5
 			var p := Vector3(side*(4.25 if z==-16 else 8),0,z)

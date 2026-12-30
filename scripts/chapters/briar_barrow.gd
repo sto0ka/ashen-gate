@@ -853,7 +853,7 @@ static func _build_shell(holder: Node3D, rt: Dictionary) -> void:
 
 	# West Barrow Gate piers, iron-thorn crown lintel, and title inscription.
 	for side: float in [-1.0, 1.0]:
-		var pier := Vector3(X_MIN + 0.65, 2.5, side * 3.85)
+		var pier := Vector3(X_MIN + 0.65, 2.5, side * 3.835)
 		L.box(holder, "gate_pier", pier, Vector3(0.8, 5.0, 0.7), m.stone, false)
 		L.box(holder, "gate_cap", pier + Vector3(0.0, 2.65, 0.0), Vector3(0.95, 0.3, 0.85), m.bronze, false)
 		_brazier_sconce(holder, rt, Vector3(X_MIN + 1.3, 0.0, side * 4.4), TORCH_C, 9.5)

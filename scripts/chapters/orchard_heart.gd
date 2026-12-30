@@ -240,13 +240,13 @@ static func _shell(game, root: Node3D, room: Dictionary, m: Dictionary) -> void:
 	# The south wall leaves x -3..3 open for the hub path at z -18.
 	for side in [-1, 1]:
 		L.box(root, "wall_south", Vector3(side * 9.5, WALL_H * .5, -18.3), Vector3(13, WALL_H, .6), m.basalt)
-		L.box(root, "entrance_jamb", Vector3(side * 3.23, WALL_H * .5, -18.3), Vector3(.5, WALL_H, .9), m.timber, false)
+		L.box(root, "entrance_jamb", Vector3(side * 3.23, WALL_H * .5 + .01, -18.3), Vector3(.5, WALL_H + .02, .9), m.timber, false)
 		# Two dead orchard rows line the approach; each tree once held a voice.
 		for i in 4:
 			var z := -22.0 - i * 3.6
 			var x: float = side * (6.5 + (i % 2) * 2.5)
 			_dead_tree(root, room, Vector3(x, 0, z), i * 3 + (side + 1))
-	L.box(root, "entrance_lintel", Vector3(0, WALL_H - .3, -18.3), Vector3(7, .6, .9), m.timber, false)
+	L.box(root, "entrance_lintel", Vector3(0, WALL_H - .28, -18.3), Vector3(7, .6, .9), m.timber, false)
 	# Ankle-deep black water over the bowl. Purely visual; the floor holds.
 	var water := MeshInstance3D.new()
 	water.name = "drowned_water"
