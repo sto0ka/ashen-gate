@@ -83,6 +83,8 @@ var repulse_cast: ShapeCast3D
 var weapon_holder: Node3D
 var weapon_rig: Node3D
 var vignette_rect: ColorRect
+var hurt_sides: Control
+var falls_here := 0  # deaths since the last new checkpoint
 
 # Weapon & combat animation state
 var swing_time := 0.0
@@ -1079,6 +1081,9 @@ func _build_hud() -> void:
 	vignette_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vignette_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(vignette_rect)
+	hurt_sides = preload("res://scripts/hurt_sides.gd").new(self)
+	hurt_sides.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.add_child(hurt_sides)
 
 	ending_panel = ColorRect.new()
 	ending_panel.color = Color(0.03, 0.025, 0.045, 0.94)
@@ -1302,6 +1307,7 @@ func _on_checkpoint_reached(checkpoint_id: String, zone_label: String) -> void:
 	var previous: String = _state().get("checkpoint_id", "")
 	_state()["checkpoint_id"] = checkpoint_id
 	if SaveSystem.write_save(self, true):
+		falls_here = 0
 		narrative.show_checkpoint_toast(zone_label)
 		_sound("key_turn", 1.3, -18.0)
 	else:
@@ -4478,6 +4484,7 @@ func _hurt(amount: int, source: Vector3 = Vector3.ZERO, tint: Color = Color(0.75
 	view_kick = 0.025 if gentle else 0.11
 	# Scenery passes spare = 1: it can hurt badly but never lands the killing blow.
 	hp = maxi(mini(hp, spare), hp - scaled)
+	hurt_sides.struck(source, scaled)
 	WatchCity.Eye.release(self)
 	flash = 0.25 if spare > 0 and settings.get("reduced_effects", false) else 1.0
 	flash_color = tint
@@ -4787,6 +4794,7 @@ func _load_game(from_checkpoint: bool = false) -> void:
 ## After a death: the last checkpoint of this playthrough. Before there is one,
 ## the start of the chapter, never somebody's older game.
 func _get_up() -> void:
+	falls_here += 1
 	if SaveSystem.has_checkpoint() and str(SaveSystem.read_save(true).get("run_id", "")) == run_id:
 		_load_game(true)
 	elif not chapter_entry.is_empty() and chapter_entry.get("chapter_id") == chapter_id:
@@ -4795,6 +4803,12 @@ func _get_up() -> void:
 		chapter_entry = entry
 	else:
 		get_tree().reload_current_scene()
+		return
+	# The fight that was lost is met whole, and with a little more each time it wins.
+	hp = max_hp
+	mana = maxi(mana, 60)
+	flasks = maxi(flasks, mini(1 + falls_here, 4))
+	_refresh_hud_numbers()
 
 
 func _capture_chapter_entry() -> void:
@@ -4824,6 +4838,7 @@ func _restore_game(data: Dictionary, notice: String) -> void:
 	_init_level_states()
 	chapter_entry = SaveSystem.valid_entry(data)
 	flash = 0.0
+	hurt_sides.clear()
 	camera_shake = 0.0
 	offhand_cooldown = 0.0
 	var saved_states: Dictionary = data.get("level_states", {})

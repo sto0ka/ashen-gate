@@ -79,6 +79,8 @@ func _seen(point: Vector3, enemy: CharacterBody3D) -> bool:
 
 func _observe() -> Dictionary:
 	var view := {"hp": g.hp, "mana": g.mana, "flasks": g.flasks, "near": 0}
+	if not OS.has_environment("BLIND"):
+		view.struck = g.hurt_sides.blows.map(func(blow: Dictionary) -> float: return g.hurt_sides.side(blow.from))
 	var nearest := 24.0
 	for e: CharacterBody3D in g.enemies:
 		if not e.is_visible_in_tree():
@@ -119,6 +121,11 @@ func _respond(view: Dictionary) -> void:
 	var walk := Vector2.ZERO
 	var turn := Vector2(sweep * deg_to_rad(220) * SAMPLE / HZ, g.pitch * .25)
 	var action := -1
+	# The red mark says somebody is behind: turn there first, unless one is in reach ahead.
+	var behind: Array = view.get("struck", [])
+	if not behind.is_empty() and (not view.has("point") or view.point.distance_to(g.camera.global_position) > 4.5):
+		view.erase("point")
+		sweep = signf(behind.back())
 	if view.has("point"):
 		var to: Vector3 = view.point - g.camera.global_position
 		var yaw := angle_difference(atan2(-to.x, -to.z), g.player.rotation.y)

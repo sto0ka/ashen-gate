@@ -113,7 +113,12 @@ func _supplies() -> void:
 	game.mana = 0
 	game._on_checkpoint_reached("bare", "Bare")
 	await _fall()
-	check(game.hp >= game.max_hp / 2 and game.flasks == 1 and game.mana == 30, "enough to try again with")
+	check(game.hp == game.max_hp and game.flasks == 2 and game.mana == 60, "whole again, with enough to try again")
+	await _fall()
+	check(game.flasks == 3, "the same fight lost twice gives one more")
+	for i in 3:
+		await _fall()
+	check(game.flasks == 4, "but not without end")
 	game.flasks = 4
 	game.mana = 80
 	game._on_checkpoint_reached("full", "Full")
@@ -122,6 +127,7 @@ func _supplies() -> void:
 	game.flasks = 0
 	game._save_game()
 	game._load_game(false)
+	check(game.falls_here > 0, "a quicksave is no new checkpoint")
 	check(game.flasks == 0, "a quicksave stays exact")
 
 

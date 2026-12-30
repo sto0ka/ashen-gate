@@ -99,7 +99,7 @@ func _prepare(room: String, trial: int) -> void:
 				st.lever_inserted = true
 				st.cistern_raised = true
 				st.siege_stage = 1
-				st.dead.append_array(Court.AMBUSH_IDS + ["court_stalker", "court_entry_shr", "court_shrieker_1", "court_north_exec", "court_basin_aco", "court_watchwalk_aco"])
+				st.dead.append_array(Court.AMBUSH_IDS + ["court_west_1", "court_west_2", "court_cistern_exec", "court_cistern_risen_1", "court_cistern_risen_2", "court_stalker", "court_entry_shr", "court_shrieker_1", "court_north_exec", "court_basin_aco", "court_watchwalk_aco"])
 		"ladle":
 			st.gauntlet_triggered = true
 			st.dead.append_array(["kiln_ash_1", "kiln_crucible_exec"])
