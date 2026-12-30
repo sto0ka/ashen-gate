@@ -64,7 +64,8 @@ static func configure_shadows(viewport: Viewport, upscale: bool, fine := true) -
 static func configure_effects(fine: bool) -> void:
 	RenderingServer.environment_set_ssao_quality(
 		RenderingServer.ENV_SSAO_QUALITY_MEDIUM if fine else RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, true, .5, 2, 50.0, 300.0)
-	var cells := 64 if fine else 48
+	# The 45 m mist holds up at 32 cells even among the closely spaced kiln lamps.
+	var cells := 64 if fine else 32
 	RenderingServer.environment_set_volumetric_fog_volume_size(cells, cells)
 	RenderingServer.environment_glow_set_use_bicubic_upscale(fine)
 
