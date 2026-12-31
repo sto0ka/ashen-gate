@@ -64,6 +64,8 @@ const FATAL_FALL_SPEED := 26.5
 const SOFT_GROUND := ["ch8_reach", "ch14_flesh", "ch16_expedition", "ch17_briars", "ch18_isle"]
 # Five carried, plus one each from the pump and rail stashes.
 const MAX_FLASKS := 7
+## A supply that cannot be used goes by its name on the HUD.
+const SUPPLY_HUD_NAMES := {"mana": "BLUE", "green": "GREEN", "flask": "FLASK"}
 const HOT_KEY_MESSAGE := "ASHEN KEY TOO HOT TO HANDLE  •  COOL IT WITH FROST [RMB]"
 const AXE_SWING_TIMES := [0.38, 0.38, 0.50]
 const FIRE_PATCH_RADIUS := 2.6
@@ -3877,7 +3879,11 @@ func _update_pickups(delta: float) -> void:
 		node.position.y = item.y + sin(elapsed * 3.0 + item.y) * 0.08
 		# The Ashen Key hangs over a solid trough. Reach it from the floor beside it.
 		var reach := 2.5 if item.kind == "ashen_key" else 1.85
-		if player.global_position.distance_to(node.global_position) < reach:
+		var distance := player.global_position.distance_to(node.global_position)
+		# Half a step further out than the reach, so the bobbing cannot end an approach.
+		if distance > reach + .5:
+			item.erase("full_told")
+		if distance < reach:
 			if node.get_meta("too_hot", false):
 				_show_hot_key_hint(node)
 				continue
@@ -3885,6 +3891,7 @@ func _update_pickups(delta: float) -> void:
 				"mana", "green", "flask":
 					var gain := _take_supply(item.kind)
 					if gain == 0:
+						_tell_supply_full(item)
 						continue
 					_message("%s +%d" % [CombatCatalog.supply(item.kind).label, gain], 1.6)
 				"iron_lever":
@@ -3942,6 +3949,17 @@ func _update_pickups(delta: float) -> void:
 			_sound("pickup")
 			node.queue_free()
 			pickups.erase(item)
+
+## Say once per approach why a supply stays where it is. Any other line goes first.
+func _tell_supply_full(item: Dictionary) -> void:
+	if item.get("full_told", false):
+		return
+	var line: String = SUPPLY_HUD_NAMES[item.kind] + " ALREADY FULL"
+	if message_time > 0.0 and message_raw == line:
+		item["full_told"] = true  # two of a kind side by side
+	elif message_time <= 0.0 and narrative.chapter_timer <= 0.0:
+		item["full_told"] = true
+		_message(line, 1.6)
 
 func _show_hot_key_hint(key: Node3D) -> void:
 	if not is_instance_valid(key) or player.global_position.distance_to(key.global_position) >= 1.85:

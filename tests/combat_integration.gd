@@ -15,6 +15,77 @@ func _check(ok: bool, label: String) -> void:
 		printerr("FAIL: ", label)
 
 
+# A supply that cannot be used stays, and says why once per approach.
+func _check_full_supplies(game) -> void:
+	var kept: Array = game.pickups.duplicate()
+	var card: float = game.narrative.chapter_timer
+	var had := [game.mana, game.green_mana, game.flasks]
+	var spot := Vector3(10, .05, 15.7)
+	game.pickups.clear()
+	game.narrative.chapter_timer = 0.0
+	for row in [["mana", "BLUE"], ["green", "GREEN"], ["flask", "FLASK"]]:
+		var kind: String = row[0]
+		var line: String = row[1] + " ALREADY FULL"
+		var id := "full_test_" + kind
+		game.mana = game.max_mana
+		game.green_mana = game.max_mana
+		game.flasks = 5
+		game.player.position = spot + Vector3(6, 0, 0)
+		game._pickup(spot + Vector3.UP * .8, kind, id)
+		_quiet(game)
+		game._update_pickups(.01)
+		_check(game.message_raw == "", kind + ": silent from afar")
+
+		game.player.position = spot
+		game._message("SOMETHING MORE IMPORTANT", 2.0)
+		game._update_pickups(.01)
+		_check(game.message_raw == "SOMETHING MORE IMPORTANT", kind + ": another line is not covered")
+		_quiet(game)
+		game.narrative.chapter_timer = 1.0
+		game._update_pickups(.01)
+		_check(game.message_raw == "", kind + ": waits for the chapter card")
+		game.narrative.chapter_timer = 0.0
+		game._update_pickups(.01)
+		_check(game.message_raw == line and game.message_time > 1.0, kind + ": says it is full")
+		_check(game.labels.message.text == line, kind + ": the line is on screen")
+
+		_quiet(game)
+		for i in 30:
+			game._update_pickups(.05)
+		_check(game.message_raw == "", kind + ": no repeat while standing there")
+		game.player.position = spot + Vector3(2.0, 0, 0)
+		game._update_pickups(.01)
+		game.player.position = spot
+		game._update_pickups(.01)
+		_check(game.message_raw == "", kind + ": no repeat at the edge of the reach")
+		game.player.position = spot + Vector3(6, 0, 0)
+		game._update_pickups(.01)
+		game.player.position = spot
+		game._update_pickups(.01)
+		_check(game.message_raw == line, kind + ": says it again on the next approach")
+		_check(game.pickups.size() == 1 and id not in game._state().taken, kind + ": stays in the world")
+
+		match kind:
+			"mana": game.mana -= 6
+			"green": game.green_mana -= 6
+			"flask": game.flasks -= 1
+		game._update_pickups(.01)
+		_check(game.pickups.is_empty() and id in game._state().taken, kind + ": is taken once there is room")
+		game._state().taken.erase(id)
+	_quiet(game)
+	game.pickups.assign(kept)
+	game.narrative.chapter_timer = card
+	game.mana = had[0]
+	game.green_mana = had[1]
+	game.flasks = had[2]
+
+
+func _quiet(game) -> void:
+	game.message_raw = ""
+	game.message_time = 0.0
+	game.labels.message.text = ""
+
+
 func _run() -> void:
 	var game = preload("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -41,6 +112,8 @@ func _run() -> void:
 	_check(game._take_supply("flask") == 0, "hold capped flask")
 	game.green_mana = 0
 	_check(game._take_supply("green") == 30 and game.green_mana == 30, "green crystal")
+
+	_check_full_supplies(game)
 
 	game.player.position = Vector3(-31, .05, -4.5)
 	game.camera.look_at(stalker.position + Vector3.UP, Vector3.UP)

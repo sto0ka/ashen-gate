@@ -4,6 +4,12 @@ A first-person dark fantasy adventure for Linux and Windows, built with Godot 4.
 
 ![Ashen Gate — The Sunken Court Arrival](assets/gallery/preview.jpg)
 
+**Trailer: Eighteen Doors**
+
+https://github.com/user-attachments/assets/e0a2574b-a01b-4399-932e-1c978b79aa4a
+
+[Download the trailer in full size](https://github.com/sto0ka/ashen-gate/releases/download/playtest-2027.01.01/ashen-gate-eighteen-doors.mp4) (77 MB) or [for a phone](https://github.com/sto0ka/ashen-gate/releases/download/playtest-2027.01.01/ashen-gate-eighteen-doors-phone.mp4) (15 MB).
+
 [Play](#play) · [All levels and return routes](#campaign-routes) · [What’s new](#whats-new) · [Campaign and screenshots](#act-i-campaign-and-screenshot-gallery) · [Chapter IV](#the-inverted-quay) · [Chapter V](#the-orchard-of-voices) · [Chapter VI](#the-register) · [Chapter VII](#the-long-relay) · [Chapter VIII](#the-grey-reach) · [Chapter IX](#the-glass-parish) · [Chapter X](#the-breach) · [Chapter XI](#the-drowned-cathedral) · [Chapter XII](#the-house-of-yesterday) · [Chapter XIII](#the-iron-pilgrimage) · [Chapter XIV](#the-fleshworks) · [Chapter XV](#the-city-that-watches) · [Chapter XVI](#the-black-expedition) · [Chapter XVII](#the-crown-of-briars) · [Chapter XVIII](#the-isle-of-two-blades) · [Bonaval gallery](#bonaval) · [Finding your way](#finding-your-way) · [Controls](#controls)
 
 > **Special thanks to [javierb507](https://github.com/javierb507)** for creating [Bonaval](https://github.com/javierb507/Bonaval), the 3D reconstruction of Santa María de Bonaval in Retiendas, Spain. His work made it possible to walk through the monastery in Ashen Gate. [Visit the original interactive reconstruction](https://javierb507.github.io/Bonaval/) to compare the surviving ruins with the reconstructed buildings.
@@ -35,7 +41,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 | Interlude · [Santa María de Bonaval](#santa-maría-de-bonaval--the-fourth-place-at-table) | Enter the Abbey of Two Hours from the Lower Nave. Take the blue gateway before the font. | Leave by the rose-window portal and follow the lanterns south to the blue gate. |
 | III · [The Kiln of Ash](#chapter-iii--the-kiln-of-ash) | Descend the Belfry Shaft after the fight in the sanctum. | Take the Archive Service Stair to the Tower. |
 | IV · [The Hollow Beyond — The Inverted Quay](#the-inverted-quay) | From the Act I checkpoint, go north through the Great Ashen Gate. | Take the arch at the foot of the Wind Stair. |
-| V · [The Orchard of Voices](#the-orchard-of-voices) | Knock at the north-west Lockyard door, then use it again. | The southern arch returns to the Lockyard. |
+| V · [The Orchard of Voices](#the-orchard-of-voices) | Settle the Great Lock, then press **E** at the north-west Lockyard door to knock. Wait for the answer and press **E** again. | The southern arch returns to the Lockyard. |
 | VI · [The Register](#the-register) | Use the north-east root stair beyond the Mother Tree. | Ride the page back to the garden and follow the Orchard exit. |
 | VII · [The Long Relay](#the-long-relay) | Ride the garden lift after the Walking Press. Use the brass mailbox east of the path. | Take the mail car to the Register stop and use the arch behind it. |
 | VIII · [The Grey Reach](#the-grey-reach) | Finish the relief ride, take the mail car from Junction to the Register stop and climb the east ladder. | Use the south arch behind the watch fire to return to the tram. |
@@ -54,16 +60,22 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 ## What's new
 
+- **You're told when you're full.** Walk up to a crystal or a flask you have no room for and the game says so. It stays there for later.
+- **Bosses last longer.** They shrug off most of a plain blow. Parry and answer with the axe, or let the room do the work, and the hit lands in full. After you shatter the ice on a boss, it takes a while before they can be frozen again.
+- **See where a blow came from.** A red mark shows the side you were hit from by something you didn't see. Turn until the mark is at the top and you're facing it.
+- **The mail wreck still works.** In the Grey Reach you can wind the landing lamp by hand and set the rail hammers going. Mind who comes to listen.
+- **Two things to try on the way.** There's a small exercise for a pair of eyes in the Fleshworks, and a kite in the watch room of the Hill Keep. Both are optional.
+- **Much less flicker.** About 45 places where walls, floors and trim shimmered as you moved are fixed.
 - **Less standing about.** Calls and bells start sooner, storms pass quicker, and people come to you instead of waiting to be asked. The first half hour moves faster too.
-- **Shields answer to the heavy blow.** Light axe swings do half their harm against a shield, and the third one breaks it.
+- **Shields answer to the heavy blow.** Light axe swings do half their harm against a shield. Land three in a row and the heavy third one breaks it.
 - **The foundry on the wall fights differently.** In Chapter X the fire now walks through the room lane by lane. It glows before it burns, and it doesn't care whose side you're on.
 - **The last two champions are painted**, and hold their swords like they mean it. People, animals, cloth, trees and furniture have been redone all over the game.
 - **Five small faults are gone.** Among them: a gamepad trigger that stayed held after the menu, and a lift that left without you when you loaded.
-- **Falling costs less.** Long speeches stay heard and hard-won work stays done: the big fights now keep a checkpoint at the door and at every step, and you never get up without at least one flask. A new game never drops you back into an old one.
+- **Falling costs less.** Long speeches stay heard and hard-won work stays done: the big fights now keep a checkpoint at the door and at every step, and you get up with full health, some blue mana and at least two flasks. Fall again before the next checkpoint and you get one more, up to four. A new game never drops you back into an old one.
 - **The axe feeds the other weapons.** Every hit gives back a little green mana as well as blue.
 - **The quiet roads aren't empty.** Listen on the long walks in Bonaval, XI, XII and XVIII. Some corners of VII, IX and XVII have been lived in, too.
 - **Easier to read.** Signs that were half covered or buried in a wall have been moved, and none of them read backwards from behind any more. Prompts name the key you need, and a hint you haven't used comes back later. Signs, bells, lamps and pipes that used to float now hang from something.
-- **Your own keys, or a gamepad.** Every action can be moved to another key or mouse button under **Controls** in the menu, and the prompts follow. Pick up a pad and they switch to its buttons.
+- **Your own keys, or a gamepad.** You can change your keys and mouse buttons under **Controls** in the menu, and the prompts follow. Pick up a pad and they switch to its buttons.
 - **Set it up for your own eyes and hands.** The new **Comfort** page has field of view, larger text, press-once running, inverted look and camera shake.
 - **It finds its own pace.** If the picture the game picked at the first start is too much for your machine, it goes one step lighter and tells you. Your own choice is never changed. The orchard's leaves, and the moon's shadows on Medium, now cost less to draw and look the same.
 - **Saves keep more.** Pushed blocks, dropped flasks and what you were in the middle of are still there when you load. If you save while somebody is speaking in the first three chapters, they go on from the same line.
@@ -82,10 +94,10 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 - **People have more to say.** Go back to somebody after things have changed and you will hear something new instead of the same line.
 - **You always know where to go next.** The goal at the top follows you through to the end of every chapter, and points onward after it.
 - **Furniture is built, not boxed.** Crates have battens, desks have panels and tops, and what the fires brought down lies where it fell.
-- **The campaign has an ending.** Once the island is settled, take the ferry home. The keeper writes down everybody who gets there, and wants to know who the lamps are for.
+- **The campaign has an ending.** Once the island is settled, take the ferry home. The people you met and the choices you made have a place on the last journey.
 - **Knock on things.** **K** knocks on whatever is in front of you. Most of it is a door, a crate or a wall. In a few places somebody answers, and in one chapter you'll be asked not to. Bells, horns, dials and organ pipes sound when you touch, knock on or hit them, and a bell brings whoever stands watch.
-- **Cut them short, if you must.** Doors onward wait until nobody is speaking. Before some of the big choices one press ends the speech, and the choice itself still asks for its own. The way back never waits.
-- **The King is still listening.** From Chapter VI on, he may have something to say when you fall. What he says depends on what you did to the Great Lock in Chapter IV.
+- **Cut them short, if you must.** Doors onward wait until nobody is speaking. Before some of the big choices one press ends the speech, and the choice itself still asks for its own. Nearly every way back stays open while they talk.
+- **The King is still listening.** From Chapter VI to XVII, he may have something to say when you fall. What he says depends on what you did to the Great Lock in Chapter IV.
 - **Small things come back.** Play a game, take on a kind little job, or let somebody open a door for you. Some of it won’t matter until several chapters later.
 - **Every chapter looks different.** New stone, light, sky and weapons, and eighty townspeople redrawn as painted characters. A [Low preset](#graphics) keeps it playable on integrated graphics.
 - **There’s something new to find in every chapter.** Get a copied seal past two different guards, watch a knight through a hole in a hedge, or cut a small mistake in one chapter and find it again two chapters later. You can walk past almost all of it. [Playtest notes for the later chapters (spoilers)](docs/LATE_CHAPTERS_PLAYTEST.md).
@@ -121,7 +133,7 @@ Read the full development post on [breesquared.com](https://breesquared.com/post
 
 Open **Escape → Graphics** and pick **Low**, **Medium** or **High**. A new install starts on High with a separate graphics card and on Low with integrated graphics. If you already have a settings file, your choices stay as they were.
 
-Low draws the world at up to 75% of each screen dimension, less on a larger screen (60% at 1080p), and keeps the interface at native resolution. If the game still runs slowly it takes one step down by itself. It leaves out volumetric fog, reflections, ambient occlusion and indirect lighting. High turns all of them on and adds 4× MSAA. You can also flip any switch yourself, and the preset then reads **Custom**. OpenGL has fewer effects and uses bilinear scaling in place of FSR.
+Low draws the world at up to 75% of each screen dimension, less on a larger screen (60% at 1080p), and keeps the interface at native resolution. If the game still runs slowly it draws a smaller picture for the rest of that session. It leaves out volumetric fog, reflections, ambient occlusion and indirect lighting. Medium draws at native resolution with volumetric fog, ambient occlusion and FXAA, and with lighter mist and shadows than High. High turns everything on and adds 4× MSAA. If the game chose the preset for you, it can step down from High to Medium and then to Low. A preset you picked yourself stays. You can also flip any switch yourself, and the preset then reads **Custom**. OpenGL has fewer effects and uses bilinear scaling in place of FSR.
 
 The Court opens under moonlit clouds above the flooded quays. Look for the gold bell on the gate standards and again on the woven runner in the Tower. In the Kiln, blue light picks out the ash trail above the furnace vents.
 
@@ -139,25 +151,17 @@ Meet Brother Torin and Archivist Seraphina at the Gatehouse. Raise the water in 
 
 For a view over the fighting, take the east stair above the fountain and follow the **Guild Aqueduct Walk** west to the Cistern. Cut a brazier’s chain to drop fire on the enemies below. On the lower route, the Tide-Lock Culvert has two ways past each gate. Listen for running water and look for brass fittings. Inside the Ossuary, a bell cord can draw Avun away.
 
-In the northern Ossuary, look for a broken lamp and a chalk mark on the west wall. The Ward-Smith’s inspection vault rewards a closer look. Find the bolt inside and hold **E** to open a route back to the Court of Seals.
+The Ward-Smith once had an inspection vault in the Ossuary. A closer look around the old stonework might save you a long walk back.
 
 ![Archivist Seraphina with her lantern in the Gatehouse](assets/gallery/seraphina.jpg)
 
 Back at camp, listen for Torin to ask about a skipping rhyme. Approach his slate or stand beside him to see how Caelen can answer. You can also leave it alone. If you answer, listen during the siege and look for Torin’s name in the Kiln.
 
-| Gatehouse Grate & Archivist Seraphina | West Cistern & Buoyant Timber Rafts |
-| :---: | :---: |
-| ![Gatehouse Grate](assets/gallery/ch1_gatehouse_seraphina.jpg) | ![West Cistern](assets/gallery/ch1_west_cistern.jpg) |
-
-| East Ossuary Crypt | Court of Seals & North Portcullis |
-| :---: | :---: |
-| ![East Ossuary](assets/gallery/ch1_east_ossuary.jpg) | ![Court of Seals](assets/gallery/ch1_basin_portcullis.jpg) |
-
 ### Chapter II — The Bell Tower
 
 Two bells keep different time in the Choir Loft. Watch their chains, then use **E** to wedge a clapper. The hunter follows the bell that still rings. You can move the wedge if the stairs get crowded.
 
-In the west gallery, watch the shield guard and listen for the hunter behind the Moon-Clock. A thrown object can draw the hunter away from the opening. Mana crystals and flasks stay where they are if you’re already full. [Combat playtest route](docs/THINKING_ENEMY.md)
+In the west gallery, watch the shield guard and listen for the hunter behind the Moon-Clock. A thrown object can draw the hunter away from the opening. Mana crystals and flasks stay where they are if you’re already full, and a short message tells you so. [Combat playtest route](docs/THINKING_ENEMY.md)
 
 The three wards lead to the Clockwork Gallery, Pendulum Foundry and Choir Loft. Look for the **Voltaic Tuning Fork** in the west gallery. It powers the lift here and the pump in the next chapter. The side stairs also reach the choir.
 
@@ -175,15 +179,11 @@ Above the nave, **Porters’ Crossing** links the Gallery to the Foundry. Read t
 
 Follow the steam at the south end of the Clockwork Gallery. There are two ways through the pressure lock. Beyond it, trace the brass speaking tubes to hear how Pell sent the Watch to the wrong street. Listen at the bench before taking the shortcut back to the Lower Nave.
 
-| The Stillhouse entrance | Pell’s relay |
-| :---: | :---: |
-| ![Steam escaping beneath the Stillhouse arch](assets/gallery/stillhouse.jpg) | ![Brass speaking tubes beneath the vaulted ceiling](assets/gallery/relay.jpg) |
-
 <a id="bonaval"></a>
 
 ### Bonaval
 
-![Santa María de Bonaval from the east, with the stair turret and bell gable beyond the south portal](assets/gallery/monastery-east.jpg)
+![Santa María de Bonaval from the east, with the bell gable rising behind the south portal](assets/gallery/monastery-east.jpg)
 
 **Architecture by [javierb507](https://github.com/javierb507/Bonaval).** The original [Bonaval viewer](https://javierb507.github.io/Bonaval/) lets you explore the monastery across different periods. Ashen Gate uses its Three.js geometry in two places. The Abbey of Two Hours borrows individual pieces for a time puzzle. The separate monastery level uses the full reconstructed building, with changes to the doors, stair turret and chapter house for first-person exploration.
 
@@ -197,9 +197,7 @@ Turn right as you enter the Lower Nave and follow the east arch. Stand at the fo
 | :---: | :---: |
 | ![Bonaval in ruins](assets/gallery/bonaval-ruins.jpg) | ![The restored abbey and high crossing](assets/gallery/bonaval-first.jpg) |
 
-| Portal from the Lower Nave | The singers’ walk |
-| :---: | :---: |
-| ![Four receding stone arches frame the entrance to the abbey](assets/gallery/bonaval-portal.jpg) | ![The upper gallery crossing beside the rose window](assets/gallery/bonaval-singers.jpg) |
+![The upper gallery crossing beside the rose window](assets/gallery/bonaval-singers.jpg)
 
 #### Santa María de Bonaval — The Fourth Place at Table
 
@@ -223,8 +221,6 @@ In the undercroft, stand beside the brass handprints and press **E** to slide on
 
 From the aqueduct valve, watch the **Charging Bridge** lower. Climb the stokers’ stair and cross above the hall for a one-way descent into the Smeltery via the hopper. A hiss warns of the trip-hammer’s stroke. Time the ore cart between blows, freeze the governor for a few seconds, or follow the pipe to the steam main.
 
-![The Charging Bridge seen from the stokers’ stair](assets/gallery/charging-bridge.jpg)
-
 The Belfry Shaft drops you onto the Foundry Rim. Follow the ash footprints to the rail to see the Great Bell. The **Frozen Aqueduct** supplies water and the **Deep Smeltery** supplies slag. You need both to temper the Ashen Key. If you left the fork behind, the Archive Service Stair leads back to the Tower.
 
 | Foundry Rim & Archivist Seraphina | Crucible Hall — The Ladle (Crucible Colossus) |
@@ -236,10 +232,6 @@ The Belfry Shaft drops you onto the Foundry Rim. Follow the ash footprints to th
 Look south from the Frozen Aqueduct for the Watch routing table. Push the brass die or lift and release it with **G**. The lever by the entrance recalls it. Follow the model houses into Dispatch, where you can sign the order or leave it alone. If you restored the Stillhouse relay, try the receiver on the east wall. The exit returns you beneath the Foundry Rim.
 
 Once the Watch has been diverted, look low on the houses along Tanner’s Row. Watch the neighboring bolts when you move one. A child’s drawing in Dispatch offers a clue. The bolts are optional and won’t decide what happens to the order.
-
-| The Watch routing table | Tanner’s Row |
-| :---: | :---: |
-| ![The brass die and two illuminated floor plates](assets/gallery/post.jpg) | ![The model houses outside Dispatch](assets/gallery/row.jpg) |
 
 <details>
 <summary>View the end of Act I (spoiler)</summary>
@@ -264,9 +256,7 @@ There’s a loose button on a doll at the West Cistern. Look for it near the bir
 
 The bell gives three seconds’ warning. Watch the brass gauges at the raft well and the freight lines overhead. When the ribbons lift, the surge is close. The Hesk raft, loose cargo and staggered enemies rise with the tide. **RMB** holds the deck in place for nine seconds. **E** on deck lets you take the name-iron for a heavier axe blow or put it down to jump higher. Watch for a way to light the east wharf. Look up after you do.
 
-| Customs House | Bell-Slip IV |
-| :---: | :---: |
-| ![The lamplit departures counter at Customs](assets/gallery/hollow-customs.jpg) | ![The suspended barge from the north gantry](assets/gallery/hollow-barge.jpg) |
+![The suspended barge from the north gantry](assets/gallery/hollow-barge.jpg)
 
 Visit either district first. In **Customs**, speak through the bars and compare the paperwork with what you remember of the Court. The quartermaster’s stair gives you a two-way shortcut to the high wharf. At the **Bell-Slip**, look for the paired scales and the red shackles. The lever by the entrance recalls lost ballast. The north arcade has a shortcut you can open from the vault.
 
@@ -274,7 +264,7 @@ Follow the chalk prints from the handcart to the **Tide Cellar** grate on the we
 
 Before taking the first crossing, look for Noll and his freight. If you give him your turn, look for his handiwork on the hospital side of the Orchard approach. The spacing of the brass weights matters.
 
-Both seals open the **Lockyard** under the bell. The blue lights mark shelter when the sea pulls. In the west workshop, try the returned lock before reading Caelen’s bench. Step to either side to turn the wheel and feel each tooth from the centre. Watch the hanging weight. The final decision is permanent within that save. Knock at the Orchard door to hear the answer and make a checkpoint. Press **E** again to pass through into Chapter V. You can still explore or retrace your route to the Kiln.
+Both seals open the **Lockyard** under the bell. The blue lights mark shelter when the sea pulls. In the west workshop, try the returned lock before reading Caelen’s bench. Step to either side to turn the wheel and feel each tooth from the centre. Watch the hanging weight. The final decision is permanent within that save. Press **E** at the Orchard door to knock, hear the answer and make a checkpoint. Press **E** again to pass through into Chapter V. You can still explore or retrace your route to the Kiln.
 
 ![The blue shelter lights leading to the Great Lock](assets/gallery/hollow-lockyard.jpg)
 
@@ -290,9 +280,7 @@ Visit the **Grafting Hospital** to the west and the **Voice-Mill** to the east i
 
 At the mill, catch the Chorus with the **Voltaic Tuning Fork** on the first coil. Answer on the second in the quiet, or strike a red pin in the galleries while the first coil holds the song. For a way without timing, set a millstone on each pan. Once the sails stop, draw the trapped voice through a speaking tube in the silo. Listen for the hunter’s footsteps, then slip past or redirect the voice to the opposite wall. Follow the lit branches above the north gate to the **Mother Tree** once both districts are clear.
 
-| The bell walk above the listening trees | The Voice-Mill and its two coils |
-| --- | --- |
-| ![Hunters below the high walk](assets/gallery/orchard-walk.jpg) | ![The wind race seen from the west entrance](assets/gallery/voice-mill.jpg) |
+![The wind race seen from the west entrance](assets/gallery/voice-mill.jpg)
 
 ![The Mother Tree and the galleries of organ pipes](assets/gallery/mother-tree.jpg)
 
@@ -308,11 +296,11 @@ Take **The Last Word** on the Receiving Floor. Aim at the wall behind a crowd an
 
 | Receiving Floor | Furnace conveyor |
 | --- | --- |
-| ![The opening rush down the nave](assets/gallery/register-rush.jpg) | ![A press above the moving type in the Red Indexes](assets/gallery/register-index.jpg) |
+| ![The nave of the Receiving Floor, with lamp posts and stairs on both sides](assets/gallery/register-rush.jpg) | ![A press above the moving type in the Red Indexes](assets/gallery/register-index.jpg) |
 
 Cross east to the **Red Indexes**. Take the balcony above the patrol or ride the furnace conveyor. Look for a backwards name before reversing the governor. The downhill crossover leads back to the Receiving Floor. Follow the supply train west and turn north.
 
-![The Walking Press and its escort](assets/gallery/register-warrant.jpg)
+![The Walking Press in the furnace hall](assets/gallery/register-warrant.jpg)
 
 Watch the red lanes in the **Walking Press**. Its punches can break its own chains. Ordinary weapons work on the chain guides, so an empty seal needn’t stop you. Dock the head after the press kneels, then take the garden lift at the far end. The choice you made at the Mother Tree determines who answers the roll. Before you leave the hall, try the small proof press on the west side and watch the blue lamps along the wall. Back in the garden, Seraphina has a question at her desk. Use the pen to sign or the blotter to leave the line blank. You can also walk away.
 
@@ -326,8 +314,6 @@ Watch the red lanes in the **Walking Press**. Its punches can break its own chai
 
 At **Junction**, look for an undelivered drawing before you clock in. Listen to the staff in Dispatch as you sort the carriers. The shift starts quietly enough to learn where the tools are kept. Talk to Dot, then talk to her again. Something you teach her now can matter in all three rooms.
 
-![Dispatch before the alarm](assets/gallery/relay-dispatch.jpg)
-
 In the **Pneumatic Exchange**, look for a way to steady the machinery. The west pan responds to weight and the condenser reacts to Frost. If you fall into the sump, look for the service stairs.
 
 ![Steam crossing the Exchange intake](assets/gallery/relay-exchange.jpg)
@@ -335,8 +321,6 @@ In the **Pneumatic Exchange**, look for a way to steady the machinery. The west 
 Follow the east line to the **Lung**. The pipes on the table mirror the ones underfoot. Listen twice at each well to hear where the crew disagree. Stand square to hear them again, or step to one side of the horn to answer. Only the lift controls spend pressure. After sealing the line, visit the muster and try the Dispatch tube west of the Outfall gate.
 
 ![The glass pressure tank and routing table](assets/gallery/relay-lung.jpg)
-
-![The upper works from Outfall](assets/gallery/relay-shaft.jpg)
 
 If you carried the drawing from Junction, look for the private post at the foot of the Outfall shaft. When a reply comes, check how it was addressed.
 
@@ -357,10 +341,8 @@ Read Mara’s field note beside the **watch fire**. Beyond the shelter, the road
 | ![The wreck’s copper coil behind pockets of distorted air](assets/gallery/reach-coil.jpg) | ![The jammed water wheel above the flooded pump house](assets/gallery/reach-millrace.jpg) |
 
 - **Listen for clicks.** Aim and press **5** or **RB** to throw an iron button. It quiets a fold for ten seconds. At the pump works it triggers the vortex instead. Wait for the discharge before crossing. Hunters hear the impact too.
-- **Watch the wires.** You get 14 seconds of warning before a wire storm. Follow the compass to cover and check for **Sheltered** on the HUD. The ten-second surge passes, and the compass resumes your objective.
+- **Watch the wires.** You get ten seconds of warning before a wire storm. Follow the compass to cover and check for **Sheltered** on the HUD. The eight-second surge passes, and the compass resumes your objective.
 - **Explore above the wheel.** Try the west counterweight pan or investigate the roof brake. The high pipe bridge leads toward the sluice-keeper’s cache. Look for a postwoman’s bag back along the rail line.
-
-![A hunter crossing the wet flats as a wire storm closes in](assets/gallery/reach-storm.jpg)
 
 Fit both parts downstairs at the **listening station**. The outdoor stair on the east side leads to the glass observation room. The voices you hear depend on whom you brought home from the Relay. Listen through the call before choosing who should hear your reply. The choice is permanent within that save. Before you reply, compare the two sounders on the east bench. Only one of them has somebody at the other end.
 
@@ -368,20 +350,13 @@ Fit both parts downstairs at the **listening station**. The outdoor stair on the
 
 Follow the wire back to the watch fire to sign the log. Take the night lift east of the fire to enter the Glass Parish. The southern arch takes you down to the Long Relay. You can also leave early and return to finish the crossing.
 
-<details>
-<summary>After the transmission · screenshot</summary>
-
-![Walkers carrying lamps down the road after a broadcast](assets/gallery/reach-home.jpg)
-
-</details>
-
 **Fields of Static** is an original 75 BPM score built from bent strings, a distant reed and a heartbeat rhythm. Two synchronized 102.4-second loops carry the music from exploration into storms and combat. The [score generator](tools/reach_score.py) rebuilds both tracks.
 
 ## The Glass Parish
 
 **Act II, Chapter IX · One face, one fare.** The night lift opens onto a street where you can buy supper, a new pair of eyes or a few hours in someone else’s name. Look for the porter at the soup stall. He knows how to get past the watch. Your broadcast in the Grey Reach determines who made it to market.
 
-![The neon signs and umbrella carriers of the night market](assets/gallery/glass-market.jpg)
+![Neon signs, covered stalls and street figures in the night market](assets/gallery/glass-market.jpg)
 
 The House of Accounts stands north of the **Glass Walk**. You need two seals to get in. Start at the clinic in the west or the skyrail in the east. You can change course at any time.
 
@@ -431,9 +406,7 @@ Follow the wall north through three wards. Each has a checkpoint.
 | --- | --- |
 | ![Shriekers guarding the vent lanes in the Weeping Foundry](assets/gallery/breach-foundry.jpg) | ![The lit mark beneath the suspended capstone](assets/gallery/breach-rampart.jpg) |
 
-![The Gate-Lord beside the lit strike zone, seen from the chain](assets/gallery/breach-chain.jpg)
-
-*Captured in Godot at 1600 × 900 with Forward+ and the HUD hidden.*
+![The Gate-Lord beside the lit strike zone, looking back along the rampart](assets/gallery/breach-chain.jpg)
 
 If the stone misses, let it rise. Circle behind the Gate-Lord on the west side, then return along the east side and pull the chain as he crosses the impact zone. The return lift at the south end of the wall takes you back to the Glass Parish at any time.
 
@@ -456,9 +429,7 @@ Take the districts in either order.
 - **West · Pressure Works.** Flood the basin to drive the turbine and raise the raft. For a dry crossing, explore beyond the bulkhead with Voltaic and look for a counterweight pan. The gangplank follows the raft.
 - **East · Gillwrights’ Quarter.** A family is trapped behind a pressure door. Read the tide rhyme beside the bell or search the rooftops for another way in. Ask Fenn how he wants his father remembered. The two sides hear each other through the pipes, so the order you take them in changes both.
 
-| The Pressure Works | The Gillwrights’ Quarter |
-| :---: | :---: |
-| ![The drained basin and West Seal beyond the raft](assets/gallery/cathedral-lock.jpg) | ![Lamplit houses beneath the sea glass](assets/gallery/cathedral-street.jpg) |
+![Lamplit houses beneath the sea glass](assets/gallery/cathedral-street.jpg)
 
 **North · The nave.** Follow the old rhyme across the galleries. The raised aisles are safe when the tide runs down the middle. Listen to Merrow before deciding what goes in the last pin of the drum. A separate **F5** save before the offering lets you revisit both decisions.
 
@@ -480,9 +451,7 @@ Press **T**, your bound chapter tool key or the **right bumper** to change the h
 - **East · The conservatory.** Plant a cutting in the light of the setting sun. Come back in the moonlight to see what survived. The stone landings on either side of the upper bridge are safe places to change the hour.
 - **North · The master’s rooms.** Bring the escapement and living key. Look at the same wall twice, and leave something on the small workbench while you’re there. Both decisions at the clock require confirmation. Press **F5** before deciding if you want to try the other ending.
 
-| The glasshouse at sunset | The same view after the fire |
-| :---: | :---: |
-| ![Intact glasshouse, rose beds and fountain](assets/gallery/house-glass.jpg) | ![Moonlight on the ironwood and the broken gallery](assets/gallery/house-grove.jpg) |
+![Intact glasshouse, rose beds and fountain](assets/gallery/house-glass.jpg)
 
 ![The brass regulator and suspended gear train in the west workshop](assets/gallery/house-regulator.jpg)
 
@@ -504,10 +473,6 @@ Walk forward from the rear mirror. The snow and telegraph poles rush by on both 
 - **Freight.** Use **G** to move both coal blocks onto the grate, or read the stoker’s log and turn the three valves with **E**. The side stairs lead to a gallery above the boiler floor.
 - **Engine chapel.** Show the conductor your ticket. Listen to at least two passengers before setting the regulator. Your decision in the House changes how you set it. The last choice takes a second press to confirm.
 
-| The signal line | The freight gallery |
-| :---: | :---: |
-| ![A signal lamp passing the window under the aurora](assets/gallery/iron-giant.jpg) | ![A view from the boiler catwalk](assets/gallery/iron-boiler.jpg) |
-
 | The engine chapel | The firebox |
 | :---: | :---: |
 | ![The brass ribs of the engine chapel](assets/gallery/iron-aisle.jpg) | ![Organ pipes and the engine heart above the firebox](assets/gallery/iron-pipes.jpg) |
@@ -526,15 +491,11 @@ The ribs open and close every eight seconds. The dial in the crossing and the **
 
 | The south approach | The Breathing Hall |
 | :---: | :---: |
-| ![Ivory ribs and hanging cardiac bells arching above the south approach and its glowing floor vein](assets/gallery/flesh-pipe.jpg) | ![The crossing floor dial lit for both wings as the north jaws part to reveal the First Engine](assets/gallery/flesh-hall.jpg) |
+| ![Ivory ribs and hanging cardiac bells arching above the south approach and its glowing floor vein](assets/gallery/flesh-pipe.jpg) | ![The floor dial in the Breathing Hall, facing the closed north jaws](assets/gallery/flesh-hall.jpg) |
 
-| West lungs | East nerve loom |
-| :---: | :---: |
-| ![Rising piston platforms beneath the vaulted ivory arches of the west lung](assets/gallery/flesh-lungs.jpg) | ![Vertical cyan nerve threads, ganglia pedestals and ivory screens in the east nerve loom](assets/gallery/flesh-loom.jpg) |
+![Vertical cyan nerve threads, ganglia pedestals and ivory screens in the east nerve loom](assets/gallery/flesh-loom.jpg)
 
-| The First Engine | The Mother Valve |
-| :---: | :---: |
-| ![The caged heart of the First Engine flanked by the eye-bank and the Mother Valve](assets/gallery/flesh-heart.jpg) | ![The beating heart and apprentice cradle facing the open Mother Valve on the outbreath](assets/gallery/flesh-finale.jpg) |
+![The caged heart of the First Engine flanked by the eye-bank and the Mother Valve](assets/gallery/flesh-heart.jpg)
 
 **The Second Sound** pairs low reeds and glass tones with a double heartbeat. The [original score](tools/flesh_score.py) runs for twelve breaths per loop, with a second layer that builds as you approach the heart.
 
@@ -551,24 +512,18 @@ The lift sets you down at the south edge of the **Square**, outside the cordon. 
 - **Rooftop.** Take the south stair to the roof walk and descend the stairs on the far side of the cordon.
 - **Drain.** Look for the cellar stairs behind the bar and follow the drain beneath the checkpoint.
 
-| The roof walk | The watch towers |
-| :---: | :---: |
-| ![The rooftop route over the toll gate](assets/gallery/watch-roof.jpg) | ![Looking up through the city haze](assets/gallery/watch-sky.jpg) |
+![The rooftop route over the toll gate](assets/gallery/watch-roof.jpg)
 
 Once through, the city opens west and east. Visit either district first.
 
 - **West · Lamplighters’ Ward.** Collect the witness list at the cellar. Put out the lamps and turn the watch-globe aside, or lower the awnings from the rooftops to get the neighbours across.
 - **East · Curfew Arsenal.** Vent the boiler to disable the armoured guard, or climb the gantry and slip in through the skylight. Steal the Watch’s command seal.
 
-| The Lamplighters’ Ward | The Curfew Arsenal |
-| :---: | :---: |
-| ![The lamplit ward and its ledger](assets/gallery/watch-ward.jpg) | ![The arsenal behind its curfew gate](assets/gallery/watch-arsenal.jpg) |
+![The lamplit street of the Lamplighters’ Ward](assets/gallery/watch-ward.jpg)
 
 With both items in hand, enter the **Tribunal** through the north gate. The accused will only speak between sweeps. Hear their story and the magistrate’s before deciding what to do. The verdict takes a second press to confirm.
 
 On the way, look for the bookbinder’s shop across from the night ferry. Its last passengers need a few seconds of darkness. Somebody is already waiting in the corner by the court wall. If Seraphina told you everything in the Kiln, she has left something for you at the filing window too.
-
-![The Tribunal at the north end of the city](assets/gallery/watch-tribunal.jpg)
 
 The south optic lift at the edge of the Square descends back to the First Engine at any time, so you can return to the Fleshworks and climb back without losing progress. Both endings of the Fleshworks lead here, and what Caelen did at the Mother Valve follows him into the city.
 
@@ -590,8 +545,6 @@ Every twelve seconds, an amber ring travels across the basin. **Stand still when
 
 Beyond the wall, find Eda and hear what happened to the first column. The brass sight on the table can find you shelter for the night, if you can watch what it does to her wrist. There’s an older way west of the towers. The two northern signal posts offer different ways home. Use the same post twice within four seconds to confirm. The south road back to the city stays open throughout.
 
-![The suspended seed above the first column’s refuge](assets/gallery/expedition-city.jpg)
-
 **The Fourth Interval** pairs ringing glass and a low reed with a field drum that joins during the wave and in combat. The [score generator](tools/expedition_score.py) renders both 96-second loops.
 
 ## The Crown of Briars
@@ -604,13 +557,9 @@ Look for the two waystones. **West** leads to the Iron Thorn in the hill keep. *
 
 In the keep, climb the southern rampart and open the postern for a shorter way back. In the barrows, kindle the pitch cairns and turn the vane, or look beneath the south yard for the root crypt.
 
-| The burial ground | North ridge |
-| :---: | :---: |
-| ![The approach to the mausoleum](assets/gallery/briars-barrow.jpg) | ![The wind vane by the cloister](assets/gallery/briars-ridge.jpg) |
+![The approach to the mausoleum](assets/gallery/briars-barrow.jpg)
 
 **Pilgrim’s Rest** restores health, both kinds of mana and up to three flasks, and writes a checkpoint. You start with one rest. Each thorn adds another, so you can save a rest for the duel. After the fight, return to the crown and use the same choice twice within four seconds to confirm.
-
-![Pilgrim’s Rest on the road to the hedge gate](assets/gallery/briars-rest.jpg)
 
 [The Weight of Iron](tools/briars_score.py) runs in three beats to the bar. Low strings, bells and a wordless choir follow the road. The drums join them in combat and on the knight’s field. Both parts loop together every 90 seconds.
 
@@ -625,9 +574,7 @@ You can visit the two houses in either order. The reeds bend towards your object
 - **House of Reed, west.** Free the ferry crew to open Reed House. The tall reeds conceal you during a gale. Cut the alarm rope if you want to keep reinforcements away.
 - **House of Ash, east.** Take the maple terraces up to the rope bridge. Open both louvers and let the gale feed the forge, or climb into the rafters and release the hammer. Unbar the shortcut from above for a quicker descent.
 
-| Reed Village | Cliff Forge |
-| --- | --- |
-| ![The village courtyard beyond the reeds](assets/gallery/isle-village.jpg) | ![The cliff forge above the gorge](assets/gallery/isle-forge.jpg) |
+![The cliff forge above the gorge](assets/gallery/isle-forge.jpg)
 
 Carry both halves north to meet the Last Witness. Time three parries with **X**, or step close and offer the halves with **E**. At the cliff stone, stand on the side you want and press **E** twice to confirm. The ferry stays open throughout. Once the blade is settled, look at the glass on the west side of the cliff, then listen for a bell as you come back to the landing. [Late chapters playtest (spoilers)](docs/LATE_CHAPTERS_PLAYTEST.md) Two optional discoveries on the shore road reward a slower walk back.
 
@@ -637,7 +584,7 @@ Carry both halves north to meet the Last Witness. Time three parries with **X**,
 
 Press **Tab** to locate the gold objective ring. The compass shows horizontal distance and tells you when the target is above or below you. The map labels the main landmarks and adds each optional route when you find its entrance. Look for **Return open** when the shortcut is ready.
 
-The survey fills in as you explore. Teal shows your floor, bronze shows higher ground and slate shows lower ground. Click explored ground to guide the compass back there. Right-click to clear the pin, or reach it to resume tracking the gold objective.
+The survey fills in as you explore. Teal shows your floor, bronze shows higher ground and slate shows lower ground. Click explored ground to guide the compass back there. Right-click to clear the pin, or reach it to resume tracking the gold objective. On a gamepad, move the map cursor with the left stick, press **A** to mark a spot and **Y** to clear it.
 
 | Survey of the Court and West Cistern | From the south portal to the cloister |
 | :---: | :---: |
@@ -670,11 +617,12 @@ These are the defaults. Change them under **Controls** in the pause or start men
 | `G` on an incoming spell | Catch it within 8 m. Aim and press `LMB` or `Q` within four seconds to send it back. |
 | `E` | Interact (NPCs, unpicking locks, levers — including portcullis and capstone drops in X — valves, alchemical fonts, inscriptions) |
 | `K` | Knock on whatever is in front of you. It sounds like what it's made of, and anything awake nearby hears it. |
-| `F` | Alchemical Flask (+45 HP, refilled at Alchemical Fonts) |
+| `F` | Drink a flask (+45 HP). Alchemical Fonts top you up to three flasks and fill both kinds of mana. |
 | `Tab` / `J` | Automap / Story Journal |
+| Arrow keys / `L` in the journal | Left and right turn pages, up and down jump between chapters / Switch to your decisions |
 | `F7` / `F8` | Debug builds only — nearby combatants / Chapter IV Quay state |
 | `F5` / `F9` | Quicksave / Quickload (plus automatic milestone checkpoints) |
-| `R` | Reload latest checkpoint after death |
+| `R` | After death, get back up at your last checkpoint, or at the start of the chapter if you haven’t reached one |
 | `F11` / `Alt+Enter` | Fullscreen on or off |
 | `Escape` | Pause & Settings Menu (volume, music, fullscreen, sensitivity, keys, comfort, difficulty, graphics options) |
 
@@ -691,12 +639,13 @@ These are the defaults. Change them under **Controls** in the pause or start men
 | D-pad up / down | Flask / Map |
 | `Back` + `X` / `RB` | Journal / Knock |
 | `Back` + `Y` / `B` | Quicksave / Quickload |
-| `A` after death | Reload latest checkpoint |
+| `Back` + `LB` in the journal | Switch to your decisions. The D-pad turns pages and jumps between chapters. |
+| `A` after death | Get back up at your last checkpoint, or at the start of the chapter |
 | `Start` | Menu |
 
 ## Retaking the pictures
 
-The pictures in this file come from fixed cameras in `tools/gallery.gd`. `OUT` must be an existing folder. Leave out `ONLY` to take them all.
+The chapter pictures in this file come from fixed cameras in `tools/gallery.gd`, which saves them as PNGs. The two survey maps are separate. `OUT` must be an existing folder. Leave out `ONLY` to take them all.
 
 ```bash
 OUT=/tmp/pictures ONLY=ch5_orchard,isle-forge ./run.sh --resolution 1280x720 --script tools/gallery.gd
@@ -704,7 +653,7 @@ OUT=/tmp/pictures ONLY=ch5_orchard,isle-forge ./run.sh --resolution 1280x720 --s
 
 ## Playtest builds
 
-`./package-itch.sh` builds the Windows and Linux downloads into `dist/itch`. The [page text](packaging/ITCH_PAGE.md) covers the itch.io settings and upload. The first run downloads the Godot export templates, about 1 GB.
+`./package-itch.sh` builds the Windows and Linux downloads into `dist/itch`. It needs the Godot 4.7.2 Linux executable at `.tools/Godot_v4.7.2-stable_linux.x86_64`. `./run.sh` puts it there unless it finds an installed copy, so in that case copy yours in first. The [page text](packaging/ITCH_PAGE.md) covers the itch.io settings and upload. The first run downloads the Godot export templates, about 1 GB.
 
 For the separate Linux runtime bundle, run `./package-linux.sh` from the same commit. Check `ashen-gate-linux/version.txt` inside `dist/ashen-gate-linux.tar.gz` against `dist/itch/version.txt` before sharing it.
 
